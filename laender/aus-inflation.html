@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Australien · Inflation</title>
+<script src="infokasten.js?v=1"></script>
+<style>
+:root{
+  --flaeche:#fcfcfb; --ebene:#f9f9f7; --text:#0b0b0b; --text2:#52514e; --stumm:#898781;
+  --raster:#e1e0d9; --achse:#c3c2b7; --rand:rgba(11,11,11,.10);
+  --c1:#2f6f9f; --c2:#6b4f8a; --c3:#3d7a56; --c4:#8a5a2b; --cb:#52514e;
+  --h1:#e6f0f7; --hb:#efeee9;
+  --gut:#006300; --warn:#b97a00; --schatten:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --flaeche:#1a1a19; --ebene:#0d0d0d; --text:#fff; --text2:#c3c2b7; --stumm:#898781;
+  --raster:#2c2c2a; --achse:#383835; --rand:rgba(255,255,255,.12);
+  --c1:#5fa0d3; --c2:#ab8fd0; --c3:#56b27d; --c4:#d39a5a; --cb:#c3c2b7;
+  --h1:#16222c; --hb:#232321;
+  --gut:#0ca30c; --warn:#fab219; --schatten:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 20px 56px;background:var(--ebene);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto}
+header{padding:20px 0 6px;display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:650}
+.unter{color:var(--text2);font-size:13px}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.tool{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 12px;cursor:pointer}
+.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}
+.zurueck-knopf:hover{border-color:var(--text)}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:6px 0 12px}
+.pkt{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.pkt.auto{background:var(--gut)}.pkt.man{background:var(--stumm)}
+/* Wichtig-Kasten */
+.wichtig{display:flex;gap:12px;background:var(--flaeche);border:1px solid var(--rand);border-left:6px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0 14px;box-shadow:var(--schatten)}
+.wichtig .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+:root[data-theme="dark"] .wichtig .wi{color:#111}
+.wichtig b.wt{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
+.wichtig p{margin:0;font-size:14px}
+.wichtig .qq{font-size:11.5px;color:var(--stumm);margin-top:3px}
+/* Kacheln */
+.k{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-radius:9px;padding:9px 11px 8px;box-shadow:var(--schatten);transition:transform .15s,border-color .15s}
+.k:hover{transform:translateY(-1px);border-color:var(--c)}.k:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.kt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kn{font-size:12.5px;color:var(--text2);font-weight:600}
+.kd{font-size:11px;color:var(--stumm);white-space:nowrap}
+.kw{font-size:23px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.ks{font-size:11.8px;color:var(--text2);margin-top:1px}
+.spark{display:block;width:100%;height:30px;margin-top:3px}
+.k.offen{opacity:.8;border-style:dashed;cursor:default}.k.offen .kw{font-size:15px;color:var(--stumm)}
+.c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.cb{--c:var(--cb)}
+.band{background:var(--hb);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bandinhalt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* Verstaendnis */
+.versteh{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:6px 18px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.versteh>h2{margin:12px 0 2px;font-size:17px}
+.versteh .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px}
+.versteh details{border-top:1px solid var(--raster);padding:6px 0}
+.versteh details:first-of-type{border-top:0}
+.versteh summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:4px 0;list-style:none}
+.versteh summary::-webkit-details-marker{display:none}
+.versteh summary:before{content:"▸";display:inline-block;width:18px;color:var(--text2);transition:transform .15s}
+.versteh details[open]>summary:before{transform:rotate(90deg)}
+.versteh summary:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+.versteh .inh{padding:2px 0 6px 18px;font-size:14px}
+.versteh ul{margin:4px 0;padding-left:20px}.versteh li{margin:3px 0}
+.dia{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.dia svg{width:100%;height:auto;display:block}
+.dia text{font-family:inherit}
+.dia .nt{font-size:13px;font-weight:700;fill:#0b1620}.dia .ns{font-size:11px;fill:#16303f}
+.dia .lab{font-size:11.5px;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:5px;stroke-linejoin:round}
+.dia .zt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.dia .nd,.dia .fl{cursor:pointer;outline:none}
+.dia .nd:hover rect,.dia .nd:hover polygon,.dia .nd:focus-visible rect,.dia .nd.on rect,.dia .nd.on polygon{stroke:#fff;stroke-width:3.5}
+.dia .fl:hover .l,.dia .fl.on .l{stroke-width:6}
+.leg{font-size:12.5px;color:var(--text2);margin:2px 0 4px}
+.info{background:var(--ebene);border:1px solid var(--rand);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;font-size:13.5px;min-height:44px;margin-top:6px}
+/* Unterthemen */
+.ut{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.ut section{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.ut h3{margin:0 0 4px;font-size:15px}.ut h3 span{color:var(--c);margin-right:6px}
+.ut p,.ut li{font-size:13.5px;margin:3px 0}.ut ul{margin:4px 0;padding-left:18px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:3px 6px 3px 0}.tb td{padding:4px 6px 4px 0;border-bottom:1px solid var(--raster)}.tb td.hk{font-weight:700;color:var(--warn)}
+.ut .offenhin{font-size:12.5px;color:var(--warn);border-left:3px solid var(--warn);padding:2px 8px;margin-top:6px}
+.ut .wichtig{margin:8px 0 2px;padding:7px 10px}.ut .wichtig p{font-size:13px}
+/* Gilt-Kachel */
+.gilt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-left:8px solid var(--c4);border-radius:12px;padding:16px 20px;box-shadow:var(--schatten);margin-bottom:14px;transition:transform .15s,border-color .15s}
+.gilt:hover{transform:translateY(-1px);border-color:var(--c4)}.gilt:focus-visible{outline:2px solid var(--c4);outline-offset:2px}
+.gilt h2{margin:0 0 2px;font-size:19px}.gilt .gs{color:var(--text2);font-size:13.5px}
+.gilt .gz{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 6px}
+.gilt .gz div b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gilt .gz div span{font-size:12px;color:var(--text2)}
+.gilt .oeffnen{display:inline-block;background:var(--text);color:var(--flaeche);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:650}
+/* Zeitstrahl */
+.panel{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 16px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.panel h2{margin:4px 0 2px;font-size:17px}
+.ev{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
+.ev:first-of-type{border-top:0}.ev .d{width:92px;font-weight:650;flex:none}
+.termine{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
+/* Drawer + Overlay */
+#schatten{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#schatten.offen{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto}
+#drawer.offen{transform:none}
+#gp{position:fixed;inset:3vh 3vw;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:22;overflow-y:auto;display:none}
+#gp.offen{display:block}
+.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c,var(--c1));padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
+.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c,var(--c1));text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.zu{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 10px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
+.db{padding:14px 18px 40px}
+.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
+.btns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+svg.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
+.db p{margin:0 0 8px;font-size:14px}
+.db table{width:100%;border-collapse:collapse;font-size:13px}
+.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
+.db a{color:inherit}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tab{font:inherit;font-size:13.5px;font-weight:600;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--text);color:var(--flaeche)}
+.schritt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c4);border-radius:9px;padding:8px 12px;margin:8px 0}
+.schritt:hover,.schritt[aria-expanded="true"]{border-color:var(--c4)}
+.schritt b{display:block;font-size:14px}.schritt .sd{font-size:12px;color:var(--c4);font-weight:700}
+.schritt .st{display:none;font-size:13.5px;margin-top:4px;color:var(--text2)}.schritt[aria-expanded="true"] .st{display:block}
+@media (max-width:980px){.bandinhalt{grid-template-columns:repeat(2,1fr)}.ut{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+.pieb{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:18px;align-items:center}
+.pie{width:100%;max-width:1100px;height:auto;display:block;margin:0 auto}
+.pie path{cursor:pointer;stroke:var(--flaeche);stroke-width:1.5;transition:opacity .15s}
+.pie path:hover,.pie path:focus{opacity:.75;outline:none}
+.pie text{font-size:16px;fill:var(--text);cursor:pointer;pointer-events:auto}
+.pie text:hover{text-decoration:underline}
+.pie .pz{font-weight:700;font-variant-numeric:tabular-nums}
+.pie .fl{stroke:var(--achse,var(--text2));stroke-width:1;fill:none}
+@media (max-width:760px){.pie .lbl{display:none}.pie{max-width:360px}}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:14px 2px 6px}
+.balken2{display:flex;height:40px;border-radius:9px;overflow:hidden;margin-top:6px;border:1px solid var(--rand)}
+.balken2 button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;padding:0 4px;box-sizing:border-box}
+.balken2 button:hover,.balken2 button:focus-visible{filter:brightness(1.12);outline:none}
+.struktur{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:12px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.kuchenkopf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}.kuchenkopf h3{margin:0;font-size:15px}.kuchenkopf span{font-size:12.5px;color:var(--text2)}
+.zt{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}.zt td,.zt th{padding:5px 6px;border-bottom:1px solid var(--rand);text-align:left}.zt th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text2)}
+.zt td.z,.zt th.z{text-align:right;white-space:nowrap}.zt tr.klick{cursor:pointer}.zt tr.klick:hover td{background:var(--hb)}.zt tr.akt td{background:var(--h1)}
+.pos{color:var(--warn)}.neg{color:var(--c3)}
+.beit{display:grid;grid-template-columns:minmax(150px,230px) 1fr 70px;gap:8px;align-items:center;font-size:13.5px;padding:3px 6px}
+.beit .ax{position:relative;height:16px;background:var(--hb);border-radius:4px}.beit .ax i{position:absolute;top:0;height:100%;border-radius:3px}.beit .ax b{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--achse)}
+.kdia svg{width:100%;height:auto;display:block}.kdia{--rot:#b4412f;--blau:#2f6f9f;--gruen:#3d7a56;--gold:#b97a00}
+:root[data-theme="dark"] .kdia{--rot:#e8826f;--blau:#6cb8f2;--gruen:#56b27d;--gold:#ffd166}
+.nd rect{cursor:pointer;stroke-width:1.6;fill:var(--flaeche)}.nd:hover rect{stroke-width:3}
+.nd text{pointer-events:none;font-size:13px;fill:var(--text);font-weight:600}.nd text.s{font-size:11px;font-weight:400;fill:var(--text2)}
+.kpf{fill:none;stroke-width:2;marker-end:url(#pf)}.kl{font-size:11px;fill:var(--text2);paint-order:stroke;stroke:var(--flaeche);stroke-width:4px;stroke-linejoin:round}
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
+.leer{color:var(--stumm);font-size:12.5px;border-left:3px solid var(--warn);padding:2px 8px;margin:6px 0}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+</style>
+</head>
+<body data-flagge="../bilder/flaggen/australien.jpg">
+<div class="wrap">
+<header>
+  <div>
+    <a href="aus.html" class="zurueck-knopf">← Australien</a>
+    <h1>Australien – Inflation <span class="entwurf">Entwurf</span></h1>
+    <div class="unter" id="unter">Länderanalyse, Oberthema 6 · Daten und Fakten, keine Bewertung · Warenkorb, Raten, Erwartungen automatisch aus ABS und RBA</div>
+  </div>
+  <button class="tool" id="theme" type="button">Dunkel / Hell</button>
+</header>
+<div class="legende">
+  <span><i class="pkt auto"></i>aus Abruf (ABS, RBA), Datum in jeder Kachel</span>
+  <span><i class="pkt man"></i>fester Erklärtext oder noch offen</span>
+  <span>Kuchen, Balken und Kacheln anklicken: Bestandteile, Chart mit Historie, Quelle</span>
+</div>
+
+<div id="ik1"></div>
+
+<section class="versteh" aria-labelledby="vt">
+  <h2 id="vt">Zuerst verstehen: Was die Inflationszahlen messen und woraus der Warenkorb besteht</h2>
+  <p class="lead">Die RBA richtet ihre Zinspolitik an der Inflation aus. Wer den Warenkorb kennt, versteht, warum Strom, Treibstoff, Mieten oder Nahrung die Zahl bewegen.</p>
+  <details open>
+    <summary>1 · Messgrößen und Mandat</summary>
+    <div class="inh"><ul>
+      <li><b>CPI</b> (Consumer Price Index): Preisveränderung eines festen Warenkorbs zum Vorjahr. Seit der Veröffentlichung am 26.11.2025 (Berichtsmonat Oktober 2025) ist der <b>vollständige monatliche CPI</b> das wichtigste Maß der ABS für die Inflation. Quartalswerte gibt es weiter als Durchschnitt der drei Monate, etwa für Verträge und Indexierung.</li>
+      <li><b>Ziel:</b> eine Inflation zwischen <b>2 und 3 Prozent</b>. Das Board richtet die Politik so aus, dass die Inflation zur Mitte der Spanne zurückkehrt, und gewichtet dabei Preisstabilität und Vollbeschäftigung (Wortlaut im Rahmenwerk, Oberthema 3).</li>
+      <li><b>Kerninflation:</b> der <b>Trimmed Mean</b> und der <b>Weighted Median</b> blenden Ausreißer bei den Preisveränderungen aus. Dazu der CPI ohne volatile Posten (die ABS zählt Obst, Gemüse und Treibstoff dazu) und ohne Nahrung und Energie.</li>
+      <li><b>Handelbare und nicht handelbare Güter:</b> Handelbare Güter können gehandelt werden und hängen stärker an Weltmarktpreisen und Wechselkurs, nicht handelbare (zum Beispiel Mieten, Dienste) stärker an der heimischen Nachfrage.</li>
+    </ul><div class="fuss">Quellen: ABS (Consumer Price Index, Australia; Complete Monthly CPI), RBA (Statement on the Conduct of Monetary Policy, Juli 2025; Statement on Monetary Policy November 2025, Technical Note zum Monats-CPI; Erklärseite „Inflation and its Measurement“).</div></div>
+  </details>
+  <details>
+    <summary>2 · Wie der Warenkorb entsteht</summary>
+    <div class="inh"><ul>
+      <li>Die ABS legt fest, wie viel Prozent der Haushaltsausgaben auf Waren und Dienste entfallen (Gewichte). Aktuell gelten Gewichte mit dem Bezugsquartal <b id="gj"></b>. Die Gewichte werden regelmäßig aktualisiert, die nächste Aktualisierung (Januar 2027) erscheint am 24.02.2027.</li>
+      <li>Die 11 Gruppen sind zusammengefasst, ein Klick zeigt jede Einzelposition mit Gewicht und Jahresrate.</li>
+      <li>Selbstgenutztes Wohnen misst der CPI über die <b>Neubaukosten</b> (Kauf neuer Wohnungen durch Eigentümer) und nicht über unterstellte Mieten (RBA Bulletin, August 2026).</li>
+      <li>Restaurant- und Imbissmahlzeiten zählt die ABS zur Gruppe <b>Nahrung</b>.</li>
+    </ul></div>
+  </details>
+  <details open>
+    <summary>3 · Der Preiskreislauf: vom Weltmarkt zur Cash Rate</summary>
+    <div class="inh">
+      <p class="leg"><b style="color:var(--rot)">Rot</b>: Energie und Rohstoffe · <b style="color:var(--blau)">Blau</b>: Unternehmen und Preise · <b style="color:var(--gruen)">Grün</b>: Haushalte, Löhne, Erwartungen · <b style="color:var(--gold)">Gold</b>: RBA. Gestrichelt: Rückwirkung der Cash Rate auf die Nachfrage.</p>
+      <div class="kdia"><svg id="kreis" viewBox="0 0 1320 730" role="group" aria-label="Schaubild Preiskreislauf"></svg></div>
+      <div class="info" id="ikreis">Klicke auf einen Baustein.</div>
+      <div class="fuss">Quellen: ABS (Warenkorb, Erzeugerpreise, Importpreise, Wage Price Index, Strompreise mit und ohne Rabatte), RBA (Ziel 2 bis 3 Prozent, Tabelle G3, Anteil variabler Wohnbaukredite, Bulletin August 2026). Der Aufbau des australischen Strommarkts wird noch belegt (Entwurf). Löhne: Details in Oberthema 7.</div>
+    </div>
+  </details>
+</section>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Der Warenkorb: CPI mit seinen Bestandteilen</h2>
+<div class="struktur">
+  <div class="kuchenkopf"><h3>CPI-Warenkorb, Gewichte (Bezugsquartal <span id="gj2"></span>)</h3><span>Gewicht = Anteil an den Ausgaben der Haushalte in %</span></div>
+  <svg class="pie" id="pie" viewBox="-110 0 1320 620" role="img" aria-label="Kuchendiagramm der Warenkorb-Gruppen mit Gewichten"></svg>
+  <div class="bandkopf">Zusammengefasst: Hauptkategorien</div>
+  <div class="balken2" id="bal-hk" role="group" aria-label="Energie, Nahrung, Kern"></div>
+  <div class="hinw">Klick auf Kuchenstück oder Balken öffnet die Einzelpositionen der Gruppe. Die Abgrenzung der Hauptkategorien ist eine Näherung nach Gruppen und Positionen (Energie = Strom, Gas und andere Brennstoffe, Treibstoff).</div>
+</div>
+
+<div class="struktur">
+  <div class="kuchenkopf"><h3>Beiträge zur Inflation (grobe Näherung)</h3><span id="beitm"></span></div>
+  <div id="beit"></div>
+  <div class="hinw">Näherung: Gewicht × aktuelle Jahresrate je Einzelposition, in Prozentpunkten. Die amtlichen Beiträge der ABS weichen leicht ab, weil sich die Preisverhältnisse im Jahr verschieben.</div>
+</div>
+
+<div class="ut" id="ut"></div>
+
+<div class="panel" id="zs">
+  <h2>Zeitstrahl seit 1990: Inflation, Kerninflation und Zielspanne</h2>
+  <p class="leg">Linien mit der Maus verfolgen. Jahresrate in Prozent, quartalsweise (RBA, Tabelle G1). Gestrichelt: 2 und 3 Prozent.</p>
+  <div class="btns" id="zsb"></div>
+  <div class="tip" id="zst"></div>
+  <div id="zsc"></div>
+  <div id="zse"></div>
+</div>
+
+<div class="band"><div class="bandkopf">Kennzahlen (Klick öffnet Chart und Quelle)</div><div class="bandinhalt" id="kachel"></div></div>
+
+<div class="fuss">Inflationserwartungen: RBA, Tabelle G3 (Umfragen unter Haushalten, Firmen und Marktökonomen sowie die marktimplizite Erwartung). Die Reihe der Gewerkschaften endet 2023. Lohn-Details folgen im Oberthema 7 (Arbeitsmarkt). Die Veröffentlichungstermine der ABS (CPI) werden noch ergänzt. Quellen der Daten: ABS (Data API: CPI, Gewichte, Erzeugerpreise, Importpreise, Wage Price Index), RBA (Tabellen G1, G2, G3).</div>
+</div>
+
+<div id="schatten"></div>
+<aside id="drawer" aria-hidden="true"></aside>
+
+<script src="daten/aus.js?v=1"></script>
+<script>
+"use strict";
+const DATA=window.AUS_DATEN||{};
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const nf=(v,d)=>v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const dts=iso=>{const p=iso.slice(0,10).split("-");return p[2]+"."+p[1]+"."+p[0]};
+const mon=iso=>{const M=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];return M[+iso.slice(5,7)-1]+" "+iso.slice(0,4)};
+const last=a=>a[a.length-1];
+const stufe=(a,iso)=>{let v=null;for(const p of a){if(p[0]<=iso)v=p[1];else break}return v};
+
+/* ---------- Chart ---------- */
+function chart(host,serien,opt){
+ opt=opt||{};const W=640,H=opt.h||280,L=46,R=10,T=10,B=24;
+ const svg=el("svg",{class:"chart",viewBox:"0 0 "+W+" "+H,role:"img","aria-label":opt.label||"Chart"});host.innerHTML="";host.appendChild(svg);
+ let von=opt.von?Date.parse(opt.von):Math.min(...serien.map(s=>Date.parse(s.pts[0][0])));
+ const bis=Math.max(...serien.map(s=>Date.parse(last(s.pts)[0])));
+ let vals=[];serien.forEach(s=>s.pts.forEach(p=>{if(Date.parse(p[0])>=von)vals.push(p[1])}));
+ if(!vals.length)return;
+ let mn=Math.min(...vals),mx=Math.max(...vals);if(opt.nullAn&&mn>0)mn=0;if(mn===mx){mn-=1;mx+=1}
+ const span=mx-mn,roh=span/5,pot=Math.pow(10,Math.floor(Math.log10(roh))),f=roh/pot,stp=(f<=1?1:f<=2?2:f<=5?5:10)*pot;
+ mn=Math.floor(mn/stp)*stp;mx=Math.ceil(mx/stp)*stp;
+ const X=t=>L+(t-von)/(bis-von||1)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+ for(let v=mn;v<=mx+stp/2;v+=stp){el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--raster)"},svg);const t=el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=nf(v,stp<1?1:0)}
+ const j0=new Date(von).getUTCFullYear(),j1=new Date(bis).getUTCFullYear(),sj=Math.max(1,Math.ceil((j1-j0)/8));
+ for(let j=j0+1;j<=j1;j+=sj){const x=X(Date.UTC(j,0,1));if(x<L||x>W-R)continue;const t=el("text",{x:x,y:H-7,"text-anchor":"middle","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=j}
+ (opt.ziele||[]).forEach(z=>{if(z>=mn&&z<=mx)el("line",{x1:L,x2:W-R,y1:Y(z),y2:Y(z),stroke:"var(--stumm)","stroke-dasharray":"5 4"},svg)});
+ if(opt.ziel!==undefined&&opt.ziel>=mn&&opt.ziel<=mx){el("line",{x1:L,x2:W-R,y1:Y(opt.ziel),y2:Y(opt.ziel),stroke:"var(--stumm)","stroke-dasharray":"5 4"},svg);const t=el("text",{x:W-R,y:Y(opt.ziel)-4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=opt.zielName||"Ziel"}
+ serien.forEach(s=>{let d="",p0=null;s.pts.forEach(p=>{const t=Date.parse(p[0]);if(t<von)return;const x=X(t),y=Y(p[1]);
+   if(d==="")d="M"+x+","+y;else if(s.step)d+=" L"+x+","+Y(p0[1])+" L"+x+","+y;else d+=" L"+x+","+y;p0=p});
+  if(d&&s.step&&p0)d+=" L"+X(bis)+","+Y(p0[1]);
+  el("path",{d:d,fill:"none",stroke:s.farbe,"stroke-width":2.2,"stroke-linejoin":"round"},svg)});
+ (opt.marken||[]).forEach(m=>{const t=Date.parse(m);if(t<von||t>bis)return;el("line",{x1:X(t),x2:X(t),y1:T,y2:H-B,stroke:"var(--warn)","stroke-dasharray":"2 3",opacity:.7},svg)});
+ const cur=el("line",{y1:T,y2:H-B,stroke:"var(--text)","stroke-width":1,opacity:0},svg);
+ const ov=el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent"},svg);
+ const tip=opt.tip;
+ function zeig(ev){const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;let t=von+(x-L)/(W-L-R)*(bis-von);t=Math.max(von,Math.min(bis,t));
+   const iso=new Date(t).toISOString().slice(0,10);cur.setAttribute("x1",X(t));cur.setAttribute("x2",X(t));cur.setAttribute("opacity",.6);
+   if(tip)tip.textContent=dts(iso)+" · "+serien.map(s=>{const v=stufe(s.pts,iso);return s.n+": "+(v===null?"–":nf(v,s.dez===undefined?2:s.dez)+(s.einh||""))}).join(" · ")}
+ ov.addEventListener("pointermove",zeig);ov.addEventListener("pointerdown",zeig);
+ ov.addEventListener("pointerleave",()=>{cur.setAttribute("opacity",0)});
+}
+function bereich(btnHost,haupt,opts){ // opts: [[label,jahre|0]]
+ btnHost.innerHTML="";let aktiv=opts.length-1;
+ const bs=opts.map((o,i)=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=o[0];b.setAttribute("aria-pressed",i===aktiv);b.onclick=()=>{aktiv=i;bs.forEach((x,j)=>x.setAttribute("aria-pressed",j===i));draw()};btnHost.appendChild(b);return b});
+ function draw(){const j=opts[aktiv][1];let von=null;if(j){const e=new Date();e.setUTCFullYear(e.getUTCFullYear()-j);von=e.toISOString().slice(0,10)}haupt(von)}
+ draw();
+}
+
+const INF=DATA.inflation;
+const pf=(v,d)=>nf(v,d===undefined?1:d);
+const letzte=a=>a&&a.length?a[a.length-1]:null;
+const qlab=iso=>"Q"+(Math.floor((+iso.slice(5,7)-1)/3)+1)+" "+iso.slice(0,4);
+function farbeRate(v){return v>=3?"pos":v<=0?"neg":""}
+const LANG={cpi:"cpi_q",tm:"tm_q",wm:"wm_q",handel:"handel_q",nichthandel:"nichthandel_q"};
+function voll(id){const R=INF.reihen,s=R[id];if(!s)return null;const l=R[LANG[id]];if(!l||!s.r.length)return s.r;return l.r.filter(p=>p[0]<s.r[0][0]).concat(s.r)}
+
+/* ---------- Kennzahlen-Kacheln ---------- */
+const KACH=[
+ {id:"cpi",c:"c1",gr:"Gesamtinflation",band:[2,3],was:"Veränderung der Verbraucherpreise (CPI, alle Gruppen) zum Vorjahresmonat, vollständiger monatlicher CPI der ABS (die Monatsreihe beginnt im Datensatz im April 2025, davor werden die Quartalswerte der RBA, Tabelle G1, verwendet). Das Ziel der RBA ist eine Spanne von 2 bis 3 Prozent."},
+ {id:"tm",c:"c3",gr:"Kerninflation",band:[2,3],was:"Trimmed Mean: Kerninflation, bei der die Posten mit den stärksten Preisanstiegen und Preisrückgängen herausgerechnet werden. Zeigt den breiten Preisdruck ohne Ausreißer. Monatsreihe der ABS (saisonbereinigt), davor Quartalswerte der RBA."},
+ {id:"wm",c:"c2",gr:"Kerninflation",band:[2,3],was:"Weighted Median: die Preisveränderung, die genau in der Mitte aller nach Gewicht geordneten Preisveränderungen liegt. Eine zweite Kennzahl der Kerninflation neben dem Trimmed Mean (ABS, saisonbereinigt)."},
+ {id:"ohne",c:"c4",gr:"Kerninflation",was:"CPI ohne Nahrung und Energie (ABS-Definition „All groups CPI excluding food and energy“)."},
+ {id:"ohnevol",c:"c1",gr:"Kerninflation",was:"CPI ohne volatile Posten (ABS: ohne Obst, Gemüse und Treibstoff). Weniger schwankungsanfällig als die Gesamtzahl."},
+ {id:"waren",c:"c3",gr:"Waren und Dienste",was:"Preise der Waren im Warenkorb (ABS-Komponente „goods“, Jahresrate)."},
+ {id:"dienste",c:"c2",gr:"Waren und Dienste",was:"Preise der Dienstleistungen im Warenkorb (ABS-Komponente „services“, Jahresrate), zum Beispiel Mieten, Versicherungen, Gaststätten, Freizeit."},
+ {id:"handel",c:"c4",gr:"Handelbar",was:"Handelbare Güter (Tradables): Güter, die international gehandelt werden. Sie hängen stärker an Weltmarktpreisen und am Wechselkurs des AUD."},
+ {id:"nichthandel",c:"c1",gr:"Handelbar",was:"Nicht handelbare Güter und Dienste (Non-tradables): Sie hängen stärker an der heimischen Nachfrage, an Löhnen und Mieten."},
+ {id:"strom",c:"c4",gr:"Treiber",was:"Strompreise der Haushalte, Jahresrate im CPI. Staatliche Energierabatte senken die Rechnung der Haushalte; ihr Auslaufen oder ihre zeitliche Verschiebung verzerrt die Jahresvergleiche. Die ABS weist die Strompreise deshalb mit und ohne Rabatte aus."},
+ {id:"treibstoff",c:"c2",gr:"Treiber",was:"Preise für Automotive Fuel (Treibstoff), Jahresrate. Treibstoff hat im CPI ein größeres Gewicht als im Konsumdeflator, und die ABS zählt ihn zu den volatilen Posten."},
+ {id:"miete",c:"c3",gr:"Treiber",was:"Mieten (tatsächlich gezahlte Mieten), Jahresrate im CPI. Selbstgenutztes Wohnen misst der CPI nicht über unterstellte Mieten, sondern über die Neubaukosten."},
+ {id:"ppi",c:"c2",q:1,gr:"Erzeugerpreise",was:"Erzeugerpreise der Endnachfrage (ohne Exporte), Veränderung zum Vorjahresquartal. Kostensteigerungen der Hersteller können mit Verzögerung an die Verbraucher weitergegeben werden."},
+ {id:"import",c:"c4",q:1,gr:"Importpreise",was:"Importpreisindex (alle Gruppen), Veränderung zum Vorjahresquartal. Spiegelt Weltmarktpreise und den AUD-Wechselkurs wider."},
+ {id:"lohn",c:"c3",q:1,gr:"Löhne",was:"Wage Price Index (Stundenlöhne ohne Boni, alle Sektoren), Veränderung zum Vorjahresquartal. Löhne sind für Unternehmen ein Kostenfaktor und für Haushalte Einkommen. Details stehen im Oberthema 7 (Arbeitsmarkt)."},
+ {id:"lohnpriv",c:"c1",q:1,gr:"Löhne",was:"Wage Price Index, nur Privatwirtschaft, Veränderung zum Vorjahresquartal."},
+ {id:"erw_haush",c:"c3",q:1,gr:"Erwartungen",was:"Erwartete Inflation der Haushalte in einem Jahr (Umfrage, RBA Tabelle G3). Umfragewerte liegen oft über der tatsächlichen Inflation."},
+ {id:"erw_firmen",c:"c2",q:1,gr:"Erwartungen",was:"Erwartete Inflation der Firmen in drei Monaten (Umfrage, RBA Tabelle G3)."},
+ {id:"erw_markt1",c:"c4",q:1,gr:"Erwartungen",was:"Erwartete Inflation der Marktökonomen in einem Jahr (RBA Tabelle G3)."},
+ {id:"erw_markt2",c:"c1",q:1,gr:"Erwartungen",was:"Erwartete Inflation der Marktökonomen in zwei Jahren (RBA Tabelle G3)."},
+ {id:"erw_be10",c:"c3",q:1,gr:"Erwartungen",was:"Aus den Preisen der Staatsanleihen abgeleitete Inflation über zehn Jahre (Break-even: Unterschied zwischen normalen und inflationsgebundenen Anleihen). Enthält neben der Erwartung auch eine Risikoprämie."}
+];
+const byId={};
+const dl=(k,iso)=>k.q?qlab(iso):mon(iso);
+function spark2(a){const n=a.slice(-48);const sv=el("svg",{class:"spark",viewBox:"0 0 100 30",preserveAspectRatio:"none"});
+ const v=n.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;let d="";
+ n.forEach((p,i)=>{const x=i/(n.length-1||1)*100,y=28-(p[1]-mn)/sp*26;d+=(i?" L":"M")+x.toFixed(1)+","+y.toFixed(1)});
+ el("path",{d:d,fill:"none",stroke:"var(--c)","stroke-width":1.6,"vector-effect":"non-scaling-stroke"},sv);return sv}
+function kacheln(){
+ const host=$("#kachel");
+ KACH.forEach(k=>{const s=INF.reihen[k.id];if(!s||!s.r.length)return;k.s=s;byId[k.id]=k;
+  const l=letzte(s.r),vor=s.r.length>1?s.r[s.r.length-2]:null;
+  const b=document.createElement("button");b.className="k "+k.c;b.type="button";
+  b.innerHTML='<div class="kt"><span class="kn">'+esc(s.n)+'</span><span class="kd">'+dl(k,l[0])+'</span></div><div class="kw">'+pf(l[1],1)+' %</div><div class="ks">'+(vor?(k.q?'Vorquartal ':'Vormonat ')+pf(vor[1],1)+' %':'')+(k.band?', Zielspanne 2 bis 3 %':'')+'</div>';
+  b.appendChild(spark2(voll(k.id)||s.r));b.onclick=()=>oeffneReihe(k.id);host.appendChild(b)});
+}
+function kopf(gr,titel,farbe){const dr=$("#drawer");dr.style.setProperty("--c",farbe||"var(--c1)");return '<div class="dk"><div><div class="gr">'+esc(gr)+'</div><h2>'+esc(titel)+'</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div>'}
+function zeigen(h){const dr=$("#drawer");dr.innerHTML=h;dr.classList.add("offen");$("#schatten").classList.add("offen");dr.setAttribute("aria-hidden","false");dr.querySelector(".zu").onclick=schliessen;dr.querySelector(".zu").focus()}
+function schliessen(){$("#drawer").classList.remove("offen");$("#schatten").classList.remove("offen");$("#drawer").setAttribute("aria-hidden","true")}
+$("#schatten").onclick=schliessen;document.addEventListener("keydown",e=>{if(e.key==="Escape")schliessen()});
+function oeffneReihe(id){const k=byId[id],s=k.s,l=letzte(s.r),pts=voll(id)||s.r;
+ zeigen(kopf(k.gr,s.n,"var(--"+k.c+")")+'<div class="db"><div class="gross">'+pf(l[1],1)+' %</div><div class="gsub">Stand '+dl(k,l[0])+' · '+(k.q?'Veränderung zum Vorjahresquartal':'Veränderung zum Vorjahresmonat')+'</div><div class="btns" id="db-b"></div><div class="tip" id="db-t"></div><div id="db-c"></div><h3>Was ist das?</h3><p>'+esc(k.was)+'</p><h3>Quelle</h3><table class="zt"><tr><td>Reihe</td><td>'+esc(s.qname||"")+'</td></tr><tr><td>Link</td><td><a href="'+esc(s.qurl||"#")+'" target="_blank" rel="noopener">'+esc(s.qlabel||"Quelle")+'</a></td></tr><tr><td>Datenabruf</td><td>'+dts(DATA._abruf||"")+'</td></tr></table>'+(LANG[id]&&INF.reihen[LANG[id]]?'<div class="hinw">Vor dem Beginn der Monatsreihe zeigt der Chart die Quartalswerte der RBA (Tabelle G1).</div>':'')+'</div>');
+ bereich($("#db-b"),von=>chart($("#db-c"),[{n:s.n,farbe:"var(--c)",pts:pts,dez:1,einh:" %"}],{von:von,tip:$("#db-t"),ziele:k.band,label:s.n}),[["1 Jahr",1],["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+}
+
+/* ---------- Warenkorb ---------- */
+function gruppenSortiert(){return INF.gruppen.slice().sort((a,b)=>b.w-a.w)}
+function pieBauen(){
+ const svg=$("#pie"),G=gruppenSortiert().map(g=>({id:g.k,n:g.n,w:g.w,c:g.f})),sum=G.reduce((a,x)=>a+x.w,0);
+ let w0=-Math.PI/2;const R=225,cx=550,cy=310,H=620;let pfade="";const lab={r:[],l:[]};
+ G.forEach(x=>{const dw=x.w/sum*2*Math.PI,w1=w0+dw,wm=(w0+w1)/2;const p=(wk,rr)=>[cx+rr*Math.cos(wk),cy+rr*Math.sin(wk)];const [x0,y0]=p(w0,R),[x1,y1]=p(w1,R);
+  pfade+='<path d="M'+cx+','+cy+' L'+x0.toFixed(2)+','+y0.toFixed(2)+' A'+R+','+R+' 0 '+(dw>Math.PI?1:0)+' 1 '+x1.toFixed(2)+','+y1.toFixed(2)+' Z" fill="'+x.c+'" tabindex="0" role="button" data-id="'+x.id+'" aria-label="'+esc(x.n)+' '+pf(x.w,1)+' Prozent"><title>'+esc(x.n)+': '+pf(x.w,1)+' %</title></path>';
+  const rechts=Math.cos(wm)>=0;lab[rechts?"r":"l"].push({x:x,a0:p(wm,R),a1:p(wm,R+20),y:p(wm,R+20)[1]});
+  w0=w1});
+ const GAP=19;let linien="",texte="";
+ ["r","l"].forEach(seite=>{const arr=lab[seite].sort((m,n)=>m.y-n.y);
+  for(let i=1;i<arr.length;i++)if(arr[i].y<arr[i-1].y+GAP)arr[i].y=arr[i-1].y+GAP;
+  const ueber=arr.length?arr[arr.length-1].y-(H-12):0;if(ueber>0)arr.forEach(o=>o.y-=ueber);
+  for(let i=1;i<arr.length;i++)if(arr[i].y<arr[i-1].y+GAP)arr[i-1].y=arr[i].y-GAP;
+  const lx=seite==="r"?cx+R+54:cx-R-54;
+  arr.forEach(o=>{const x=o.x,ex=seite==="r"?lx-8:lx+8;
+   linien+='<polyline class="fl" points="'+o.a0[0].toFixed(1)+','+o.a0[1].toFixed(1)+' '+o.a1[0].toFixed(1)+','+o.a1[1].toFixed(1)+' '+ex+','+o.y.toFixed(1)+' '+lx+','+o.y.toFixed(1)+'"/><circle cx="'+o.a0[0].toFixed(1)+'" cy="'+o.a0[1].toFixed(1)+'" r="2" fill="var(--text)"/>';
+   const nm=esc(x.n),pz=pf(x.w,x.w<10?2:1)+" %";
+   texte+=seite==="r"?'<text class="lbl" data-id="'+x.id+'" x="'+(lx+6)+'" y="'+(o.y+4.5).toFixed(1)+'"><tspan class="pz">'+pz+'</tspan><tspan dx="8">'+nm+'</tspan></text>'
+    :'<text class="lbl" data-id="'+x.id+'" x="'+(lx-6)+'" y="'+(o.y+4.5).toFixed(1)+'" text-anchor="end"><tspan>'+nm+'</tspan><tspan dx="8" class="pz">'+pz+'</tspan></text>'})});
+ svg.innerHTML='<g class="lbl">'+linien+'</g>'+pfade+texte;
+ svg.querySelectorAll("path,text[data-id]").forEach(e=>{const f=()=>oeffneGruppe(e.dataset.id);e.addEventListener("click",f);if(e.tagName==="path")e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();f()}})});
+}
+function aggBalken(id,teile,klick){const sum=teile.reduce((a,x)=>a+x.w,0);const B=$("#"+id);B.innerHTML="";
+ teile.forEach(x=>{const b=document.createElement("button");b.type="button";b.style.width=(x.w/sum*100).toFixed(3)+"%";b.style.background=x.c;b.title=x.n+" "+pf(x.w,1)+" %";
+  b.textContent=((x.n.length+6)*6.1<x.w/sum*1000)?x.n+" "+pf(x.w,1)+" %":(x.w>=4?pf(x.w,1)+" %":"");b.onclick=()=>klick(x);B.appendChild(b)})}
+function aggBauen(){
+ const alle=[];INF.gruppen.forEach(g=>g.teile.forEach(t=>alle.push([g.k,t])));
+ const sum=f=>alle.filter(f).reduce((a,x)=>a+x[1].w,0);
+ const en=sum(x=>["40055","115524","40081"].indexOf(x[1].c)>=0),na=sum(x=>x[0]==="nahr"),kern=100-en-na;
+ const zeig=(x,text)=>zeigen(kopf("CPI, zusammengefasst",x.n,x.c)+'<div class="db"><div class="gross">'+pf(x.w,1)+' %</div><div class="gsub">Anteil am CPI-Warenkorb, Bezugsquartal '+INF.gewichtsperiode+'</div><h3>Was ist enthalten?</h3><p>'+esc(text[x.k])+'</p><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(text.q)+'</p></div>');
+ const hk=[{k:"e",n:"Energie",w:en,c:"hsl(0,62%,48%)"},{k:"n",n:"Nahrung (inkl. Restaurant)",w:na,c:"hsl(95,48%,34%)"},{k:"k",n:"Kern (alles andere)",w:kern,c:"hsl(210,55%,42%)"}];
+ const tx={e:"Strom, Gas und andere Brennstoffe für den Haushalt sowie Treibstoff.",n:"Gruppe „Food and non-alcoholic beverages“ der ABS einschließlich Restaurant- und Imbissmahlzeiten.",k:"Alle übrigen Posten (Wohnen ohne Energie, Verkehr ohne Treibstoff, Freizeit, Gesundheit, Bildung, Alkohol und Tabak, Bekleidung, Finanzdienste und mehr).",q:"ABS, CPI-Gewichte (Data API CPI_WEIGHTS, Bezugsquartal "+INF.gewichtsperiode+"), Summe der Positionsgewichte. Die Abgrenzung ist eine Näherung und deckt sich nicht genau mit der ABS-Reihe „ohne Nahrung und Energie“."};
+ aggBalken("bal-hk",hk,x=>zeig(x,tx));
+}
+function beitraege(){
+ const host=$("#beit");host.innerHTML="";let sum=0;
+ const L=INF.gruppen.map(g=>{let b=0;g.teile.forEach(t=>{const l=letzte(t.r);if(l)b+=t.w*l[1]/100});return {g,b}}).sort((a,b)=>b.b-a.b);
+ L.forEach(x=>sum+=x.b);const mx=Math.max(...L.map(x=>Math.abs(x.b)),0.01);
+ L.forEach(x=>{const d=document.createElement("div");d.className="beit";const w=Math.abs(x.b)/mx*50,links=x.b<0;
+  d.innerHTML='<span>'+esc(x.g.n)+'</span><span class="ax"><b></b><i style="background:'+x.g.f+';'+(links?'right:50%':'left:50%')+';width:'+w+'%"></i></span><span style="text-align:right;font-weight:650">'+(x.b>=0?"+":"")+pf(x.b,2)+'</span>';host.appendChild(d)});
+ const c=letzte(INF.reihen.cpi.r);$("#beitm").textContent="Summe ≈ "+pf(sum,1)+" Prozentpunkte (amtliche Inflation "+pf(c[1],1)+" %, "+mon(c[0])+")";
+}
+function oeffneGruppe(k){const g=INF.gruppen.find(x=>x.k===k);
+ const T=g.teile.slice().sort((a,b)=>b.w-a.w);
+ const zeilen=T.map((t,i)=>{const l=letzte(t.r);return '<tr class="klick" data-i="'+i+'"><td>'+esc(t.n)+'</td><td class="z">'+pf(t.w,2)+' %</td><td class="z">'+pf(t.w/g.w*100,0)+' %</td><td class="z '+(l?farbeRate(l[1]):"")+'">'+(l?(l[1]>0?"+":"")+pf(l[1],1)+" %":"–")+'</td></tr>'}).join("");
+ const gl=g.lang&&g.lang.length;
+ zeigen(kopf("Warenkorb-Gruppe",g.n,g.f)+'<div class="db"><div class="gross">'+pf(g.w,1)+' %</div><div class="gsub">Anteil am CPI-Warenkorb, Bezugsquartal '+INF.gewichtsperiode+'</div><h3>Was ist enthalten?</h3><p>'+esc(g.t)+'</p>'+(gl?'<h3>Jahresrate der Gruppe</h3><div class="btns" id="gb"></div><div class="tip" id="gt"></div><div id="gc"></div>':'')+'<h3>Bestandteile</h3><table class="zt"><tr><th>Position</th><th class="z">Gewicht</th><th class="z">in Gruppe</th><th class="z">Rate zum Vorjahr</th></tr>'+zeilen+'</table><div class="hinw">Zeile anklicken: Chart der Jahresrate (Monatsreihe der ABS seit 2024). Rate = Preisveränderung zum Vorjahresmonat ('+mon(letzte(INF.reihen.cpi.r)[0])+').</div><div id="pc"></div><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">ABS, CPI-Gewichte (Data API CPI_WEIGHTS, Bezugsquartal '+INF.gewichtsperiode+') und Jahresraten (Data API CPI, vollständiger Monats-CPI). Gruppenverlauf: RBA, Tabelle G2 (quartalsweise) und ABS-Monatsreihe. Bezeichnungen aus dem Englischen übersetzt.</p></div>');
+ const dr=$("#drawer");
+ if(gl){const pts=g.lang.filter(p=>!g.r.length||p[0]<g.r[0][0]).concat(g.r);
+  bereich($("#gb"),von=>chart($("#gc"),[{n:g.n,farbe:g.f,pts:pts,dez:1,einh:" %"}],{von:von,tip:$("#gt"),ziele:[],label:g.n}),[["5 Jahre",5],["10 Jahre",10],["Max",0]])}
+ dr.querySelectorAll("tr.klick").forEach(tr=>tr.onclick=()=>{const t=T[+tr.dataset.i];dr.querySelectorAll("tr.klick").forEach(x=>x.classList.remove("akt"));tr.classList.add("akt");
+  const pc=$("#pc");if(!t.r.length){pc.innerHTML='<p class="hinw">Für diese Position liefert die ABS keine eigene Jahresrate.</p>';return}
+  pc.innerHTML='<h3>'+esc(t.n)+': Jahresrate</h3><div class="btns" id="pb"></div><div class="tip" id="pt"></div><div id="pg"></div>';
+  bereich($("#pb"),von=>chart($("#pg"),[{n:t.n,farbe:g.f,pts:t.r,dez:1,einh:" %"}],{von:von,tip:$("#pt"),label:t.n}),[["1 Jahr",1],["Max",0]])});
+}
+
+/* ---------- Unterthemen-Karten ---------- */
+function pos(code){let r=null;INF.gruppen.forEach(g=>g.teile.forEach(t=>{if(t.c===code)r=t}));return r}
+function zeileP(t){const l=letzte(t.r);return '<tr><td>'+esc(t.n)+'</td><td class="z">'+pf(t.w,2)+' %</td><td class="z '+(l?farbeRate(l[1]):"")+'">'+(l?(l[1]>0?"+":"")+pf(l[1],1)+" %":"–")+'</td><td class="z">'+(l?(t.w*l[1]/100>=0?"+":"")+pf(t.w*l[1]/100,2):"–")+'</td></tr>'}
+function utKarten(){
+ const R=INF.reihen,lw=id=>R[id]&&R[id].r.length?letzte(R[id].r):null;
+ const treiber=["40055","115524","40081","30014","97559","115529","40025","40091"].map(pos).filter(Boolean);
+ const c1='<p>Die Positionen mit dem größten Einfluss auf die aktuelle Jahresrate und ihre Besonderheiten.</p><table class="zt"><tr><th>Position</th><th class="z">Gewicht</th><th class="z">Jahresrate</th><th class="z">Beitrag (Pp.)</th></tr>'+treiber.map(zeileP).join("")+'</table><ul><li><b>Strom:</b> Energierabatte von Bund und Staaten verzerren die Jahresvergleiche. Die ABS weist die Strompreise mit und ohne Rabatte aus (Stand der Angaben im Infokasten oben).</li><li><b>Treibstoff:</b> größeres Gewicht im CPI als im Konsumdeflator, zählt zu den volatilen Posten.</li><li><b>Wohnen:</b> Mieten und die Neubaukosten von Eigentümern bilden den Hauptteil.</li></ul><div class="fuss">Quelle: ABS, CPI-Gewichte (Bezugsquartal '+INF.gewichtsperiode+') und Jahresraten; Beitrag = Gewicht × Jahresrate (Näherung).</div>';
+ const f=(id)=>{const l=lw(id);return l?pf(l[1],1)+" %":"–"};
+ const c2='<table class="zt"><tr><th>Maß</th><th class="z">Jahresrate</th></tr><tr><td>Waren</td><td class="z">'+f("waren")+'</td></tr><tr><td>Dienstleistungen</td><td class="z">'+f("dienste")+'</td></tr><tr><td>Handelbare Güter</td><td class="z">'+f("handel")+'</td></tr><tr><td>Nicht handelbare Güter</td><td class="z">'+f("nichthandel")+'</td></tr><tr><td>Erzeugerpreise (Quartal)</td><td class="z">'+f("ppi")+'</td></tr><tr><td>Importpreise (Quartal)</td><td class="z">'+f("import")+'</td></tr></table><p>Handelbare Güter hängen stärker an Weltmarktpreisen und Wechselkurs, nicht handelbare an Löhnen, Mieten und heimischer Nachfrage. Die Einordnung beider Gruppen nimmt die ABS vor.</p><div class="fuss">Quelle: ABS (CPI-Komponenten, PPI, Importpreisindex).</div>';
+ const ez=[["erw_haush","Haushalte, 1 Jahr"],["erw_firmen","Firmen, 3 Monate"],["erw_markt1","Marktökonomen, 1 Jahr"],["erw_markt2","Marktökonomen, 2 Jahre"],["erw_be10","Marktimpliziert, 10 Jahre"]].map(e=>{const l=lw(e[0]);return l?'<tr><td>'+e[1]+'</td><td class="z">'+pf(l[1],1)+' %</td><td class="z">'+qlab(l[0])+'</td></tr>':''}).join("");
+ const c3='<p>Wer was erwartet (RBA, Tabelle G3). Die Erwartungen der Gewerkschaften werden nicht mehr fortgeführt (letzter Wert 2023).</p><table class="zt"><tr><th>Gruppe</th><th class="z">Erwartete Inflation</th><th class="z">Stand</th></tr>'+ez+'</table><div class="hinw">Umfragewerte und Marktwerte messen Verschiedenes: Haushalte liegen oft über der tatsächlichen Inflation, der Break-even enthält eine Risikoprämie. Die Kacheln oben öffnen die Verläufe.</div><div class="fuss">Quelle: RBA, Tabelle G3 (Inflation Expectations).</div>';
+ const U=[{c:"c4",t:"Treiber der Inflation",i:c1},{c:"c3",t:"Waren, Dienste, handelbar und vorgelagerte Preise",i:c2},{c:"c2",t:"Inflationserwartungen",i:c3}];
+ $("#ut").innerHTML=U.map((u,i)=>'<section class="'+u.c+'"><h3><span>'+(i+1)+'</span>'+esc(u.t)+'</h3>'+u.i+'</section>').join("");
+}
+
+/* ---------- Zeitstrahl ---------- */
+const EV=[
+ ["2023-12-08","Rahmenwerk Dezember 2023","Die Regierung und die RBA veröffentlichen eine neue Fassung des „Statement on the Conduct of Monetary Policy“ (Quelle: RBA)."],
+ ["2025-07-10","Rahmenwerk Juli 2025","Neue Fassung des Rahmenwerks. Neu: Das Board veröffentlicht eine nicht personenbezogene Aufzeichnung der Stimmen."],
+ ["2025-11-26","Erster vollständiger Monats-CPI","Die ABS veröffentlicht erstmals den vollständigen monatlichen CPI (Berichtsmonat Oktober 2025) und macht ihn zum wichtigsten Inflationsmaß (Quelle: ABS, RBA SMP November 2025)."]
+];
+function zeitstrahl(){
+ const R=INF.reihen,host=$("#zsc");
+ if(!R.cpi_q||!R.tm_q){host.innerHTML='<div class="leer">Der Zeitstrahl wartet auf die RBA-Tabelle G1.</div>';return}
+ bereich($("#zsb"),von=>chart(host,[{n:"CPI",farbe:"var(--c4)",pts:R.cpi_q.r,dez:1,einh:" %"},{n:"Trimmed Mean",farbe:"var(--c3)",pts:R.tm_q.r,dez:1,einh:" %"}],
+   {von:von,tip:$("#zst"),h:300,marken:EV.map(e=>e[0]),ziele:[2,3],label:"Inflation und Kerninflation seit 1990"}),[["10 Jahre",10],["20 Jahre",20],["Max (ab 1990)",0]]);
+ $("#zse").innerHTML=EV.slice().reverse().map(e=>'<div class="ev"><span class="d">'+dts(e[0])+'</span><span><b>'+esc(e[1])+'</b>: '+esc(e[2])+'</span></div>').join("");
+}
+
+/* ---------- Schaubild Preiskreislauf (Variante C, von Felix gewählt) ---------- */
+function kreislauf(){
+ const C={rot:"var(--rot)",blau:"var(--blau)",gruen:"var(--gruen)",gold:"var(--gold)"};
+ const N={
+ welt:{t:"Weltmarkt",s:"Öl, Gas, Rohstoffe",c:"rot",x:"Preise für Öl, Gas und andere Rohstoffe am Weltmarkt. Sie bestimmen die Kosten für Treibstoff, Brennstoffe und Strom. Treibstoff zählt die ABS zu den volatilen Posten des CPI."},
+ pfund:{t:"AUD-Wechselkurs",s:"Importpreise",c:"rot",x:"Ein schwächerer australischer Dollar verteuert Importe, ein stärkerer verbilligt sie. Die ABS führt dazu einen eigenen Importpreisindex."},
+ gross:{t:"Großhandel Strom und Gas",s:"Börsenpreise",c:"rot",x:"Großhandelspreise für Strom und Gas wirken auf die Rechnungen der Haushalte. Quellenprüfung zum Aufbau des australischen Strommarkts steht noch aus (Entwurf)."},
+ ofgem:{t:"Staatliche Energierabatte",s:"Bund und Staaten",c:"rot",x:"Rabatte von Bund und Bundesstaaten senken die Stromrechnung der Haushalte und gehen als niedrigere Strompreise in den CPI ein. Ihr Auslaufen oder ihre zeitliche Verschiebung verzerrt die Jahresvergleiche; die ABS weist die Strompreise deshalb mit und ohne Rabatte aus."},
+ input:{t:"Kosten der Hersteller",s:"Erzeugerpreise (PPI)",c:"blau",x:"Preise der Materialien, Vorleistungen und Brennstoffe, die Unternehmen einkaufen (ABS, Erzeugerpreisindizes)."},
+ output:{t:"Preise der Hersteller",s:"PPI Endnachfrage",c:"blau",x:"Preise, die Hersteller und Dienstleister für ihre Produkte verlangen (ABS, Erzeugerpreise Endnachfrage). Kostensteigerungen können mit Verzögerung an Kunden weitergegeben werden."},
+ waren:{t:"Warenpreise",s:"Nahrung, Treibstoff, Güter",c:"blau",x:"Preise für Waren im Warenkorb, zum Beispiel Nahrung, Treibstoff, Kleidung und Haushaltswaren. Die ABS weist Waren und Dienstleistungen sowie handelbare und nicht handelbare Güter getrennt aus."},
+ dienste:{t:"Dienstleistungspreise",s:"Mieten, Versicherung, Freizeit",c:"blau",x:"Preise für Dienste im Warenkorb, zum Beispiel Mieten, Versicherungen, Gaststätten, Freizeit. Löhne sind hier ein großer Kostenfaktor. Selbstgenutztes Wohnen misst der CPI über die Neubaukosten und nicht über unterstellte Mieten (RBA Bulletin, August 2026)."},
+ loehne:{t:"Löhne",s:"Details im Arbeitsmarkt",c:"gruen",x:"Lohnentwicklung (Wage Price Index der ABS). Details stehen im Oberthema 7 (Arbeitsmarkt)."},
+ erwart:{t:"Inflationserwartungen",s:"Haushalte, Firmen, Märkte",c:"gruen",x:"Was Haushalte, Firmen, Gewerkschaften und Marktökonomen für die Zukunft erwarten, dazu die am Markt abgeleitete Erwartung (Break-even, zehn Jahre). Quelle: RBA, Tabelle G3. Erwartungen können in Lohn- und Preisentscheidungen eingehen."},
+ cpi:{t:"Verbraucherpreise",s:"CPI, Ziel 2 bis 3 %",c:"blau",x:"Der CPI fasst alle Preise des Warenkorbs zusammen. Seit November 2025 ist der monatliche, vollständige CPI das wichtigste Maß der ABS. Das Ziel der RBA ist eine Spanne von 2 bis 3 Prozent."},
+ mpc:{t:"Monetary Policy Board",s:"Cash Rate",c:"gold",x:"Das Board legt das Cash Rate Target fest. Die Entscheidung stützt sich auf Inflationsdaten, Prognosen, Löhne und Erwartungen (siehe Oberthema 3)."},
+ nachfrage:{t:"Nachfrage und Kredit",s:"Variable Hypotheken, Konsum",c:"gruen",x:"Die Cash Rate wirkt über Kredit- und Hypothekenzinsen auf Ausgaben und Nachfrage. Rund 80 Prozent der ausstehenden Wohnbaukredite sind variabel verzinst (RBA, Stand Dezember 2023), deshalb wirkt der Kanal schnell auf die Haushalte (siehe Oberthema 11)."}
+};
+
+/* ---------- Zeichnen: rechtwinklige Pfeile von Kante zu Kante ---------- */
+const W=168,H=48;
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function defs(svg){const d=el("defs",{},svg),m=el("marker",{id:"pf",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},d);el("path",{d:"M0,0 L10,5 L0,10 z",fill:"var(--text2)"},m)}
+function anker(p,seite){return seite==="r"?[p[0]+W/2,p[1]]:seite==="l"?[p[0]-W/2,p[1]]:seite==="t"?[p[0],p[1]-H/2]:[p[0],p[1]+H/2]}
+function weg(A,sa,B,sb,via){
+ if(via)return [A].concat(via).concat([B]);
+ const ha=sa==="l"||sa==="r",hb=sb==="l"||sb==="r";
+ if(ha&&hb){const m=(A[0]+B[0])/2;return [A,[m,A[1]],[m,B[1]],B]}
+ if(!ha&&!hb){const m=(A[1]+B[1])/2;return [A,[A[0],m],[B[0],m],B]}
+ if(ha&&!hb)return [A,[B[0],A[1]],B];
+ return [A,[A[0],B[1]],B];
+}
+function mitte(P){let L=0,seg=[];for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);seg.push(l);L+=l}
+ let best=0;seg.forEach((l,i)=>{if(l>seg[best])best=i});return [(P[best][0]+P[best+1][0])/2,(P[best][1]+P[best+1][1])/2]}
+const SX=1.2;
+function bau(id,info,pos0,kanten){
+ const pos={};for(const k in pos0)pos[k]=[pos0[k][0]*SX,pos0[k][1]];
+ const svg=document.getElementById(id),box=document.getElementById(info);defs(svg);
+ kanten.forEach(k=>{const [a,sa,b,sb,txt,o0]=k,op=Object.assign({},o0||{});if(op.via)op.via=op.via.map(q=>[q[0]*SX,q[1]]);if(op.lab)op.lab=[op.lab[0]*SX,op.lab[1]];const P=weg(anker(pos[a],sa),sa,anker(pos[b],sb),sb,op.via);
+  // Endstueck kuerzen, damit die Pfeilspitze an der Kante endet
+  const d=P.map((q,i)=>(i?"L":"M")+q[0]+","+q[1]).join(" ");
+  el("path",{d:d,class:"kpf",stroke:op.gold?"var(--gold)":"var(--text2)","stroke-dasharray":op.dash?"6 4":"none"},svg);
+  if(txt){const m=op.lab||mitte(P),t=el("text",{x:m[0],y:m[1]-5,"text-anchor":"middle",class:"kl"},svg);t.textContent=txt}});
+ Object.keys(pos).forEach(k=>{const n=N[k],p=pos[k],g=el("g",{class:"nd",tabindex:0,role:"button","aria-label":n.t},svg);
+  el("rect",{x:p[0]-W/2,y:p[1]-H/2,width:W,height:H,rx:10,stroke:C[n.c]},g);
+  const a=el("text",{x:p[0],y:p[1]-1,"text-anchor":"middle"},g);a.textContent=n.t;
+  const b=el("text",{x:p[0],y:p[1]+15,"text-anchor":"middle",class:"s"},g);b.textContent=n.s;
+  const f=()=>{box.innerHTML="<b>"+n.t+":</b> "+n.x};g.addEventListener("click",f);g.addEventListener("keydown",e=>{if(e.key==="Enter")f()})});
+}
+N.preise={t:"Preise im Warenkorb",s:"Waren und Dienste",c:"blau",x:"Die Preise aller Waren und Dienste im Warenkorb zusammen. Waren (zum Beispiel Nahrung, Treibstoff) folgen eher den Kosten der Hersteller, Dienste (Mieten, Versicherung, Freizeit) hängen stark an Löhnen und Nachfrage."};
+bau("kreis","ikreis",{welt:[375,50],pfund:[715,50],erwart:[910,50],gross:[200,170],input:[550,170],loehne:[910,170],ofgem:[200,290],output:[550,290],dienste:[910,290],waren:[550,410],cpi:[550,530],mpc:[550,650],nachfrage:[910,650]},
+ [["welt","l","gross","t","Gas → Strom"],["welt","r","input","t","Rohstoffkosten"],["pfund","l","input","t","Importe"],["gross","b","ofgem","t","Preisbasis"],["input","b","output","t","Kosten"],["erwart","b","loehne","t","Löhne"],["loehne","b","dienste","t","Personal"],
+  ["output","b","waren","t","Handel"],["waren","b","cpi","t","Warenkorb"],["ofgem","b","cpi","l","Energierechnung"],["dienste","b","cpi","r","Warenkorb"],["cpi","b","mpc","t","Datenlage"],["mpc","r","nachfrage","l","Cash Rate",{gold:1}],
+  ["nachfrage","r","dienste","r","Nachfrage",{dash:1,gold:1,via:[[1060,650],[1060,290]],lab:[1060,470]}]]);
+
+}
+
+/* ---------- Infokasten ---------- */
+function infokasten0(){
+ const R=INF.reihen,f=id=>R[id]&&R[id].r.length?pf(letzte(R[id].r)[1],1)+" %":"–";
+ infokasten("#ik1",{titel:"Besonderheiten Australiens",
+  satz:"Der CPI erscheint seit November 2025 vollständig monatlich. Energierabatte, Treibstoffpreise und Mieten bewegen die Jahresrate stark, und Eigentümerkosten misst der CPI über die Neubaukosten.",
+  kacheln:[[f("strom"),"Strompreise zum Vorjahr (Rabatte von Bund und Staaten verzerren den Vergleich)"],[f("treibstoff"),"Treibstoffpreise zum Vorjahr (volatiler Posten)"],[f("miete"),"Mieten zum Vorjahr"]],
+  quelle:"Quellen: ABS (Complete Monthly CPI ab 26.11.2025; Strompreise mit und ohne Rabatte, Stand der Rabattangaben 2025), RBA (SMP November 2025, Technical Note; Bulletin August 2026: Neubaukosten statt unterstellter Mieten, Gewicht von Treibstoff). Die aktuellen Rabatt-Zahlen der ABS werden vor der Freigabe noch ergänzt."});
+}
+
+/* ---------- Start ---------- */
+$("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-thema",r.dataset.theme)}catch(e){}});
+try{const t=localStorage.getItem("dashboard-thema");if(t)document.documentElement.dataset.theme=t}catch(e){}
+if(INF){
+ $("#gj").textContent=INF.gewichtsperiode;$("#gj2").textContent=INF.gewichtsperiode;
+ $("#unter").innerHTML+=" · Stand der Daten: "+mon(letzte(INF.reihen.cpi.r)[0])+(DATA._abruf?", Datenabruf "+dts(DATA._abruf):"");
+ infokasten0();kacheln();pieBauen();aggBauen();beitraege();utKarten();kreislauf();zeitstrahl();
+}else{
+ document.body.insertAdjacentHTML("afterbegin","<p style='padding:20px'>Noch keine Inflationsdaten (wartet auf den Datenabruf).</p>");
+}
+</script>
+<script src="seitenhintergrund.js?v=20261023"></script>
+</body>
+</html>
