@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Laender_Abrufen_AUS.py - Datenabruf fuer die Laenderanalyse Australien (Stand 2026-11-27, Oberthema 3 Zentralbank)
+Laender_Abrufen_AUS.py - Datenabruf fuer die Laenderanalyse Australien (Stand 2026-11-27, Oberthema 3 Zentralbank, 6 Inflation, 7 Arbeitsmarkt)
 
 Holt (alles ohne Zugangsschluessel):
   - RBA-Statistiktabellen (CSV): A1 Bilanz, A2 Zinsbeschluesse, F1 Cash Rate taeglich, F2 Renditen,
@@ -8,6 +8,8 @@ Holt (alles ohne Zugangsschluessel):
   - RBA-Webseiten: Cash-Rate-Seite (Beschluesse mit Statement/Minutes-Links), Kalender (Sitzungstermine),
     Statement on Monetary Policy (Kurzfassung), Beschluss-Statement (Abstimmung, falls dort angegeben)
   - ABS Data API: Inflation (CPI, Jahresrate, monatlich), Arbeitslosenquote (Labour Force, monatlich)
+  - ABS Arbeitsmarkt (Oberthema 7): Labour Force, Job Vacancies, WPI, Migration, Produktivitaet (Data API) und
+    die Excel-Tabellen IAO1/IAO2 (Branche nach Geschlecht und Alter; nur neu geladen, wenn eine neue Ausgabe erscheint)
   - BIS: Verschuldung der privaten Haushalte
 WICHTIG: Die RBA-Webseite sperrt Skripte vom PC aus (403), laesst aber den GitHub-Server durch.
 Dieses Skript ist daher nur auf dem Server voll testbar. Jeder Teil ist einzeln abgesichert: faellt eine
@@ -475,6 +477,259 @@ def inflation():
     return {"gewichtsperiode": zeit, "gruppen": gruppen, "rest": rest, "reihen": reihen, "stand": reihen["cpi"]["r"][-1][0], "quelle": ABS_CPI_LINK}
 
 
+# ---------------- Oberthema 7: Arbeitsmarkt ----------------
+LF_SEITE = "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/latest-release"
+BR_DE = {"Agriculture, Forestry and Fishing": ("A", "Land- und Forstwirtschaft, Fischerei"), "Mining": ("B", "Bergbau"),
+         "Manufacturing": ("C", "Verarbeitendes Gewerbe"), "Electricity, Gas, Water and Waste Services": ("D", "Energie, Wasser, Abfall"),
+         "Construction": ("E", "Bau"), "Wholesale Trade": ("F", "Großhandel"), "Retail Trade": ("G", "Einzelhandel"),
+         "Accommodation and Food Services": ("H", "Gastgewerbe"), "Transport, Postal and Warehousing": ("I", "Verkehr, Post, Lagerei"),
+         "Information Media and Telecommunications": ("J", "Medien, Information, Telekommunikation"),
+         "Financial and Insurance Services": ("K", "Finanz- und Versicherungsdienste"), "Rental, Hiring and Real Estate Services": ("L", "Vermietung und Immobilien"),
+         "Professional, Scientific and Technical Services": ("M", "Wissenschaft, Technik, freie Berufe"),
+         "Administrative and Support Services": ("N", "Verwaltungs- und Unterstützungsdienste"), "Public Administration and Safety": ("O", "Öffentliche Verwaltung und Sicherheit"),
+         "Education and Training": ("P", "Bildung"), "Health Care and Social Assistance": ("Q", "Gesundheits- und Sozialwesen"),
+         "Arts and Recreation Services": ("R", "Kunst und Freizeit"), "Other Services": ("S", "Sonstige Dienste")}
+
+
+def get_bytes(url, wiederholen=3):
+    letzte = None
+    for i in range(wiederholen):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180).read()
+        except Exception as e:
+            letzte = e
+            time.sleep(2 + i * 4)
+    raise letzte
+
+
+def xlsx_blatt(daten, blattname="Data 1"):
+    """Liest ein Tabellenblatt einer xlsx-Datei (ohne Zusatzpakete) -> Liste von Zeilen (Listen aus Text/Zahlen/None)."""
+    import zipfile
+    import xml.etree.ElementTree as ET
+    z = zipfile.ZipFile(io.BytesIO(daten))
+    M = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+    wb = ET.fromstring(z.read("xl/workbook.xml"))
+    rid = next(s.get(R + "id") for s in wb.find(M + "sheets") if s.get("name") == blattname)
+    rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
+    ziel = next(r.get("Target") for r in rels if r.get("Id") == rid)
+    pfad = ziel.lstrip("/") if ziel.startswith("/") else "xl/" + ziel
+    ss = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall(M + "si"):
+            ss.append("".join(t.text or "" for t in si.iter(M + "t")))
+    zeilen = []
+    for _, e in ET.iterparse(z.open(pfad)):
+        if e.tag == M + "row":
+            z_ = []
+            for c in e.findall(M + "c"):
+                col = re.match(r"[A-Z]+", c.get("r")).group(0)
+                idx = 0
+                for ch in col: idx = idx * 26 + ord(ch) - 64
+                while len(z_) < idx - 1: z_.append(None)
+                v = c.find(M + "v")
+                if v is None: z_.append(None); continue
+                if c.get("t") == "s": z_.append(ss[int(v.text)])
+                elif c.get("t") in ("str", "inlineStr"): z_.append(v.text)
+                else:
+                    try: z_.append(float(v.text))
+                    except Exception: z_.append(v.text)
+            zeilen.append(z_)
+            e.clear()
+    return zeilen
+
+
+def xl_datum(v):
+    return (datetime.date(1899, 12, 30) + datetime.timedelta(days=int(v))).isoformat() if isinstance(v, float) else None
+
+
+def iao(url):
+    """IAO-Tabelle (ABS Labour Force): Blatt 'Data 2' = vierteljaehrlich seit 1984, Blatt 'Data 1' = monatlich ab August 2026.
+    Rueckgabe: Zeilen mit Datum als Text (JJJJ-MM-TT); wo beide Blaetter denselben Monat haben, gilt das Monatsblatt."""
+    daten = get_bytes(url)
+    teile = {}
+    for blatt in ("Data 2", "Data 1"):
+        try: zl = xlsx_blatt(daten, blatt)
+        except StopIteration: continue
+        k = next((i for i, z in enumerate(zl) if z and z[0] in ("Mid-quarter month", "Month")), None)
+        if k is None: continue
+        teile[blatt] = [[xl_datum(z[0])] + z[1:] for z in zl[k + 1:] if z and isinstance(z[0], float)]
+    monat = set(r[0] for r in teile.get("Data 1", []))
+    return [r for r in teile.get("Data 2", []) if r[0] not in monat] + teile.get("Data 1", [])
+
+
+def arbeitsmarkt_branchen(alt):
+    """Beschaeftigte nach Branche, Geschlecht und Alter aus den ABS-Tabellen IAO1 und IAO2 (Labour Force, Australia, vierteljaehrlich)."""
+    seite = get(LF_SEITE)
+    h1 = re.search(r'href="([^"]*/IAO1\.xlsx)"', seite)
+    h2 = re.search(r'href="([^"]*/IAO2\.xlsx)"', seite)
+    if not (h1 and h2): raise ValueError("IAO1/IAO2 nicht auf der ABS-Seite gefunden")
+    marke = h1.group(1)
+    if alt and alt.get("marke") == marke and alt.get("branchen"):
+        print("Branchen: keine neue ABS-Veroeffentlichung, alter Stand bleibt", marke, flush=True)
+        return alt
+    basis = "https://www.abs.gov.au"
+    print("Branchen: lade", marke, flush=True)
+    z1 = iao(basis + marke)
+    z2 = iao(basis + h2.group(1))
+    # IAO1: Datum, Geschlecht, Region, Branche, Vollzeit, Teilzeit, Stunden VZ, Stunden TZ
+    sex = {}
+    for z in z1:
+        d, s, reg, b = z[0], z[1], z[2], z[3]
+        if b not in BR_DE or "old standards" in str(reg): continue
+        try: v = (z[4] or 0) + (z[5] or 0)
+        except TypeError: continue
+        e = sex.setdefault(b, {}).setdefault(d, [0.0, 0.0])
+        e[0 if s == "Females" else 1] += v
+    # IAO2: Datum, Alter, Branche, VZ, TZ, Stunden VZ, Stunden TZ
+    tot, alter, stund, vollz = {}, {}, {}, {}
+    ages = []
+    for z in z2:
+        d, a, b = z[0], z[1], z[2]
+        if b not in BR_DE: continue
+        try:
+            v = (z[3] or 0) + (z[4] or 0)
+            st = (z[5] or 0) + (z[6] or 0)
+        except TypeError: continue
+        tot.setdefault(b, {})[d] = tot.setdefault(b, {}).get(d, 0) + v
+        stund.setdefault(b, {})[d] = stund.setdefault(b, {}).get(d, 0) + st
+        vollz.setdefault(b, {})[d] = vollz.setdefault(b, {}).get(d, 0) + (z[3] or 0)
+        al = alter.setdefault(b, {}).setdefault(d, {})
+        al[a] = al.get(a, 0) + v
+        if a not in ages: ages.append(a)
+    ds = sorted(set(d for b in tot for d in tot[b]))
+    letzt = ds[-1]
+    ziel = datetime.date.fromisoformat(letzt) - datetime.timedelta(days=365)
+    vj = min(ds, key=lambda d: abs((datetime.date.fromisoformat(d) - ziel).days))
+    if abs((datetime.date.fromisoformat(vj) - ziel).days) > 45: vj = None
+    out = []
+    for b, (k, de) in BR_DE.items():
+        if b not in tot: continue
+        sd = sorted(sex.get(b, {}))
+        out.append({"k": k, "n": de, "en": b,
+                    "r": [[d, round(v, 1)] for d, v in sorted(tot[b].items())],
+                    "f": [[d, round(sex[b][d][0], 1)] for d in sd], "m": [[d, round(sex[b][d][1], 1)] for d in sd],
+                    "alter": [round(alter[b].get(letzt, {}).get(a, 0), 1) for a in ages],
+                    "alterVj": [round(alter[b].get(vj, {}).get(a, 0), 1) for a in ages] if vj else [],
+                    "std": [[d, round(stund[b][d], 0)] for d in sorted(stund[b])],
+                    "vz": [[d, round(vollz[b][d], 1)] for d in sorted(vollz[b])]})
+    return {"marke": marke, "stand": letzt, "vj": vj, "alterNamen": ages, "branchen": out,
+            "quelle": "ABS, Labour Force, Australia, Tabellen IAO1 (Branche und Geschlecht) und IAO2 (Branche und Alter), vierteljährlich",
+            "qurl": basis + "/statistics/labour/employment-and-unemployment/labour-force-australia/latest-release"}
+
+
+def arbeitsmarkt(alt=None):
+    reihen = {}
+    LFL = LF_SEITE
+
+    def add(key, name, pfad, grp, qname, qurl, qlabel, einh, ab="1978-01-01"):
+        try:
+            r = abs_serie(pfad, ab)
+            if r: reihen[key] = {"n": name, "g": grp, "code": pfad.split("/")[0].split(",")[1], "r": r, "qname": qname, "qurl": qurl, "qlabel": qlabel, "einh": einh}
+            else: print("LEER", key, flush=True)
+        except Exception as e: print("FEHLER", key, e, flush=True)
+    LFQ = ("ABS, Labour Force, Australia (Data API LF, saisonbereinigt)", LFL, "ABS, Labour Force, Australia")
+    LF = "ABS,LF,1.0.0/%s.%s.%s.20.AUS.M"
+    LU = "ABS,LF_UNDER/%s.%s.%s.20.AUS.M"          # Unterbeschaeftigung und Unterauslastung
+    LA = "ABS,LF_AGES,1.0.0/%s.%s.%s.20.AUS.M"     # Altersgruppen
+    for key, name, mz, sx, ag, grp, einh, vorlage in [
+            ("emp", "Beschäftigungsquote (Anteil der Beschäftigten an der Bevölkerung ab 15)", "M16", "3", "1599", "besch", "%", LF),
+            ("part", "Erwerbsquote (Anteil der Erwerbspersonen an der Bevölkerung ab 15)", "M12", "3", "1599", "besch", "%", LF),
+            ("besch", "Beschäftigte (in Tausend)", "M3", "3", "1599", "besch", "Tsd.", LF),
+            ("vollzeit", "Beschäftigte Vollzeit (in Tausend)", "M1", "3", "1599", "besch", "Tsd.", LF),
+            ("teilzeit", "Beschäftigte Teilzeit (in Tausend)", "M2", "3", "1599", "besch", "Tsd.", LF),
+            ("alq", "Arbeitslosenquote", "M13", "3", "1599", "alq", "%", LF),
+            ("alq_m", "Arbeitslosenquote Männer", "M13", "1", "1599", "alq", "%", LF),
+            ("alq_f", "Arbeitslosenquote Frauen", "M13", "2", "1599", "alq", "%", LF),
+            ("alq_j", "Arbeitslosenquote 15- bis 24-Jährige", "M13", "3", "1524", "alq", "%", LA),
+            ("arbeitslose", "Arbeitslose (in Tausend)", "M6", "3", "1599", "alq", "Tsd.", LF),
+            ("ub_quote", "Unterbeschäftigungsquote (Anteil an den Erwerbspersonen)", "M23", "3", "1599", "unter", "%", LU),
+            ("ub_anteil", "Unterbeschäftigte (Anteil an den Beschäftigten)", "M22", "3", "1599", "unter", "%", LU),
+            ("ub_zahl", "Unterbeschäftigte (in Tausend)", "M21", "3", "1599", "unter", "Tsd.", LU),
+            ("ub_f", "Unterbeschäftigungsquote Frauen", "M23", "2", "1599", "unter", "%", LU),
+            ("ub_m", "Unterbeschäftigungsquote Männer", "M23", "1", "1599", "unter", "%", LU),
+            ("unterausl", "Unterauslastung (Arbeitslose plus Unterbeschäftigte, Anteil an den Erwerbspersonen)", "M24", "3", "1599", "unter", "%", LU)]:
+        fl = vorlage.split("/")[0].split(",")[1]
+        q = ("ABS, Labour Force, Australia (Data API %s, saisonbereinigt)" % fl, LFL, "ABS, Labour Force, Australia")
+        add(key, name, vorlage % (mz, sx, ag) + "?startPeriod=1978-02", grp, q[0], q[1], q[2], einh)
+    # Arbeitsstunden (Tausend Stunden -> Millionen Stunden pro Monat)
+    try:
+        r = [[d, round(v / 1000, 1)] for d, v in abs_serie("ABS,LF_HOURS/M18.3.1599.TOT.20.AUS.M?startPeriod=1978-02", "1978-01-01")]
+        if r: reihen["std"] = {"n": "Geleistete Arbeitsstunden pro Monat (in Millionen)", "g": "unter", "code": "LF_HOURS", "r": r, "einh": "Mio. Std.",
+                               "qname": "ABS, Labour Force, Australia (Data API LF_HOURS, Monthly hours worked in all jobs, saisonbereinigt)", "qurl": LFL, "qlabel": "ABS, Labour Force, Australia"}
+    except Exception as e: print("FEHLER std", e, flush=True)
+    add("stellen", "Offene Stellen (in Tausend)", "ABS,JV/M1.7.TOT.20.AUS.Q?startPeriod=1983-Q1", "nachfrage",
+        "ABS, Job Vacancies (Data API JV, saisonbereinigt)", "https://www.abs.gov.au/statistics/labour/jobs/job-vacancies-australia/latest-release", "ABS, Job Vacancies, Australia", "Tsd.", "1983-01-01")
+    try:
+        al = {d[:7]: v for d, v in reihen["arbeitslose"]["r"]}
+        r = []
+        for d, v in reihen["stellen"]["r"]:
+            mid = "%s-%02d" % (d[:4], int(d[5:7]) + 1)
+            if mid in al and v: r.append([d, round(al[mid] / v, 2)])
+        if r: reihen["jestelle"] = {"n": "Arbeitslose je offene Stelle", "g": "nachfrage", "code": "LF M6 / JV M1", "r": r, "einh": "",
+                                    "qname": "berechnet: Arbeitslose (ABS Labour Force) geteilt durch offene Stellen (ABS Job Vacancies), je Quartalsmitte", "qurl": LFL, "qlabel": "ABS, Labour Force und Job Vacancies"}
+    except Exception as e: print("FEHLER jestelle", e, flush=True)
+    WQ = ("ABS, Wage Price Index (Data API WPI, Messgröße „Percentage change from corresponding quarter of previous year“)",
+          "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/wage-price-index-australia/latest-release", "ABS, Wage Price Index, Australia")
+    for key, name, pfad in [("lohn", "Löhne gesamt (Wage Price Index, Stundenlöhne ohne Boni, Jahresrate)", "ABS,WPI,1.2.0/3.THRPEB.7.TOT.10.AUS.Q"),
+                            ("lohn_priv", "Löhne Privatwirtschaft (Jahresrate)", "ABS,WPI,1.2.0/3.THRPEB.1.TOT.10.AUS.Q"),
+                            ("lohn_oeff", "Löhne öffentlicher Sektor (Jahresrate)", "ABS,WPI,1.2.0/3.THRPEB.2.TOT.10.AUS.Q"),
+                            ("lohn_bonus", "Löhne gesamt inklusive Boni (Jahresrate)", "ABS,WPI,1.2.0/3.THRPIB.7.TOT.10.AUS.Q"),
+                            ("lohn_q", "Löhne gesamt, Veränderung zum Vorquartal", "ABS,WPI,1.2.0/2.THRPEB.7.TOT.10.AUS.Q")]:
+        qn = WQ[0] if key != "lohn_q" else WQ[0].replace("corresponding quarter of previous year", "previous quarter")
+        add(key, name, pfad + "?startPeriod=1997-Q1", "lohn", qn, WQ[1], WQ[2], "%", "1998-01-01")
+    try:
+        cm = dict(abs_serie("ABS,CPI,2.0.0/3.10001.10.50.M?startPeriod=1998-01", "1998-01-01"))
+        cd = {}
+        for d, v in cm.items():
+            mo = int(d[5:7])
+            if mo in (3, 6, 9, 12): cd["%s-%02d-01" % (d[:4], mo - 2)] = v
+        rl = [[d, round(v - cd[d], 2)] for d, v in reihen["lohn"]["r"] if d in cd]
+        if rl: reihen["reallohn"] = {"n": "Reallöhne (Lohnwachstum minus Inflation, Jahresrate)", "g": "lohn", "code": "WPI minus CPI", "r": rl, "einh": "%",
+                                     "qname": "berechnet: Wage Price Index (Jahresrate) minus Verbraucherpreise (ABS CPI, Jahresrate, Wert des jeweils letzten Quartalsmonats)", "qurl": WQ[1], "qlabel": "ABS, Wage Price Index und CPI"}
+    except Exception as e: print("FEHLER reallohn", e, flush=True)
+    ZQ = ("ABS, Net overseas migration (Data API NOM_FY, Jahre bis 30. Juni)", "https://www.abs.gov.au/statistics/people/population/national-state-and-territory-population/latest-release", "ABS, National, state and territory population")
+    for key, name, mz in [("nom", "Nettozuwanderung aus dem Ausland (Jahr bis 30. Juni)", "3"), ("nom_zu", "Zuwanderung aus dem Ausland (Jahr bis 30. Juni)", "1"), ("nom_ab", "Abwanderung ins Ausland (Jahr bis 30. Juni)", "2")]:
+        try:
+            r = []
+            for x in abs_csv("ABS,NOM_FY/%s.TOT.3.AUS.A?startPeriod=1990" % mz):
+                p = x.get("TIME_PERIOD", "")
+                if re.fullmatch(r"\d{4}", p) and x.get("OBS_VALUE"): r.append([p + "-06-30", round(float(x["OBS_VALUE"]))])
+            r.sort()
+            if r: reihen[key] = {"n": name, "g": "mig", "code": "NOM_FY M" + mz, "r": r, "einh": "Personen", "qname": ZQ[0], "qurl": ZQ[1], "qlabel": ZQ[2]}
+        except Exception as e: print("FEHLER", key, e, flush=True)
+    PQ = ("ABS, Australian System of National Accounts (Data API ANA_AGG, saisonbereinigt)",
+          "https://www.abs.gov.au/statistics/economy/national-accounts/australian-national-accounts-national-income-expenditure-and-product/latest-release", "ABS, Australian National Accounts: National Income, Expenditure and Product")
+    try:
+        idx = abs_serie("ABS,ANA_AGG/M5.GPM_PHW.20.AUS.Q?startPeriod=1990-Q1", "1990-01-01")
+        if idx:
+            reihen["prod_idx"] = {"n": "Produktivität: BIP je geleistete Arbeitsstunde (Index)", "g": "prod", "code": "GPM_PHW", "r": idx, "einh": "", "qname": PQ[0], "qurl": PQ[1], "qlabel": PQ[2]}
+            reihen["prod_yoy"] = {"n": "Produktivität: BIP je Arbeitsstunde, Veränderung zum Vorjahr", "g": "prod", "code": "GPM_PHW", "r": yoy_aus_index(idx, 4), "einh": "%",
+                                  "qname": PQ[0] + ", Jahresrate berechnet aus dem Index", "qurl": PQ[1], "qlabel": PQ[2]}
+    except Exception as e: print("FEHLER prod", e, flush=True)
+    for key, name, item in [("stunden_bip", "Arbeitsstunden der Gesamtwirtschaft (Index)", "GPM_HRW")]:
+        try:
+            r = abs_serie("ABS,ANA_AGG/M5.%s.20.AUS.Q?startPeriod=1990-Q1" % item, "1990-01-01")
+            if r: reihen[key] = {"n": name, "g": "prod", "code": item, "r": r, "einh": "", "qname": PQ[0], "qurl": PQ[1], "qlabel": PQ[2]}
+        except Exception as e: print("FEHLER", key, e, flush=True)
+    visa = {}
+    try:
+        for x in abs_csv("ABS,OMAD_VISA/M1.1041+1020+22+23+24+1040+11+12+02+01.AUS.Q?startPeriod=2018-Q1"):
+            m = re.fullmatch(r"(\d{4})-Q([1-4])", x.get("TIME_PERIOD", ""))
+            if m and x.get("OBS_VALUE"): visa.setdefault(x["VISA"], []).append(["%s-%02d-01" % (m.group(1), (int(m.group(2)) - 1) * 3 + 1), round(float(x["OBS_VALUE"]))])
+        for k in visa: visa[k].sort()
+    except Exception as e: print("FEHLER visa", e, flush=True)
+    if not reihen.get("alq") or not reihen.get("lohn"): raise ValueError("Arbeitsmarktdaten unvollstaendig")
+    out = {"reihen": reihen, "visa": visa, "stand": reihen["alq"]["r"][-1][0], "quelle": LFL}
+    try:
+        out["br"] = arbeitsmarkt_branchen((alt or {}).get("br"))
+    except Exception as e:
+        print("FEHLER Branchen", e, flush=True)
+        if alt and alt.get("br"): out["br"] = alt["br"]
+        out["_fehler_br"] = str(e)[:140]
+    return out
+
+
 # ---------------- Zusammenbau ----------------
 def zentralbank(fehler):
     zb = {}
@@ -534,11 +789,15 @@ def holen(alt=None):
     infl = None
     try: infl = inflation()
     except Exception as e: fehler["inflation"] = str(e)[:140]; print("FEHLER inflation", e, flush=True)
+    am = None
+    try: am = arbeitsmarkt((alt or {}).get("arbeitsmarkt"))
+    except Exception as e: fehler["arbeitsmarkt"] = str(e)[:140]; print("FEHLER arbeitsmarkt", e, flush=True)
     if alt:
         for k, v in (alt.get("zb") or {}).items():
             if zb.get(k) in (None, [], {}): zb[k] = v
     if infl is None and alt: infl = alt.get("inflation")
-    daten = {"zb": zb, "inflation": infl, "_abruf": datetime.date.today().isoformat(),
+    if am is None and alt: am = alt.get("arbeitsmarkt")
+    daten = {"zb": zb, "inflation": infl, "arbeitsmarkt": am, "_abruf": datetime.date.today().isoformat(),
              "_stand": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "_fehler": fehler}
     return daten
 
