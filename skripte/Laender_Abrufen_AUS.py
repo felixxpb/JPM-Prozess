@@ -460,11 +460,16 @@ def inflation():
             if r: reihen[key] = {"n": name, "code": fl, "r": r, "qname": "ABS, Data API " + fl + " (Messgröße „Percentage change from corresponding quarter of previous year“)", "qurl": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation", "qlabel": "ABS, Preisindizes und Inflation"}
         except Exception as e: print("FEHLER", key, e, flush=True)
     try:
-        t2 = rba_tabelle("i2")
-        i, sr = next(((k, v) for k, v in t2.items() if "all items" in v["n"].lower() and "a$" in v["n"].lower() and v["r"]), (None, None))
-        if sr:
-            yy = yoy_aus_index(monatsende([[d, v] for d, v in sr["r"] if isinstance(v, float)]), 12)
-            if yy: reihen["rohstoff"] = {"n": "Rohstoffpreise (RBA Index of Commodity Prices, in AUD, Jahresrate)", "code": i, "r": [x for x in yy if x[0] >= "2000-01-01"], "qname": "RBA, Tabelle I2 (Commodity Prices), Jahresrate berechnet aus dem Monatsindex", "qurl": "https://www.rba.gov.au/statistics/frequency/commodity-prices/", "qlabel": "RBA, Index of Commodity Prices"}
+        ti2 = rba_tabelle("i2")
+        for key, name, sid in [("rohstoff", "Rohstoffpreise gesamt (RBA-Index, AUD, Jahresrate)", "GRCPAIAD"),
+                               ("rohstoff_bulk", "Massengüter wie Eisenerz und Kohle (RBA-Index, AUD, Jahresrate)", "GRCPBCAD"),
+                               ("rohstoff_agrar", "Agrarrohstoffe (RBA-Index, AUD, Jahresrate)", "GRCPRCAD"),
+                               ("rohstoff_metall", "Basismetalle (RBA-Index, AUD, Jahresrate)", "GRCPBMAD")]:
+            if sid in ti2 and ti2[sid]["r"]:
+                yy = yoy_aus_index(monatsende([[d, v] for d, v in ti2[sid]["r"] if isinstance(v, float)]), 12)
+                yy = [x for x in yy if x[0] >= "2000-01-01"]
+                if yy: reihen[key] = {"n": name, "code": sid, "r": yy, "qname": "RBA, Tabelle I2 (Commodity Prices), Reihe " + sid + ", Jahresrate berechnet aus dem Monatsindex", "qurl": "https://www.rba.gov.au/statistics/frequency/commodity-prices/", "qlabel": "RBA, Index of Commodity Prices"}
+            else: print("FEHLER I2: Reihe fehlt", sid, flush=True)
     except Exception as e: print("FEHLER I2", e, flush=True)
     if not reihen.get("cpi") or not gruppen: raise ValueError("Inflationsdaten unvollstaendig")
     return {"gewichtsperiode": zeit, "gruppen": gruppen, "rest": rest, "reihen": reihen, "stand": reihen["cpi"]["r"][-1][0], "quelle": ABS_CPI_LINK}
