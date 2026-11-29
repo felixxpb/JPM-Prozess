@@ -323,6 +323,153 @@ def bis_reihe(sektor, bew):
     return out
 
 
+
+# ---------------- Inflation (Oberthema 6): ABS CPI, Gewichte, RBA G1/G2/G3 ----------------
+INFL_GR = {  # ABS-Gruppe -> [Schluessel, Name, Farbe, Text]
+ "20001": ["nahr", "Nahrung und alkoholfreie Getränke", "hsl(28,70%,46%)", "Lebensmittel, alkoholfreie Getränke sowie Restaurant- und Imbissmahlzeiten (ABS-Gruppe „Food and non-alcoholic beverages“, Restaurant- und Take-away-Mahlzeiten gehören dazu)."],
+ "20003": ["wohnen", "Wohnen", "hsl(205,55%,42%)", "Mieten, Neubaukosten von Eigentümern (der CPI misst selbstgenutztes Wohnen über den Kauf neuer Wohnungen, nicht über unterstellte Mieten), Instandhaltung, Grundsteuern, Wasser, Strom und Gas."],
+ "20005": ["verkehr", "Verkehr", "hsl(175,50%,36%)", "Fahrzeugkauf, Treibstoff, Wartung und öffentlicher Nahverkehr. Treibstoff zählt die ABS zu den volatilen Posten."],
+ "115489": ["freizeit", "Freizeit und Kultur", "hsl(265,42%,50%)", "Unterhaltungselektronik, Urlaubsreisen im In- und Ausland, Sport, Haustiere, Bücher und Spiele."],
+ "20004": ["haushalt", "Haushaltsführung", "hsl(45,65%,42%)", "Möbel, Haushaltsgeräte, Textilien, Haushaltsdienste, Körperpflege und Kinderbetreuung."],
+ "115486": ["gesundheit", "Gesundheit", "hsl(190,45%,38%)", "Medikamente, medizinische und zahnärztliche Dienste sowie Krankenhausleistungen."],
+ "20006": ["alktab", "Alkohol und Tabak", "hsl(15,35%,40%)", "Bier, Wein, Spirituosen und Tabakwaren."],
+ "126670": ["finanz", "Versicherung und Finanzdienste", "hsl(310,40%,48%)", "Versicherungen, direkte Kontogebühren und sonstige Finanzdienste."],
+ "115493": ["bildung", "Bildung", "hsl(340,50%,48%)", "Vorschule, Primar- und Sekundarschule, Hochschulen."],
+ "20002": ["kleidung", "Bekleidung und Schuhe", "hsl(80,35%,38%)", "Kleidung, Schuhe und Zubehör."],
+ "115488": ["kommunikation", "Kommunikation", "hsl(120,30%,34%)", "Post, Telefon, Internet und Telekommunikationsgeräte."]}
+INFL_DE = {
+ "40005":"Brot","40006":"Kuchen und Kekse","40007":"Frühstückscerealien","40008":"Sonstige Getreideprodukte","40009":"Rind und Kalb","131178":"Schwein","40010":"Lamm und Ziege","40012":"Geflügel","40014":"Sonstiges Fleisch","40015":"Fisch und Meeresfrüchte","40001":"Milch","40002":"Käse","40004":"Eis und sonstige Milchprodukte","114121":"Obst","114122":"Gemüse","40027":"Eier","40029":"Marmelade, Honig, Aufstriche","97549":"Würzmittel und Zusatzstoffe","97550":"Öle und Fette","115501":"Snacks und Süßwaren","40034":"Sonstige Nahrungsmittel","40030":"Kaffee, Tee, Kakao","115520":"Wasser, Limonaden, Säfte","40025":"Restaurantmahlzeiten","40026":"Imbiss und Fast Food",
+ "40089":"Spirituosen","40088":"Wein","40087":"Bier","40090":"Tabak",
+ "97551":"Herrenbekleidung","97554":"Damenbekleidung","97555":"Kinderbekleidung","40045":"Herrenschuhe","40046":"Damenschuhe","40047":"Kinderschuhe","97557":"Accessoires","40048":"Reinigung und Reparatur von Kleidung",
+ "30014":"Mieten","97559":"Neubau durch Eigentümer","40053":"Instandhaltung und Reparatur der Wohnung","97560":"Grundsteuern und Gebühren","97558":"Wasser und Abwasser","40055":"Strom","115524":"Gas und andere Brennstoffe",
+ "40058":"Möbel","131185":"Teppiche und Bodenbeläge","131183":"Haushaltstextilien","40060":"Große Haushaltsgeräte","115484":"Kleine Elektrogeräte","115485":"Glas, Geschirr, Küchenutensilien","40066":"Werkzeug für Haus und Garten","40067":"Reinigungs- und Pflegemittel","40095":"Körperpflegeprodukte","97564":"Sonstige Verbrauchsgüter im Haushalt","115498":"Kinderbetreuung","40096":"Friseur und Körperpflegedienste","115500":"Sonstige Haushaltsdienste",
+ "40094":"Medikamente","40092":"Medizinische Hilfsmittel","40091":"Medizinische und Krankenhausleistungen","40093":"Zahnärztliche Leistungen",
+ "40080":"Fahrzeuge","40084":"Ersatzteile und Zubehör","40081":"Treibstoff","40085":"Wartung und Reparatur","40083":"Sonstige Kfz-Dienste","40086":"Nahverkehrstarife",
+ "40077":"Post","40078":"Telekommunikation (Geräte und Dienste)",
+ "40098":"Unterhaltungselektronik und Computer","131190":"Medien und digitale Dienste","97567":"Bücher","131192":"Zeitungen, Zeitschriften, Schreibwaren","40101":"Urlaub im Inland (Reise und Unterkunft)","40102":"Urlaub im Ausland (Reise und Unterkunft)","97571":"Sport-, Camping- und Freiluftausrüstung","97572":"Spiele, Spielzeug, Hobbys","40073":"Haustiere und Zubehör","40072":"Tierärzte und Dienste für Haustiere","97573":"Sportausübung","97574":"Sonstige Freizeit- und Kulturdienste",
+ "115495":"Vorschule und Grundschule","115496":"Sekundarschule","115497":"Hochschule",
+ "115529":"Versicherungen","131194":"Kontoführung und Kreditgebühren","1144":"Sonstige Finanzdienste"}
+INFL_G2 = {"20001":"GCPIFYP","20006":"GCPIATYP","20002":"GCPICFYP","20003":"GCPIHOYP","20004":"GCPIHCSYP","115486":"GCPIHEYP","20005":"GCPITYP","115488":"GCPICYP","115489":"GCPIRYP","115493":"GCPIEYP","126670":"GCPIFISYP"}
+ABS_CPI_LINK = "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia/latest-release"
+
+
+def abs_serie(pfad, ab="1998-01-01"):
+    """ABS-Reihe (monatlich 'JJJJ-MM' oder quartalsweise 'JJJJ-Qn') -> [[Datum, Wert], ...]"""
+    out = []
+    for x in abs_csv(pfad):
+        p = x.get("TIME_PERIOD", "")
+        v = x.get("OBS_VALUE")
+        if v in (None, ""): continue
+        m = re.fullmatch(r"(\d{4})-(\d{2})", p)
+        q = re.fullmatch(r"(\d{4})-Q([1-4])", p)
+        d = "%s-%s-01" % (m.group(1), m.group(2)) if m else ("%s-%02d-01" % (q.group(1), (int(q.group(2)) - 1) * 3 + 1) if q else None)
+        if d and d >= ab: out.append([d, round(float(v), 2)])
+    out.sort()
+    return out
+
+
+def yoy_aus_index(r, schritt):
+    """Jahresrate aus einer Indexreihe (schritt = 12 bei Monats-, 4 bei Quartalsdaten)."""
+    return [[r[i][0], round((r[i][1] / r[i - schritt][1] - 1) * 100, 2)] for i in range(schritt, len(r)) if r[i - schritt][1]]
+
+
+def struktur_cpi():
+    """Hierarchie (Gruppe > Untergruppe > Position) und Namen aus der ABS-Struktur der CPI-Gewichte."""
+    t = get("https://data.api.abs.gov.au/rest/dataflow/ABS/CPI_WEIGHTS?detail=full&references=descendants")
+    m = re.search(r'<structure:Codelist id="CL_CPI_WEIGHTS_INDEX".*?</structure:Codelist>', t, re.S).group(0)
+    I = {}
+    for c in re.finditer(r'<structure:Code id="([^"]+)">(.*?)</structure:Code>', m, re.S):
+        n = re.search(r'<common:Name xml:lang="en">([^<]+)', c.group(2)); p = re.search(r'<Ref id="([^"]+)"', c.group(2))
+        I[c.group(1)] = (html.unescape(n.group(1)), p.group(1) if p else None)
+    return I
+
+
+def inflation():
+    I = struktur_cpi()
+    gew = {}
+    zeit = None
+    for x in abs_csv("ABS,CPI_WEIGHTS,1.0.0/1..50.Q?lastNObservations=1"):
+        gew[x["INDEX"]] = float(x["OBS_VALUE"]); zeit = x["TIME_PERIOD"]
+    kinder = {}
+    for k, (n, par) in I.items(): kinder.setdefault(par, []).append(k)
+    blaetter = [k for k in I if k not in kinder and k in gew]
+
+    def gruppe(k):
+        while I[k][1] and I[k][1] != "10001": k = I[k][1]
+        return k
+    # Monatliche Jahresraten je Position (ABS, vollstaendiger Monats-CPI)
+    rate = {}
+    for x in abs_csv("ABS,CPI,2.0.0/3..10.50.M?startPeriod=2024-01"):
+        m = re.fullmatch(r"(\d{4})-(\d{2})", x.get("TIME_PERIOD", ""))
+        if m and x.get("OBS_VALUE") not in (None, ""):
+            rate.setdefault(x["INDEX"], []).append(["%s-%s-01" % (m.group(1), m.group(2)), round(float(x["OBS_VALUE"]), 2)])
+    for k in rate: rate[k].sort()
+    g2 = {}
+    try:
+        t2 = rba_tabelle("g2")
+        for gk, sid in INFL_G2.items():
+            if sid in t2: g2[gk] = [[d, v] for d, v in t2[sid]["r"] if isinstance(v, float) and d >= "1990-01-01"]
+    except Exception as e:
+        print("FEHLER G2", e, flush=True)
+    gruppen = []
+    for gk, (key, name, farbe, text) in INFL_GR.items():
+        teile = [{"c": b, "n": INFL_DE.get(b, I[b][0]), "w": round(gew[b], 3), "r": rate.get(b, [])} for b in blaetter if gruppe(b) == gk]
+        teile.sort(key=lambda t: -t["w"])
+        gruppen.append({"k": key, "n": name, "f": farbe, "t": text, "code": gk, "w": round(sum(t["w"] for t in teile), 3), "teile": teile,
+                        "r": rate.get(gk, []), "lang": g2.get(gk, [])})
+    rest = round(100 - sum(g["w"] for g in gruppen), 2)
+    reihen = {}
+
+    def abs_m(key, name, idx, ts):
+        try:
+            r = abs_serie("ABS,CPI,2.0.0/3.%s.%s.50.M?startPeriod=2024-01" % (idx, ts), "2024-01-01")
+            if r: reihen[key] = {"n": name, "code": idx, "r": r, "qname": "ABS, Consumer Price Index (Data API CPI, Messgröße „Percentage change from previous year“, Index " + idx + ")", "qurl": ABS_CPI_LINK, "qlabel": "ABS, Consumer Price Index"}
+        except Exception as e: print("FEHLER", key, e, flush=True)
+    for key, name, idx, ts in [("cpi", "Inflation gesamt (CPI)", "10001", "10"), ("tm", "Kerninflation: Trimmed Mean", "999902", "20"), ("wm", "Kerninflation: Weighted Median", "999903", "20"),
+                               ("waren", "Waren (CPI-Komponente)", "104101", "10"), ("dienste", "Dienstleistungen (CPI-Komponente)", "104104", "10"),
+                               ("handel", "Handelbare Güter (Tradables)", "102675", "10"), ("nichthandel", "Nicht handelbare Güter (Non-tradables)", "102676", "10"),
+                               ("ohne", "CPI ohne Nahrung und Energie", "131197", "10"), ("ohnevol", "CPI ohne volatile Posten", "104122", "10"),
+                               ("strom", "Strompreise", "40055", "10"), ("treibstoff", "Treibstoffpreise", "40081", "10"), ("miete", "Mieten", "30014", "10")]:
+        abs_m(key, name, idx, ts)
+    # lange Reihen und Erwartungen (RBA)
+    try:
+        t1 = rba_tabelle("g1")
+        for key, name, sid in [("cpi_q", "Inflation gesamt, lange Reihe (quartalsweise)", "GCPIAGYP"), ("tm_q", "Trimmed Mean, lange Reihe (quartalsweise)", "GCPIOCPMTMYP"),
+                               ("wm_q", "Weighted Median, lange Reihe (quartalsweise)", "GCPIOCPMWMYP"), ("handel_q", "Handelbare Güter, lange Reihe", "GCPITIYP"), ("nichthandel_q", "Nicht handelbare Güter, lange Reihe", "GCPINTIYP")]:
+            if sid in t1:
+                reihen[key] = {"n": name, "code": sid, "r": [[d, v] for d, v in t1[sid]["r"] if isinstance(v, float) and d >= "1990-01-01"], "qname": "RBA, Tabelle G1 (Consumer Price Inflation), Reihe " + sid, "qurl": "https://www.rba.gov.au/statistics/tables/", "qlabel": "RBA, Statistiktabellen"}
+    except Exception as e: print("FEHLER G1", e, flush=True)
+    try:
+        t3 = rba_tabelle("g3")
+        for key, name, sid in [("erw_haush", "Erwartungen Haushalte, 1 Jahr voraus (Umfrage)", "GCONEXP"), ("erw_firmen", "Erwartungen Firmen, 3 Monate voraus (Umfrage)", "GBUSEXP"),
+                               ("erw_gew1", "Erwartungen Gewerkschaften, 1 Jahr voraus", "GUNIEXPY"), ("erw_gew2", "Erwartungen Gewerkschaften, 2 Jahre voraus", "GUNIEXPYY"),
+                               ("erw_markt1", "Erwartungen Marktökonomen, 1 Jahr voraus", "GMAREXPY"), ("erw_markt2", "Erwartungen Marktökonomen, 2 Jahre voraus", "GMAREXPYY"),
+                               ("erw_be10", "Marktimplizite Inflation, 10 Jahre (Break-even)", "GBONYLD")]:
+            if sid in t3 and t3[sid]["r"]:
+                r = [[d, v] for d, v in t3[sid]["r"] if isinstance(v, float) and d >= "2000-01-01"]
+                if r: reihen[key] = {"n": name, "code": sid, "r": r, "qname": "RBA, Tabelle G3 (Inflation Expectations), Reihe " + sid, "qurl": "https://www.rba.gov.au/statistics/tables/", "qlabel": "RBA, Statistiktabellen"}
+    except Exception as e: print("FEHLER G3", e, flush=True)
+    # Preise vorgelagert und Loehne (ABS, quartalsweise Jahresraten)
+    for key, name, pfad in [("ppi", "Erzeugerpreise (Endnachfrage, ohne Exporte)", "ABS,PPI_FD,1.1.0/3.TOT.TOT.TOTXE.Q"),
+                            ("import", "Importpreise (alle Gruppen)", "ABS,ITPI_IMP,1.0.0/3.6011001.Q"),
+                            ("lohn", "Löhne gesamt (Wage Price Index, Jahresrate)", "ABS,WPI,1.2.0/3.THRPEB.7.TOT.10.AUS.Q"),
+                            ("lohnpriv", "Löhne Privatwirtschaft (Wage Price Index, Jahresrate)", "ABS,WPI,1.2.0/3.THRPEB.1.TOT.10.AUS.Q")]:
+        try:
+            r = abs_serie(pfad + "?startPeriod=1997-Q1", "1998-01-01")
+            fl = pfad.split("/")[0].split(",")[1]
+            if r: reihen[key] = {"n": name, "code": fl, "r": r, "qname": "ABS, Data API " + fl + " (Messgröße „Percentage change from corresponding quarter of previous year“)", "qurl": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation", "qlabel": "ABS, Preisindizes und Inflation"}
+        except Exception as e: print("FEHLER", key, e, flush=True)
+    try:
+        t2 = rba_tabelle("i2")
+        i, sr = next(((k, v) for k, v in t2.items() if "all items" in v["n"].lower() and "a$" in v["n"].lower() and v["r"]), (None, None))
+        if sr:
+            yy = yoy_aus_index(monatsende([[d, v] for d, v in sr["r"] if isinstance(v, float)]), 12)
+            if yy: reihen["rohstoff"] = {"n": "Rohstoffpreise (RBA Index of Commodity Prices, in AUD, Jahresrate)", "code": i, "r": [x for x in yy if x[0] >= "2000-01-01"], "qname": "RBA, Tabelle I2 (Commodity Prices), Jahresrate berechnet aus dem Monatsindex", "qurl": "https://www.rba.gov.au/statistics/frequency/commodity-prices/", "qlabel": "RBA, Index of Commodity Prices"}
+    except Exception as e: print("FEHLER I2", e, flush=True)
+    if not reihen.get("cpi") or not gruppen: raise ValueError("Inflationsdaten unvollstaendig")
+    return {"gewichtsperiode": zeit, "gruppen": gruppen, "rest": rest, "reihen": reihen, "stand": reihen["cpi"]["r"][-1][0], "quelle": ABS_CPI_LINK}
+
+
 # ---------------- Zusammenbau ----------------
 def zentralbank(fehler):
     zb = {}
@@ -379,10 +526,14 @@ def zentralbank(fehler):
 def holen(alt=None):
     fehler = {}
     zb = zentralbank(fehler)
+    infl = None
+    try: infl = inflation()
+    except Exception as e: fehler["inflation"] = str(e)[:140]; print("FEHLER inflation", e, flush=True)
     if alt:
         for k, v in (alt.get("zb") or {}).items():
             if zb.get(k) in (None, [], {}): zb[k] = v
-    daten = {"zb": zb, "_abruf": datetime.date.today().isoformat(),
+    if infl is None and alt: infl = alt.get("inflation")
+    daten = {"zb": zb, "inflation": infl, "_abruf": datetime.date.today().isoformat(),
              "_stand": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "_fehler": fehler}
     return daten
 
