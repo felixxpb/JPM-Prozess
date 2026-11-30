@@ -1865,7 +1865,7 @@ body.ein-offen { overflow: hidden; }
 /* ---- Standardbilder der 11 Oberthemen-Kacheln (gleich fuer jedes Land) ----
    Bilder liegen in bilder/themen/01.jpg bis 11.jpg (Reihenfolge = Oberthema-Nummer).
    Thema 1 (Politik) und 3 (Zentralbank) haben kein Standardbild, sondern je Land ein eigenes:
-   <a class="... thema-kachel" style="--thema-bild:url('../bilder/themen/laender/aus-politik.jpg')">.
+   <a class="... thema-kachel" style="background-image:url('../bilder/themen/laender/aus-politik.jpg') !important">.
    Fehlt eine Datei, bleibt die Kachel normal. Neue Laender: nichts weiter noetig. */
 .themen-raster .thema-kachel { position: relative; overflow: hidden; background-size: cover !important; background-position: center !important;
   background-repeat: no-repeat !important; background-origin: border-box !important; border-color: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), var(--schatten); }
