@@ -1867,8 +1867,8 @@ body.ein-offen { overflow: hidden; }
    Thema 1 (Politik) und 3 (Zentralbank) haben kein Standardbild, sondern je Land ein eigenes:
    <a class="... thema-kachel" style="--thema-bild:url('../bilder/themen/laender/aus-politik.jpg')">.
    Fehlt eine Datei, bleibt die Kachel normal. Neue Laender: nichts weiter noetig. */
-.themen-raster .thema-kachel { position: relative; overflow: hidden; background-size: cover; background-position: center;
-  background-repeat: no-repeat; background-origin: border-box; border-color: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), var(--schatten); }
+.themen-raster .thema-kachel { position: relative; overflow: hidden; background-size: cover !important; background-position: center !important;
+  background-repeat: no-repeat !important; background-origin: border-box !important; border-color: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), var(--schatten); }
 .themen-raster .thema-kachel::before { content: ""; position: absolute; inset: -1px; pointer-events: none;
   background: linear-gradient(to top, rgba(0,0,0,.86) 0%, rgba(0,0,0,.62) 55%, rgba(0,0,0,.34) 100%);
   opacity: calc(var(--thema-kachel-abd, .62) / .62); }
@@ -1876,13 +1876,13 @@ body.ein-offen { overflow: hidden; }
 .themen-raster .thema-kachel .thema-nr,
 .themen-raster .thema-kachel .bereich-kachel-titel { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
 .themen-raster .thema-kachel .bereich-kachel-text { color: rgba(255,255,255,.88); }
-.themen-raster .thema-kachel:nth-child(2)  { background-image: url("bilder/themen/02.jpg"); }
-.themen-raster .thema-kachel:nth-child(4)  { background-image: url("bilder/themen/04.jpg"); }
-.themen-raster .thema-kachel:nth-child(5)  { background-image: url("bilder/themen/05.jpg"); }
-.themen-raster .thema-kachel:nth-child(6)  { background-image: url("bilder/themen/06.jpg"); }
-.themen-raster .thema-kachel:nth-child(7)  { background-image: url("bilder/themen/07.jpg"); }
-.themen-raster .thema-kachel:nth-child(8)  { background-image: url("bilder/themen/08.jpg"); }
-.themen-raster .thema-kachel:nth-child(9)  { background-image: url("bilder/themen/09.jpg"); }
-.themen-raster .thema-kachel:nth-child(10) { background-image: url("bilder/themen/10.jpg"); }
-.themen-raster .thema-kachel:nth-child(11) { background-image: url("bilder/themen/11.jpg"); }
-.themen-raster .thema-kachel[style*="--thema-bild"] { background-image: var(--thema-bild); }
+.themen-raster .thema-kachel:nth-child(2)  { background-image: url("bilder/themen/02.jpg") !important; }
+.themen-raster .thema-kachel:nth-child(4)  { background-image: url("bilder/themen/04.jpg") !important; }
+.themen-raster .thema-kachel:nth-child(5)  { background-image: url("bilder/themen/05.jpg") !important; }
+.themen-raster .thema-kachel:nth-child(6)  { background-image: url("bilder/themen/06.jpg") !important; }
+.themen-raster .thema-kachel:nth-child(7)  { background-image: url("bilder/themen/07.jpg") !important; }
+.themen-raster .thema-kachel:nth-child(8)  { background-image: url("bilder/themen/08.jpg") !important; }
+.themen-raster .thema-kachel:nth-child(9)  { background-image: url("bilder/themen/09.jpg") !important; }
+.themen-raster .thema-kachel:nth-child(10) { background-image: url("bilder/themen/10.jpg") !important; }
+.themen-raster .thema-kachel:nth-child(11) { background-image: url("bilder/themen/11.jpg") !important; }
+.themen-raster .thema-kachel[style*="--thema-bild"] { background-image: var(--thema-bild) !important; }
