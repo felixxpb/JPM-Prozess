@@ -1867,8 +1867,9 @@ body.ein-offen { overflow: hidden; }
    Thema 1 (Politik) und 3 (Zentralbank) haben kein Standardbild, sondern je Land ein eigenes:
    <a class="... thema-kachel" style="--thema-bild:url('../bilder/themen/laender/aus-politik.jpg')">.
    Fehlt eine Datei, bleibt die Kachel normal. Neue Laender: nichts weiter noetig. */
-.themen-raster .thema-kachel { position: relative; overflow: hidden; background-size: cover; background-position: center; }
-.themen-raster .thema-kachel::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+.themen-raster .thema-kachel { position: relative; overflow: hidden; background-size: cover; background-position: center;
+  background-repeat: no-repeat; background-origin: border-box; border-color: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), var(--schatten); }
+.themen-raster .thema-kachel::before { content: ""; position: absolute; inset: -1px; pointer-events: none;
   background: linear-gradient(to top, rgba(0,0,0,.86) 0%, rgba(0,0,0,.62) 55%, rgba(0,0,0,.34) 100%);
   opacity: calc(var(--thema-kachel-abd, .62) / .62); }
 .themen-raster .thema-kachel > * { position: relative; }
