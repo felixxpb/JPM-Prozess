@@ -730,6 +730,212 @@ def arbeitsmarkt(alt=None):
     return out
 
 
+# ---------------- Oberthema 5: Handel ----------------
+def abs_codes(fluss, teil):
+    """Codeliste einer ABS-Datenstruktur -> {Code: Name}; teil = Bestandteil des Codelisten-Namens (z. B. 'COUNTRY')."""
+    req = urllib.request.Request("https://data.api.abs.gov.au/rest/datastructure/ABS/%s?references=children&detail=full" % fluss,
+                                 headers={"Accept": "application/vnd.sdmx.structure+json", "User-Agent": UA["User-Agent"]})
+    d = json.loads(urllib.request.urlopen(req, timeout=90).read().decode("utf-8"))["data"]
+    out = {}
+    for c in d["codelists"]:
+        if teil in c["id"]:
+            for k in c["codes"]: out[k["id"]] = k["name"]
+    return out
+
+
+def monat_plus(ym, n):
+    j, m = int(ym[:4]), int(ym[5:7]) - 1 + n
+    return "%04d-%02d" % (j + m // 12, m % 12 + 1)
+
+
+LAENDER = set()   # Laendercodes der Warenstatistik (zum Filtern der Dienstleistungsstatistik)
+KEIN_LAND = re.compile(r"(nfd|nec\b|Total|Ship and Aircraft|not available|Unknown|Confidential|ASEAN|European Union|Re-imports|Antarctic|Fishing Zone|Former|Czechoslovakia|Netherlands Antilles|\bnes\b|^(EU|APEC|OECD|G20|ASEAN)$)", re.I)
+SITC_ROH = [("281", "Eisenerz"), ("321", "Kohle"), ("343", "Erdgas (LNG)"), ("971", "Gold (nicht monetär)"), ("333", "Rohöl"), ("283", "Kupfererz"), ("285", "Aluminiumerz und Tonerde"),
+            ("284", "Nickelerz"), ("286", "Uranerz"), ("684", "Aluminium"), ("041", "Weizen"), ("043", "Gerste"), ("011", "Rindfleisch"), ("268", "Wolle")]
+STAAT_DE = {"1": "New South Wales", "2": "Victoria", "3": "Queensland", "4": "Südaustralien", "5": "Westaustralien", "6": "Tasmanien", "7": "Nordterritorium", "8": "Hauptstadtterritorium", "9": "Ohne Bundesstaat", "F": "Re-Exporte"}
+
+
+def merch_rows(fluss, sitc, land, staat, ab):
+    return abs_csv("ABS,%s/%s.%s.%s.M?startPeriod=%s" % (fluss, sitc, land, staat, ab))
+
+
+def handel_waren(fehler):
+    out = {}
+    ld = abs_codes("MERCH_EXP", "COUNTRY")
+    ld.update(abs_codes("MERCH_IMP", "COUNTRY"))
+    # letzter Monat
+    r0 = abs_csv("ABS,MERCH_EXP/TOT.TOT.TOT.M?startPeriod=2026-01")
+    L = max(x["TIME_PERIOD"] for x in r0)
+    ab = monat_plus(L, -23)
+    cur = set(monat_plus(L, -i) for i in range(12))
+    vjm = set(monat_plus(L, -12 - i) for i in range(12))
+    out.update({"stand": L, "von": monat_plus(L, -11), "bis": L, "vj_von": monat_plus(L, -23), "vj_bis": monat_plus(L, -12)})
+
+    def summe(rows, dim):
+        """rows -> {(dim-wert, sitc): [cur, vj]} in Mio. AUD (Rohwerte in Tausend AUD)"""
+        d = {}
+        for x in rows:
+            p = x["TIME_PERIOD"]
+            if x.get("OBS_VALUE") in (None, ""): continue
+            v = float(x["OBS_VALUE"]) / 1000.0
+            k = (x[dim], x["COMMODITY_SITC"])
+            e = d.setdefault(k, [0.0, 0.0])
+            if p in cur: e[0] += v
+            elif p in vjm: e[1] += v
+        return d
+
+    partner, produkte, kat, roh = {}, {}, {}, {}
+    for fl, rich, dim in (("MERCH_EXP", "exp", "COUNTRY_DEST"), ("MERCH_IMP", "imp", "COUNTRY_ORIGIN")):
+        try:
+            d = summe(merch_rows(fl, "TOT", "", "TOT", ab), dim)
+            lst = []
+            for (c, _), (v, vj) in d.items():
+                nm = ld.get(c, c)
+                if c == "TOT" or KEIN_LAND.search(nm): continue
+                if nm == "No Country Details": nm = "Ohne Länderangabe (vertraulich)"
+                if v > 0 or vj > 0: lst.append({"c": c, "n": nm, "v": round(v, 1), "vj": round(vj, 1)}); LAENDER.add(c)
+            lst.sort(key=lambda t: -t["v"])
+            partner[rich] = lst
+            tot = d.get(("TOT", "TOT"), [0, 0])
+            out.setdefault("summe", {})[rich] = [round(tot[0], 1), round(tot[1], 1)]
+        except Exception as e:
+            fehler["partner_" + rich] = str(e)[:120]; print("FEHLER partner", rich, e, flush=True)
+        try:
+            d = summe(merch_rows(fl, "0+1+2+3+4+5+6+7+8+9", "", "TOT", ab), dim)
+            pr, kt = [], {}
+            for (c, s), (v, vj) in d.items():
+                if c == "TOT": pr.append({"k": s, "v": round(v, 1), "vj": round(vj, 1)})
+                else:
+                    nm = ld.get(c, c)
+                    if KEIN_LAND.search(nm) or v <= 0: continue
+                    kt.setdefault(s, []).append({"c": c, "n": nm, "v": round(v, 1)})
+            pr.sort(key=lambda t: t["k"]); produkte[rich] = pr
+            kat[rich] = {s: sorted(l, key=lambda t: -t["v"])[:20] for s, l in kt.items()}
+        except Exception as e:
+            fehler["produkte_" + rich] = str(e)[:120]; print("FEHLER produkte", rich, e, flush=True)
+    out["partner"], out["produkte"], out["kat"] = partner, produkte, kat
+    # Rohstoffe (Exporte und Importe)
+    try:
+        codes = "+".join(c for c, _ in SITC_ROH)
+        for fl, rich, dim in (("MERCH_EXP", "exp", "COUNTRY_DEST"), ("MERCH_IMP", "imp", "COUNTRY_ORIGIN")):
+            d = summe(merch_rows(fl, codes, "", "TOT", ab), dim)
+            for s, nm in SITC_ROH:
+                tot = d.get(("TOT", s), [0, 0])
+                p = [{"c": c, "n": ("Ohne Länderangabe (vertraulich)" if ld.get(c, c) == "No Country Details" else ld.get(c, c)), "v": round(v, 1)} for (c, ss), (v, vj) in d.items() if ss == s and c != "TOT" and not KEIN_LAND.search(ld.get(c, c)) and v > 0]
+                p.sort(key=lambda t: -t["v"])
+                roh.setdefault(s, {"k": s, "n": nm})[rich] = {"v": round(tot[0], 1), "vj": round(tot[1], 1), "partner": p[:10]}
+        out["roh"] = [roh[s] for s, _ in SITC_ROH if s in roh]
+    except Exception as e:
+        fehler["roh"] = str(e)[:120]; print("FEHLER roh", e, flush=True)
+    # Exporte nach Herkunfts-Bundesstaat
+    try:
+        d = summe(merch_rows("MERCH_EXP", "TOT+281+321+343+971", "TOT", "", ab), "STATE_ORIGIN")
+        st = []
+        for k in "1 2 3 4 5 6 7 8 9 F".split():
+            t = d.get((k, "TOT"))
+            if not t: continue
+            st.append({"k": k, "n": STAAT_DE[k], "v": round(t[0], 1), "vj": round(t[1], 1),
+                       "g": {s: round(d.get((k, s), [0, 0])[0], 1) for s in ("281", "321", "343", "971")}})
+        st.sort(key=lambda t: -t["v"])
+        out["staaten"] = st
+    except Exception as e:
+        fehler["staaten"] = str(e)[:120]; print("FEHLER staaten", e, flush=True)
+    return out
+
+
+def handel_reihen(fehler):
+    R = {}
+    BQ = ("ABS, Balance of Payments and International Investment Position (Data API BOP, saisonbereinigt, laufende Preise, Mio. AUD)", "https://www.abs.gov.au/statistics/economy/international-trade/balance-payments-and-international-investment-position-australia/latest-release", "ABS, Balance of Payments and International Investment Position")
+
+    def add(key, name, pfad, grp, qn, ql, qb, einh="Mio. AUD", ab="1990-01-01", fkt=None):
+        try:
+            r = abs_serie(pfad, ab)
+            if fkt: r = fkt(r)
+            if r: R[key] = {"n": name, "g": grp, "r": r, "einh": einh, "qname": qn, "qurl": ql, "qlabel": qb}
+            else: print("LEER", key, flush=True)
+        except Exception as e: fehler["reihe_" + key] = str(e)[:80]; print("FEHLER", key, e, flush=True)
+    for key, name, it in [("leist", "Leistungsbilanz (Saldo pro Quartal)", "100"), ("waren", "Saldo Waren (Zahlungsbilanz)", "170"), ("dienste", "Saldo Dienstleistungen", "180"),
+                          ("prim", "Saldo Primäreinkommen (Zinsen, Dividenden, Löhne)", "8700"), ("sek", "Saldo Sekundäreinkommen (laufende Übertragungen)", "8100"),
+                          ("exp_gd", "Exporte von Waren und Dienstleistungen (pro Quartal)", "110"), ("imp_gd", "Importe von Waren und Dienstleistungen (pro Quartal)", "120")]:
+        def fk(r, it=it):
+            return [[d, v] for d, v in r] if it != "120" else [[d, -v] for d, v in r]
+        add(key, name, "ABS,BOP/1.%s.20.Q?startPeriod=1990-Q1" % it, "bop", BQ[0], BQ[1], BQ[2], fkt=fk)
+    add("fin", "Finanzkonto (Nettokapitalströme, nicht saisonbereinigt)", "ABS,BOP/1.8800.10.Q?startPeriod=1990-Q1", "bop", BQ[0].replace("saisonbereinigt", "nicht saisonbereinigt"), BQ[1], BQ[2])
+    add("tot", "Terms of Trade (Waren und Dienstleistungen, Index)", "ABS,BOP/4.130.20.Q?startPeriod=1990-Q1", "preise", "ABS, Balance of Payments (Data API BOP, Terms of Trade, saisonbereinigt)", BQ[1], BQ[2], einh="")
+    add("tot_w", "Terms of Trade Waren (Index)", "ABS,BOP/4.170.20.Q?startPeriod=1990-Q1", "preise", "ABS, Balance of Payments (Data API BOP, Terms of Trade Waren, saisonbereinigt)", BQ[1], BQ[2], einh="")
+    add("exp_idx", "Exportpreise Waren und Dienste (Preisindex)", "ABS,BOP/3.110.20.Q?startPeriod=1990-Q1", "preise", "ABS, Balance of Payments (Data API BOP, implizite Preisindizes der Exporte, saisonbereinigt)", BQ[1], BQ[2], einh="")
+    add("imp_idx", "Importpreise Waren und Dienste (Preisindex)", "ABS,BOP/3.120.20.Q?startPeriod=1990-Q1", "preise", "ABS, Balance of Payments (Data API BOP, implizite Preisindizes der Importe, saisonbereinigt)", BQ[1], BQ[2], einh="")
+    for k, n in (("exp_idx", "Exportpreise Waren und Dienste, Veränderung zum Vorjahr"), ("imp_idx", "Importpreise Waren und Dienste, Veränderung zum Vorjahr")):
+        if k in R: R[k + "_yoy"] = dict(R[k], n=n, r=yoy_aus_index(R[k]["r"], 4), einh="%", qname=R[k]["qname"] + ", Jahresrate berechnet aus dem Index")
+    # Auslandsvermoegen (Net International Investment Position)
+    IQ = ("ABS, International Investment Position (Data API IIP, Stand am Quartalsende, Mio. AUD; Vorzeichen der ABS: Vermögen negativ, Verbindlichkeiten positiv)", "https://www.abs.gov.au/statistics/economy/international-trade/balance-payments-and-international-investment-position-australia/latest-release", "ABS, International Investment Position")
+    for key, name, it in (("iip_netto", "Auslandsvermögensstatus netto (Nettoverbindlichkeiten gegenüber dem Ausland)", "1300A"), ("iip_verb", "Auslandsverbindlichkeiten insgesamt", "1250A"), ("iip_verm", "Auslandsvermögen insgesamt", "1200A")):
+        def fk2(r, key=key): return [[d, -v] for d, v in r] if key == "iip_verm" else r
+        add(key, name, "ABS,IIP/6.%s.TOT.TOT.T.700.10.Q?startPeriod=1990-Q1" % it, "iip", IQ[0], IQ[1], IQ[2], fkt=fk2)
+    # Waren monatlich (ITGS, saisonbereinigt)
+    IT = ("ABS, International Trade in Goods (Data API ITGS, saisonbereinigt, laufende Preise, Mio. AUD pro Monat)", "https://www.abs.gov.au/statistics/economy/international-trade/international-trade-goods/latest-release", "ABS, International Trade in Goods")
+    for key, name, it, grp in [("m_exp", "Warenexporte insgesamt (pro Monat)", "1000", "monat"), ("m_imp", "Warenimporte insgesamt (pro Monat)", "2000", "monat"), ("m_saldo", "Handelsbilanz Waren (Saldo pro Monat)", "170", "monat"),
+                               ("m_erz", "Exporte: Metallerze und Mineralien (pro Monat)", "1400", "monat"), ("m_kohle", "Exporte: Kohle, Koks (pro Monat)", "1450", "monat"),
+                               ("m_gas", "Exporte: übrige Brennstoffe, vor allem LNG und Öl (pro Monat)", "1500", "monat"), ("m_gold", "Exporte: Gold, nicht monetär (pro Monat)", "1900", "monat"),
+                               ("m_agrar", "Exporte: Agrargüter (pro Monat)", "1100", "monat"), ("m_masch", "Exporte: Maschinen (pro Monat)", "1600", "monat"),
+                               ("m_konsum", "Importe: Konsumgüter (pro Monat)", "2100", "monat"), ("m_kapital", "Importe: Investitionsgüter (pro Monat)", "2450", "monat"),
+                               ("m_vor", "Importe: Vorleistungen und übrige Waren (pro Monat)", "2800", "monat"), ("m_treib", "Importe: Treibstoffe und Schmierstoffe (pro Monat)", "2950", "monat")]:
+        add(key, name, "ABS,ITGS/M1.%s.20.AUS.M?startPeriod=1990-01" % it, grp, IT[0], IT[1], IT[2], ab="1990-01-01")
+    return R
+
+
+def handel_dienste(fehler):
+    """Dienstleistungshandel nach Art und Partnerland (ABS, Kalenderjahr)."""
+    ART = [("3", "Transport"), ("4", "Reisen (inkl. Studierende)"), ("422", "  davon Reisen zu Ausbildungszwecken"), ("1122", "Bildungsdienste (ohne Reisen)"), ("5", "Bau"), ("6", "Versicherung und Altersvorsorge"),
+           ("7", "Finanzdienste"), ("8", "Gebühren für geistiges Eigentum"), ("9", "Telekommunikation, IT und Information"), ("10", "Sonstige Unternehmensdienste"), ("11", "Persönliche, kulturelle und Freizeitdienste"), ("12", "Staatliche Dienste")]
+    nm = abs_codes("TRADE_SERV_CNTRY_CY", "COUNTRY")
+    r0 = abs_csv("ABS,TRADE_SERV_CNTRY_CY/EXP+IMP.TOTAL.TOT.A?startPeriod=2022")
+    jahr = max(x["TIME_PERIOD"] for x in r0)
+    vj = str(int(jahr) - 1)
+    out = {"jahr": jahr, "vj": vj, "typen": {k: n for k, n in ART}}
+    art = {"exp": {}, "imp": {}}
+    for x in abs_csv("ABS,TRADE_SERV_CNTRY_CY/EXP+IMP.%s.TOT.A?startPeriod=%s" % ("+".join(k for k, _ in ART) + "+TOTAL", vj)):
+        if x.get("OBS_VALUE") in (None, ""): continue
+        e = art["exp" if x["EXP_IMP"] == "EXP" else "imp"].setdefault(x["EBOPS"], {})
+        e[x["TIME_PERIOD"]] = abs(float(x["OBS_VALUE"]))
+    out["art"] = art
+    land = {"exp": {}, "imp": {}}
+    for x in abs_csv("ABS,TRADE_SERV_CNTRY_CY/EXP+IMP.TOTAL..A?startPeriod=%s" % vj):
+        c = x["COUNTRY"]
+        n = nm.get(c, c)
+        if c == "TOT" or c not in LAENDER or KEIN_LAND.search(n) or x.get("OBS_VALUE") in (None, ""): continue
+        land["exp" if x["EXP_IMP"] == "EXP" else "imp"].setdefault(c, {"c": c, "n": n})[x["TIME_PERIOD"]] = abs(float(x["OBS_VALUE"]))
+    out["land"] = {r: sorted(([{"c": v["c"], "n": v["n"], "v": v.get(jahr, 0), "vj": v.get(vj, 0)} for v in d.values()]), key=lambda t: -t["v"])[:20] for r, d in land.items()}
+    # Ausbildungsreisen nach Land (Exporte)
+    try:
+        ed = {}
+        for x in abs_csv("ABS,TRADE_SERV_CNTRY_CY/EXP.422..A?startPeriod=%s" % jahr):
+            c = x["COUNTRY"]; n = nm.get(c, c)
+            if c == "TOT" or c not in LAENDER or KEIN_LAND.search(n) or x.get("OBS_VALUE") in (None, ""): continue
+            ed[c] = {"c": c, "n": n, "v": abs(float(x["OBS_VALUE"]))}
+        out["bildung_land"] = sorted(ed.values(), key=lambda t: -t["v"])[:10]
+    except Exception as e: fehler["bildung_land"] = str(e)[:80]
+    out["quelle"] = "ABS, International Trade in Services by Country, by EBOPS and Country (Data API TRADE_SERV_CNTRY_CY), Kalenderjahr, Mio. AUD"
+    return out
+
+
+def handel(alt=None):
+    fehler = {}
+    out = {}
+    try: out.update(handel_waren(fehler))
+    except Exception as e: fehler["waren"] = str(e)[:120]; print("FEHLER Waren", e, flush=True)
+    try: out["reihen"] = handel_reihen(fehler)
+    except Exception as e: fehler["reihen"] = str(e)[:120]; print("FEHLER Reihen", e, flush=True)
+    try: out["dienste"] = handel_dienste(fehler)
+    except Exception as e: fehler["dienste"] = str(e)[:120]; print("FEHLER Dienste", e, flush=True)
+    if alt:
+        for k, v in alt.items():
+            if out.get(k) in (None, [], {}) and k != "_fehler": out[k] = v
+    if not out.get("partner") or not out["partner"].get("exp"): raise ValueError("Handelsdaten unvollstaendig")
+    out["_fehler"] = fehler
+    return out
+
+
 # ---------------- Zusammenbau ----------------
 def zentralbank(fehler):
     zb = {}
@@ -789,6 +995,9 @@ def holen(alt=None):
     infl = None
     try: infl = inflation()
     except Exception as e: fehler["inflation"] = str(e)[:140]; print("FEHLER inflation", e, flush=True)
+    ha = None
+    try: ha = handel((alt or {}).get("handel"))
+    except Exception as e: fehler["handel"] = str(e)[:140]; print("FEHLER handel", e, flush=True)
     am = None
     try: am = arbeitsmarkt((alt or {}).get("arbeitsmarkt"))
     except Exception as e: fehler["arbeitsmarkt"] = str(e)[:140]; print("FEHLER arbeitsmarkt", e, flush=True)
@@ -797,7 +1006,8 @@ def holen(alt=None):
             if zb.get(k) in (None, [], {}): zb[k] = v
     if infl is None and alt: infl = alt.get("inflation")
     if am is None and alt: am = alt.get("arbeitsmarkt")
-    daten = {"zb": zb, "inflation": infl, "arbeitsmarkt": am, "_abruf": datetime.date.today().isoformat(),
+    if ha is None and alt: ha = alt.get("handel")
+    daten = {"zb": zb, "inflation": infl, "arbeitsmarkt": am, "handel": ha, "_abruf": datetime.date.today().isoformat(),
              "_stand": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "_fehler": fehler}
     return daten
 

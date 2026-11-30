@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Australien · Handel und Beziehungen</title>
+<script src="infokasten.js?v=1"></script>
+<style>
+:root{
+  --flaeche:#fcfcfb; --ebene:#f9f9f7; --text:#0b0b0b; --text2:#52514e; --stumm:#898781;
+  --raster:#e1e0d9; --achse:#c3c2b7; --rand:rgba(11,11,11,.10);
+  --c1:#2f6f9f; --c2:#6b4f8a; --c3:#3d7a56; --c4:#8a5a2b; --cb:#52514e;
+  --h1:#e6f0f7; --hb:#efeee9;
+  --gut:#006300; --warn:#b97a00; --schatten:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --flaeche:#1a1a19; --ebene:#0d0d0d; --text:#fff; --text2:#c3c2b7; --stumm:#898781;
+  --raster:#2c2c2a; --achse:#383835; --rand:rgba(255,255,255,.12);
+  --c1:#5fa0d3; --c2:#ab8fd0; --c3:#56b27d; --c4:#d39a5a; --cb:#c3c2b7;
+  --h1:#16222c; --hb:#232321;
+  --gut:#0ca30c; --warn:#fab219; --schatten:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 20px 56px;background:var(--ebene);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto}
+header{padding:20px 0 6px;display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:650}
+.unter{color:var(--text2);font-size:13px}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.tool{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 12px;cursor:pointer}
+.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}
+.zurueck-knopf:hover{border-color:var(--text)}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:6px 0 12px}
+.pkt{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.pkt.auto{background:var(--gut)}.pkt.man{background:var(--stumm)}
+/* Wichtig-Kasten */
+.wichtig{display:flex;gap:12px;background:var(--flaeche);border:1px solid var(--rand);border-left:6px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0 14px;box-shadow:var(--schatten)}
+.wichtig .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+:root[data-theme="dark"] .wichtig .wi{color:#111}
+.wichtig b.wt{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
+.wichtig p{margin:0;font-size:14px}
+.wichtig .qq{font-size:11.5px;color:var(--stumm);margin-top:3px}
+/* Kacheln */
+.k{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-radius:9px;padding:9px 11px 8px;box-shadow:var(--schatten);transition:transform .15s,border-color .15s}
+.k:hover{transform:translateY(-1px);border-color:var(--c)}.k:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.kt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kn{font-size:12.5px;color:var(--text2);font-weight:600}
+.kd{font-size:11px;color:var(--stumm);white-space:nowrap}
+.kw{font-size:23px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.ks{font-size:11.8px;color:var(--text2);margin-top:1px}
+.spark{display:block;width:100%;height:30px;margin-top:3px}
+.k.offen{opacity:.8;border-style:dashed;cursor:default}.k.offen .kw{font-size:15px;color:var(--stumm)}
+.c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.cb{--c:var(--cb)}
+.band{background:var(--hb);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bandinhalt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* Verstaendnis */
+.versteh{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:6px 18px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.versteh>h2{margin:12px 0 2px;font-size:17px}
+.versteh .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px}
+.versteh details{border-top:1px solid var(--raster);padding:6px 0}
+.versteh details:first-of-type{border-top:0}
+.versteh summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:4px 0;list-style:none}
+.versteh summary::-webkit-details-marker{display:none}
+.versteh summary:before{content:"▸";display:inline-block;width:18px;color:var(--text2);transition:transform .15s}
+.versteh details[open]>summary:before{transform:rotate(90deg)}
+.versteh summary:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+.versteh .inh{padding:2px 0 6px 18px;font-size:14px}
+.versteh ul{margin:4px 0;padding-left:20px}.versteh li{margin:3px 0}
+.dia{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.dia svg{width:100%;height:auto;display:block}
+.dia text{font-family:inherit}
+.dia .nt{font-size:13px;font-weight:700;fill:#0b1620}.dia .ns{font-size:11px;fill:#16303f}
+.dia .lab{font-size:11.5px;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:5px;stroke-linejoin:round}
+.dia .zt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.dia .nd,.dia .fl{cursor:pointer;outline:none}
+.dia .nd:hover rect,.dia .nd:hover polygon,.dia .nd:focus-visible rect,.dia .nd.on rect,.dia .nd.on polygon{stroke:#fff;stroke-width:3.5}
+.dia .fl:hover .l,.dia .fl.on .l{stroke-width:6}
+.leg{font-size:12.5px;color:var(--text2);margin:2px 0 4px}
+.info{background:var(--ebene);border:1px solid var(--rand);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;font-size:13.5px;min-height:44px;margin-top:6px}
+/* Unterthemen */
+.ut{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.ut section{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.ut h3{margin:0 0 4px;font-size:15px}.ut h3 span{color:var(--c);margin-right:6px}
+.ut p,.ut li{font-size:13.5px;margin:3px 0}.ut ul{margin:4px 0;padding-left:18px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:3px 6px 3px 0}.tb td{padding:4px 6px 4px 0;border-bottom:1px solid var(--raster)}.tb td.hk{font-weight:700;color:var(--warn)}
+.ut .offenhin{font-size:12.5px;color:var(--warn);border-left:3px solid var(--warn);padding:2px 8px;margin-top:6px}
+.ut .wichtig{margin:8px 0 2px;padding:7px 10px}.ut .wichtig p{font-size:13px}
+/* Gilt-Kachel */
+.gilt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-left:8px solid var(--c4);border-radius:12px;padding:16px 20px;box-shadow:var(--schatten);margin-bottom:14px;transition:transform .15s,border-color .15s}
+.gilt:hover{transform:translateY(-1px);border-color:var(--c4)}.gilt:focus-visible{outline:2px solid var(--c4);outline-offset:2px}
+.gilt h2{margin:0 0 2px;font-size:19px}.gilt .gs{color:var(--text2);font-size:13.5px}
+.gilt .gz{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 6px}
+.gilt .gz div b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gilt .gz div span{font-size:12px;color:var(--text2)}
+.gilt .oeffnen{display:inline-block;background:var(--text);color:var(--flaeche);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:650}
+/* Zeitstrahl */
+.panel{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 16px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.panel h2{margin:4px 0 2px;font-size:17px}
+.ev{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
+.ev:first-of-type{border-top:0}.ev .d{width:92px;font-weight:650;flex:none}
+.termine{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
+/* Drawer + Overlay */
+#schatten{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#schatten.offen{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto}
+#drawer.offen{transform:none}
+#gp{position:fixed;inset:3vh 3vw;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:22;overflow-y:auto;display:none}
+#gp.offen{display:block}
+.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c,var(--c1));padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
+.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c,var(--c1));text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.zu{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 10px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
+.db{padding:14px 18px 40px}
+.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
+.btns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+svg.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
+.db p{margin:0 0 8px;font-size:14px}
+.db table{width:100%;border-collapse:collapse;font-size:13px}
+.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
+.db a{color:inherit}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tab{font:inherit;font-size:13.5px;font-weight:600;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--text);color:var(--flaeche)}
+.schritt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c4);border-radius:9px;padding:8px 12px;margin:8px 0}
+.schritt:hover,.schritt[aria-expanded="true"]{border-color:var(--c4)}
+.schritt b{display:block;font-size:14px}.schritt .sd{font-size:12px;color:var(--c4);font-weight:700}
+.schritt .st{display:none;font-size:13.5px;margin-top:4px;color:var(--text2)}.schritt[aria-expanded="true"] .st{display:block}
+@media (max-width:980px){.bandinhalt{grid-template-columns:repeat(2,1fr)}.ut{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+
+.pieb{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:18px;align-items:center}
+@media(max-width:820px){.pieb{grid-template-columns:1fr}}
+.pie path{cursor:pointer;stroke:var(--flaeche);stroke-width:2;transition:opacity .15s}.pie path:hover{opacity:.8}
+
+.pie{width:100%;max-width:1100px;height:auto;display:block;margin:0 auto}
+.pie path{cursor:pointer;stroke:var(--flaeche);stroke-width:1.5;transition:opacity .15s}
+.pie path:hover,.pie path:focus{opacity:.75;outline:none}
+.pie text{font-size:16px;fill:var(--text);cursor:pointer;pointer-events:auto}
+.pie text:hover{text-decoration:underline}
+.pie .pz{font-weight:700;font-variant-numeric:tabular-nums}
+.pie .fl{stroke:var(--achse,var(--text2));stroke-width:1;fill:none}
+@media (max-width:760px){.pie .lbl{display:none}.pie{max-width:360px}}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:14px 2px 6px}
+.balken2{display:flex;height:40px;border-radius:9px;overflow:hidden;margin-top:6px;border:1px solid var(--rand)}
+.balken2 button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;padding:0 4px;box-sizing:border-box}
+.balken2 button:hover,.balken2 button:focus-visible{filter:brightness(1.12);outline:none}
+.brow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(150px,230px) 1fr 64px;gap:10px;align-items:center;width:100%;padding:5px 6px;border-radius:8px;cursor:pointer}
+.brow:hover{background:var(--hb)}.brow:focus-visible{outline:2px solid var(--c1)}
+.brow .bn{font-size:13.5px}.brow .bw{font-weight:650;font-size:13.5px;text-align:right}
+.brow .bs{height:16px;background:var(--hb);border-radius:4px;overflow:hidden}.brow .bs i{display:block;height:100%;border-radius:4px}
+.struktur{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:12px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.kuchenkopf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}.kuchenkopf h3{margin:0;font-size:15px}.kuchenkopf span{font-size:12.5px;color:var(--text2)}
+.zt{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}.zt td,.zt th{padding:5px 6px;border-bottom:1px solid var(--rand);text-align:left}.zt th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text2)}
+.zt td.z,.zt th.z{text-align:right;white-space:nowrap}.zt tr.klick{cursor:pointer}.zt tr.klick:hover td{background:var(--hb)}.zt tr.akt td{background:var(--h1)}
+.pos{color:var(--warn)}.neg{color:var(--c3)}
+.beit{display:grid;grid-template-columns:minmax(150px,230px) 1fr 70px;gap:8px;align-items:center;font-size:13.5px;padding:3px 6px}
+.beit .ax{position:relative;height:16px;background:var(--hb);border-radius:4px}.beit .ax i{position:absolute;top:0;height:100%;border-radius:3px}.beit .ax b{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--achse)}
+.kdia svg{width:100%;height:auto;display:block}.kdia{--rot:#b4412f;--blau:#2f6f9f;--gruen:#3d7a56;--gold:#b97a00}
+:root[data-theme="dark"] .kdia{--rot:#e8826f;--blau:#6cb8f2;--gruen:#56b27d;--gold:#ffd166}
+.nd rect{cursor:pointer;stroke-width:1.6;fill:var(--flaeche)}.nd:hover rect{stroke-width:3}
+.nd text{pointer-events:none;font-size:13px;fill:var(--text);font-weight:600}.nd text.s{font-size:11px;font-weight:400;fill:var(--text2)}
+.kpf{fill:none;stroke-width:2;marker-end:url(#pf)}.kl{font-size:11px;fill:var(--text2);paint-order:stroke;stroke:var(--flaeche);stroke-width:4px;stroke-linejoin:round}
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
+
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bhin{font-size:11.5px;color:var(--stumm);margin-top:6px}
+.balken2{display:flex;height:40px;border-radius:9px;overflow:hidden;margin-top:6px;border:1px solid var(--rand)}
+.balken2 button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;padding:0 3px}
+.balken2 button:hover,.balken2 button:focus-visible{filter:brightness(1.12);outline:none}
+.liste summary{cursor:pointer;font-size:13px;font-weight:650;padding:6px 0}
+.liste input{font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--rand);border-radius:7px;background:var(--ebene);color:var(--text);width:min(360px,100%);margin:4px 0 8px}
+.liste .tab{max-height:420px;overflow:auto;border:1px solid var(--rand);border-radius:8px}
+.liste table{width:100%;border-collapse:collapse;font-size:12.5px}
+.liste th{position:sticky;top:0;background:var(--flaeche);text-align:left;font-size:11.5px;color:var(--text2);padding:5px 8px;border-bottom:1px solid var(--rand)}
+.liste td{padding:3px 8px;border-bottom:1px solid var(--raster)}
+.liste tr[data-id]{cursor:pointer}.liste tr[data-id]:hover{background:var(--ebene)}
+.liste td.zahl,.db td.zahl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mwahl{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.mwahl button{all:unset;cursor:pointer;padding:5px 12px;border-radius:99px;border:1px solid var(--rand);font-size:13px;background:var(--flaeche)}
+.mwahl button.an{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+.mwahl button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.bandinhalt{grid-template-columns:repeat(3,1fr)!important}@media (max-width:980px){.bandinhalt{grid-template-columns:1fr!important}}
+.karte svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.karte .land{fill:var(--raster);stroke:var(--flaeche);stroke-width:.5}
+.karte .land.pt{fill:var(--achse)}
+.karte .land.aus{fill:var(--c1);opacity:.7}
+.karte .bg{fill:none;stroke-linecap:round;pointer-events:none}
+.karte .bg.imp{stroke:#2e9e5b}.karte .bg.exp{stroke:#d63b3b}
+.karte .hit{fill:none;stroke:transparent;stroke-width:10;cursor:pointer;pointer-events:stroke}
+.karte g.bogen{opacity:.85}.karte g.bogen:hover{opacity:1}.karte g.bogen:hover .bg{stroke-width:var(--bw2)}
+.karte .pn{font-size:11px;fill:var(--text);paint-order:stroke;stroke:var(--flaeche);stroke-width:3px;pointer-events:none}
+.kleg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--text2);margin:6px 2px}
+.kleg i{display:inline-block;width:22px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.rang2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}@media (max-width:980px){.rang2{grid-template-columns:1fr}}
+.rang2 table{width:100%;border-collapse:collapse;font-size:13px}.rang2 th{text-align:left;font-size:12px;color:var(--text2);border-bottom:1px solid var(--rand);padding:4px 6px}.rang2 td{padding:4px 6px;border-bottom:1px solid var(--rand)}.rang2 td+td,.rang2 th+th{text-align:right;font-variant-numeric:tabular-nums}
+.sbar{display:grid;grid-template-columns:230px 1fr 190px;gap:8px;align-items:center;margin:3px 0;cursor:pointer;font-size:13px;border-radius:6px;padding:2px 4px}.sbar:hover,.sbar:focus-visible{background:var(--raster);outline:none}
+.sbar .bar{height:16px;border-radius:4px;background:var(--c1)}.sbar b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.sbar{grid-template-columns:120px 1fr 130px;font-size:12px}}
+.zst{display:grid;gap:10px;margin:8px 0}
+.zel{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:10px 12px;border:1px solid var(--rand);border-radius:10px;background:var(--flaeche);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.zel:hover,.zel:focus-visible{border-color:var(--text);outline:none}.zel .zd{font-weight:700;font-variant-numeric:tabular-nums}.zel .zs{font-size:11.5px;color:var(--text2)}
+.gk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media (max-width:980px){.gk{grid-template-columns:1fr}}
+.gk button{all:unset;cursor:pointer;box-sizing:border-box;border:1px solid var(--rand);border-radius:10px;padding:10px 12px;background:var(--flaeche)}.gk button:hover,.gk button:focus-visible{border-color:var(--text)}
+.gk b{display:block;font-size:13.5px}.gk span{font-size:12.5px;color:var(--text2)}.gk .lk{color:var(--warn,#b45309);font-weight:600}
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
+.kdia svg{width:100%;height:auto;display:block}
+.kdia .info{margin-top:8px;padding:10px 12px;background:var(--raster);border-radius:8px;font-size:14px;min-height:44px}
+.nd rect{cursor:pointer;stroke-width:1.6}.nd:hover rect,.nd:focus-visible rect{stroke:var(--text);stroke-width:3}
+.nd text{pointer-events:none;font-size:13px;fill:#fff;font-weight:700}.nd text.s{font-size:11px;font-weight:400;fill:rgba(255,255,255,.9)}
+.kt{fill:none;stroke-width:2;marker-end:url(#pf)}.kl{font-size:11px;fill:var(--text2);paint-order:stroke;stroke:var(--flaeche);stroke-width:4px;stroke-linejoin:round}
+.kdia .leg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px 0 10px;vertical-align:middle}
+.kdia .leg{font-size:12.5px;color:var(--text2);margin:4px 2px 8px}
+</style>
+</head>
+<body data-flagge="../bilder/flaggen/australien.jpg">
+<div class="wrap">
+<header>
+  <div>
+    <a href="aus.html" class="zurueck-knopf">← Australien</a>
+    <h1>Australien – Handel und Beziehungen</h1>
+    <div class="unter" id="unter">Länderanalyse, Oberthema 5 · Daten und Fakten, keine Bewertung</div>
+  </div>
+  <button class="tool" id="theme" type="button">Dunkel / Hell</button>
+</header>
+<div class="legende">
+  <span><i class="pkt auto"></i>aus Abruf (ABS, RBA), Datum in jeder Kachel</span>
+  <span><i class="pkt man"></i>von Hand eingetragen (mit Quelle und Stand)</span>
+  <span>Linien, Kuchenstücke, Balken, Zeilen und Kacheln anklicken: Einordnung, Chart, Quelle</span>
+</div>
+
+<div id="ik1"></div>
+
+<section class="versteh" aria-labelledby="vt">
+  <h2 id="vt">Zuerst verstehen: Wie der australische Handel gemessen wird und wie Rohstoffpreise in die Wirtschaft wirken</h2>
+  <p class="lead">Australien verkauft vor allem Rohstoffe ins Ausland und kauft Fertigwaren, Maschinen und Treibstoff. Wie viel dabei verdient wird, hängt stark von den Preisen der Rohstoffe ab.</p>
+  <div class="kdia">
+    <div class="leg"><b style="background:#a63a2a"></b>Welt und Rohstoffe<b style="background:#2a6590"></b>Außenhandel und Preise<b style="background:#337350"></b>Einkommen und Inland<b style="background:#8f5f00"></b>Zahlungsbilanz, Wechselkurs und RBA</div>
+    <svg id="C" viewBox="0 0 1320 730" role="group" aria-label="Von den Rohstoffpreisen zur Wirtschaft"></svg>
+    <div class="info" id="iC">Baustein anklicken für die Erklärung. Die Pfeile zeigen die Richtung der Wirkung, der gestrichelte Pfeil die Rückwirkung der RBA.</div>
+  </div>
+  <details open>
+    <summary>Welche Zahl misst was</summary>
+    <div class="inh"><ul>
+      <li><b>Warenhandel (ABS, Merchandise Trade):</b> Zolldaten, Warenwert in AUD, hier die zwölf Monate bis zum letzten Datenmonat und die zwölf Monate davor. Exporte nach Bestimmungsland, Importe nach Herkunftsland. <b>Gold:</b> Nicht monetäres Gold (SITC 971) ist enthalten und fällt in die Warengruppe „Sonstiges“. Es hat in Australien ein großes Gewicht und prägt zum Beispiel den Handel mit Hongkong. In der Auswahl nach Warengruppe steht Gold unter „Sonstiges“, die übrigen Gruppen sind ohne Gold.</li>
+      <li><b>Warengruppen:</b> SITC-Hauptgruppen (0 bis 9), ins Deutsche übertragen. Rohstoffe stehen zusätzlich einzeln (Eisenerz, Kohle, Erdgas und weitere).</li>
+      <li><b>Dienstleistungen (ABS):</b> Erhebung nach Art und Partnerland, Kalenderjahr. Reisen enthält die Ausgaben ausländischer Studierender (Reisen zu Ausbildungszwecken).</li>
+      <li><b>Zahlungsbilanz (ABS):</b> Die Leistungsbilanz fasst Waren, Dienstleistungen, Einkommen aus dem Ausland und Übertragungen zusammen. Ein Defizit wird durch Kapitalzuflüsse finanziert. Der Auslandsvermögensstatus zeigt, was Inländer im Ausland und Ausländer im Inland besitzen.</li>
+      <li><b>Terms of Trade:</b> Verhältnis der Exportpreise zu den Importpreisen (ABS). Steigt der Wert, kann Australien mit derselben Menge Exporte mehr Importe bezahlen.</li>
+      <li><b>Herkunft nach Bundesstaat:</b> Die ABS ordnet Exporte dem Bundesstaat zu, in dem die Ware erzeugt wurde. Re-Exporte und Waren ohne Bundesstaat stehen getrennt.</li>
+    </ul><div class="fuss">Quellen: ABS, International Trade in Goods (Methodik), Balance of Payments, Terms of Trade. Allgemeine Erläuterung; die Aussagen im Schaubild sind einzeln im Baustein belegt.</div></div>
+  </details>
+</section>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Handelspartner auf der Weltkarte</h2>
+<div class="struktur karte" id="karte">
+  <div class="kuchenkopf"><h3>Warenhandel mit den wichtigsten Partnern, <span id="k-meta"></span></h3><span>Liniendicke = Warenwert. Klick auf eine Linie für Details.</span></div>
+  <div class="mwahl" id="ktabs" role="group" aria-label="Warengruppe"></div>
+  <svg id="welt" viewBox="0 30 1000 380" role="img" aria-label="Weltkarte mit den Handelsbeziehungen Australiens"></svg>
+  <div class="kleg"><span><i style="background:#2e9e5b"></i>Importe nach Australien</span><span><i style="background:#d63b3b"></i>Exporte aus Australien</span><span id="kstand"></span></div>
+  <div class="rang2" id="rang"></div>
+  <div class="bhin" id="khin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Die Handelspartner im Überblick</h2>
+<div class="struktur" id="pk-box">
+  <div class="kuchenkopf"><h3>Anteile am Warenhandel nach Partnerland, <span id="pk-meta"></span></h3><span>Anteil an den gesamten Waren in %, Klick für Details</span></div>
+  <div class="mwahl" id="pk-wahl" role="group" aria-label="Richtung"></div>
+  <svg class="pie" id="pk-pie" viewBox="-110 0 1320 700" role="img" aria-label="Kuchendiagramm der Handelspartner"></svg>
+  <div class="bandkopf" style="margin-top:12px">Zusammengefasst: Regionen</div>
+  <div class="balken2" id="pk-bal" role="group" aria-label="Regionen"></div>
+  <div class="bhin" id="pk-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Was Australien handelt (Waren)</h2>
+<div class="struktur" id="pr-box">
+  <div class="kuchenkopf"><h3>Warengruppen (SITC), <span id="pr-meta"></span></h3><span>Anteil an den gesamten Waren in %, Klick für Details</span></div>
+  <div class="mwahl" id="pr-wahl" role="group" aria-label="Richtung"></div>
+  <svg class="pie" id="pr-pie" viewBox="-110 0 1320 700" role="img" aria-label="Kuchendiagramm der Warengruppen"></svg>
+  <div class="bhin" id="pr-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Rohstoffe im Einzelnen</h2>
+<div class="struktur" id="roh-box">
+  <div class="kuchenkopf"><h3>Die wichtigsten Rohstoffe und Agrargüter, <span id="roh-meta"></span></h3><span>Wert in Mrd. AUD und Anteil an allen Warenexporten, Klick für Abnehmer, Bundesstaaten und Verlauf</span></div>
+  <div class="mwahl" id="roh-wahl" role="group" aria-label="Richtung"></div>
+  <div id="roh-liste"></div>
+  <div class="bhin" id="roh-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Exporte nach Herkunfts-Bundesstaat</h2>
+<div class="struktur" id="st-box">
+  <div class="kuchenkopf"><h3>Wo die Exportwaren erzeugt werden, <span id="st-meta"></span></h3><span>Wert in Mrd. AUD, Anteil an allen Warenexporten, Klick für die Zusammensetzung</span></div>
+  <div id="st-liste"></div>
+  <div class="bhin" id="st-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Dienstleistungshandel</h2>
+<div class="struktur" id="ds-box">
+  <div class="kuchenkopf"><h3>Dienstleistungen nach Art, <span id="ds-meta"></span></h3><span>Mio. AUD und Anteil am Gesamtwert, Klick für Einordnung</span></div>
+  <div class="mwahl" id="ds-wahl" role="group" aria-label="Richtung"></div>
+  <div id="ds-art"></div>
+  <div class="bandkopf" style="margin-top:14px">Die größten Partnerländer</div>
+  <div id="ds-land"></div>
+  <div class="bhin" id="ds-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Zahlungsbilanz und Kapitalströme</h2>
+<div class="band"><div class="bandkopf">Leistungsbilanz und ihre Bestandteile (pro Quartal)</div><div class="bandinhalt" id="z1"></div></div>
+<div class="band"><div class="bandkopf">Auslandsvermögensstatus (Stand am Quartalsende)</div><div class="bandinhalt" id="z2"></div><div class="fuss">Die ABS weist das Auslandsvermögen mit negativem und die Verbindlichkeiten mit positivem Vorzeichen aus; hier sind beide als positive Beträge gezeigt. Netto-Verbindlichkeiten bedeuten: Ausländer besitzen mehr in Australien als Australier im Ausland.</div></div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Preise und Terms of Trade</h2>
+<div class="band"><div class="bandkopf">Terms of Trade und Preisindizes (pro Quartal)</div><div class="bandinhalt" id="p1"></div></div>
+<div class="band"><div class="bandkopf">Rohstoffpreise (RBA, in AUD, Veränderung zum Vorjahr, aus Oberthema 6)</div><div class="bandinhalt" id="p2"></div></div>
+<div class="band"><div class="bandkopf">Warenhandel monatlich (ABS, saisonbereinigt, Mrd. AUD pro Monat)</div><div class="bandinhalt" id="m1"></div></div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Abkommen und Handelspolitik (von Hand, mit Quelle)</h2>
+<div class="struktur">
+  <div class="kuchenkopf"><h3>Zeitstrahl der wichtigsten Abkommen</h3><span>Klick für Einordnung und Quelle</span></div>
+  <div class="zst" id="zeit"></div>
+  <div class="bhin" id="zeit-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Geopolitik und Beziehungen (von Hand, mit Quelle)</h2>
+<div class="struktur">
+  <div class="gk" id="geo"></div>
+  <div class="bhin" id="geo-hin"></div>
+</div>
+
+<div class="fuss">Quellen: ABS (International Trade in Goods, Merchandise Exports und Imports, International Trade in Services, Balance of Payments und International Investment Position), RBA (Index of Commodity Prices), DFAT, Fair Work und Fachministerien für Abkommen und Beziehungen (Quelle je Eintrag). Die Daten werden mit dem täglichen Abruf aktualisiert, die handgepflegten Teile tragen ein Stand-Datum.</div>
+</div>
+<div id="schatten"></div>
+<aside id="drawer" aria-hidden="true"></aside>
+
+<script src="welt-karte.js?v=1"></script>
+<script src="daten/aus.js?v=1"></script>
+<script>
+"use strict";
+const DATA=window.AUS_DATEN||{};
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const nf=(v,d)=>v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const dts=iso=>{const p=iso.slice(0,10).split("-");return p[2]+"."+p[1]+"."+p[0]};
+const mon=iso=>{const M=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];return M[+iso.slice(5,7)-1]+" "+iso.slice(0,4)};
+const last=a=>a[a.length-1];
+const stufe=(a,iso)=>{let v=null;for(const p of a){if(p[0]<=iso)v=p[1];else break}return v};
+
+/* ---------- Chart ---------- */
+function chart(host,serien,opt){
+ opt=opt||{};const W=640,H=opt.h||280,L=46,R=10,T=10,B=24;
+ const svg=el("svg",{class:"chart",viewBox:"0 0 "+W+" "+H,role:"img","aria-label":opt.label||"Chart"});host.innerHTML="";host.appendChild(svg);
+ let von=opt.von?Date.parse(opt.von):Math.min(...serien.map(s=>Date.parse(s.pts[0][0])));
+ const bis=Math.max(...serien.map(s=>Date.parse(last(s.pts)[0])));
+ let vals=[];serien.forEach(s=>s.pts.forEach(p=>{if(Date.parse(p[0])>=von)vals.push(p[1])}));
+ if(!vals.length)return;
+ let mn=Math.min(...vals),mx=Math.max(...vals);if(opt.nullAn&&mn>0)mn=0;if(mn===mx){mn-=1;mx+=1}
+ const span=mx-mn,roh=span/5,pot=Math.pow(10,Math.floor(Math.log10(roh))),f=roh/pot,stp=(f<=1?1:f<=2?2:f<=5?5:10)*pot;
+ mn=Math.floor(mn/stp)*stp;mx=Math.ceil(mx/stp)*stp;
+ const X=t=>L+(t-von)/(bis-von||1)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+ for(let v=mn;v<=mx+stp/2;v+=stp){el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--raster)"},svg);const t=el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=nf(v,stp<1?1:0)}
+ const j0=new Date(von).getUTCFullYear(),j1=new Date(bis).getUTCFullYear(),sj=Math.max(1,Math.ceil((j1-j0)/8));
+ for(let j=j0+1;j<=j1;j+=sj){const x=X(Date.UTC(j,0,1));if(x<L||x>W-R)continue;const t=el("text",{x:x,y:H-7,"text-anchor":"middle","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=j}
+ if(opt.ziel!==undefined&&opt.ziel>=mn&&opt.ziel<=mx){el("line",{x1:L,x2:W-R,y1:Y(opt.ziel),y2:Y(opt.ziel),stroke:"var(--stumm)","stroke-dasharray":"5 4"},svg);const t=el("text",{x:W-R,y:Y(opt.ziel)-4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=opt.zielName||"Ziel"}
+ serien.forEach(s=>{let d="",p0=null;s.pts.forEach(p=>{const t=Date.parse(p[0]);if(t<von)return;const x=X(t),y=Y(p[1]);
+   if(d==="")d="M"+x+","+y;else if(s.step)d+=" L"+x+","+Y(p0[1])+" L"+x+","+y;else d+=" L"+x+","+y;p0=p});
+  if(d&&s.step&&p0)d+=" L"+X(bis)+","+Y(p0[1]);
+  el("path",{d:d,fill:"none",stroke:s.farbe,"stroke-width":2.2,"stroke-linejoin":"round"},svg)});
+ (opt.marken||[]).forEach(m=>{const t=Date.parse(m);if(t<von||t>bis)return;el("line",{x1:X(t),x2:X(t),y1:T,y2:H-B,stroke:"var(--warn)","stroke-dasharray":"2 3",opacity:.7},svg)});
+ const cur=el("line",{y1:T,y2:H-B,stroke:"var(--text)","stroke-width":1,opacity:0},svg);
+ const ov=el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent"},svg);
+ const tip=opt.tip;
+ function zeig(ev){const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;let t=von+(x-L)/(W-L-R)*(bis-von);t=Math.max(von,Math.min(bis,t));
+   const iso=new Date(t).toISOString().slice(0,10);cur.setAttribute("x1",X(t));cur.setAttribute("x2",X(t));cur.setAttribute("opacity",.6);
+   if(tip)tip.textContent=dts(iso)+" · "+serien.map(s=>{const v=stufe(s.pts,iso);return s.n+": "+(v===null?"–":nf(v,s.dez===undefined?2:s.dez)+(s.einh||""))}).join(" · ")}
+ ov.addEventListener("pointermove",zeig);ov.addEventListener("pointerdown",zeig);
+ ov.addEventListener("pointerleave",()=>{cur.setAttribute("opacity",0)});
+}
+function bereich(btnHost,haupt,opts){ // opts: [[label,jahre|0]]
+ btnHost.innerHTML="";let aktiv=opts.length-1;
+ const bs=opts.map((o,i)=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=o[0];b.setAttribute("aria-pressed",i===aktiv);b.onclick=()=>{aktiv=i;bs.forEach((x,j)=>x.setAttribute("aria-pressed",j===i));draw()};btnHost.appendChild(b);return b});
+ function draw(){const j=opts[aktiv][1];let von=null;if(j){const e=new Date();e.setUTCFullYear(e.getUTCFullYear()-j);von=e.toISOString().slice(0,10)}haupt(von)}
+ draw();
+}
+
+const HD=DATA.handel;
+const pf=(v,d)=>nf(v,d===undefined?1:d);
+const letzte=a=>a&&a.length?a[a.length-1]:null;
+const byId={};
+const MONATE=(a,b)=>(+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5,7)-+a.slice(5,7));
+function abstand(r){return r&&r.length>1?MONATE(r[r.length-2][0],r[r.length-1][0]):1}
+function perL(iso,r){const st=abstand(r);if(st>=12)return "Jahr "+iso.slice(0,4);if(st===3)return "Q"+(Math.floor((+iso.slice(5,7)-1)/3)+1)+" "+iso.slice(0,4);return mon(iso)}
+function vorLabel(r){const st=abstand(r);return st>=12?"Vorjahr ":st===3?"Vorquartal ":"Vormonat "}
+const mrd=v=>nf(v/1000,1)+" Mrd. AUD";
+const mrdk=v=>nf(v/1000,1);
+function kopf(gr,titel,farbe){const dr=$("#drawer");dr.style.setProperty("--c",farbe||"var(--c1)");return '<div class="dk"><div><div class="gr">'+esc(gr)+'</div><h2>'+esc(titel)+'</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div>'}
+function zeigen(h){const dr=$("#drawer");dr.innerHTML=h;dr.classList.add("offen");$("#schatten").classList.add("offen");dr.setAttribute("aria-hidden","false");dr.querySelector(".zu").onclick=schliessen;dr.querySelector(".zu").focus()}
+function schliessen(){$("#drawer").classList.remove("offen");$("#schatten").classList.remove("offen");$("#drawer").setAttribute("aria-hidden","true")}
+$("#schatten").onclick=schliessen;document.addEventListener("keydown",e=>{if(e.key==="Escape")schliessen()});
+const RICH={imp:"Importe",exp:"Exporte"};
+const QH='ABS, Merchandise Exports und Imports (Data API MERCH_EXP und MERCH_IMP), Warenwert in AUD, ABS-Abgrenzung (enthält nicht monetäres Gold, SITC 971)';
+const DEN={"China (excludes SARs and Taiwan)":"China","Korea, Republic of (South)":"Südkorea","Hong Kong (SAR of China)":"Hongkong","United States of America":"USA","Viet Nam":"Vietnam","Vietnam":"Vietnam","Japan":"Japan","India":"Indien","Singapore":"Singapur","Taiwan":"Taiwan","Thailand":"Thailand","Malaysia":"Malaysia","Indonesia":"Indonesien","Philippines":"Philippinen","New Zealand":"Neuseeland","Germany":"Deutschland","United Kingdom":"Vereinigtes Königreich","Canada":"Kanada","Italy":"Italien","France":"Frankreich","Netherlands":"Niederlande","Switzerland":"Schweiz","United Arab Emirates":"Ver. Arab. Emirate","Saudi Arabia":"Saudi-Arabien","Papua New Guinea":"Papua-Neuguinea","Brazil":"Brasilien","South Africa":"Südafrika","Spain":"Spanien","Belgium":"Belgien","Sweden":"Schweden","Poland":"Polen","Turkey":"Türkei","Norway":"Norwegen","Austria":"Österreich","Denmark":"Dänemark","Finland":"Finnland","Ireland":"Irland","Czechia":"Tschechien","Hungary":"Ungarn","Mexico":"Mexiko","Chile":"Chile","Peru":"Peru","Argentina":"Argentinien","Egypt":"Ägypten","Nigeria":"Nigeria","Algeria":"Algerien","Qatar":"Katar","Oman":"Oman","Bahrain":"Bahrain","Jordan":"Jordanien","Lebanon":"Libanon","Syria":"Syrien","Yemen":"Jemen","Ukraine":"Ukraine","Pakistan":"Pakistan","Bangladesh":"Bangladesch","Sri Lanka":"Sri Lanka","Mongolia":"Mongolei","Namibia":"Namibia","Mauritania":"Mauretanien","Gabon":"Gabun","Ethiopia":"Äthiopien","Fiji":"Fidschi","Laos":"Laos","Brunei Darussalam":"Brunei","Afghanistan":"Afghanistan","Bolivia":"Bolivien","Suriname":"Suriname"};
+function dn(n){if(DEN[n])return DEN[n];const m=n.replace(/\s*\(.*\)\s*$/,"");if(DEN[m])return DEN[m];if(/^Denmark/.test(n))return "Dänemark";if(/^France/.test(n))return "Frankreich";if(/^Italy/.test(n))return "Italien";if(/^Switzerland/.test(n))return "Schweiz";return m}
+const SG={"0":"Nahrungsmittel und lebende Tiere","1":"Getränke und Tabak","2":"Rohstoffe (ohne Brennstoffe)","3":"Brennstoffe und Energie","4":"Tierische und pflanzliche Öle und Fette","5":"Chemische Erzeugnisse (inkl. Pharma)","6":"Bearbeitete Waren (Metalle, Textilien u. a.)","7":"Maschinen und Fahrzeuge","8":"Verschiedene Fertigwaren","9":"Sonstiges (enthält nicht monetäres Gold)"};
+const SGKURZ={"0":"Nahrung","1":"Getränke, Tabak","2":"Rohstoffe","3":"Energie","4":"Öle, Fette","5":"Chemie, Pharma","6":"Bearbeitete Waren","7":"Maschinen, Fahrzeuge","8":"Fertigwaren","9":"Sonstiges (Gold)"};
+function mitRest(r){const L=HD.partner[r].slice(),t=HD.summe&&HD.summe[r];if(!t)return L;
+ const s=L.reduce((a,x)=>a+x.v,0),sv=L.reduce((a,x)=>a+x.vj,0),rest=t[0]-s,rv=t[1]-sv;
+ if(rest>1){L.push({c:"_rest",n:"Nicht zugeordnet (vertraulich, Schiffsbedarf u. a.)",v:rest,vj:rv});L.sort((a,b)=>b.v-a.v)}return L}
+const PART=HD&&HD.partner?{imp:mitRest("imp"),exp:mitRest("exp")}:{imp:[],exp:[]};
+const SUM=r=>PART[r].reduce((a,x)=>a+x.v,0);
+const SUMV=r=>PART[r].reduce((a,x)=>a+x.vj,0);
+const EU27=["Austria","Belgium","Bulgaria","Croatia","Cyprus","Czech","Denmark","Estonia","Finland","France","Germany","Greece","Hungary","Ireland","Italy","Latvia","Lithuania","Luxembourg","Malta","Netherlands","Poland","Portugal","Romania","Slovak","Slovenia","Spain","Sweden"];
+const OAS=["Japan","Korea","Taiwan","Hong Kong","Singapore","Malaysia","Thailand","Indonesia","Viet","Philippines","Brunei","Laos","Cambodia","Myanmar","Timor"];
+const SAS=["India","Pakistan","Bangladesh","Sri Lanka","Nepal","Bhutan","Maldives","Afghanistan"];
+const NAM=["United States","Canada","Mexico"];
+function reg(n){if(/^China/.test(n))return "cn";if(OAS.some(p=>n.indexOf(p)===0))return "oa";if(SAS.some(p=>n.indexOf(p)===0))return "sa";if(NAM.some(p=>n.indexOf(p)===0))return "na";if(EU27.some(p=>n.indexOf(p)===0))return "eu";return "ot"}
+const REGN={cn:["China","hsl(0,66%,46%)"],oa:["Ostasien und Südostasien (ohne China)","hsl(28,70%,46%)"],sa:["Südasien","hsl(48,70%,42%)"],na:["Nordamerika","hsl(215,55%,42%)"],eu:["Europäische Union","hsl(245,40%,50%)"],ot:["Übrige Welt","hsl(150,35%,38%)"]};
+
+/* ---------- Karte ---------- */
+const NAMEALIAS={"China (excludes SARs and Taiwan)":"China","Korea, Republic of (South)":"South Korea","United States of America":"United States of America","Viet Nam":"Vietnam","Brunei Darussalam":"Brunei","Papua New Guinea":"Papua New Guinea","Timor-Leste":"Timor-Leste"};
+let KG="alle";
+function landId(n){const W=window.WELT;const nm=NAMEALIAS[n]||n.replace(/\s*\(.*\)\s*$/,"");let l=W.laender.find(x=>x.n===nm);if(!l){const w=nm.split(/[ ,]/)[0];l=W.laender.find(x=>x.n.indexOf(w)===0&&w.length>4)}return l?l.id:null}
+function katListe(r){const k=HD.kat&&HD.kat[r]&&HD.kat[r][KG]||[];
+ return k.map(x=>{const p=PART[r].find(y=>y.c===x.c);return p?{x:p,n:x.n,w:x.v}:null}).filter(Boolean)}
+function gruppenSumme(r){return KG==="alle"?SUM(r):(HD.produkte[r].find(p=>p.k===KG)||{v:0}).v}
+function karteDaten(){
+ const out=[];
+ ["imp","exp"].forEach(r=>{let L=[];
+  if(KG==="alle")PART[r].slice(0,16).forEach(x=>{const id=landId(x.n);if(id&&x.v>0&&id!=="036")L.push({r:r,n:x.n,id:id,w:x.v,p:x})});
+  else{const ges=gruppenSumme(r);
+   katListe(r).forEach(a=>{const id=landId(a.n);if(id&&id!=="036")L.push({r:r,n:a.n,id:id,w:a.w,p:a.x})});
+   L=L.filter((a,i)=>i<3||a.w>=ges*0.02).slice(0,14)}
+  out.push(...L)});
+ return out}
+function karteBauen(){
+ const W=window.WELT,box=$("#karte");if(!W){box.style.display="none";return}
+ const tabs=$("#ktabs");
+ const gr=["alle"].concat(Object.keys(SG).filter(k=>HD.produkte.imp.some(p=>p.k===k)||HD.produkte.exp.some(p=>p.k===k)));
+ gr.forEach(k=>{const b=document.createElement("button");b.type="button";b.textContent=k==="alle"?"Alle Waren":SGKURZ[k];b.dataset.k=k;b.className=k===KG?"an":"";b.onclick=()=>{KG=k;[...tabs.children].forEach(c=>c.className=c.dataset.k===KG?"an":"");karteZeichnen()};tabs.appendChild(b)});
+ const svg=$("#welt");
+ let h='<defs><marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2e9e5b"/></marker><marker id="ae" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d63b3b"/></marker></defs>';
+ W.laender.forEach(l=>{h+='<path class="land'+(l.id==="036"?" aus":"")+'" data-id="'+l.id+'" d="'+l.d+'"><title>'+esc(l.id==="036"?"Australien":l.n)+'</title></path>'});
+ h+='<g id="bogen"></g><g id="pn"></g>';svg.innerHTML=h;karteZeichnen();
+}
+function karteZeichnen(){
+ const W=window.WELT,svg=$("#welt"),U=W.punkte["036"],daten=karteDaten();
+ svg.querySelectorAll(".land").forEach(p=>p.classList.toggle("pt",daten.some(d=>d.id===p.dataset.id)));
+ let s="",ns="";const seen={},plac=[];
+ daten.forEach((d,idx)=>{const P=W.punkte[d.id];if(!P)return;
+  const imp=d.r==="imp",A=imp?P:U,B=imp?U:P;
+  const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy)||1;
+  let nx=-dy/len,ny=dx/len;const bul=Math.min(len*.28,110);
+  if(imp&&ny>0){nx=-nx;ny=-ny}if(!imp&&ny<0){nx=-nx;ny=-ny}
+  const cx=mx+nx*bul,cy=my+ny*bul,br=1.8;
+  const dp="M"+A[0]+","+A[1]+" Q"+cx.toFixed(1)+","+cy.toFixed(1)+" "+B[0]+","+B[1];
+  s+='<g class="bogen" data-i="'+idx+'" style="--bw2:'+(br+1.8).toFixed(1)+'"><path class="bg '+d.r+'" d="'+dp+'" stroke-width="'+br.toFixed(1)+'" marker-end="url(#'+(imp?"ai":"ae")+')"/><path class="hit" d="'+dp+'"/><title>'+esc((imp?dn(d.n)+" → Australien (Import)":"Australien → "+dn(d.n)+" (Export)")+": "+mrd(d.w))+'</title></g>';
+  if(!seen[d.id]){seen[d.id]=1;let lx=P[0]+5,ly=P[1]+14;while(plac.some(q=>Math.abs(q[0]-lx)<60&&Math.abs(q[1]-ly)<12))ly+=12;plac.push([lx,ly]);ns+='<text class="pn" x="'+lx+'" y="'+ly+'">'+esc(dn(d.n))+'</text>'}
+ });
+ $("#bogen").innerHTML=s;$("#pn").innerHTML=ns;
+ svg.querySelectorAll("g.bogen").forEach(g=>{const d=daten[+g.dataset.i];g.addEventListener("click",()=>linieDetail(d))});
+ $("#k-meta").textContent=mon(HD.von+"-01")+" bis "+mon(HD.bis+"-01");
+ $("#kstand").textContent="Stand: "+mon(HD.stand+"-01")+" (zwölf Monate), "+(KG==="alle"?"alle Waren":SG[KG]);
+ rangBauen();
+ $("#khin").textContent="Gezeigt sind bis zu 16 Partner je Richtung. Die Linien verbinden die Länder schematisch, sie zeigen keine Transportwege. Hongkong und Singapur erscheinen in den Ranglisten, haben aber keine eigene Fläche auf der Karte; Waren ohne Länderangabe (vertraulich) erscheinen nur in den Tabellen. Quelle: "+QH+".";
+}
+function rangBauen(){
+ const sp=(r,titel)=>{const ges=gruppenSumme(r);
+  const L=(KG==="alle"?PART[r].map(x=>({x:x,n:x.n,w:x.v})):katListe(r)).filter(a=>a.w>0).slice(0,8);
+  return '<div><table><tr><th>'+titel+'</th><th>Mrd. AUD</th><th>Anteil</th></tr>'+L.map(a=>'<tr><td>'+esc(dn(a.n))+'</td><td>'+nf(a.w/1000,1)+'</td><td>'+(ges?nf(a.w/ges*100,1)+" %":"")+'</td></tr>').join("")+'</table></div>'};
+ $("#rang").innerHTML=sp("imp","Größte Lieferländer (Import)")+sp("exp","Größte Abnehmerländer (Export)")}
+function linieDetail(d){const imp=d.r==="imp",x=d.p;
+ const ges=gruppenSumme(d.r),aend=x.vj?(x.v/x.vj-1)*100:null;
+ zeigen(kopf("Warenhandel · "+(KG==="alle"?"alle Waren":SG[KG]),(imp?dn(d.n)+" → Australien (Import)":"Australien → "+dn(d.n)+" (Export)"),imp?"#2e9e5b":"#d63b3b")+'<div class="db"><div class="gross">'+mrd(d.w)+'</div><div class="gsub">zwölf Monate bis '+mon(HD.bis+"-01")+' · <i class="pkt auto"></i>automatisch</div><table class="zt"><tr><td>Anteil an den '+RICH[d.r]+' dieser Gruppe</td><td class="z">'+pf(d.w/ges*100,1)+' %</td></tr><tr><td>Alle Waren mit diesem Land</td><td class="z">'+mrd(x.v)+'</td></tr>'+(aend!==null?'<tr><td>Veränderung zu den zwölf Monaten davor (alle Waren)</td><td class="z">'+(aend>=0?"+":"")+pf(aend,1)+' %</td></tr>':'')+'</table><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(QH)+'. Zahlen in laufenden AUD; Import nach Herkunftsland, Export nach Bestimmungsland.</p></div>')}
+
+/* ---------- Kuchen und Balken ---------- */
+function kuchen(svgId,teile,opts){
+ const svg=document.getElementById(svgId),sum=teile.reduce((a,x)=>a+x.w,0);let w0=-Math.PI/2;const R=opts.R||235,cx=550,cy=opts.cy||350,H=opts.H||700;
+ let pfade="";const lab={r:[],l:[]};
+ teile.forEach(x=>{const dw=x.w/sum*2*Math.PI,w1=w0+dw,wm=(w0+w1)/2;const p=(wk,rr)=>[cx+rr*Math.cos(wk),cy+rr*Math.sin(wk)];const [x0,y0]=p(w0,R),[x1,y1]=p(w1,R);
+  pfade+='<path d="M'+cx+','+cy+' L'+x0.toFixed(2)+','+y0.toFixed(2)+' A'+R+','+R+' 0 '+(dw>Math.PI?1:0)+' 1 '+x1.toFixed(2)+','+y1.toFixed(2)+' Z" fill="'+x.c+'" tabindex="0" role="button" data-id="'+x.id+'" aria-label="'+esc(x.n)+' '+pf(x.w,1)+' Prozent"><title>'+esc(x.n)+': '+pf(x.w,1)+' %</title></path>';
+  const rechts=Math.cos(wm)>=0;lab[rechts?"r":"l"].push({x:x,a0:p(wm,R),a1:p(wm,R+20),y:p(wm,R+20)[1]});
+  w0=w1});
+ const GAP=19;let linien="",texte="";
+ ["r","l"].forEach(seite=>{const arr=lab[seite].sort((m,n)=>m.y-n.y);
+  for(let i=1;i<arr.length;i++)if(arr[i].y<arr[i-1].y+GAP)arr[i].y=arr[i-1].y+GAP;
+  const ueber=arr.length?arr[arr.length-1].y-(H-12):0;if(ueber>0)arr.forEach(o=>o.y-=ueber);
+  for(let i=1;i<arr.length;i++)if(arr[i].y<arr[i-1].y+GAP)arr[i-1].y=arr[i].y-GAP;
+  const lx=seite==="r"?cx+R+54:cx-R-54;
+  arr.forEach(o=>{const x=o.x,ex=seite==="r"?lx-8:lx+8;
+   linien+='<polyline class="fl" points="'+o.a0[0].toFixed(1)+','+o.a0[1].toFixed(1)+' '+o.a1[0].toFixed(1)+','+o.a1[1].toFixed(1)+' '+ex+','+o.y.toFixed(1)+' '+lx+','+o.y.toFixed(1)+'"/><circle cx="'+o.a0[0].toFixed(1)+'" cy="'+o.a0[1].toFixed(1)+'" r="2" fill="var(--text)"/>';
+   const nm=esc(x.n),pz=pf(x.w,x.w<10?2:1)+" %";
+   texte+=seite==="r"?'<text class="lbl" data-id="'+x.id+'" x="'+(lx+6)+'" y="'+(o.y+4.5).toFixed(1)+'"><tspan class="pz">'+pz+'</tspan><tspan dx="8">'+nm+'</tspan></text>'
+    :'<text class="lbl" data-id="'+x.id+'" x="'+(lx-6)+'" y="'+(o.y+4.5).toFixed(1)+'" text-anchor="end"><tspan>'+nm+'</tspan><tspan dx="8" class="pz">'+pz+'</tspan></text>'})});
+ svg.innerHTML='<g class="lbl">'+linien+'</g>'+pfade+texte;
+ svg.querySelectorAll("path,text[data-id]").forEach(e=>{const f=()=>opts.klick(e.dataset.id);e.addEventListener("click",f);if(e.tagName==="path")e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();f()}})});
+}
+function balken(id,teile,klick){const sum=teile.reduce((a,x)=>a+x.w,0);const B=$("#"+id);B.innerHTML="";
+ teile.forEach(x=>{const b=document.createElement("button");b.type="button";b.style.width=(x.w/sum*100).toFixed(3)+"%";b.style.background=x.c;b.title=x.n+" "+pf(x.w,1)+" %";
+  b.textContent=((x.n.length+6)*6.1<x.w/sum*1000)?x.n+" "+pf(x.w,1)+" %":(x.w>=3?pf(x.w,1)+" %":"");b.onclick=()=>klick(x.id);B.appendChild(b)})}
+function wahl(id,optionen,start,fn){const h=$("#"+id);h.innerHTML="";optionen.forEach(([k,n])=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.className=k===start?"an":"";b.onclick=()=>{[...h.children].forEach(c=>c.className="");b.className="an";fn(k)};h.appendChild(b)})}
+
+/* ---------- Partner-Kuchen ---------- */
+let PR="exp";
+function partnerBauen(r){PR=r;
+ const L=PART[r],ges=SUM(r),top=L.slice(0,12);
+ const rest=L.slice(12).reduce((a,x)=>a+x.v,0),restVJ=L.slice(12).reduce((a,x)=>a+x.vj,0);
+ const cnt={};
+ const T=top.map(x=>{const g=reg(x.n);cnt[g]=(cnt[g]||0)+1;const h=+(REGN[g][1].match(/hsl\((\d+)/)[1])+ (cnt[g]-1)*9;return {id:"p_"+x.c,n:dn(x.n),w:x.v/ges*100,c:"hsl("+h+",58%,"+(38+((cnt[g]-1)%3)*5)+"%)",x:x,g:g}});
+ T.push({id:"p_rest",n:"Übrige Länder ("+(L.length-12)+")",w:rest/ges*100,c:"hsl(0,0%,55%)",x:{v:rest,vj:restVJ,n:"Übrige"},g:"ot"});
+ kuchen("pk-pie",T,{klick:id=>{const t=T.find(y=>y.id===id);partnerDetail(t,r,ges)}});
+ const sg={};L.forEach(x=>{const g=reg(x.n);sg[g]=sg[g]||[0,0];sg[g][0]+=x.v;sg[g][1]+=x.vj});
+ const B=Object.keys(REGN).filter(k=>sg[k]).map(k=>({id:k,n:REGN[k][0],w:sg[k][0]/ges*100,c:REGN[k][1]}));
+ balken("pk-bal",B,id=>{const g=sg[id];zeigen(kopf("Warenhandel · "+RICH[r],REGN[id][0],REGN[id][1])+'<div class="db"><div class="gross">'+pf(g[0]/ges*100,1)+' %</div><div class="gsub">Anteil an den '+RICH[r]+', zwölf Monate bis '+mon(HD.bis+"-01")+'</div><table class="zt"><tr><td>Wert</td><td class="z">'+mrd(g[0])+'</td></tr><tr><td>Zwölf Monate davor</td><td class="z">'+mrd(g[1])+'</td></tr></table><h3>Länder in dieser Gruppe</h3><table class="zt">'+L.filter(x=>reg(x.n)===id).slice(0,12).map(x=>'<tr><td>'+esc(dn(x.n))+'</td><td class="z">'+mrd(x.v)+'</td></tr>').join("")+'</table><h3>Hinweis</h3><p>Die Zuordnung zu Regionen ist eine grobe Gruppierung für diese Seite (nach Ländername). Länder ohne Zuordnung stehen in „Übrige Welt“, auch Waren ohne Länderangabe.</p><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(QH)+'.</p></div>')});
+ $("#pk-meta").textContent=RICH[r]+", "+mon(HD.von+"-01")+" bis "+mon(HD.bis+"-01");
+ $("#pk-hin").textContent="Farben nach Region (siehe Balken). Zwölf Monate bis "+mon(HD.bis+"-01")+", alle Waren ("+mrd(ges)+" "+RICH[r]+"). Hongkong ist der größte Abnehmer von nicht monetärem Gold (siehe „Rohstoffe im Einzelnen“). Die Zeile „Nicht zugeordnet“ umfasst vertrauliche Posten, Schiffsbedarf und ähnliche Positionen. Quelle: "+QH+".";
+}
+function partnerDetail(t,r,ges){const x=t.x,aend=x.vj?(x.v/x.vj-1)*100:null;
+ zeigen(kopf("Warenhandel · "+RICH[r],t.n,t.c)+'<div class="db"><div class="gross">'+pf(t.w,1)+' %</div><div class="gsub">Anteil an den '+RICH[r]+', zwölf Monate bis '+mon(HD.bis+"-01")+'</div><table class="zt"><tr><td>Wert</td><td class="z">'+mrd(x.v)+'</td></tr><tr><td>Zwölf Monate davor</td><td class="z">'+mrd(x.vj)+'</td></tr>'+(aend!==null?'<tr><td>Veränderung</td><td class="z">'+(aend>=0?"+":"")+pf(aend,1)+' %</td></tr>':'')+'</table><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(QH)+'.</p></div>')}
+
+/* ---------- Produkt-Kuchen ---------- */
+function produktBauen(r){
+ const L=HD.produkte[r],ges=L.reduce((a,x)=>a+x.v,0);
+ const farb={"0":28,"1":340,"2":95,"3":15,"4":60,"5":270,"6":205,"7":225,"8":175,"9":45};
+ const T=L.map(x=>({id:"g_"+x.k,n:SG[x.k],w:x.v/ges*100,c:"hsl("+farb[x.k]+",52%,42%)",x:x}));
+ kuchen("pr-pie",T,{klick:id=>{const t=T.find(y=>y.id===id),x=t.x,aend=x.vj?(x.v/x.vj-1)*100:null;
+  zeigen(kopf("Warengruppe · "+RICH[r],t.n,t.c)+'<div class="db"><div class="gross">'+pf(t.w,1)+' %</div><div class="gsub">Anteil an den '+RICH[r]+'</div><table class="zt"><tr><td>Wert</td><td class="z">'+mrd(x.v)+'</td></tr><tr><td>Zwölf Monate davor</td><td class="z">'+mrd(x.vj)+'</td></tr>'+(aend!==null?'<tr><td>Veränderung</td><td class="z">'+(aend>=0?"+":"")+pf(aend,1)+' %</td></tr>':'')+'<tr><td>SITC-Hauptgruppe</td><td class="z">'+x.k+'</td></tr></table>'+(x.k==="9"?'<h3>Hinweis</h3><p>Die Gruppe „Sonstiges“ enthält bei den Exporten vor allem nicht monetäres Gold (SITC 971), siehe „Rohstoffe im Einzelnen“.</p>':'')+'<h3>Wichtigste Partner</h3><table class="zt">'+((HD.kat[r]||{})[x.k]||[]).slice(0,8).map(p=>'<tr><td>'+esc(dn(p.n))+'</td><td class="z">'+mrd(p.v)+'</td><td class="z">'+pf(p.v/x.v*100,1)+' %</td></tr>').join("")+'</table><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(QH)+'. Die Gruppen folgen der internationalen Warensystematik SITC (Hauptgruppen 0 bis 9).</p></div>')}});
+ $("#pr-meta").textContent=RICH[r]+", "+mon(HD.von+"-01")+" bis "+mon(HD.bis+"-01");
+ $("#pr-hin").textContent="Zwölf Monate bis "+mon(HD.bis+"-01")+", "+mrd(ges)+" "+RICH[r]+". Quelle: "+QH+".";
+}
+
+/* ---------- Rohstoffe im Einzelnen ---------- */
+const ROHMON={"281":"m_erz","321":"m_kohle","343":"m_gas","971":"m_gold"};
+const ROHTXT={"281":"Eisenerz und Eisenerzkonzentrate (SITC 281). Die Monatsreihe im Chart zeigt alle Metallerze und Mineralien zusammen (ABS-Gruppe), Eisenerz ist darin der größte Teil.","321":"Kohle (SITC 321), ohne Koks. Die Monatsreihe im Chart zeigt Kohle und Koks (ABS-Gruppe).","343":"Erdgas, auch verflüssigt (LNG, SITC 343). Länderangaben fehlen bei Gas teilweise aus Vertraulichkeitsgründen, dann steht der Betrag unter „Ohne Länderangabe“. Die Monatsreihe im Chart zeigt alle übrigen Brennstoffe (LNG, Rohöl, Raffinerieprodukte).","971":"Nicht monetäres Gold (SITC 971): Gold, das nicht als gesetzliches Zahlungsmittel dient. Die Länder zeigen, wohin das Gold ausgeführt wird, nicht, wer es letztlich verwendet.","333":"Rohöl (SITC 333). Australien exportiert und importiert Rohöl.","283":"Kupfererze und Kupferkonzentrate (SITC 283).","285":"Aluminiumerze und Tonerde (SITC 285).","284":"Nickelerze und Zwischenprodukte (SITC 284).","286":"Uran- und Thoriumerze (SITC 286).","684":"Aluminium, Rohmetall und Halbzeug (SITC 684).","041":"Weizen, ungemahlen (SITC 041).","043":"Gerste, ungemahlen (SITC 043).","011":"Rindfleisch, frisch, gekühlt oder gefroren (SITC 011).","268":"Wolle und andere Tierhaare (SITC 268)."};
+let RR="exp";
+function rohBauen(r){RR=r;
+ const L=(HD.roh||[]).filter(x=>x[r]&&x[r].v>0).sort((a,b)=>b[r].v-a[r].v);
+ const ges=r==="exp"?HD.summe.exp[0]:HD.summe.imp[0],vm=L.length?L[0][r].v:1;
+ $("#roh-meta").textContent=RICH[r]+", "+mon(HD.von+"-01")+" bis "+mon(HD.bis+"-01");
+ $("#roh-liste").innerHTML=L.map(x=>'<div class="sbar" tabindex="0" role="button" data-k="'+x.k+'"><span>'+esc(x.n)+'</span><div><div class="bar" style="width:'+(x[r].v/vm*100).toFixed(1)+'%;background:'+(r==="exp"?"#d63b3b":"#2e9e5b")+'"></div></div><b>'+nf(x[r].v/1000,1)+' Mrd. AUD · '+pf(x[r].v/ges*100,1)+' %</b></div>').join("")||'<p class="hinw">Keine Daten.</p>';
+ $("#roh-liste").querySelectorAll(".sbar").forEach(e=>{const f=()=>rohDetail(e.dataset.k,r);e.addEventListener("click",f);e.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();f()}})});
+ $("#roh-hin").textContent="Anteil an allen Waren"+RICH[r].toLowerCase()+" (zwölf Monate bis "+mon(HD.bis+"-01")+"). Die Liste zeigt eine Auswahl wichtiger Güter, sie ist nicht vollständig. Quelle: "+QH+".";
+}
+function rohDetail(k,r){const x=HD.roh.find(y=>y.k===k),d=x[r],ges=r==="exp"?HD.summe.exp[0]:HD.summe.imp[0],aend=d.vj?(d.v/d.vj-1)*100:null;
+ const st=(HD.staaten||[]).filter(s=>s.g&&s.g[k]>0).sort((a,b)=>b.g[k]-a.g[k]);
+ const mk=ROHMON[k],ms=mk&&HD.reihen[mk]?HD.reihen[mk]:null;
+ zeigen(kopf("Rohstoffe · "+RICH[r],x.n,r==="exp"?"#d63b3b":"#2e9e5b")+'<div class="db"><div class="gross">'+mrd(d.v)+'</div><div class="gsub">zwölf Monate bis '+mon(HD.bis+"-01")+' · Anteil an allen Waren'+RICH[r].toLowerCase()+': '+pf(d.v/ges*100,1)+' %</div>'+(ms?'<div class="btns" id="db-b"></div><div class="tip" id="db-t"></div><div id="db-c"></div>':'')+'<table class="zt"><tr><td>Zwölf Monate davor</td><td class="z">'+mrd(d.vj)+'</td></tr>'+(aend!==null?'<tr><td>Veränderung</td><td class="z">'+(aend>=0?"+":"")+pf(aend,1)+' %</td></tr>':'')+'</table><h3>Was ist das?</h3><p>'+esc(ROHTXT[k]||x.n)+'</p><h3>'+(r==="exp"?"Größte Abnehmer":"Größte Lieferländer")+'</h3><table class="zt">'+d.partner.slice(0,8).map(p=>'<tr><td>'+esc(dn(p.n))+'</td><td class="z">'+mrd(p.v)+'</td><td class="z">'+pf(p.v/d.v*100,1)+' %</td></tr>').join("")+'</table>'+(r==="exp"&&st.length?'<h3>Herkunft nach Bundesstaat (Export)</h3><table class="zt">'+st.map(s=>'<tr><td>'+esc(s.n)+'</td><td class="z">'+mrd(s.g[k])+'</td><td class="z">'+pf(s.g[k]/d.v*100,1)+' %</td></tr>').join("")+'</table>':'')+'<h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(QH)+(ms?'; Verlauf: '+esc(ms.qname):'')+'.</p></div>');
+ if(ms)bereich($("#db-b"),von=>chart($("#db-c"),[{n:ms.n,farbe:"var(--c)",pts:ms.r.map(p=>[p[0],Math.abs(p[1])/1000]),dez:1,einh:" Mrd. AUD"}],{von:von,tip:$("#db-t"),label:ms.n}),[["2 Jahre",2],["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+}
+
+/* ---------- Bundesstaaten ---------- */
+function staatBauen(){
+ const S=HD.staaten||[];if(!S.length){$("#st-box").insertAdjacentHTML("beforeend",'<p class="hinw">Daten liegen nicht vor.</p>');return}
+ const ges=S.reduce((a,x)=>a+x.v,0),vm=S[0].v;
+ $("#st-meta").textContent=mon(HD.von+"-01")+" bis "+mon(HD.bis+"-01");
+ $("#st-liste").innerHTML=S.map(x=>'<div class="sbar" tabindex="0" role="button" data-k="'+x.k+'"><span>'+esc(x.n)+'</span><div><div class="bar" style="width:'+(x.v/vm*100).toFixed(1)+'%;background:var(--c2)"></div></div><b>'+nf(x.v/1000,1)+' Mrd. AUD · '+pf(x.v/ges*100,1)+' %</b></div>').join("");
+ $("#st-liste").querySelectorAll(".sbar").forEach(e=>{const f=()=>staatDetail(e.dataset.k,ges);e.addEventListener("click",f);e.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();f()}})});
+ $("#st-hin").textContent="Anteil an der Summe der Warenexporte aller Zeilen ("+mrd(ges)+"). Die ABS ordnet Exporte dem Bundesstaat zu, in dem die Ware erzeugt wurde („State of origin“). „Re-Exporte“ sind importierte Waren, die weiter ausgeführt werden; „Ohne Bundesstaat“ sind Waren ohne Zuordnung. Quelle: ABS, Merchandise Exports (Data API MERCH_EXP).";
+}
+function staatDetail(k,ges){const x=HD.staaten.find(y=>y.k===k),aend=x.vj?(x.v/x.vj-1)*100:null;
+ const G=[["281","Eisenerz"],["321","Kohle"],["343","Erdgas (LNG)"],["971","Gold (nicht monetär)"]];const s=G.reduce((a,g)=>a+(x.g[g[0]]||0),0);
+ zeigen(kopf("Exporte nach Herkunfts-Bundesstaat",x.n,"var(--c2)")+'<div class="db"><div class="gross">'+mrd(x.v)+'</div><div class="gsub">zwölf Monate bis '+mon(HD.bis+"-01")+' · '+pf(x.v/ges*100,1)+' % der Warenexporte</div><table class="zt"><tr><td>Zwölf Monate davor</td><td class="z">'+mrd(x.vj)+'</td></tr>'+(aend!==null?'<tr><td>Veränderung</td><td class="z">'+(aend>=0?"+":"")+pf(aend,1)+' %</td></tr>':'')+'</table><h3>Zusammensetzung</h3><table class="zt">'+G.map(g=>'<tr><td>'+g[1]+'</td><td class="z">'+mrd(x.g[g[0]]||0)+'</td><td class="z">'+pf((x.g[g[0]]||0)/x.v*100,1)+' %</td></tr>').join("")+'<tr><td>Übrige Waren</td><td class="z">'+mrd(Math.max(0,x.v-s))+'</td><td class="z">'+pf(Math.max(0,x.v-s)/x.v*100,1)+' %</td></tr></table><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">ABS, Merchandise Exports nach Gütern und Bundesstaat (Data API MERCH_EXP, State of origin). Die Auswahl der vier Güter ist eine Näherung für die wichtigsten Rohstoffe.</p></div>')}
+
+/* ---------- Dienstleistungen ---------- */
+let DR="exp";
+function dienstBauen(r){DR=r;const T=HD.dienste;if(!T||!T.art){$("#ds-art").innerHTML='<p class="hinw">Daten zur Aufteilung nach Art liegen nicht vor.</p>';return}
+ const a=T.art[r],j=T.jahr,gesA=(a.TOTAL||{})[j]||0;
+ $("#ds-meta").textContent=RICH[r]+" "+j+" (Kalenderjahr)";
+ const arten=Object.keys(T.typen).map(k=>({k:k,n:T.typen[k],v:(a[k]||{})[j]})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v),vmax=arten.length?arten[0].v:1;
+ $("#ds-art").innerHTML=arten.map(x=>'<div class="sbar" tabindex="0" role="button" data-k="'+x.k+'"><span>'+esc(x.n)+'</span><div><div class="bar" style="width:'+(x.v/vmax*100).toFixed(1)+'%"></div></div><b>'+nf(x.v/1000,1)+' Mrd. AUD · '+pf(x.v/gesA*100,0)+' %</b></div>').join("");
+ $("#ds-art").querySelectorAll(".sbar").forEach(e=>e.addEventListener("click",()=>{const k=e.dataset.k,ex=(T.art.exp[k]||{})[j],im=(T.art.imp[k]||{})[j],exv=(T.art.exp[k]||{})[T.vj];
+  zeigen(kopf("Dienstleistungen "+j,T.typen[k].trim(),"var(--c1)")+'<div class="db"><div class="gross">'+(ex!=null?nf(ex/1000,1):"–")+' Mrd. AUD</div><div class="gsub">Exporte '+j+'</div><table class="zt"><tr><td>Exporte</td><td class="z">'+(ex!=null?nf(ex/1000,1)+" Mrd. AUD":"–")+'</td></tr><tr><td>Exporte im Vorjahr</td><td class="z">'+(exv!=null?nf(exv/1000,1)+" Mrd. AUD":"–")+'</td></tr><tr><td>Importe</td><td class="z">'+(im!=null?nf(im/1000,1)+" Mrd. AUD":"–")+'</td></tr><tr><td>Saldo</td><td class="z">'+(ex!=null&&im!=null?nf((ex-im)/1000,1)+" Mrd. AUD":"–")+'</td></tr></table>'+(k==="422"&&T.bildung_land?'<h3>Herkunftsländer der Studierenden (Exporte, Reisen zu Ausbildungszwecken)</h3><table class="zt">'+T.bildung_land.slice(0,8).map(p=>'<tr><td>'+esc(dn(p.n))+'</td><td class="z">'+nf(p.v/1000,1)+' Mrd. AUD</td></tr>').join("")+'</table>':'')+'<h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(T.quelle)+'. Werte in Millionen AUD laut Tabelle, hier in Milliarden. „Reisen zu Ausbildungszwecken“ ist ein Teil von „Reisen“.</p></div>')}));
+ const L=(T.land[r]||[]).filter(x=>x.v>0).slice(0,10),vm=L.length?L[0].v:1;
+ $("#ds-land").innerHTML=L.map(x=>'<div class="sbar" tabindex="0" role="button" data-c="'+esc(x.c)+'"><span>'+esc(dn(x.n))+'</span><div><div class="bar" style="width:'+(x.v/vm*100).toFixed(1)+'%;background:var(--c3)"></div></div><b>'+nf(x.v/1000,1)+' Mrd. AUD · '+pf(x.v/gesA*100,0)+' %</b></div>').join("");
+ $("#ds-land").querySelectorAll(".sbar").forEach(e=>e.addEventListener("click",()=>{const c=e.dataset.c,ex=(T.land.exp||[]).find(x=>x.c===c),im=(T.land.imp||[]).find(x=>x.c===c),n=(ex||im).n;
+  zeigen(kopf("Dienstleistungen "+j,dn(n),"var(--c3)")+'<div class="db"><table class="zt"><tr><td>Exporte</td><td class="z">'+(ex?nf(ex.v/1000,1)+" Mrd. AUD":"–")+'</td></tr><tr><td>Importe</td><td class="z">'+(im?nf(im.v/1000,1)+" Mrd. AUD":"–")+'</td></tr><tr><td>Saldo</td><td class="z">'+(ex&&im?nf((ex.v-im.v)/1000,1)+" Mrd. AUD":"–")+'</td></tr></table><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(T.quelle)+'.</p></div>')}));
+ $("#ds-hin").textContent="Quelle: "+T.quelle+". Gezeigt sind die Gesamtwerte nach Dienstleistungsart; einzelne Länder, nicht Ländergruppen. Die Summe der Arten kann vom Gesamtwert abweichen (Aufteilungen sind teilweise Untergruppen, zum Beispiel Reisen zu Ausbildungszwecken in Reisen).";
+}
+
+/* ---------- Kacheln ---------- */
+const KACH=[
+ {id:"leist",b:"z1",c:"c1",f:1000,einh:" Mrd. AUD",d:1,gr:"Leistungsbilanz",was:"Leistungsbilanz pro Quartal: Handel mit Waren und Dienstleistungen, Einkommen aus dem Ausland und Übertragungen (saisonbereinigt, laufende Preise). Ein Defizit wird durch Kapitalzuflüsse finanziert."},
+ {id:"waren",b:"z1",c:"c2",f:1000,einh:" Mrd. AUD",d:1,gr:"Leistungsbilanz",was:"Saldo des Warenhandels in der Zahlungsbilanz pro Quartal (Abgrenzung der Zahlungsbilanz, weicht leicht von der Zollstatistik ab)."},
+ {id:"dienste",b:"z1",c:"c3",f:1000,einh:" Mrd. AUD",d:1,gr:"Leistungsbilanz",was:"Saldo des Dienstleistungshandels pro Quartal. Ein negativer Wert heißt: Australien kauft mehr Dienstleistungen im Ausland, als es verkauft (zum Beispiel Reisen, Transport)."},
+ {id:"prim",b:"z1",c:"c4",f:1000,einh:" Mrd. AUD",d:1,gr:"Leistungsbilanz",was:"Saldo des Primäreinkommens: Einkommen aus Kapitalanlagen und Arbeit zwischen Inland und Ausland (zum Beispiel Dividenden und Zinsen). Negativ heißt: mehr Einkommen fließt ins Ausland als herein, etwa als Gewinne ausländischer Eigentümer."},
+ {id:"sek",b:"z1",c:"c1",f:1000,einh:" Mrd. AUD",d:1,gr:"Leistungsbilanz",was:"Saldo des Sekundäreinkommens: laufende Übertragungen ohne Gegenleistung (zum Beispiel Überweisungen, internationale Beiträge)."},
+ {id:"exp_gd",b:"z1",c:"c2",f:1000,einh:" Mrd. AUD",d:1,gr:"Leistungsbilanz",was:"Wert der Exporte von Waren und Dienstleistungen pro Quartal (saisonbereinigt, laufende Preise)."},
+ {id:"imp_gd",b:"z1",c:"c3",f:1000,einh:" Mrd. AUD",d:1,gr:"Leistungsbilanz",was:"Wert der Importe von Waren und Dienstleistungen pro Quartal (saisonbereinigt, laufende Preise)."},
+ {id:"iip_netto",b:"z2",c:"c4",f:1000,einh:" Mrd. AUD",d:0,gr:"Auslandsvermögen",was:"Net International Investment Position: Auslandsverbindlichkeiten minus Auslandsvermögen. Ein positiver Wert bedeutet Nettoverbindlichkeiten gegenüber dem Ausland."},
+ {id:"iip_verb",b:"z2",c:"c1",f:1000,einh:" Mrd. AUD",d:0,gr:"Auslandsvermögen",was:"Alles, was Ausländer in Australien besitzen: Aktien, Anleihen, Direktinvestitionen, Kredite und andere Ansprüche, Stand am Quartalsende."},
+ {id:"iip_verm",b:"z2",c:"c2",f:1000,einh:" Mrd. AUD",d:0,gr:"Auslandsvermögen",was:"Alles, was Inländer im Ausland besitzen, Stand am Quartalsende (in der ABS-Reihe mit negativem Vorzeichen, hier als Betrag)."},
+ {id:"tot",b:"p1",c:"c3",f:1,einh:"",d:1,gr:"Terms of Trade",was:"Terms of Trade für Waren und Dienstleistungen: Exportpreise geteilt durch Importpreise (Index, saisonbereinigt). Die RBA beschreibt über lange Zeit einen engen Zusammenhang zwischen den Terms of Trade und dem Wert des AUD."},
+ {id:"tot_w",b:"p1",c:"c4",f:1,einh:"",d:1,gr:"Terms of Trade",was:"Terms of Trade nur für Waren (Index, saisonbereinigt). Sie hängen stärker an den Rohstoffpreisen als die Terms of Trade für Waren und Dienstleistungen."},
+ {id:"exp_idx_yoy",b:"p1",c:"c1",f:1,einh:" %",d:1,gr:"Preise",was:"Veränderung der Exportpreise (Waren und Dienstleistungen, implizite Preisindizes der Zahlungsbilanz) zum Vorjahresquartal, berechnet aus dem Index."},
+ {id:"imp_idx_yoy",b:"p1",c:"c2",f:1,einh:" %",d:1,gr:"Preise",was:"Veränderung der Importpreise (Waren und Dienstleistungen, implizite Preisindizes der Zahlungsbilanz) zum Vorjahresquartal, berechnet aus dem Index."},
+ {id:"exp_idx",b:"p1",c:"c3",f:1,einh:"",d:1,gr:"Preise",was:"Preisindex der Exporte von Waren und Dienstleistungen (implizite Preisindizes der Zahlungsbilanz, saisonbereinigt)."},
+ {id:"imp_idx",b:"p1",c:"c4",f:1,einh:"",d:1,gr:"Preise",was:"Preisindex der Importe von Waren und Dienstleistungen (implizite Preisindizes der Zahlungsbilanz, saisonbereinigt)."},
+ {id:"m_exp",b:"m1",c:"c1",f:1000,einh:" Mrd. AUD",d:1,gr:"Warenhandel monatlich",was:"Wert aller Warenexporte pro Monat (ABS, saisonbereinigt, laufende Preise)."},
+ {id:"m_imp",b:"m1",c:"c2",f:1000,einh:" Mrd. AUD",d:1,gr:"Warenhandel monatlich",was:"Wert aller Wareneinfuhren pro Monat (ABS, saisonbereinigt, laufende Preise)."},
+ {id:"m_saldo",b:"m1",c:"c3",f:1000,einh:" Mrd. AUD",d:1,gr:"Warenhandel monatlich",was:"Handelsbilanz für Waren pro Monat (Exporte minus Importe, ABS, saisonbereinigt)."},
+ {id:"m_erz",b:"m1",c:"c4",f:1000,einh:" Mrd. AUD",d:1,gr:"Exporte nach Gruppe",was:"Exporte von Metallerzen und Mineralien pro Monat (ABS-Gruppe, enthält Eisenerz)."},
+ {id:"m_kohle",b:"m1",c:"c1",f:1000,einh:" Mrd. AUD",d:1,gr:"Exporte nach Gruppe",was:"Exporte von Kohle, Koks und Briketts pro Monat."},
+ {id:"m_gas",b:"m1",c:"c2",f:1000,einh:" Mrd. AUD",d:1,gr:"Exporte nach Gruppe",was:"Exporte der übrigen Mineralbrennstoffe pro Monat (vor allem LNG und Rohöl)."},
+ {id:"m_gold",b:"m1",c:"c3",f:1000,einh:" Mrd. AUD",d:1,gr:"Exporte nach Gruppe",was:"Exporte von nicht monetärem Gold pro Monat. Die Reihe schwankt stark."},
+ {id:"m_agrar",b:"m1",c:"c4",f:1000,einh:" Mrd. AUD",d:1,gr:"Exporte nach Gruppe",was:"Exporte von Agrargütern (Fleisch, Getreide, Wolle und andere) pro Monat."},
+ {id:"m_masch",b:"m1",c:"c1",f:1000,einh:" Mrd. AUD",d:1,gr:"Exporte nach Gruppe",was:"Exporte von Maschinen pro Monat."},
+ {id:"m_konsum",b:"m1",c:"c2",f:1000,einh:" Mrd. AUD",d:1,gr:"Importe nach Gruppe",was:"Importe von Konsumgütern pro Monat (Nahrung, Haushaltsgeräte, Fahrzeuge für Haushalte, Kleidung und Weiteres)."},
+ {id:"m_kapital",b:"m1",c:"c3",f:1000,einh:" Mrd. AUD",d:1,gr:"Importe nach Gruppe",was:"Importe von Investitionsgütern pro Monat (Maschinen, Computer, Telekommunikationsgeräte, Flugzeuge und anderes)."},
+ {id:"m_vor",b:"m1",c:"c4",f:1000,einh:" Mrd. AUD",d:1,gr:"Importe nach Gruppe",was:"Importe von Vorleistungen und übrigen Waren pro Monat (Rohstoffe, Chemikalien, Teile und anderes)."},
+ {id:"m_treib",b:"m1",c:"c1",f:1000,einh:" Mrd. AUD",d:1,gr:"Importe nach Gruppe",was:"Importe von Treibstoffen und Schmierstoffen pro Monat."}
+];
+const ROHP=[["rohstoff","Rohstoffpreise gesamt"],["rohstoff_bulk","Massengüter wie Eisenerz und Kohle"],["rohstoff_agrar","Agrarrohstoffe"],["rohstoff_metall","Basismetalle"]];
+function spark2(a){const n=a.slice(-48);const sv=el("svg",{class:"spark",viewBox:"0 0 100 30",preserveAspectRatio:"none"});
+ const v=n.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;let d="";
+ n.forEach((p,i)=>{const x=i/(n.length-1||1)*100,y=28-(p[1]-mn)/sp*26;d+=(i?" L":"M")+x.toFixed(1)+","+y.toFixed(1)});
+ el("path",{d:d,fill:"none",stroke:"var(--c)","stroke-width":1.6,"vector-effect":"non-scaling-stroke"},sv);return sv}
+function fm(k,v){return pf(v,k.d)+k.einh}
+function kachelBauen(host,k,s){
+ const l=letzte(s.r),vor=s.r[s.r.length-2];
+ const b=document.createElement("button");b.className="k "+k.c;b.type="button";
+ b.innerHTML='<div class="kt"><span class="kn">'+esc(s.n)+'</span><span class="kd">'+perL(l[0],s.r)+'</span></div><div class="kw">'+fm(k,l[1])+'</div><div class="ks">'+(vor?vorLabel(s.r)+fm(k,vor[1]):"")+'</div>';
+ b.appendChild(spark2(s.r));b.onclick=()=>oeffneReihe(k.id);host.appendChild(b);
+}
+function kacheln(){
+ const R=HD.reihen||{};
+ KACH.forEach(k=>{const raw=R[k.id];if(!raw||!raw.r||raw.r.length<2)return;
+  const flip=/^m_/.test(k.id)&&k.id!=="m_saldo"&&k.id!=="m_exp"&&!/^m_(erz|kohle|gas|gold|agrar|masch)$/.test(k.id);
+  const s={n:raw.n,qname:raw.qname,qurl:raw.qurl,qlabel:raw.qlabel,r:raw.r.map(p=>[p[0],(flip?-p[1]:p[1])/(k.f||1)])};
+  k.s=s;byId[k.id]=k;kachelBauen($("#"+k.b),k,s)});
+ const IR=(DATA.inflation&&DATA.inflation.reihen)||{};
+ ROHP.forEach(([id,n],i)=>{const raw=IR[id];if(!raw||!raw.r||raw.r.length<2)return;
+  const k={id:"rp_"+id,b:"p2",c:["c4","c1","c2","c3"][i],f:1,einh:" %",d:1,gr:"Rohstoffpreise",was:"RBA Index of Commodity Prices in AUD, Veränderung zum Vorjahr (aus dem Monatsindex berechnet). Der Index bildet die Preise der wichtigen australischen Exportrohstoffe ab und enthält neben den Weltmarktpreisen den AUD-Wechselkurs. Weitere Einordnung im Oberthema 6."};
+  k.s={n:raw.n,qname:raw.qname,qurl:raw.qurl,qlabel:raw.qlabel,r:raw.r};byId[k.id]=k;kachelBauen($("#p2"),k,k.s)});
+}
+function oeffneReihe(id){const k=byId[id],s=k.s,l=letzte(s.r),jahr=s.r.find(p=>p[0]===(+l[0].slice(0,4)-1)+l[0].slice(4));
+ const dif=jahr?l[1]-jahr[1]:null;
+ zeigen(kopf(k.gr,s.n,"var(--"+k.c+")")+'<div class="db"><div class="gross">'+fm(k,l[1])+'</div><div class="gsub">Stand '+perL(l[0],s.r)+(dif!==null?' · zum Vorjahr '+(dif>=0?"+":"")+pf(dif,k.d)+(k.einh===" %"?" Punkte":k.einh):"")+'</div><div class="btns" id="db-b"></div><div class="tip" id="db-t"></div><div id="db-c"></div><h3>Was ist das?</h3><p>'+esc(k.was)+'</p><h3>Quelle</h3><table class="zt"><tr><td>Reihe</td><td>'+esc(s.qname||"")+'</td></tr><tr><td>Link</td><td><a href="'+esc(s.qurl||"#")+'" target="_blank" rel="noopener">'+esc(s.qlabel||"ABS")+'</a></td></tr></table></div>');
+ bereich($("#db-b"),von=>chart($("#db-c"),[{n:s.n,farbe:"var(--c)",pts:s.r,dez:k.d,einh:k.einh}],{von:von,tip:$("#db-t"),label:s.n}),[["2 Jahre",2],["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+}
+
+/* ---------- Abkommen und Geopolitik (von Hand) ---------- */
+const ZEIT=[
+ {a:"20. Dez. 2015",s:"in Kraft (Datum nicht in der Recherche bestätigt)",t:"Freihandelsabkommen mit China (ChAFTA)",x:"Das Abkommen senkt Zölle zwischen Australien und China. Das Inkrafttreten im Dezember 2015 ist aus der Erinnerung eingetragen und nicht über die DFAT-Seite belegt (Seite in dieser Recherche nicht abgerufen). Vor Verwendung prüfen.",q:"DFAT: China-Australia Free Trade Agreement",u:"https://www.dfat.gov.au/trade/agreements/in-force/chafta"},
+ {a:"30. Dez. 2018",s:"in Kraft",t:"CPTPP (Transpazifische Partnerschaft) gilt für Australien",x:"Umfassendes Abkommen mit elf Pazifikstaaten, darunter Japan, Kanada, Mexiko, Vietnam und Singapur.",q:"Department of Agriculture, Free trade agreements in force",u:"https://www.agriculture.gov.au/biosecurity-trade/market-access-trade/fta/ftas-inforce"},
+ {a:"1. Jan. 2022",s:"in Kraft",t:"RCEP gilt für Australien",x:"Regionales Abkommen der ASEAN-Staaten mit Australien, China, Japan, Südkorea und Neuseeland, laut DFAT am 1. Januar 2022 für Australien und neun weitere Parteien in Kraft getreten. Korea folgte am 1. Februar 2022, Malaysia am 18. März 2022, Indonesien am 2. Januar 2023, die Philippinen am 2. Juni 2023.",q:"DFAT: RCEP und Australian Border Force: RCEP",u:"https://www.dfat.gov.au/trade/agreements/in-force/rcep"},
+ {a:"29. Dez. 2022",s:"in Kraft",t:"Wirtschaftsabkommen mit Indien (ECTA)",x:"Australia-India Economic Cooperation and Trade Agreement. Die Quellen zu einem umfassenderen Abkommen (CECA) widersprechen sich: DFAT führt es zurzeit als in Verhandlung, ältere Seiten als abgeschlossen. Hier nicht belegt.",q:"DFAT: Trade agreements in force",u:"https://www.dfat.gov.au/trade/agreements/in-force"},
+ {a:"31. Mai 2023",s:"in Kraft",t:"Freihandelsabkommen mit dem Vereinigten Königreich (A-UKFTA)",x:"Laut DFAT seit dem 31. Mai 2023 in Kraft.",q:"DFAT: Trade agreements",u:"https://www.dfat.gov.au/trade/agreements/trade-agreements"},
+ {a:"1. Okt. 2025",s:"in Kraft",t:"Wirtschaftsabkommen mit den Vereinigten Arabischen Emiraten (CEPA)",x:"Laut DFAT-Liste seit dem 1. Oktober 2025 in Kraft.",q:"DFAT: Trade agreements",u:"https://www.dfat.gov.au/trade/agreements/trade-agreements"},
+ {a:"Okt. 2025",s:"Rahmen, kein Freihandelsabkommen",t:"Rahmenvereinbarung USA und Australien zu kritischen Rohstoffen",x:"Beide Länder wollen je mindestens eine Milliarde US-Dollar in eine Pipeline vorrangiger Projekte im Wert von 8,5 Milliarden US-Dollar investieren. Ein Ministertreffen im März 2026 nannte das Finanzierungsziel erreicht. Zölle auf australische Waren: aktuelle Sätze hier nicht belegt (Lücke, USTR oder DFAT prüfen).",q:"Australische Botschaft in den USA: Critical Minerals; Department of Industry",u:"https://usa.embassy.gov.au/node/409"},
+ {a:"24. März 2026",s:"abgeschlossen, nicht in Kraft",t:"Freihandelsabkommen mit der EU: Verhandlungen abgeschlossen",x:"Die Verhandlungen wurden am 24. März 2026 abgeschlossen (Albanese und von der Leyen). Der Text liegt vorläufig vor. Laut DFAT bereitet Australien die Unterzeichnung vor (zum Beispiel Zustimmung des Federal Executive Council), erwartet für Ende 2026 oder Anfang 2027. Danach folgen die Ratifizierungen. Nach Angabe der EU sollen 98 % des heutigen Werts der australischen Warenexporte zollfrei in die EU gelangen.",q:"DFAT: Australia-EU Free Trade Agreement",u:"https://www.dfat.gov.au/trade/agreements/not-yet-in-force/aeufta"}
+];
+const GEO=[
+ {t:"China",k:"größter Handelspartner, Streit um Eisenerzpreise",x:"China ist der größte Abnehmer australischer Waren (siehe Handelspartner). Das staatliche Einkaufsunternehmen CMRG schränkte seit September 2025 laut Presse die Käufe bei BHP ein; die Auseinandersetzung wurde im April 2026 beigelegt (Bedingungen nicht veröffentlicht, laut Presse mit teilweisen Verkäufen in Yuan). Mit Rio Tinto schloss CMRG im Oktober 2026 einen Liefervertrag, mit Fortescue läuft der Streit weiter. Frühere Handelsbeschränkungen Chinas gegen australische Waren sind hier nicht erfasst (Lücke).",q:"The Nightly, Mining Weekly (Presse, nicht amtlich)",u:"https://thenightly.com.au/business/bhp-confirms-end-to-seven-month-trade-standoff-with-china-mineral-resources-group--c-22174998",s:"Stand 30.11.2026, Presse"},
+ {t:"USA",k:"Rahmen zu kritischen Rohstoffen seit Oktober 2025",x:"Gemeinsame Finanzierung von Projekten für kritische Rohstoffe und seltene Erden. Eine aktuelle Zollbasis für australische Waren ist hier nicht belegt (Lücke, offizielle US-Quelle prüfen).",q:"Australische Botschaft in den USA",u:"https://usa.embassy.gov.au/node/409",s:"Stand 30.11.2026",l:1},
+ {t:"Europäische Union",k:"Abkommen abgeschlossen, Unterzeichnung erwartet",x:"Verhandlungen am 24. März 2026 abgeschlossen. Unterzeichnung laut DFAT für Ende 2026 oder Anfang 2027 erwartet, Inkrafttreten nach der Ratifizierung beider Seiten.",q:"DFAT: Australia-EU FTA, Next steps",u:"https://www.dfat.gov.au/sites/default/files/a-eu-fta-next-steps.pdf",s:"Stand 30.11.2026"},
+ {t:"Indien, Asien-Pazifik",k:"ECTA, CPTPP, RCEP in Kraft",x:"Indien-Abkommen (ECTA) seit Dezember 2022, regionale Abkommen CPTPP (2018) und RCEP (2022). Der Stand eines umfassenderen Abkommens mit Indien ist widersprüchlich (Lücke).",q:"DFAT: Trade agreements in force",u:"https://www.dfat.gov.au/trade/agreements/in-force",s:"Stand 30.11.2026"},
+ {t:"Vereinigtes Königreich und Golfstaaten",k:"A-UKFTA 2023, VAE-Abkommen 2025",x:"Freihandelsabkommen mit dem Vereinigten Königreich seit Mai 2023 und Wirtschaftsabkommen mit den Vereinigten Arabischen Emiraten seit Oktober 2025.",q:"DFAT: Trade agreements",u:"https://www.dfat.gov.au/trade/agreements/trade-agreements",s:"Stand 30.11.2026"},
+ {t:"Verteidigung, Sicherheit, Sanktionen",k:"nicht recherchiert",x:"Verteidigungsbündnisse (zum Beispiel AUKUS), Sicherheitsabkommen und Sanktionen sind in dieser Fassung nicht erfasst (Lücke). Quellen für eine spätere Aufnahme: Department of Defence, DFAT (Sanktionen).",q:"",u:"",s:"Lücke",l:1}
+];
+function zeitBauen(){
+ $("#zeit").innerHTML=ZEIT.map((z,i)=>'<button type="button" class="zel" data-i="'+i+'"><span><span class="zd">'+esc(z.a)+'</span><br><span class="zs">'+esc(z.s)+'</span></span><span><b>'+esc(z.t)+'</b></span></button>').join("");
+ $("#zeit").querySelectorAll(".zel").forEach(e=>e.addEventListener("click",()=>{const z=ZEIT[+e.dataset.i];
+  zeigen(kopf("Handelspolitik · "+z.a,z.t,"var(--c1)")+'<div class="db"><div class="gsub">Status: '+esc(z.s)+'</div><h3>Einordnung</h3><p>'+esc(z.x)+'</p><h3>Quelle</h3><p style="font-size:13px"><a href="'+z.u+'" target="_blank" rel="noopener">'+esc(z.q)+'</a></p></div>')}));
+ $("#zeit-hin").textContent="Von Hand eingetragen, Stand 30.11.2026. Nur Ereignisse mit Quelle; das Datum des China-Abkommens ist nicht über die Quelle bestätigt. Nicht aufgenommen: Abkommen mit Japan (JAEPA), Südkorea (KAFTA), den USA (AUSFTA) und ASEAN/Neuseeland (AANZFTA) sowie weitere Abkommen (noch nicht erfasst).";
+}
+function geoBauen(){
+ $("#geo").innerHTML=GEO.map((g,i)=>'<button type="button" data-i="'+i+'"><b>'+esc(g.t)+'</b><span>'+esc(g.k)+'</span><br><span'+(g.l?' class="lk"':'')+'>'+esc(g.s)+'</span></button>').join("");
+ $("#geo").querySelectorAll("button").forEach(e=>e.addEventListener("click",()=>{const g=GEO[+e.dataset.i];
+  zeigen(kopf("Beziehungen",g.t,"var(--c3)")+'<div class="db"><div class="gsub">'+esc(g.s)+'</div><h3>Einordnung</h3><p>'+esc(g.x)+'</p>'+(g.u?'<h3>Quelle</h3><p style="font-size:13px"><a href="'+g.u+'" target="_blank" rel="noopener">'+esc(g.q)+'</a></p>':'<h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">Noch keine Quelle eingetragen.</p>')+'</div>')}));
+ $("#geo-hin").textContent="Von Hand eingetragen, ohne Bewertung. Markierte Einträge sind Lücken oder nicht amtlich belegt (Presse). Die politische Lage in Australien steht in Oberthema 1.";
+}
+
+/* ---------- Infokasten ---------- */
+function infokasten0(){
+ const ex=HD.summe.exp[0],cn=PART.exp.find(x=>/^China/.test(x.n)),R=HD.roh||[],g=k=>{const x=R.find(y=>y.k===k);return x&&x.exp?x.exp.v:0};
+ const drei=g("281")+g("321")+g("343"),tot=HD.reihen&&HD.reihen.tot?letzte(HD.reihen.tot.r):null;
+ infokasten("#ik1",{titel:"Charakter des australischen Handels",
+  satz:"Australien verkauft vor allem Rohstoffe, ein einzelner Käufer nimmt gut ein Drittel der Warenexporte ab, und die Einnahmen schwanken mit den Rohstoffpreisen. Bei Dienstleistungen zählt die Ausbildung ausländischer Studierender zu den größten Posten.",
+  kacheln:[[cn?pf(cn.v/ex*100,1)+" %":"–","der Warenexporte gehen nach China ("+mon(HD.bis+"-01")+", zwölf Monate)"],[pf(drei/ex*100,1)+" %","der Warenexporte sind Eisenerz, Kohle und Erdgas zusammen"],[tot?pf(tot[1],1):"–","Terms of Trade, Waren und Dienstleistungen ("+(tot?perL(tot[0],HD.reihen.tot.r):"")+")"]],
+  quelle:"Quellen: ABS (Merchandise Exports, Balance of Payments, Terms of Trade), Treasury (MYEFO 2025-26, Sensitivität der Steuereinnahmen gegenüber dem Eisenerzpreis). Die Anteile beziehen sich auf alle Warenexporte inklusive nicht monetärem Gold; die Aussage zu den Studierenden stützt sich auf die ABS-Tabelle „Reisen zu Ausbildungszwecken“ (siehe Dienstleistungshandel)."});
+ $("#unter").textContent="Länderanalyse, Oberthema 5 · Daten und Fakten, keine Bewertung · Stand der Daten: Waren "+mon(HD.stand+"-01")+(DATA._abruf?", Datenabruf "+dts(DATA._abruf):"");
+}
+
+/* ---------- Schaubild: Von den Rohstoffpreisen zur Wirtschaft (Variante C) ---------- */
+(function(){
+const NS="http://www.w3.org/2000/svg",C={rot:"#a63a2a",blau:"#2a6590",gruen:"#337350",gold:"#8f5f00"};
+const N={
+ nachf:{t:"Weltnachfrage",s:"vor allem Asien",c:"rot",x:"Die Nachfrage der Handelspartner nach Rohstoffen wie Eisenerz, Kohle und Gas. Die größten Abnehmer stehen im Bereich Handelspartner dieser Seite (zum Beispiel China, Japan, Südkorea)."},
+ rohp:{t:"Rohstoffpreise",s:"Eisenerz, Kohle, LNG",c:"rot",x:"Weltmarktpreise der wichtigen Exportrohstoffe. Die RBA führt dazu einen eigenen Rohstoffpreisindex (siehe auch Oberthema 6)."},
+ exp:{t:"Exporte",s:"Rohstoffe, Dienste",c:"blau",x:"Der Wert der Exporte ergibt sich aus Mengen mal Preisen. Waren (vor allem Rohstoffe) und Dienstleistungen (Reisen, Bildung) werden getrennt erfasst (ABS)."},
+ tot:{t:"Terms of Trade",s:"Export- zu Importpreisen",c:"blau",x:"Verhältnis der Exportpreise zu den Importpreisen (ABS). Steigen die Exportpreise stärker als die Importpreise, kann Australien mit derselben Menge Exporte mehr Importe bezahlen."},
+ aud:{t:"AUD-Wechselkurs",s:"Terms of Trade, Zinsen",c:"gold",x:"Der Kurs des australischen Dollars. Die RBA beschreibt über lange Zeit einen engen Zusammenhang zwischen den Terms of Trade und dem Wert des AUD und nennt als weitere Bestimmungsgröße die Zinsunterschiede zum Ausland. Der Zusammenhang ist nicht mechanisch (Quellen: RBA, Drivers of the AUD exchange rate; RBA Bulletin März 2021, Determinants of the Australian Dollar)."},
+ impp:{t:"Importpreise",s:"in AUD",c:"blau",x:"Preise der importierten Güter in AUD (ABS, Importpreisindex). Sie hängen von Weltmarktpreisen und vom Wechselkurs ab und gehen in die Verbraucherpreise ein (siehe Oberthema 6)."},
+ imp:{t:"Importe",s:"Güter, Reisen",c:"blau",x:"Wert der Importe von Waren und Dienstleistungen (zum Beispiel Maschinen, Fahrzeuge, Treibstoff, Reisen der Australier ins Ausland; ABS)."},
+ eink:{t:"Einkommen und Steuern",s:"Bergbau, Staat",c:"gruen",x:"Höhere Rohstoffpreise erhöhen die Gewinne im Rohstoffsektor und damit die Körperschaftsteuer. Das Finanzministerium nennt in der Halbjahresprognose MYEFO 2025-26 eine Sensitivität: Ein um 10 US-Dollar höherer Eisenerzpreis je Tonne erhöht die Steuereinnahmen um rund 0,3 Mrd. AUD pro Jahr bis 2027-28 (Quelle: Treasury, MYEFO 2025-26, Part 5)."},
+ lb:{t:"Leistungsbilanz",s:"Waren, Dienste, Einkommen",c:"gold",x:"Saldo von Waren, Dienstleistungen und Einkommen mit dem Ausland (ABS, Zahlungsbilanz). Ein Defizit wird durch Kapitalzuflüsse finanziert, ein Überschuss führt zu Kapitalabflüssen."},
+ kap:{t:"Kapitalströme",s:"Auslandsvermögen",c:"gold",x:"Spiegelbild der Leistungsbilanz: Kapital, das aus dem Ausland ins Land fließt oder ins Ausland angelegt wird (ABS, Zahlungsbilanz und Auslandsvermögensstatus)."},
+ cpi:{t:"Inflation",s:"Oberthema 6",c:"gruen",x:"Verbraucherpreise (CPI). Importpreise gehen in den Warenkorb ein. Details im Oberthema 6."},
+ rba:{t:"RBA, Cash Rate",s:"Oberthema 3",c:"gold",x:"Die RBA legt die Cash Rate fest. Zinsunterschiede zum Ausland können den Wechselkurs beeinflussen. Details im Oberthema 3."}
+};
+/* ---------- Zeichnen: rechtwinklige Pfeile von Kante zu Kante ---------- */
+const W=168,H=48;
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function defs(svg){const d=el("defs",{},svg),m=el("marker",{id:"pf",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},d);el("path",{d:"M0,0 L10,5 L0,10 z",fill:"var(--text2)"},m)}
+function anker(p,seite){return seite==="r"?[p[0]+W/2,p[1]]:seite==="l"?[p[0]-W/2,p[1]]:seite==="t"?[p[0],p[1]-H/2]:[p[0],p[1]+H/2]}
+function weg(A,sa,B,sb,via){
+ if(via)return [A].concat(via).concat([B]);
+ const ha=sa==="l"||sa==="r",hb=sb==="l"||sb==="r";
+ if(ha&&hb){const m=(A[0]+B[0])/2;return [A,[m,A[1]],[m,B[1]],B]}
+ if(!ha&&!hb){const m=(A[1]+B[1])/2;return [A,[A[0],m],[B[0],m],B]}
+ if(ha&&!hb)return [A,[B[0],A[1]],B];
+ return [A,[A[0],B[1]],B];
+}
+function mitte(P){let L=0,seg=[];for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);seg.push(l);L+=l}
+ let best=0;seg.forEach((l,i)=>{if(l>seg[best])best=i});return [(P[best][0]+P[best+1][0])/2,(P[best][1]+P[best+1][1])/2]}
+const SX=1.2;
+function bau(id,info,pos0,kanten){
+ const pos={};for(const k in pos0)pos[k]=[pos0[k][0]*SX,pos0[k][1]];
+ const svg=document.getElementById(id),box=document.getElementById(info);defs(svg);
+ kanten.forEach(k=>{const [a,sa,b,sb,txt,o0]=k,op=Object.assign({},o0||{});if(op.via)op.via=op.via.map(q=>[q[0]*SX,q[1]]);if(op.lab)op.lab=[op.lab[0]*SX,op.lab[1]];const P=weg(anker(pos[a],sa),sa,anker(pos[b],sb),sb,op.via);
+  // Endstueck kuerzen, damit die Pfeilspitze an der Kante endet
+  const d=P.map((q,i)=>(i?"L":"M")+q[0]+","+q[1]).join(" ");
+  el("path",{d:d,class:"kt",stroke:op.gold?"var(--gold)":"var(--text2)","stroke-dasharray":op.dash?"6 4":"none"},svg);
+  if(txt){const m=op.lab||mitte(P),t=el("text",{x:m[0],y:m[1]-5,"text-anchor":"middle",class:"kl"},svg);t.textContent=txt}});
+ Object.keys(pos).forEach(k=>{const n=N[k],p=pos[k],g=el("g",{class:"nd",tabindex:0,role:"button","aria-label":n.t},svg);
+  el("rect",{x:p[0]-W/2,y:p[1]-H/2,width:W,height:H,rx:10,stroke:C[n.c],style:"fill:"+C[n.c]},g);
+  const a=el("text",{x:p[0],y:p[1]-1,"text-anchor":"middle"},g);a.textContent=n.t;
+  const b=el("text",{x:p[0],y:p[1]+15,"text-anchor":"middle",class:"s"},g);b.textContent=n.s;
+  const f=()=>{box.innerHTML="<b>"+n.t+":</b> "+n.x};g.addEventListener("click",f);g.addEventListener("keydown",e=>{if(e.key==="Enter")f()})});
+}
+
+/* C: Schichten */
+bau("C","iC",{nachf:[375,50],rohp:[715,50],exp:[375,170],tot:[715,170],eink:[200,290],imp:[550,290],aud:[715,290],lb:[375,410],impp:[715,410],kap:[375,530],cpi:[715,530],rba:[715,650]},
+ [["nachf","r","rohp","l","Preise"],["rohp","b","tot","t","Preise"],["nachf","b","exp","t","Nachfrage"],["exp","r","tot","l","Preisverhältnis"],["exp","b","eink","t","Erlöse",{via:[[375,230],[200,230],[200,266]]}],["tot","b","aud","t","Kurs"],
+  ["aud","b","impp","t","Importe"],["impp","b","cpi","t","Warenkorb"],["exp","b","lb","t","Saldo"],["imp","b","lb","t","Saldo",{via:[[550,350],[375,350],[375,386]]}],["lb","b","kap","t","Kapital"],
+  ["cpi","b","rba","t","Datenlage"],["rba","r","aud","r","Zinsen",{dash:1,gold:1,via:[[880,650],[880,290]],lab:[880,470]}]]);
+
+})();
+
+/* ---------- Start ---------- */
+$("#theme").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-thema",r.dataset.theme)}catch(e){}};
+try{const t=localStorage.getItem("dashboard-thema");if(t)document.documentElement.dataset.theme=t}catch(e){}
+if(HD&&HD.partner&&HD.partner.exp&&HD.partner.exp.length){
+ infokasten0();karteBauen();
+ wahl("pk-wahl",[["exp","Exporte"],["imp","Importe"]],"exp",partnerBauen);partnerBauen("exp");
+ wahl("pr-wahl",[["exp","Exporte"],["imp","Importe"]],"exp",produktBauen);produktBauen("exp");
+ wahl("roh-wahl",[["exp","Exporte"],["imp","Importe"]],"exp",rohBauen);rohBauen("exp");
+ staatBauen();kacheln();
+ wahl("ds-wahl",[["exp","Exporte"],["imp","Importe"]],"exp",dienstBauen);dienstBauen("exp");
+ zeitBauen();geoBauen();
+}else{
+ document.body.insertAdjacentHTML("afterbegin","<p style='padding:20px'>Noch keine Handelsdaten (wartet auf den Datenabruf).</p>");
+ try{zeitBauen();geoBauen()}catch(e){}
+}
+</script>
+<script src="seitenhintergrund.js?v=20261023"></script>
+</body>
+</html>
