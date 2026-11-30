@@ -77,8 +77,9 @@
      Landes), "foto" (Foto wie auf den anderen Seiten) oder "aus".
      flaggeAbd: Abdunklung des Flaggenhintergrunds in Prozent.
      kachelAbd: Abdunklung der Flaggen in den Laenderkacheln in Prozent.
+     themaAbd: Abdunklung der Standardbilder in den 11 Themenkacheln in Prozent (0 = Bild voll sichtbar).
      kachelH: Hoehe der Laenderkacheln ("klein", "mittel", "gross"). */
-  var LAND_STANDARD = { seite: "flagge", flaggeAbd: 70, kachelAbd: 62, kachelH: "mittel" };
+  var LAND_STANDARD = { seite: "flagge", flaggeAbd: 70, kachelAbd: 62, themaAbd: 62, kachelH: "mittel" };
   var LAND_SPEICHER = "dashboard-laender";
   var HOEHEN = { klein: 130, mittel: 170, gross: 230 };
   var land = null;
@@ -180,6 +181,7 @@
     /* Abdunklung und Kachelstil sind reines CSS und wirken sofort */
     document.documentElement.style.setProperty("--hg-abdunklung", ((flaggeAktiv ? L.flaggeAbd : w.abdunklung) / 100).toFixed(2));
     document.documentElement.style.setProperty("--land-kachel-abd", (L.kachelAbd / 100).toFixed(2));
+    document.documentElement.style.setProperty("--thema-kachel-abd", (L.themaAbd / 100).toFixed(2));
     document.documentElement.style.setProperty("--land-kachel-h", (HOEHEN[L.kachelH] || 170) + "px");
     document.documentElement.setAttribute("data-kachelstil", w.kacheln);
     document.documentElement.setAttribute("data-hintergrund", z.an ? z.aktiv : "aus");
@@ -524,6 +526,8 @@
       function (v) { return v + " %"; }, function (v) { L.flaggeAbd = v; landSichern(); }));
     b.appendChild(baueRegler("einKachelAbd", "Abdunklung der Flaggen in den Länderkacheln", 0, 95, 1, L.kachelAbd,
       function (v) { return v + " %"; }, function (v) { L.kachelAbd = v; landSichern(); }));
+    b.appendChild(baueRegler("einThemaAbd", "Abdunklung der Bilder in den Themenkacheln", 0, 95, 1, L.themaAbd,
+      function (v) { return v + " %"; }, function (v) { L.themaAbd = v; landSichern(); }));
     b.appendChild(baueWahl("Höhe der Länderkacheln", [
       { text: "Klein", wert: "klein" },
       { text: "Mittel", wert: "mittel" },
