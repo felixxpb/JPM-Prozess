@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Laender_Abrufen_AUS.py - Datenabruf fuer die Laenderanalyse Australien (Stand 2026-11-27, Oberthema 2 Finanz, 3 Zentralbank, 5 Handel, 6 Inflation, 7 Arbeitsmarkt)
+Laender_Abrufen_AUS.py - Datenabruf fuer die Laenderanalyse Australien (Stand 2026-12-01, Oberthema 2 Finanz, 3 Zentralbank, 5 Handel, 6 Inflation, 7 Arbeitsmarkt, 11 Immobilien)
 
 Holt (alles ohne Zugangsschluessel):
   - RBA-Statistiktabellen (CSV): A1 Bilanz, A2 Zinsbeschluesse, F1 Cash Rate taeglich, F2 Renditen,
@@ -13,6 +13,8 @@ Holt (alles ohne Zugangsschluessel):
   - BIS: Verschuldung der privaten Haushalte
   - Finanz (Oberthema 2): APRA-Excel-Dateien (ADI monatlich/vierteljaehrlich, Super), BIS (Verschuldung, Schuldendienst),
     ABS Lending Indicators, RBA E2/D1/F5 (nur Server)
+  - Immobilien (Oberthema 11): ABS Data API (Residential Dwellings, Lending Indicators, Building Approvals, Building Activity,
+    Net Overseas Migration, Population, CPI Mieten, Census 2021 Median Miete)
 WICHTIG: Die RBA-Webseite sperrt Skripte vom PC aus (403), laesst aber den GitHub-Server durch.
 Dieses Skript ist daher nur auf dem Server voll testbar. Jeder Teil ist einzeln abgesichert: faellt eine
 Quelle aus, bleibt der letzte gute Stand stehen. Die Struktur der RBA-Dateien wird ins Protokoll geschrieben.
@@ -1244,6 +1246,179 @@ def finanz(alt=None):
     return out
 
 
+# ---------------- Immobilien (Oberthema 11) ----------------
+# Quellen (alle ABS Data API, ohne Schluessel): RES_DWELL (Medianpreise je Region), RES_DWELL_ST (Wohnungsbestand je Staat),
+# LEND_HOUSING (neue Wohnkredite), BA_GCCSA (Baugenehmigungen), BUILDING_ACTIVITY (Baubeginne/Fertigstellungen/im Bau),
+# NOM_FY und ERP_Q (Zuwanderung, Bevoelkerung), CPI (Mieten, Jahresrate, 8 Hauptstaedte), Census 2021 G02 (Median Miete je Woche, GCCSA).
+IMM_GCCSA = {"1GSYD": "Greater Sydney", "1RNSW": "Rest of NSW", "2GMEL": "Greater Melbourne", "2RVIC": "Rest of Vic.", "3GBRI": "Greater Brisbane", "3RQLD": "Rest of Qld",
+             "4GADE": "Greater Adelaide", "4RSAU": "Rest of SA", "5GPER": "Greater Perth", "5RWAU": "Rest of WA", "6GHOB": "Greater Hobart", "6RTAS": "Rest of Tas.",
+             "7GDAR": "Greater Darwin", "7RNTE": "Rest of NT", "8ACTE": "Australian Capital Territory"}
+IMM_STAATEN = {"1": "New South Wales", "2": "Victoria", "3": "Queensland", "4": "Südaustralien", "5": "Westaustralien", "6": "Tasmanien", "7": "Nordterritorium", "8": "Hauptstadtterritorium", "AUS": "Australien"}
+
+
+def imm_datum(p):
+    m = re.fullmatch(r"(\d{4})-Q([1-4])", p)
+    if m: return "%s-%02d-01" % (m.group(1), (int(m.group(2)) - 1) * 3 + 1)
+    m = re.fullmatch(r"(\d{4})-(\d{2})", p)
+    if m: return p + "-01"
+    m = re.fullmatch(r"(\d{4})", p)
+    return p + "-01-01" if m else None
+
+
+def imm_reihe(rows, faktor=1.0, runden=2):
+    out = []
+    for x in rows:
+        d = imm_datum(x.get("TIME_PERIOD", ""))
+        v = x.get("OBS_VALUE")
+        if d and v not in (None, ""):
+            try: out.append([d, round(float(v) * faktor, runden)])
+            except ValueError: pass
+    out.sort()
+    return out
+
+
+def imm_mult(x):
+    try: return 10 ** int(x.get("UNIT_MULT") or 0)
+    except ValueError: return 1
+
+
+def imm_preise():
+    namen = abs_codes("RES_DWELL", "MEASURE")
+    code = {}
+    for k, n in namen.items():
+        n = n.lower()
+        if "median" in n and "house" in n: code["haus"] = k
+        elif "median" in n and "attached" in n: code["wohn"] = k
+        elif "number" in n and "house" in n: code["haus_n"] = k
+        elif "number" in n and "attached" in n: code["wohn_n"] = k
+    if len(code) < 4: raise ValueError("RES_DWELL Messgroessen nicht gefunden: " + str(namen))
+    umk = {v: k for k, v in code.items()}
+    roh = {}
+    for x in abs_csv("ABS,RES_DWELL/all?startPeriod=2011-Q1"):
+        r, m = x["REGION"], umk.get(x["MEASURE"])
+        if r in IMM_GCCSA and m and x["OBS_VALUE"]:
+            roh.setdefault(r, {}).setdefault(m, []).append(x)
+    out = {}
+    for r, d in roh.items():
+        out[r] = {"n": IMM_GCCSA[r]}
+        for m, rows in d.items():
+            out[r][m] = imm_reihe(rows, imm_mult(rows[0]), 0)
+    if len(out) < 12: raise ValueError("RES_DWELL: zu wenige Regionen")
+    return out
+
+
+def imm_miete():
+    census = {}
+    for x in abs_csv("ABS,C21_G02_SA2/6..GCCSA.?startPeriod=2021"):
+        if x["REGION"] in IMM_GCCSA and x["OBS_VALUE"]: census[x["REGION"]] = float(x["OBS_VALUE"])
+    cpr = {"1": "1GSYD", "2": "2GMEL", "3": "3GBRI", "4": "4GADE", "5": "5GPER", "6": "6GHOB", "7": "7GDAR", "8": "8ACTE", "50": "AUS"}
+    roh = {}
+    for x in abs_csv("ABS,CPI,2.0.0/3.115522.10.1+2+3+4+5+6+7+8+50.M?startPeriod=2015-01"):
+        c = cpr.get(x["REGION"])
+        if c: roh.setdefault(c, []).append(x)
+    jahr = {c: imm_reihe(r) for c, r in roh.items()}
+    if not census and not jahr: raise ValueError("Mieten leer")
+    return {"census": census, "census_jahr": "2021", "jahr": jahr}
+
+
+def imm_bestand():
+    namen = {"1": "wert", "2": "wert_hh", "4": "anzahl", "5": "mittel"}
+    roh = {}
+    for x in abs_csv("ABS,RES_DWELL_ST/all?startPeriod=2011-Q1"):
+        r, m = x["REGION"], namen.get(x["MEASURE"])
+        if r in IMM_STAATEN and m and x["OBS_VALUE"]: roh.setdefault(r, {}).setdefault(m, []).append(x)
+    out = {}
+    for r, d in roh.items():
+        out[r] = {"n": IMM_STAATEN[r]}
+        for m, rows in d.items():
+            f = imm_mult(rows[0])
+            # Betrag in Mrd. AUD (wert), Anzahl in Tausend (anzahl), Preis in AUD (mittel)
+            out[r][m] = imm_reihe(rows, f / 1e9 if m in ("wert", "wert_hh") else (f / 1000.0 if m == "anzahl" else f), 1 if m != "mittel" else 0)
+    if not out: raise ValueError("Wohnungsbestand leer")
+    return out
+
+
+def imm_kredit():
+    rows = abs_csv("ABS,LEND_HOUSING/all?startPeriod=2010-Q1")
+
+    def ser(f, faktor=1.0, runden=2):
+        return imm_reihe([x for x in rows if f(x)], faktor, runden)
+    ok = lambda x: x["TSEST"] == "20" and x["LENDER_TYPE"] == "TOT"
+    aus = {
+        "wohn": ser(lambda x: ok(x) and x["MEASURE"] == "FIN_VAL" and x["LOAN_PURPOSE"] == "TOTDWELL" and x["HOUSING_PURPOSE"] == "TOT" and x["REGION"] == "AUS", 0.001),
+        "eigen": ser(lambda x: ok(x) and x["MEASURE"] == "FIN_VAL" and x["LOAN_PURPOSE"] == "TOTDWELL" and x["HOUSING_PURPOSE"] == "DV5167" and x["REGION"] == "AUS", 0.001),
+        "invest": ser(lambda x: ok(x) and x["MEASURE"] == "FIN_VAL" and x["LOAN_PURPOSE"] == "TOTDWELL" and x["HOUSING_PURPOSE"] == "DV5168" and x["REGION"] == "AUS", 0.001),
+        "erst_wert": ser(lambda x: ok(x) and x["MEASURE"] == "FIN_VAL" and x["LOAN_PURPOSE"] == "TOTHOUS" and x["HOUSING_PURPOSE"] == "DV5167_FHB" and x["REGION"] == "AUS", 0.001),
+        "erst_anzahl": ser(lambda x: ok(x) and x["MEASURE"] == "FIN_NUM" and x["LOAN_PURPOSE"] == "TOTHOUS" and x["HOUSING_PURPOSE"] == "DV5167_FHB" and x["REGION"] == "AUS", 1, 0),
+        "wohn_anzahl": ser(lambda x: ok(x) and x["MEASURE"] == "FIN_NUM" and x["LOAN_PURPOSE"] == "TOTDWELL" and x["HOUSING_PURPOSE"] == "TOT" and x["REGION"] == "AUS", 1, 0),
+        "ausland": ser(lambda x: x["TSEST"] == "10" and x["LENDER_TYPE"] == "TOT" and x["MEASURE"] == "FIN_VAL" and x["LOAN_PURPOSE"] == "TOTLOANPURP" and x["HOUSING_PURPOSE"] == "DV8394" and x["REGION"] == "AUS", 0.001),
+    }
+    st = {}
+    for c in "12345678":
+        r = ser(lambda x, c=c: ok(x) and x["MEASURE"] == "FIN_VAL" and x["LOAN_PURPOSE"] == "TOTDWELL" and x["HOUSING_PURPOSE"] == "TOT" and x["REGION"] == c, 0.001)
+        if r: st[c] = r
+    if not aus["wohn"]: raise ValueError("Lending Indicators leer")
+    return {"aus": aus, "staaten": st}
+
+
+def imm_bau():
+    out = {"genehmigt": {}, "genehmigt12": {}, "aktivitaet": {}}
+    roh = {}
+    for x in abs_csv("ABS,BA_GCCSA/1.1.9.TOT.100.10..M?startPeriod=2004-01"):
+        roh.setdefault(x["REGION"], []).append(x)
+    for r, rows in roh.items():
+        s = imm_reihe(rows, 1, 0)
+        if len(s) < 14: continue
+        if r == "AUS": out["genehmigt"][r] = s   # monatliche Reihe nur fuer Australien, sonst nur die 12-Monats-Summe
+        out["genehmigt12"][r] = [[s[i][0], sum(v for _, v in s[i - 11:i + 1])] for i in range(11, len(s))]
+    for m, k in (("M6", "begonnen"), ("M7", "fertig"), ("M8", "im_bau")):
+        roh, art = {}, None
+        # Baubeginne und Fertigstellungen gibt es saisonbereinigt, "im Bau" nur als Originalreihe: Kandidaten der Reihe nach probieren
+        for w, ts in (("1", "20"), ("TOT", "20"), ("1", "10"), ("TOT", "10")):
+            try: rows = abs_csv("ABS,BUILDING_ACTIVITY/%s..CUR.%s.9.100.%s.Q?startPeriod=2004-Q1" % (m, w, ts))
+            except Exception: continue
+            if rows:
+                for x in rows: roh.setdefault(x["REGION"], []).append(x)
+                art = "saisonbereinigt" if ts == "20" else "Original"
+                break
+        for r, rows in roh.items():
+            out["aktivitaet"].setdefault(r, {})[k] = imm_reihe(rows, 1, 0)
+        out.setdefault("aktivitaet_art", {})[k] = art
+    if not out["genehmigt"].get("AUS"): raise ValueError("Baugenehmigungen leer")
+    return out
+
+
+def imm_zuwanderung():
+    out = {"nom": {}, "ankunft": {}, "abgang": {}, "bev": {}, "bev_j": {}}
+    for m, k in (("3", "nom"), ("1", "ankunft"), ("2", "abgang")):
+        roh = {}
+        for x in abs_csv("ABS,NOM_FY/%s.TOT.3..A?startPeriod=2005" % m):
+            roh.setdefault(x["REGION"], []).append(x)
+        for r, rows in roh.items():
+            if r in IMM_STAATEN: out[k][r] = imm_reihe(rows, 1, 0)
+    for m, k, f, d in (("1", "bev", 1 / 1e6, 3), ("3", "bev_j", 1, 2)):
+        roh = {}
+        for x in abs_csv("ABS,ERP_Q/%s.3.TOT..Q?startPeriod=2005-Q1" % m):
+            roh.setdefault(x["REGION"], []).append(x)
+        for r, rows in roh.items():
+            if r in IMM_STAATEN: out[k][r] = imm_reihe(rows, f, d)
+    if not out["nom"].get("AUS"): raise ValueError("Zuwanderung leer")
+    return out
+
+
+def immobilien(alt=None):
+    alt = alt or {}
+    fehler, out = {}, {}
+    for name, f in (("preise", imm_preise), ("miete", imm_miete), ("bestand", imm_bestand), ("kredit", imm_kredit), ("bau", imm_bau), ("zuwanderung", imm_zuwanderung)):
+        try: out[name] = f()
+        except Exception as e:
+            fehler[name] = str(e)[:140]; print("FEHLER Immobilien", name, e, flush=True)
+            if alt.get(name) is not None: out[name] = alt[name]
+    out["_fehler"] = fehler
+    if not out.get("preise"): raise ValueError("Immobilien: keine Preisdaten")
+    return out
+
+
 # ---------------- Zusammenbau ----------------
 def zentralbank(fehler):
     zb = {}
@@ -1313,13 +1488,17 @@ def holen(alt=None):
     try: fi = finanz((alt or {}).get("finanz"))
     except Exception as e: fehler["finanz"] = str(e)[:140]; print("FEHLER finanz", e, flush=True)
     if fi is None and alt: fi = alt.get("finanz")
+    im = None
+    try: im = immobilien((alt or {}).get("immobilien"))
+    except Exception as e: fehler["immobilien"] = str(e)[:140]; print("FEHLER immobilien", e, flush=True)
+    if im is None and alt: im = alt.get("immobilien")
     if alt:
         for k, v in (alt.get("zb") or {}).items():
             if zb.get(k) in (None, [], {}): zb[k] = v
     if infl is None and alt: infl = alt.get("inflation")
     if am is None and alt: am = alt.get("arbeitsmarkt")
     if ha is None and alt: ha = alt.get("handel")
-    daten = {"zb": zb, "inflation": infl, "arbeitsmarkt": am, "handel": ha, "finanz": fi, "_abruf": datetime.date.today().isoformat(),
+    daten = {"zb": zb, "inflation": infl, "arbeitsmarkt": am, "handel": ha, "finanz": fi, "immobilien": im, "_abruf": datetime.date.today().isoformat(),
              "_stand": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "_fehler": fehler}
     return daten
 
