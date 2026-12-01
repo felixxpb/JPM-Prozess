@@ -1187,7 +1187,7 @@ def rba_haushalt():
         return None
     for k, pos, neg in (("schuld_eink", ("household debt", "income"), ("housing", "servic", "excluding")),
                         ("wohnschuld_eink", ("housing debt", "income"), ("servic", "investor", "owner")),
-                        ("sparquote", ("saving",), ()), ("schuldendienst", ("debt", "servic"), ())):
+                        ):
         try:
             r = suche(pos, neg)
             if r: out[k] = r
@@ -1237,6 +1237,7 @@ def finanz(alt=None):
                          "dsr_h": bis_dsr("H"), "dsr_p": bis_dsr("P")})
     teil("vergabe", abs_vergabe)
     teil("rba", rba_haushalt)
+    teil("sparquote", lambda: abs_serie("ABS,ANA_AGG/M7.HSR.20.AUS.Q?startPeriod=1990-Q1", "1990-01-01"))
     out["_links"] = links
     out["_fehler"] = fehler
     if not out.get("monat") or not out.get("super"): raise ValueError("Finanzdaten unvollstaendig")

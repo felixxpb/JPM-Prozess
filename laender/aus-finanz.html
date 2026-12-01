@@ -303,7 +303,7 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
   <div class="hinw">Von Hand gepflegt, jeder Eintrag mit Quelle, geprüft am 01.12.2026. Bei neuen Beschlüssen nachtragen.</div>
 </div>
 
-<div class="fuss">Quellen: APRA (Monthly authorised deposit-taking institution statistics, Quarterly ADI performance statistics, ADI centralised publication, Quarterly superannuation statistics, Lizenz CC BY 3.0 AU); ABS (Lending Indicators, Data API); BIS (Credit to the non-financial sector, Debt service ratios); RBA (Statistische Tabellen D1, E2, F2, F5 und F1, soweit abrufbar). Die Daten werden mit dem täglichen Abruf aktualisiert; die großen APRA-Tabellen laden nur bei einer neuen Ausgabe neu.</div>
+<div class="fuss">Quellen: APRA (Monthly authorised deposit-taking institution statistics, Quarterly ADI performance statistics, ADI centralised publication, Quarterly superannuation statistics, Lizenz CC BY 3.0 AU); ABS (Lending Indicators, Data API); BIS (Credit to the non-financial sector, Debt service ratios); RBA (Statistische Tabellen D1, E2, F1, F2 und F5); ABS (Australian National Accounts, Sparquote). Die Daten werden mit dem täglichen Abruf aktualisiert; die großen APRA-Tabellen laden nur bei einer neuen Ausgabe neu.</div>
 </div>
 <div id="schatten"></div>
 <aside id="drawer" aria-hidden="true"></aside>
@@ -383,7 +383,8 @@ const Q={
  bis:["BIS, Credit to the non-financial sector (Prozent des BIP, zu Marktwerten, um Brüche bereinigt)","https://data.bis.org/topics/TOTAL_CREDIT"],
  bisd:["BIS, Debt service ratios for the private non-financial sector","https://data.bis.org/topics/DSR"],
  abs:["ABS, Lending Indicators (Dataflows LEND_HOUSING und LEND_PERSONAL, Neukredite, saisonbereinigt)","https://www.abs.gov.au/statistics/economy/finance/lending-indicators/latest-release"],
- rba:["RBA, Statistische Tabellen","https://www.rba.gov.au/statistics/tables/"]};
+ rba:["RBA, Statistische Tabellen","https://www.rba.gov.au/statistics/tables/"],
+ abv:["ABS, Australian National Accounts: National Income, Expenditure and Product (Data API ANA_AGG, Household saving ratio, saisonbereinigt)","https://www.abs.gov.au/statistics/economy/national-accounts/australian-national-accounts-national-income-expenditure-and-product/latest-release"]};
 function add(id,band,c,n,r,einh,d,was,q,extra){if(!r||r.length<2)return;S[id]=Object.assign({id:id,band:band,c:c,n:n,r:r,einh:einh,d:d,was:was,qn:Q[q][0],qu:Q[q][1]},extra||{});byId[id]=S[id]}
 
 /* ---------- Reihen aufbauen ---------- */
@@ -398,7 +399,7 @@ function reihenBauen(){
  add("dsr_p","b2","c3","Schuldendienstquote des privaten Sektors",B.dsr_p,"% des Einkommens",1,"Wie die Haushaltskachel, nur für Haushalte und nichtfinanzielle Unternehmen zusammen.","bisd");
  if(R.schuld_eink)add("schuld_eink","b2","c4","Haushaltsverschuldung im Verhältnis zum Einkommen",R.schuld_eink.r,"% des Einkommens",0,"Gesamtschulden der Haushalte im Verhältnis zu ihrem verfügbaren Einkommen (RBA, Tabelle E2).","rba");
  if(R.wohnschuld_eink)add("wohnschuld_eink","b2","c1","Wohnbauschulden im Verhältnis zum Einkommen",R.wohnschuld_eink.r,"% des Einkommens",0,"Schulden der Haushalte für Wohnimmobilien im Verhältnis zum verfügbaren Einkommen (RBA, Tabelle E2).","rba");
- if(R.sparquote)add("sparquote","b2","c2","Sparquote der Haushalte",R.sparquote.r,"%",1,"Anteil des verfügbaren Einkommens, der nicht ausgegeben wird (RBA, Tabelle E2).","rba");
+ add("sparquote","b2","c2","Sparquote der Haushalte",F.sparquote,"%",1,"Anteil des verfügbaren Einkommens der Haushalte, der nicht ausgegeben wird (Household saving ratio, saisonbereinigt, Quartal). Misst Ersparnis nach Konsum, nicht den Vermögensaufbau.","abv");
  const zk=ZB.kredit||{};
  add("kw_haus","b3","c3","Wachstum der Wohnkredite (zum Vorjahr)",(zk.haus12||{}).r,"%",1,"Veränderung des Kreditbestands für Wohnimmobilien zum Vorjahr, saisonbereinigt (RBA, Tabelle D1, Banken und andere Kreditgeber).","rba");
  add("kw_eigen","b3","c4","Wachstum der Wohnkredite an Eigennutzer",(zk.eigen12||{}).r,"%",1,"Veränderung des Bestands der Wohnkredite an Eigennutzer zum Vorjahr (RBA, Tabelle D1).","rba");
