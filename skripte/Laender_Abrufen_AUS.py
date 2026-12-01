@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Laender_Abrufen_AUS.py - Datenabruf fuer die Laenderanalyse Australien (Stand 2026-11-27, Oberthema 3 Zentralbank, 6 Inflation, 7 Arbeitsmarkt)
+Laender_Abrufen_AUS.py - Datenabruf fuer die Laenderanalyse Australien (Stand 2026-11-27, Oberthema 2 Finanz, 3 Zentralbank, 5 Handel, 6 Inflation, 7 Arbeitsmarkt)
 
 Holt (alles ohne Zugangsschluessel):
   - RBA-Statistiktabellen (CSV): A1 Bilanz, A2 Zinsbeschluesse, F1 Cash Rate taeglich, F2 Renditen,
@@ -11,6 +11,8 @@ Holt (alles ohne Zugangsschluessel):
   - ABS Arbeitsmarkt (Oberthema 7): Labour Force, Job Vacancies, WPI, Migration, Produktivitaet (Data API) und
     die Excel-Tabellen IAO1/IAO2 (Branche nach Geschlecht und Alter; nur neu geladen, wenn eine neue Ausgabe erscheint)
   - BIS: Verschuldung der privaten Haushalte
+  - Finanz (Oberthema 2): APRA-Excel-Dateien (ADI monatlich/vierteljaehrlich, Super), BIS (Verschuldung, Schuldendienst),
+    ABS Lending Indicators, RBA E2/D1/F5 (nur Server)
 WICHTIG: Die RBA-Webseite sperrt Skripte vom PC aus (403), laesst aber den GitHub-Server durch.
 Dieses Skript ist daher nur auf dem Server voll testbar. Jeder Teil ist einzeln abgesichert: faellt eine
 Quelle aus, bleibt der letzte gute Stand stehen. Die Struktur der RBA-Dateien wird ins Protokoll geschrieben.
@@ -936,6 +938,311 @@ def handel(alt=None):
     return out
 
 
+# ---------------- Finanz und Kredit (Oberthema 2) ----------------
+# Quellen: APRA (monatliche und vierteljaehrliche ADI-Statistik, Super-Statistik; Excel-Dateien, ohne Schluessel),
+# BIS (Verschuldung, Schuldendienst), ABS Lending Indicators (Data API), RBA E2/D1/F5 (nur Server, jeder Teil einzeln abgesichert).
+import urllib.parse
+APRA = "https://www.apra.gov.au"
+APRA_SEITEN = {
+    "monat": ("/news-and-publications/monthly-authorised-deposit-taking-institution-statistics", ("back-series",)),
+    "zentral": ("/news-and-publications/quarterly-authorised-deposit-taking-institution-statistics", ("centralised publication",)),
+    "leistung": ("/news-and-publications/quarterly-authorised-deposit-taking-institution-statistics", ("institution performance",)),
+    "super": ("/news-and-publications/quarterly-superannuation-statistics", ("superannuation performance statistics",)),
+}
+BIG4 = [("cba", "Commonwealth Bank", "Commonwealth Bank"), ("wbc", "Westpac", "Westpac"),
+        ("nab", "NAB", "National Australia Bank"), ("anz", "ANZ", "Australia and New Zealand Banking")]
+
+
+def apra_link(key):
+    seite, muster = APRA_SEITEN[key]
+    t = get(APRA + seite)
+    for h in re.findall(r'href="([^"]+\.xlsx)"', t):
+        u = urllib.parse.unquote(h).lower()
+        if all(m in u for m in muster) and "june_2019" not in u:
+            return APRA + h if h.startswith("/") else h
+    raise ValueError("APRA-Link nicht gefunden: " + key)
+
+
+def q_ende(txt):
+    """'Sep 2026' / 'Sep 2023*' -> '2026-09-30'"""
+    m = re.match(r"\s*([A-Za-z]{3})\s+(\d{4})", str(txt))
+    if not m or m.group(1).lower() not in MON: return None
+    mo = MON[m.group(1).lower()]
+    return "%s-%02d-%02d" % (m.group(2), mo, {3: 31, 6: 30, 9: 30, 12: 31}.get(mo, 28))
+
+
+def num(v):
+    return v if isinstance(v, float) else None
+
+
+def zeile_mit(rows, label, ab=0):
+    for i in range(ab, len(rows)):
+        z = rows[i]
+        if z and isinstance(z[0], str) and z[0].strip().lower() == label.strip().lower(): return i
+    raise ValueError("Zeile nicht gefunden: " + label)
+
+
+def kopf_quartale(rows, minimum=8):
+    """Findet die Kopfzeile mit Quartalsangaben ('Dec 2004' ...) -> (Zeilenindex, {Spalte: Datum})"""
+    for i, z in enumerate(rows[:40]):
+        sp = {j: q_ende(x) for j, x in enumerate(z) if isinstance(x, str) and re.match(r"\s*[A-Z][a-z]{2} \d{4}\*?\s*$", x)}
+        sp = {j: d for j, d in sp.items() if d}
+        if len(sp) >= minimum: return i, sp
+    raise ValueError("Quartalskopf nicht erkannt")
+
+
+def reihe_aus(rows, label, kopf, faktor=1.0, ab=0, ab_datum="2000-01-01"):
+    i = zeile_mit(rows, label, ab)
+    out = []
+    for j, d in kopf.items():
+        v = rows[i][j] if j < len(rows[i]) else None
+        if isinstance(v, float) and d >= ab_datum: out.append([d, round(v * faktor, 4)])
+    return sorted(out)
+
+
+def apra_monat(daten):
+    rows = xlsx_blatt(daten, "Table 1")
+    h = next(i for i, z in enumerate(rows[:8]) if z and z[0] == "Period")
+    kop = [str(x or "") for x in rows[h]]
+
+    def sp(*teile):
+        return next(j for j, k in enumerate(kop) if all(t.lower() in k.lower() for t in teile))
+    C = {"aktiva": sp("total residents assets"), "kredite": sp("total residents loans"), "unt": sp("loans to non-financial"),
+         "fin": sp("loans to financial"), "staat": sp("loans to general government"), "eigen": sp("owner-occ"), "invest": sp("investment"),
+         "karten": sp("credit cards"), "hh_sonst": sp("loans to households: other"), "einlagen": sp("total residents deposits"),
+         "ein_hh": sp("deposits by households"), "ein_unt": sp("deposits by non-financial")}
+    # Spalte 'investment' kann auch 'Investment securities' treffen: nur Haushaltskredite gelten
+    C["invest"] = next(j for j, k in enumerate(kop) if "households" in k.lower() and "investment" in k.lower())
+    gesamt, big = {}, {k: {} for k, _, _ in BIG4}
+    namen = {}
+    for z in rows[h + 1:]:
+        if len(z) < 30 or not isinstance(z[0], float): continue
+        ym = xl_datum(z[0])[:7]
+        nm = str(z[2] if len(z) > 2 else "")
+        if nm.lower().startswith("total"): continue
+        g = gesamt.setdefault(ym, {k: 0.0 for k in C})
+        for k, j in C.items():
+            v = z[j] if j < len(z) else None
+            if isinstance(v, float): g[k] += v
+        for key, _, teil in BIG4:
+            if nm.startswith(teil):
+                b = big[key].setdefault(ym, {k: 0.0 for k in C})
+                namen[key] = nm
+                for k, j in C.items():
+                    v = z[j] if j < len(z) else None
+                    if isinstance(v, float): b[k] += v
+    mon = sorted(gesamt)
+    if len(mon) < 12: raise ValueError("Monatsstatistik zu kurz")
+
+    def ser(dct, k):
+        return [[m + "-01", round(dct[m][k] / 1000.0, 2)] for m in mon if m in dct]
+    out = {"stand": mon[-1], "gesamt": {k: ser(gesamt, k) for k in C}, "banken": {}}
+    for key, kurz, _ in BIG4:
+        if not big[key]: raise ValueError("Bank fehlt: " + key)
+        out["banken"][key] = {"name": namen[key], "kurz": kurz, **{k: ser(big[key], k) for k in ("aktiva", "kredite", "einlagen", "eigen", "invest", "ein_hh")}}
+    for k in ("kredite", "einlagen", "aktiva"):
+        a = []
+        for m in mon:
+            s4 = sum(big[b][m][k] for b, _, _ in BIG4 if m in big[b])
+            a.append([m + "-01", round(100.0 * s4 / gesamt[m][k], 2)])
+        out["anteil_" + k] = a
+    return out
+
+
+def apra_zentral(daten):
+    rows = xlsx_blatt(daten, "Table 4")
+    h = next(i for i, z in enumerate(rows[:8]) if z and z[0] == "Period")
+    kop = [str(x or "") for x in rows[h]]
+
+    def sp(*teile):
+        return next(j for j, k in enumerate(kop) if all(t.lower() in k.lower() for t in teile))
+    cd, cs, ce = sp("entity quarter end"), sp("sector"), sp("entity")
+    ce = next(j for j, k in enumerate(kop) if k.strip().lower() == "entity")
+    cc, cr, cq = sp("total common equity tier 1"), sp("total risk-weighted"), sp("common equity tier 1 capital ratio")
+    ct, cl, cn = sp("total capital ratio"), sp("mean liquidity"), sp("net stable")
+    cet1 = sp("total common equity tier 1 capital")
+    per, sek = {}, {}
+    for z in rows[h + 1:]:
+        if len(z) <= cs or not isinstance(z[cd], float): continue
+        z = list(z) + [None] * (len(kop) - len(z))
+        d = xl_datum(z[cd]); nm = str(z[ce]); sector = str(z[cs])
+        if sector in ("Major banks", "Other domestic banks", "Foreign subsidiary banks", "Foreign branch banks"):
+            s = sek.setdefault(sector, {}).setdefault(xl_datum(z[0]), [0.0, 0.0])
+            if isinstance(z[cet1], float) and isinstance(z[cr], float): s[0] += z[cet1]; s[1] += z[cr]
+        for key, _, teil in BIG4:
+            if sector == "Major banks" and nm.startswith(teil):
+                f = lambda j, m=100.0: round(z[j] * m, 2) if isinstance(z[j], float) else None
+                per.setdefault(key, {})[d] = {"cet1": f(cq), "tcr": f(ct), "lcr": f(cl), "nsfr": f(cn), "cet1m": round(z[cet1] / 1000.0, 2) if isinstance(z[cet1], float) else None, "rwa": round(z[cr] / 1000.0, 2) if isinstance(z[cr], float) else None}
+    if len(per) < 4: raise ValueError("Grossbanken in Zentralstatistik fehlen")
+    out = {"banken": {}, "sektor": {}}
+    for key, d in per.items():
+        out["banken"][key] = {k: sorted([[x, v[k]] for x, v in d.items() if v.get(k) is not None]) for k in ("cet1", "tcr", "lcr", "nsfr", "cet1m", "rwa")}
+    for s, d in sek.items():
+        out["sektor"][s] = sorted([[x, round(100.0 * v[0] / v[1], 2)] for x, v in d.items() if v[1]])
+    return out
+
+
+def apra_leistung(daten):
+    rows = xlsx_blatt(daten, "Tab 4d")
+    _, kopf = kopf_quartale(rows)
+    kopf = {j: d for j, d in kopf.items() if d >= "2013-01-01"}
+    out = {}
+    for k, lab, f in (("npl", "Non-performing to loans and advances", 100.0), ("npl_mrd", "Non-performing", 1 / 1000.0), ("kredite_mrd", "Gross loans and advances", 1 / 1000.0)):
+        try:
+            ab = zeile_mit(rows, "Credit exposures") if k == "npl_mrd" else 0
+            out[k] = reihe_aus(rows, lab, kopf, f, ab, "2013-01-01")
+        except Exception as e:
+            print("Tab 4d:", k, e, flush=True)
+    if not out.get("npl"): raise ValueError("Vermoegensqualitaet (Tab 4d) leer")
+    return out
+
+
+def apra_super(daten):
+    out = {}
+    rows = xlsx_blatt(daten, "KeyStats ")
+    _, kopf = kopf_quartale(rows, 4)
+    stop = next(i for i, z in enumerate(rows) if any(isinstance(x, str) and x.strip() == "Number of entities" for x in z[:2]))
+    teil = rows[:stop]
+    typen = {}
+    for lab, k in (("Industry", "industrie"), ("Public sector", "oeffentlich"), ("Retail", "retail"), ("Corporate", "unternehmen"),
+                   ("Small APRA funds", "klein"), ("Self-managed super funds", "smsf"), ("Exempt public sector superannuation schemes", "befreit"),
+                   ("Balance of life office statutory funds", "leben"), ("Total", "gesamt"), ("Total APRA-regulated", "apra")):
+        i = zeile_mit(teil, lab)
+        typen[k] = sorted([[d, round(rows[i][j], 2)] for j, d in kopf.items() if j < len(rows[i]) and isinstance(rows[i][j], float)])
+    out["typen"] = typen
+    r1 = xlsx_blatt(daten, "Table 1a")
+    _, k1 = kopf_quartale(r1)
+    ser = {}
+    for k, lab, f in (("beitr", "Total contributions", 1 / 1000.0), ("arbeitgeber", "Employer", 1 / 1000.0), ("sg", "of which: Super guarantee contributions", 1 / 1000.0),
+                      ("mitglieder", "Member", 1 / 1000.0), ("leistungen", "Benefit payments", 1 / 1000.0), ("netto", "Net contribution flows", 1 / 1000.0),
+                      ("ertrag", "Net earnings after tax", 1 / 1000.0), ("vermoegen", "Net assets at the end of the quarter", 1 / 1000.0)):
+        try: ser[k] = reihe_aus(r1, lab, k1, f, 0, "2004-01-01")
+        except Exception as e: print("Super 1a:", k, e, flush=True)
+    r3 = xlsx_blatt(daten, "Table 1c")
+    _, k3 = kopf_quartale(r3)
+    for k, lab in (("rendite_q", "Rate of Return (%)"), ("rendite_5j", "Five year annualised Rate of Return (%)")):
+        try: ser[k] = reihe_aus(r3, lab, k3, 100.0, 0, "2004-01-01")
+        except Exception as e: print("Super 1c:", k, e, flush=True)
+    out["reihen"] = ser
+    try:
+        ra = xlsx_blatt(daten, "Table 1d")
+        _, ka = kopf_quartale(ra)
+        jl = max(ka.values())
+        cj = next(j for j, d in ka.items() if d == jl)
+        st = zeile_mit(ra, "Total investments")
+        tot = ra[st][cj]
+        al = []
+        for lab, de in (("Cash", "Bargeld und Einlagen"), ("Fixed income", "Anleihen"), ("Equity", "Aktien"), ("Property", "Immobilien"),
+                        ("Infrastructure", "Infrastruktur"), ("Commodities", "Rohstoffe"), ("Other", "Sonstiges")):
+            i = zeile_mit(ra[:st + 1], lab)
+            al.append([de, round(ra[i][cj] / 1000.0, 1), round(100.0 * ra[i][cj] / tot, 1)])
+        out["alloc"] = {"stand": jl, "teile": al}
+    except Exception as e:
+        print("Super Anlageklassen:", e, flush=True)
+    if not typen.get("gesamt"): raise ValueError("Super: Gesamtvermoegen fehlt")
+    return out
+
+
+def bis_dsr(b):
+    r = list(csv.DictReader(io.StringIO(get("https://stats.bis.org/api/v2/data/dataflow/BIS/WS_DSR/1.0/Q.AU.%s?format=csv&startPeriod=1999-Q1" % b))))
+    out = []
+    for x in r:
+        m = re.fullmatch(r"(\d{4})-Q([1-4])", x.get("TIME_PERIOD", ""))
+        if m and x.get("OBS_VALUE"): out.append(["%s-%02d-01" % (m.group(1), (int(m.group(2)) - 1) * 3 + 1), round(float(x["OBS_VALUE"]), 1)])
+    if not out: raise ValueError("BIS DSR leer")
+    return out
+
+
+def abs_vergabe():
+    """ABS Lending Indicators (neu vergebene Kredite, saisonbereinigt, Mrd. AUD pro Quartal)"""
+    def q(p):
+        m = re.fullmatch(r"(\d{4})-Q([1-4])", p)
+        return "%s-%02d-01" % (m.group(1), (int(m.group(2)) - 1) * 3 + 1) if m else None
+    out = {}
+    for x in abs_csv("ABS,LEND_HOUSING/all?startPeriod=2010-Q1"):
+        if (x["MEASURE"], x["LOAN_PURPOSE"], x["LENDER_TYPE"], x["TSEST"], x["REGION"]) != ("FIN_VAL", "TOTDWELL", "TOT", "20", "AUS"): continue
+        k = {"TOT": "wohn", "DV5167": "eigen", "DV5168": "invest"}.get(x["HOUSING_PURPOSE"])
+        d = q(x["TIME_PERIOD"])
+        if k and d and x["OBS_VALUE"]: out.setdefault(k, []).append([d, round(float(x["OBS_VALUE"]) / 1000.0, 2)])
+    for x in abs_csv("ABS,LEND_PERSONAL/all?startPeriod=2010-Q1"):
+        if (x["MEASURE"], x["LOAN_PURPOSE"], x["LOAN_TYPE"], x["LENDER_TYPE"], x["TSEST"], x["REGION"]) != ("FIN_VAL", "TOTLOANPURP_EXCLREFIN", "DV8270", "TOT", "20", "AUS"): continue
+        d = q(x["TIME_PERIOD"])
+        if d and x["OBS_VALUE"]: out.setdefault("persoenlich", []).append([d, round(float(x["OBS_VALUE"]) / 1000.0, 2)])
+    for k in out: out[k].sort()
+    if not out.get("wohn"): raise ValueError("Lending Indicators leer")
+    return out
+
+
+def rba_haushalt():
+    """RBA E2 (Haushaltsfinanzen), D1 Geldmenge, F5 Zinsen: Titel werden gesucht, nicht Kennungen geraten. Nur Server."""
+    out = {}
+    t = rba_tabelle("e2")
+
+    def suche(pos, neg=()):
+        for i, s in t.items():
+            n = s["n"].lower()
+            if all(p in n for p in pos) and not any(x in n for x in neg) and s["r"]:
+                r = [[d, v] for d, v in s["r"] if isinstance(v, float) and d >= "1990-01-01"]
+                if r: return {"id": i, "n": s["n"], "r": r}
+        return None
+    for k, pos, neg in (("schuld_eink", ("household debt", "income"), ("housing", "servic", "excluding")),
+                        ("wohnschuld_eink", ("housing debt", "income"), ("servic", "investor", "owner")),
+                        ("sparquote", ("saving",), ()), ("schuldendienst", ("debt", "servic"), ())):
+        try:
+            r = suche(pos, neg)
+            if r: out[k] = r
+            else: print("RBA E2: nichts gefunden fuer", k, flush=True)
+        except Exception as e: print("RBA E2", k, e, flush=True)
+    try:
+        d1 = rba_tabelle("d1")
+        out["geldmenge12"] = reihe(d1, [], ["broad money", "12-month"], "1990-01-01", False)
+    except Exception as e: print("RBA D1 Geldmenge:", e, flush=True)
+    try:
+        f5 = rba_tabelle("f5")
+        out["var_invest"] = reihe(f5, [], ["housing loans", "banks", "variable", "standard", "investor"], "1990-01-01", False)
+    except Exception as e: print("RBA F5 Investor:", e, flush=True)
+    if not out: raise ValueError("RBA-Haushaltsdaten leer")
+    return out
+
+
+def finanz(alt=None):
+    alt = alt or {}
+    fehler, out, links = {}, {}, dict(alt.get("_links") or {})
+
+    def teil(name, f):
+        try: out[name] = f()
+        except Exception as e:
+            fehler[name] = str(e)[:140]; print("FEHLER Finanz", name, e, flush=True)
+            if alt.get(name) is not None: out[name] = alt[name]
+
+    def apra(key, name, f):
+        try:
+            link = apra_link(key)
+        except Exception as e:
+            fehler[name] = str(e)[:140]; print("FEHLER Finanz", name, e, flush=True)
+            if alt.get(name) is not None: out[name] = alt[name]
+            return
+        if links.get(key) == link and alt.get(name):
+            out[name] = alt[name]; print("Finanz", name, "unveraendert (Link gleich)", flush=True); return
+        try:
+            out[name] = f(get_bytes(link)); links[key] = link
+        except Exception as e:
+            fehler[name] = str(e)[:140]; print("FEHLER Finanz", name, e, flush=True)
+            if alt.get(name) is not None: out[name] = alt[name]
+    apra("monat", "monat", apra_monat)
+    apra("zentral", "kapital", apra_zentral)
+    apra("leistung", "qualitaet", apra_leistung)
+    apra("super", "super", apra_super)
+    teil("bis", lambda: {"P": bis_reihe("P", "M"), "H": bis_reihe("H", "M"), "N": bis_reihe("N", "M"), "G": bis_reihe("G", "M"),
+                         "dsr_h": bis_dsr("H"), "dsr_p": bis_dsr("P")})
+    teil("vergabe", abs_vergabe)
+    teil("rba", rba_haushalt)
+    out["_links"] = links
+    out["_fehler"] = fehler
+    if not out.get("monat") or not out.get("super"): raise ValueError("Finanzdaten unvollstaendig")
+    return out
+
+
 # ---------------- Zusammenbau ----------------
 def zentralbank(fehler):
     zb = {}
@@ -1001,13 +1308,17 @@ def holen(alt=None):
     am = None
     try: am = arbeitsmarkt((alt or {}).get("arbeitsmarkt"))
     except Exception as e: fehler["arbeitsmarkt"] = str(e)[:140]; print("FEHLER arbeitsmarkt", e, flush=True)
+    fi = None
+    try: fi = finanz((alt or {}).get("finanz"))
+    except Exception as e: fehler["finanz"] = str(e)[:140]; print("FEHLER finanz", e, flush=True)
+    if fi is None and alt: fi = alt.get("finanz")
     if alt:
         for k, v in (alt.get("zb") or {}).items():
             if zb.get(k) in (None, [], {}): zb[k] = v
     if infl is None and alt: infl = alt.get("inflation")
     if am is None and alt: am = alt.get("arbeitsmarkt")
     if ha is None and alt: ha = alt.get("handel")
-    daten = {"zb": zb, "inflation": infl, "arbeitsmarkt": am, "handel": ha, "_abruf": datetime.date.today().isoformat(),
+    daten = {"zb": zb, "inflation": infl, "arbeitsmarkt": am, "handel": ha, "finanz": fi, "_abruf": datetime.date.today().isoformat(),
              "_stand": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "_fehler": fehler}
     return daten
 

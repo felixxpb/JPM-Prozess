@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Australien · Finanz und Kredit</title>
+<script src="infokasten.js?v=1"></script>
+<style>
+:root{
+  --flaeche:#fcfcfb; --ebene:#f9f9f7; --text:#0b0b0b; --text2:#52514e; --stumm:#898781;
+  --raster:#e1e0d9; --achse:#c3c2b7; --rand:rgba(11,11,11,.10);
+  --c1:#2f6f9f; --c2:#6b4f8a; --c3:#3d7a56; --c4:#8a5a2b; --cb:#52514e;
+  --h1:#e6f0f7; --hb:#efeee9;
+  --gut:#006300; --warn:#b97a00; --schatten:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --flaeche:#1a1a19; --ebene:#0d0d0d; --text:#fff; --text2:#c3c2b7; --stumm:#898781;
+  --raster:#2c2c2a; --achse:#383835; --rand:rgba(255,255,255,.12);
+  --c1:#5fa0d3; --c2:#ab8fd0; --c3:#56b27d; --c4:#d39a5a; --cb:#c3c2b7;
+  --h1:#16222c; --hb:#232321;
+  --gut:#0ca30c; --warn:#fab219; --schatten:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 20px 56px;background:var(--ebene);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto}
+header{padding:20px 0 6px;display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:650}
+.unter{color:var(--text2);font-size:13px}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.tool{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 12px;cursor:pointer}
+.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}
+.zurueck-knopf:hover{border-color:var(--text)}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:6px 0 12px}
+.pkt{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.pkt.auto{background:var(--gut)}.pkt.man{background:var(--stumm)}
+/* Wichtig-Kasten */
+.wichtig{display:flex;gap:12px;background:var(--flaeche);border:1px solid var(--rand);border-left:6px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0 14px;box-shadow:var(--schatten)}
+.wichtig .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+:root[data-theme="dark"] .wichtig .wi{color:#111}
+.wichtig b.wt{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
+.wichtig p{margin:0;font-size:14px}
+.wichtig .qq{font-size:11.5px;color:var(--stumm);margin-top:3px}
+/* Kacheln */
+.k{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-radius:9px;padding:9px 11px 8px;box-shadow:var(--schatten);transition:transform .15s,border-color .15s}
+.k:hover{transform:translateY(-1px);border-color:var(--c)}.k:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.kt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kn{font-size:12.5px;color:var(--text2);font-weight:600}
+.kd{font-size:11px;color:var(--stumm);white-space:nowrap}
+.kw{font-size:23px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.ks{font-size:11.8px;color:var(--text2);margin-top:1px}
+.spark{display:block;width:100%;height:30px;margin-top:3px}
+.k.offen{opacity:.8;border-style:dashed;cursor:default}.k.offen .kw{font-size:15px;color:var(--stumm)}
+.c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.cb{--c:var(--cb)}
+.band{background:var(--hb);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bandinhalt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* Verstaendnis */
+.versteh{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:6px 18px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.versteh>h2{margin:12px 0 2px;font-size:17px}
+.versteh .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px}
+.versteh details{border-top:1px solid var(--raster);padding:6px 0}
+.versteh details:first-of-type{border-top:0}
+.versteh summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:4px 0;list-style:none}
+.versteh summary::-webkit-details-marker{display:none}
+.versteh summary:before{content:"▸";display:inline-block;width:18px;color:var(--text2);transition:transform .15s}
+.versteh details[open]>summary:before{transform:rotate(90deg)}
+.versteh summary:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+.versteh .inh{padding:2px 0 6px 18px;font-size:14px}
+.versteh ul{margin:4px 0;padding-left:20px}.versteh li{margin:3px 0}
+.dia{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.dia svg{width:100%;height:auto;display:block}
+.dia text{font-family:inherit}
+.dia .nt{font-size:13px;font-weight:700;fill:#0b1620}.dia .ns{font-size:11px;fill:#16303f}
+.dia .lab{font-size:11.5px;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:5px;stroke-linejoin:round}
+.dia .zt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.dia .nd,.dia .fl{cursor:pointer;outline:none}
+.dia .nd:hover rect,.dia .nd:hover polygon,.dia .nd:focus-visible rect,.dia .nd.on rect,.dia .nd.on polygon{stroke:#fff;stroke-width:3.5}
+.dia .fl:hover .l,.dia .fl.on .l{stroke-width:6}
+.leg{font-size:12.5px;color:var(--text2);margin:2px 0 4px}
+.info{background:var(--ebene);border:1px solid var(--rand);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;font-size:13.5px;min-height:44px;margin-top:6px}
+/* Unterthemen */
+.ut{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.ut section{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.ut h3{margin:0 0 4px;font-size:15px}.ut h3 span{color:var(--c);margin-right:6px}
+.ut p,.ut li{font-size:13.5px;margin:3px 0}.ut ul{margin:4px 0;padding-left:18px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:3px 6px 3px 0}.tb td{padding:4px 6px 4px 0;border-bottom:1px solid var(--raster)}.tb td.hk{font-weight:700;color:var(--warn)}
+.ut .offenhin{font-size:12.5px;color:var(--warn);border-left:3px solid var(--warn);padding:2px 8px;margin-top:6px}
+.ut .wichtig{margin:8px 0 2px;padding:7px 10px}.ut .wichtig p{font-size:13px}
+/* Gilt-Kachel */
+.gilt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-left:8px solid var(--c4);border-radius:12px;padding:16px 20px;box-shadow:var(--schatten);margin-bottom:14px;transition:transform .15s,border-color .15s}
+.gilt:hover{transform:translateY(-1px);border-color:var(--c4)}.gilt:focus-visible{outline:2px solid var(--c4);outline-offset:2px}
+.gilt h2{margin:0 0 2px;font-size:19px}.gilt .gs{color:var(--text2);font-size:13.5px}
+.gilt .gz{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 6px}
+.gilt .gz div b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gilt .gz div span{font-size:12px;color:var(--text2)}
+.gilt .oeffnen{display:inline-block;background:var(--text);color:var(--flaeche);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:650}
+/* Zeitstrahl */
+.panel{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 16px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.panel h2{margin:4px 0 2px;font-size:17px}
+.ev{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
+.ev:first-of-type{border-top:0}.ev .d{width:92px;font-weight:650;flex:none}
+.termine{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
+/* Drawer + Overlay */
+#schatten{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#schatten.offen{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto}
+#drawer.offen{transform:none}
+#gp{position:fixed;inset:3vh 3vw;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:22;overflow-y:auto;display:none}
+#gp.offen{display:block}
+.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c,var(--c1));padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
+.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c,var(--c1));text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.zu{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 10px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
+.db{padding:14px 18px 40px}
+.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
+.btns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+svg.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
+.db p{margin:0 0 8px;font-size:14px}
+.db table{width:100%;border-collapse:collapse;font-size:13px}
+.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
+.db a{color:inherit}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tab{font:inherit;font-size:13.5px;font-weight:600;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--text);color:var(--flaeche)}
+.schritt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c4);border-radius:9px;padding:8px 12px;margin:8px 0}
+.schritt:hover,.schritt[aria-expanded="true"]{border-color:var(--c4)}
+.schritt b{display:block;font-size:14px}.schritt .sd{font-size:12px;color:var(--c4);font-weight:700}
+.schritt .st{display:none;font-size:13.5px;margin-top:4px;color:var(--text2)}.schritt[aria-expanded="true"] .st{display:block}
+@media (max-width:980px){.bandinhalt{grid-template-columns:repeat(2,1fr)}.ut{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+
+.pieb{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:18px;align-items:center}
+@media(max-width:820px){.pieb{grid-template-columns:1fr}}
+.pie path{cursor:pointer;stroke:var(--flaeche);stroke-width:2;transition:opacity .15s}.pie path:hover{opacity:.8}
+
+.pie{width:100%;max-width:1100px;height:auto;display:block;margin:0 auto}
+.pie path{cursor:pointer;stroke:var(--flaeche);stroke-width:1.5;transition:opacity .15s}
+.pie path:hover,.pie path:focus{opacity:.75;outline:none}
+.pie text{font-size:16px;fill:var(--text);cursor:pointer;pointer-events:auto}
+.pie text:hover{text-decoration:underline}
+.pie .pz{font-weight:700;font-variant-numeric:tabular-nums}
+.pie .fl{stroke:var(--achse,var(--text2));stroke-width:1;fill:none}
+@media (max-width:760px){.pie .lbl{display:none}.pie{max-width:360px}}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:14px 2px 6px}
+.balken2{display:flex;height:40px;border-radius:9px;overflow:hidden;margin-top:6px;border:1px solid var(--rand)}
+.balken2 button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;padding:0 4px;box-sizing:border-box}
+.balken2 button:hover,.balken2 button:focus-visible{filter:brightness(1.12);outline:none}
+.brow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(150px,230px) 1fr 64px;gap:10px;align-items:center;width:100%;padding:5px 6px;border-radius:8px;cursor:pointer}
+.brow:hover{background:var(--hb)}.brow:focus-visible{outline:2px solid var(--c1)}
+.brow .bn{font-size:13.5px}.brow .bw{font-weight:650;font-size:13.5px;text-align:right}
+.brow .bs{height:16px;background:var(--hb);border-radius:4px;overflow:hidden}.brow .bs i{display:block;height:100%;border-radius:4px}
+.struktur{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:12px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.kuchenkopf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}.kuchenkopf h3{margin:0;font-size:15px}.kuchenkopf span{font-size:12.5px;color:var(--text2)}
+.zt{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}.zt td,.zt th{padding:5px 6px;border-bottom:1px solid var(--rand);text-align:left}.zt th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text2)}
+.zt td.z,.zt th.z{text-align:right;white-space:nowrap}.zt tr.klick{cursor:pointer}.zt tr.klick:hover td{background:var(--hb)}.zt tr.akt td{background:var(--h1)}
+.pos{color:var(--warn)}.neg{color:var(--c3)}
+.beit{display:grid;grid-template-columns:minmax(150px,230px) 1fr 70px;gap:8px;align-items:center;font-size:13.5px;padding:3px 6px}
+.beit .ax{position:relative;height:16px;background:var(--hb);border-radius:4px}.beit .ax i{position:absolute;top:0;height:100%;border-radius:3px}.beit .ax b{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--achse)}
+.kdia svg{width:100%;height:auto;display:block}.kdia{--rot:#b4412f;--blau:#2f6f9f;--gruen:#3d7a56;--gold:#b97a00}
+:root[data-theme="dark"] .kdia{--rot:#e8826f;--blau:#6cb8f2;--gruen:#56b27d;--gold:#ffd166}
+.nd rect{cursor:pointer;stroke-width:1.6;fill:var(--flaeche)}.nd:hover rect{stroke-width:3}
+.nd text{pointer-events:none;font-size:13px;fill:var(--text);font-weight:600}.nd text.s{font-size:11px;font-weight:400;fill:var(--text2)}
+.kpf{fill:none;stroke-width:2;marker-end:url(#pf)}.kl{font-size:11px;fill:var(--text2);paint-order:stroke;stroke:var(--flaeche);stroke-width:4px;stroke-linejoin:round}
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
+
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bhin{font-size:11.5px;color:var(--stumm);margin-top:6px}
+.balken2{display:flex;height:40px;border-radius:9px;overflow:hidden;margin-top:6px;border:1px solid var(--rand)}
+.balken2 button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;padding:0 3px}
+.balken2 button:hover,.balken2 button:focus-visible{filter:brightness(1.12);outline:none}
+.liste summary{cursor:pointer;font-size:13px;font-weight:650;padding:6px 0}
+.liste input{font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--rand);border-radius:7px;background:var(--ebene);color:var(--text);width:min(360px,100%);margin:4px 0 8px}
+.liste .tab{max-height:420px;overflow:auto;border:1px solid var(--rand);border-radius:8px}
+.liste table{width:100%;border-collapse:collapse;font-size:12.5px}
+.liste th{position:sticky;top:0;background:var(--flaeche);text-align:left;font-size:11.5px;color:var(--text2);padding:5px 8px;border-bottom:1px solid var(--rand)}
+.liste td{padding:3px 8px;border-bottom:1px solid var(--raster)}
+.liste tr[data-id]{cursor:pointer}.liste tr[data-id]:hover{background:var(--ebene)}
+.liste td.zahl,.db td.zahl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
+.kdia svg{width:100%;height:auto;display:block}
+.kdia .info{margin-top:8px;padding:10px 12px;background:var(--raster);border-radius:8px;font-size:14px;min-height:44px}
+.nd rect{cursor:pointer;stroke-width:1.6}.nd:hover rect,.nd:focus-visible rect{stroke:var(--text);stroke-width:3}
+.nd text{pointer-events:none;font-size:13px;fill:#fff;font-weight:700}.nd text.s{font-size:11px;font-weight:400;fill:rgba(255,255,255,.9)}
+.kt{fill:none;stroke-width:2;marker-end:url(#pf)}.kb{marker-start:url(#pf)}.kl{font-size:11px;fill:var(--text2);paint-order:stroke;stroke:var(--flaeche);stroke-width:4px;stroke-linejoin:round}
+.sp{font-size:12px;font-weight:700;fill:var(--text2);letter-spacing:.04em}
+.kdia .leg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px 0 10px;vertical-align:middle}
+.kdia .leg{font-size:12.5px;color:var(--text2);margin:4px 2px 8px}
+.umsch{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.vtab{width:100%;border-collapse:collapse;font-size:13px}
+.vtab th{text-align:right;font-size:12px;color:var(--text2);border-bottom:1px solid var(--rand);padding:5px 8px;font-weight:600}.vtab th:first-child{text-align:left}
+.vtab td{padding:7px 8px;border-bottom:1px solid var(--rand);text-align:right;font-variant-numeric:tabular-nums}.vtab td:first-child{text-align:left;font-weight:700}
+.vtab tr.kl2{cursor:pointer}.vtab tr.kl2:hover td,.vtab tr.kl2:focus-visible td{background:var(--hb,rgba(128,128,128,.12))}
+.atab{width:100%;border-collapse:collapse;font-size:13.5px}.atab td{padding:7px 8px;border-bottom:1px solid var(--rand);vertical-align:top}.atab td:first-child{font-weight:700;white-space:nowrap}
+.zstr{margin:6px 0 0;padding:0;list-style:none}.zstr li{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--rand);font-size:13.5px}.zstr li b{font-variant-numeric:tabular-nums}
+.alloc{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--rand);margin:6px 0}
+.alloc i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap;cursor:pointer}
+.aleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--text2)}.aleg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:middle}
+</style>
+</head>
+<body data-flagge="../bilder/flaggen/australien.jpg">
+<div class="wrap">
+<header>
+  <div>
+    <a href="aus.html" class="zurueck-knopf">← Australien</a>
+    <h1>Australien – Finanz und Kredit</h1>
+    <div class="unter" id="unter">Länderanalyse, Oberthema 2 · Daten und Fakten, keine Bewertung · Banken, Kredit, Altersvorsorge und Aufsicht aus APRA, ABS, BIS und RBA</div>
+  </div>
+  <button class="tool" id="theme" type="button">Dunkel / Hell</button>
+</header>
+<div class="legende">
+  <span><i class="pkt auto"></i>aus Abruf (APRA, ABS, BIS, RBA), Datum in jeder Kachel</span>
+  <span><i class="pkt man"></i>von Hand eingetragen (mit Quelle)</span>
+  <span>Kuchenstücke, Tabellenzeilen und Kacheln anklicken: Einordnung, Chart, Quelle</span>
+</div>
+
+<div id="ik1"></div>
+
+<section class="versteh" aria-labelledby="vt">
+  <h2 id="vt">Zuerst verstehen: Wer Kredit vergibt, wer ihn beaufsichtigt und wie das Geld kreist</h2>
+  <p class="lead">Haushalte und Unternehmen halten Geld bei Banken und der Altersvorsorge und leihen sich Geld von Banken. Mehrere Behörden setzen die Regeln und beaufsichtigen die Institute. Wer die Rollen kennt, liest die Zahlen darunter richtig.</p>
+  <div class="kdia">
+    <div class="leg"><b style="background:#2a6590"></b>Haushalte und Unternehmen<b style="background:#337350"></b>Banken und Altersvorsorge<b style="background:#a63a2a"></b>Ausland<b style="background:#8f5f00"></b>Aufsicht, Regeln und Zentralbank</div>
+    <svg id="C" viewBox="0 0 1320 500" role="group" aria-label="Wer vergibt Kredit, wer beaufsichtigt, wie kreist das Geld"></svg>
+    <div class="info" id="iC">Baustein anklicken für die Erklärung. Durchgezogene Pfeile zeigen Geld und Kredit, gestrichelte Pfeile Aufsicht und Regeln (oben: Council of Financial Regulators).</div>
+  </div>
+  <details open>
+    <summary>1 · Wer macht was</summary>
+    <div class="inh"><ul>
+      <li><b>Banken (ADIs):</b> Eine Authorised Deposit-taking Institution (ADI) ist ein von der APRA zugelassenes Institut, das Einlagen annehmen darf: Banken, Kreditgenossenschaften und Bausparkassen. Die vier Großbanken (Commonwealth Bank, Westpac, NAB, ANZ) führt die APRA als „major banks“.</li>
+      <li><b>Superannuation:</b> Arbeitgeber müssen für ihre Beschäftigten einen Prozentsatz des Lohns in einen Super-Fonds einzahlen (Super Guarantee, seit dem 1. Juli 2025 12 %). Die Fonds legen das Geld an und zahlen es im Ruhestand aus.</li>
+      <li><b>APRA</b> beaufsichtigt als einheitliche Aufsichtsbehörde Banken, Versicherer und Super-Fonds und setzt die Regeln für Kapital und Risiko (Prudential Standards). <b>ASIC</b> ist die Aufsicht für Unternehmen, Märkte, Finanzdienstleistungen und Verbraucherkredite (National Consumer Credit Protection Act, Lizenzpflicht und verantwortungsvolle Kreditvergabe). <b>Treasury</b> bereitet die Gesetze vor. <b>RBA</b> macht die Geldpolitik und beobachtet die Stabilität des Finanzsystems. Alle vier sitzen im <b>Council of Financial Regulators</b>, dem Abstimmungsgremium der Aufsichtsbehörden; den Vorsitz führt der Gouverneur der RBA, die RBA stellt das Sekretariat, eigene Entscheidungsbefugnisse hat der Rat nicht.</li>
+      <li><b>Einlagensicherung:</b> Über das Financial Claims Scheme sind Einlagen in australischen Dollar bei in Australien gegründeten ADIs bis 250.000 AUD je Kontoinhaber und Institut vom Staat abgesichert.</li>
+    </ul><div class="fuss">Quellen: <a href="https://www.rba.gov.au/publications/bulletin/1998/jul/1.html" target="_blank" rel="noopener">RBA, Australia's New Financial Regulatory Framework (APRA 1998)</a>; <a href="https://www.apra.gov.au/financial-claims-scheme-fcs" target="_blank" rel="noopener">APRA, Financial Claims Scheme</a>; <a href="https://cfr.gov.au/about/" target="_blank" rel="noopener">Council of Financial Regulators, About</a>; <a href="https://www.asic.gov.au/regulatory-resources/credit" target="_blank" rel="noopener">ASIC, Credit</a>; <a href="https://www.ato.gov.au/businesses-and-organisations/small-business-newsroom/the-final-sg-rate-increase-is-coming-on-1-july" target="_blank" rel="noopener">ATO, Super-Guarantee-Satz</a>. Geprüft 01.12.2026.</div></div>
+  </details>
+  <details open>
+    <summary>2 · Wie die Teile zusammenhängen</summary>
+    <div class="inh"><ul>
+      <li><b>Einlagen gegen Kredite:</b> Haushalte und Unternehmen legen Geld bei den Banken an, die Banken verleihen es als Wohnkredite, Unternehmenskredite und Konsumkredite weiter. Zusätzlich finanzieren sich die Banken am Kapitalmarkt, zum Teil im Ausland.</li>
+      <li><b>Kapital als Puffer:</b> Die Banken müssen Kapital in einem Mindestverhältnis zu ihren risikogewichteten Aktiva halten. Je höher die Kapitalquote, desto größer der Puffer für Verluste (Kennzahlen: CET1-Quote, Gesamtkapitalquote). Die Liquiditätsquoten (LCR, NSFR) zeigen, ob genug liquide Mittel und stabile Refinanzierung vorhanden sind.</li>
+      <li><b>Altersvorsorge als Anleger:</b> Die Super-Fonds legen ihr Vermögen unter anderem in Aktien, Anleihen, Immobilien und Bankeinlagen an. Die Anlageklassen siehe Bereich Superannuation.</li>
+      <li><b>Bezug zur RBA:</b> Zinsänderungen der RBA wirken über Kreditzinsen und Einlagenzinsen auf Haushalte und Unternehmen (Oberthema 3). Wie hoch die Haushalte verschuldet sind und wie viel Zinsen sie zahlen müssen, steht hier kompakt und bei Oberthema 11 (Immobilien) im Einzelnen.</li>
+    </ul></div>
+  </details>
+  <details>
+    <summary>3 · Was die Kennzahlen messen</summary>
+    <div class="inh"><ul>
+      <li><b>CET1-Quote:</b> hartes Kernkapital (vor allem Aktienkapital und einbehaltene Gewinne) im Verhältnis zu den risikogewichteten Aktiva. <b>Gesamtkapitalquote:</b> das gesamte regulatorische Kapital im Verhältnis zu den risikogewichteten Aktiva.</li>
+      <li><b>LCR (Liquidity Coverage Ratio):</b> liquide Aktiva im Verhältnis zu den Netto-Abflüssen der nächsten 30 Tage in einem Stressszenario, Mindestwert 100 %. <b>NSFR (Net Stable Funding Ratio):</b> verfügbare stabile Refinanzierung im Verhältnis zum Bedarf, Mindestwert 100 %.</li>
+      <li><b>Notleidende Kredite (non-performing):</b> Kredite, die mindestens 90 Tage im Rückstand oder als wertgemindert eingestuft sind, als Anteil an allen Krediten.</li>
+      <li><b>Verschuldung in % des BIP (BIS):</b> Kredit an Haushalte, Unternehmen und Staat im Verhältnis zur Jahreswirtschaftsleistung, zu Marktwerten. <b>Schuldendienstquote (BIS):</b> Zins- und Tilgungszahlungen im Verhältnis zum Einkommen.</li>
+      <li><b>Neukredite (ABS Lending Indicators):</b> neu zugesagte Kredite je Quartal, saisonbereinigt. Sie zeigen die Kreditvergabe, nicht den Bestand.</li>
+    </ul></div>
+  </details>
+</section>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Die vier Großbanken</h2>
+<div class="struktur" id="bk-box">
+  <div class="kuchenkopf"><h3>Marktanteil an allen ADIs, <span id="bk-meta"></span></h3><span>Anteil in %, Klick für Einzelheiten</span></div>
+  <div class="umsch" id="bk-sw" role="group" aria-label="Kennzahl wählen"></div>
+  <svg class="pie" id="bk-pie" viewBox="-110 0 1320 560" role="img" aria-label="Kuchendiagramm der Marktanteile der Großbanken"></svg>
+  <div class="bandkopf" style="margin-top:12px">Die vier Großbanken im Vergleich (Zeile anklicken für Verlauf)</div>
+  <div class="tab" style="overflow:auto"><table class="vtab" id="bk-tab"></table></div>
+  <div class="bhin" id="bk-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Wer sich bei den Banken Geld leiht</h2>
+<div class="struktur" id="kn-box">
+  <div class="kuchenkopf"><h3>Kredite der ADIs an Inländer nach Kreditnehmer, <span id="kn-meta"></span></h3><span>Anteil am Kreditbestand in %, Klick für Verlauf</span></div>
+  <svg class="pie" id="kn-pie" viewBox="-110 0 1320 560" role="img" aria-label="Kuchendiagramm der Kredite nach Kreditnehmer"></svg>
+  <div class="bhin" id="kn-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Superannuation: die verpflichtende Altersvorsorge</h2>
+<div class="struktur" id="su-box">
+  <div class="kuchenkopf"><h3>Vermögen nach Art der Einrichtung, <span id="su-meta"></span></h3><span>Anteil am Gesamtvermögen in %, Klick für die letzten Quartale</span></div>
+  <svg class="pie" id="su-pie" viewBox="-110 0 1320 560" role="img" aria-label="Kuchendiagramm des Super-Vermögens nach Art der Einrichtung"></svg>
+  <div class="bandkopf" style="margin-top:12px" id="al-kopf">Anlageklassen der Super-Fonds</div>
+  <div class="alloc" id="al-bar" role="group" aria-label="Anlageklassen"></div>
+  <div class="aleg" id="al-leg"></div>
+  <div class="bhin" id="su-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Die Daten dazu</h2>
+<div class="band"><div class="bandkopf">Verschuldung (BIS, in % des BIP) und Staat</div><div class="bandinhalt" id="b1"></div></div>
+<div class="band"><div class="bandkopf">Haushaltsfinanzen (kompakt; Hypotheken und Haushaltsverschuldung im Einzelnen: Oberthema 11 Immobilien)</div><div class="bandinhalt" id="b2"></div></div>
+<div class="band"><div class="bandkopf">Kreditbestand und Kreditwachstum</div><div class="bandinhalt" id="b3"></div></div>
+<div class="band"><div class="bandkopf">Neukredite (ABS Lending Indicators, saisonbereinigt)</div><div class="bandinhalt" id="b4"></div></div>
+<div class="band"><div class="bandkopf">Banken: Marktanteile, Kapital und Kreditqualität</div><div class="bandinhalt" id="b5"></div></div>
+<div class="band"><div class="bandkopf">Superannuation</div><div class="bandinhalt" id="b6"></div></div>
+<div class="band"><div class="bandkopf">Geld und Zinsen (Verbindung zur RBA, Oberthema 3)</div><div class="bandinhalt" id="b7"></div></div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Aufsicht und Regeln <i class="pkt man"></i></h2>
+<div class="struktur">
+  <table class="atab" id="auf-tab"></table>
+  <div class="bandkopf" style="margin-top:14px">Wichtige Entscheidungen und Ereignisse (von Hand eingetragen)</div>
+  <ul class="zstr" id="zeit"></ul>
+  <div class="hinw">Von Hand gepflegt, jeder Eintrag mit Quelle, geprüft am 01.12.2026. Bei neuen Beschlüssen nachtragen.</div>
+</div>
+
+<div class="fuss">Quellen: APRA (Monthly authorised deposit-taking institution statistics, Quarterly ADI performance statistics, ADI centralised publication, Quarterly superannuation statistics, Lizenz CC BY 3.0 AU); ABS (Lending Indicators, Data API); BIS (Credit to the non-financial sector, Debt service ratios); RBA (Statistische Tabellen D1, E2, F2, F5 und F1, soweit abrufbar). Die Daten werden mit dem täglichen Abruf aktualisiert; die großen APRA-Tabellen laden nur bei einer neuen Ausgabe neu.</div>
+</div>
+<div id="schatten"></div>
+<aside id="drawer" aria-hidden="true"></aside>
+
+<script src="daten/aus.js?v=1"></script>
+<script>
+"use strict";
+const DATA=window.AUS_DATEN||{};
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const nf=(v,d)=>v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const dts=iso=>{const p=iso.slice(0,10).split("-");return p[2]+"."+p[1]+"."+p[0]};
+const mon=iso=>{const M=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];return M[+iso.slice(5,7)-1]+" "+iso.slice(0,4)};
+const last=a=>a[a.length-1];
+const stufe=(a,iso)=>{let v=null;for(const p of a){if(p[0]<=iso)v=p[1];else break}return v};
+
+/* ---------- Chart ---------- */
+function chart(host,serien,opt){
+ opt=opt||{};const W=640,H=opt.h||280,L=46,R=10,T=10,B=24;
+ const svg=el("svg",{class:"chart",viewBox:"0 0 "+W+" "+H,role:"img","aria-label":opt.label||"Chart"});host.innerHTML="";host.appendChild(svg);
+ let von=opt.von?Date.parse(opt.von):Math.min(...serien.map(s=>Date.parse(s.pts[0][0])));
+ const bis=Math.max(...serien.map(s=>Date.parse(last(s.pts)[0])));
+ let vals=[];serien.forEach(s=>s.pts.forEach(p=>{if(Date.parse(p[0])>=von)vals.push(p[1])}));
+ if(!vals.length)return;
+ let mn=Math.min(...vals),mx=Math.max(...vals);if(opt.nullAn&&mn>0)mn=0;if(mn===mx){mn-=1;mx+=1}
+ const span=mx-mn,roh=span/5,pot=Math.pow(10,Math.floor(Math.log10(roh))),f=roh/pot,stp=(f<=1?1:f<=2?2:f<=5?5:10)*pot;
+ mn=Math.floor(mn/stp)*stp;mx=Math.ceil(mx/stp)*stp;
+ const X=t=>L+(t-von)/(bis-von||1)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+ for(let v=mn;v<=mx+stp/2;v+=stp){el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--raster)"},svg);const t=el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=nf(v,stp<1?1:0)}
+ const j0=new Date(von).getUTCFullYear(),j1=new Date(bis).getUTCFullYear(),sj=Math.max(1,Math.ceil((j1-j0)/8));
+ for(let j=j0+1;j<=j1;j+=sj){const x=X(Date.UTC(j,0,1));if(x<L||x>W-R)continue;const t=el("text",{x:x,y:H-7,"text-anchor":"middle","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=j}
+ if(opt.ziel!==undefined&&opt.ziel>=mn&&opt.ziel<=mx){el("line",{x1:L,x2:W-R,y1:Y(opt.ziel),y2:Y(opt.ziel),stroke:"var(--stumm)","stroke-dasharray":"5 4"},svg);const t=el("text",{x:W-R,y:Y(opt.ziel)-4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=opt.zielName||"Ziel"}
+ serien.forEach(s=>{let d="",p0=null;s.pts.forEach(p=>{const t=Date.parse(p[0]);if(t<von)return;const x=X(t),y=Y(p[1]);
+   if(d==="")d="M"+x+","+y;else if(s.step)d+=" L"+x+","+Y(p0[1])+" L"+x+","+y;else d+=" L"+x+","+y;p0=p});
+  if(d&&s.step&&p0)d+=" L"+X(bis)+","+Y(p0[1]);
+  el("path",{d:d,fill:"none",stroke:s.farbe,"stroke-width":2.2,"stroke-linejoin":"round"},svg)});
+ (opt.marken||[]).forEach(m=>{const t=Date.parse(m);if(t<von||t>bis)return;el("line",{x1:X(t),x2:X(t),y1:T,y2:H-B,stroke:"var(--warn)","stroke-dasharray":"2 3",opacity:.7},svg)});
+ const cur=el("line",{y1:T,y2:H-B,stroke:"var(--text)","stroke-width":1,opacity:0},svg);
+ const ov=el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent"},svg);
+ const tip=opt.tip;
+ function zeig(ev){const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;let t=von+(x-L)/(W-L-R)*(bis-von);t=Math.max(von,Math.min(bis,t));
+   const iso=new Date(t).toISOString().slice(0,10);cur.setAttribute("x1",X(t));cur.setAttribute("x2",X(t));cur.setAttribute("opacity",.6);
+   if(tip)tip.textContent=dts(iso)+" · "+serien.map(s=>{const v=stufe(s.pts,iso);return s.n+": "+(v===null?"–":nf(v,s.dez===undefined?2:s.dez)+(s.einh||""))}).join(" · ")}
+ ov.addEventListener("pointermove",zeig);ov.addEventListener("pointerdown",zeig);
+ ov.addEventListener("pointerleave",()=>{cur.setAttribute("opacity",0)});
+}
+function bereich(btnHost,haupt,opts){ // opts: [[label,jahre|0]]
+ btnHost.innerHTML="";let aktiv=opts.length-1;
+ const bs=opts.map((o,i)=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=o[0];b.setAttribute("aria-pressed",i===aktiv);b.onclick=()=>{aktiv=i;bs.forEach((x,j)=>x.setAttribute("aria-pressed",j===i));draw()};btnHost.appendChild(b);return b});
+ function draw(){const j=opts[aktiv][1];let von=null;if(j){const e=new Date();e.setUTCFullYear(e.getUTCFullYear()-j);von=e.toISOString().slice(0,10)}haupt(von)}
+ draw();
+}
+
+const F=DATA.finanz||{};
+const pf=(v,d)=>nf(v,d===undefined?1:d);
+const letzte=a=>a&&a.length?a[a.length-1]:null;
+const MONATE=(a,b)=>(+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5,7)-+a.slice(5,7));
+function zeitabstand(r){return r&&r.length>1?MONATE(r[r.length-2][0],r[r.length-1][0]):1}
+function perL(iso,r){const st=zeitabstand(r);if(st>=12)return "Jahr "+iso.slice(0,4);if(st===3)return "Q"+(Math.floor((+iso.slice(5,7)-1)/3)+1)+" "+iso.slice(0,4);return mon(iso)}
+function vorLabel(r){const st=zeitabstand(r);return st>=12?"Vorjahr ":st===3?"Vorquartal ":"Vormonat "}
+const qL=iso=>"Q"+(Math.floor((+iso.slice(5,7)-1)/3)+1)+" "+iso.slice(0,4);
+function sicher(n,f){try{f()}catch(e){console.error(n,e);document.body.insertAdjacentHTML("beforeend","<p class='hinw' style='padding:6px 20px'>Fehler im Abschnitt "+esc(n)+": "+esc(e.message)+"</p>")}}
+function zahl(s,v,d){const e=s.einh;d=d===undefined?s.d:d;if(e==="%"||e==="% des BIP"||e==="% des Einkommens")return pf(v,d)+" %";if(e==="Mrd. AUD"||e==="Mrd. AUD je Quartal")return nf(v,d)+" Mrd. AUD";return pf(v,d)}
+function zahlKurz(s,v,d){return zahl(s,v,d)}
+function yoy(r){const o=[];for(let i=12;i<r.length;i++){if(MONATE(r[i-12][0],r[i][0])===12&&r[i-12][1])o.push([r[i][0],Math.round((r[i][1]/r[i-12][1]-1)*10000)/100])}return o}
+const byId={},S={};
+const APRA_M="https://www.apra.gov.au/news-and-publications/monthly-authorised-deposit-taking-institution-statistics";
+const APRA_Q="https://www.apra.gov.au/news-and-publications/quarterly-authorised-deposit-taking-institution-statistics";
+const APRA_S="https://www.apra.gov.au/news-and-publications/quarterly-superannuation-statistics";
+const Q={
+ apm:["APRA, Monthly authorised deposit-taking institution statistics (Back-Series, Summe aller ADIs; Kredite an Inländer, Bilanz der australischen Geschäfte)",APRA_M],
+ apq:["APRA, Authorised deposit-taking institution centralised publication (Kapital und Liquidität je Bank, Quartal)",APRA_Q],
+ apl:["APRA, Quarterly authorised deposit-taking institution performance statistics (Tabelle 4d, Vermögensqualität der Großbanken)",APRA_Q],
+ aps:["APRA, Quarterly superannuation statistics (Entitäten mit mehr als sechs Mitgliedern, Tabellen 1a und 1c; Key Statistics)",APRA_S],
+ bis:["BIS, Credit to the non-financial sector (Prozent des BIP, zu Marktwerten, um Brüche bereinigt)","https://data.bis.org/topics/TOTAL_CREDIT"],
+ bisd:["BIS, Debt service ratios for the private non-financial sector","https://data.bis.org/topics/DSR"],
+ abs:["ABS, Lending Indicators (Dataflows LEND_HOUSING und LEND_PERSONAL, Neukredite, saisonbereinigt)","https://www.abs.gov.au/statistics/economy/finance/lending-indicators/latest-release"],
+ rba:["RBA, Statistische Tabellen","https://www.rba.gov.au/statistics/tables/"]};
+function add(id,band,c,n,r,einh,d,was,q,extra){if(!r||r.length<2)return;S[id]=Object.assign({id:id,band:band,c:c,n:n,r:r,einh:einh,d:d,was:was,qn:Q[q][0],qu:Q[q][1]},extra||{});byId[id]=S[id]}
+
+/* ---------- Reihen aufbauen ---------- */
+function reihenBauen(){
+ const B=F.bis||{},M=F.monat||{},G=(M.gesamt||{}),K=F.kapital||{},QL=F.qualitaet||{},SU=(F.super||{}).reihen||{},V=F.vergabe||{},R=F.rba||{},ZB=DATA.zb||{};
+ add("bis_g","b1","c1","Kredit an den Staat",B.G,"% des BIP",1,"Schulden des Staates (Bund, Länder und Gemeinden) bei allen Kreditgebern, zu Marktwerten, im Verhältnis zum BIP. Die Kachel zeigt den Kreditstand, nicht die Nettoschulden.","bis");
+ add("rend10","b1","c2","Rendite 10-jähriger Staatsanleihen",(ZB.rendite||{}).r,"%",2,"Marktrendite 10-jähriger Staatsanleihen des Bundes (Monatswerte). Sie zeigt, zu welchem Zins sich der Bund am Markt langfristig verschuldet (siehe auch Oberthema 3).","rba");
+ add("bis_p","b1","c3","Kredit an Haushalte und Unternehmen (privater Sektor ohne Finanzen)",B.P,"% des BIP",1,"Summe der Kredite an Haushalte und nichtfinanzielle Unternehmen aus allen Quellen (Banken und andere), im Verhältnis zum BIP.","bis");
+ add("bis_h","b1","c4","Kredit an private Haushalte",B.H,"% des BIP",1,"Kredite an Haushalte (vor allem Hypotheken) im Verhältnis zum BIP. Die BIS rechnet Haushalte und private Organisationen ohne Erwerbszweck zusammen.","bis");
+ add("bis_n","b1","c1","Kredit an nichtfinanzielle Unternehmen",B.N,"% des BIP",1,"Kredite und Anleihen von Unternehmen außerhalb des Finanzsektors im Verhältnis zum BIP.","bis");
+ add("dsr_h","b2","c2","Schuldendienstquote der Haushalte",B.dsr_h,"% des Einkommens",1,"Anteil des Einkommens, den Haushalte für Zinsen und Tilgung ausgeben (BIS-Schätzung aus Kreditbestand, Zinsen und Laufzeit). Misst die laufende Belastung, nicht die Höhe der Schulden.","bisd");
+ add("dsr_p","b2","c3","Schuldendienstquote des privaten Sektors",B.dsr_p,"% des Einkommens",1,"Wie die Haushaltskachel, nur für Haushalte und nichtfinanzielle Unternehmen zusammen.","bisd");
+ if(R.schuld_eink)add("schuld_eink","b2","c4","Haushaltsverschuldung im Verhältnis zum Einkommen",R.schuld_eink.r,"% des Einkommens",0,"Gesamtschulden der Haushalte im Verhältnis zu ihrem verfügbaren Einkommen (RBA, Tabelle E2).","rba");
+ if(R.wohnschuld_eink)add("wohnschuld_eink","b2","c1","Wohnbauschulden im Verhältnis zum Einkommen",R.wohnschuld_eink.r,"% des Einkommens",0,"Schulden der Haushalte für Wohnimmobilien im Verhältnis zum verfügbaren Einkommen (RBA, Tabelle E2).","rba");
+ if(R.sparquote)add("sparquote","b2","c2","Sparquote der Haushalte",R.sparquote.r,"%",1,"Anteil des verfügbaren Einkommens, der nicht ausgegeben wird (RBA, Tabelle E2).","rba");
+ const zk=ZB.kredit||{};
+ add("kw_haus","b3","c3","Wachstum der Wohnkredite (zum Vorjahr)",(zk.haus12||{}).r,"%",1,"Veränderung des Kreditbestands für Wohnimmobilien zum Vorjahr, saisonbereinigt (RBA, Tabelle D1, Banken und andere Kreditgeber).","rba");
+ add("kw_eigen","b3","c4","Wachstum der Wohnkredite an Eigennutzer",(zk.eigen12||{}).r,"%",1,"Veränderung des Bestands der Wohnkredite an Eigennutzer zum Vorjahr (RBA, Tabelle D1).","rba");
+ add("kw_invest","b3","c1","Wachstum der Wohnkredite an Investoren",(zk.invest12||{}).r,"%",1,"Veränderung des Bestands der Wohnkredite an Investoren (vermietete Wohnungen) zum Vorjahr (RBA, Tabelle D1).","rba");
+ if(R.geldmenge12)add("geld12","b3","c2","Wachstum der Geldmenge (breit, zum Vorjahr)",R.geldmenge12.r,"%",1,"Veränderung der breiten Geldmenge (Broad money) zum Vorjahr (RBA, Tabelle D1).","rba");
+ const mk=(id,k,n,w,c)=>add(id,"b3",c,n,G[k],"Mrd. AUD",0,w,"apm");
+ mk("m_kred","kredite","Kredite der ADIs an Inländer (Bestand)","Bestand aller Kredite und Finanzierungsleasing-Verträge an Inländer auf den australischen Büchern aller ADIs (Summe der Institute).","c2");
+ mk("m_unt","unt","Kredite an nichtfinanzielle Unternehmen (Bestand)","Bestand der Kredite an Unternehmen außerhalb des Finanzsektors.","c3");
+ mk("m_eigen","eigen","Wohnkredite an Eigennutzer (Bestand)","Bestand der Hypotheken auf selbst genutzte Wohnungen (Haushalte).","c4");
+ mk("m_invest","invest","Wohnkredite an Investoren (Bestand)","Bestand der Hypotheken auf vermietete Wohnungen (Haushalte).","c1");
+ mk("m_karten","karten","Kreditkartenkredite (Bestand)","Bestand der Kreditkartenkredite der Haushalte.","c2");
+ mk("m_hh","hh_sonst","Sonstige Haushaltskredite (Bestand)","Bestand der übrigen Haushaltskredite (zum Beispiel Autokredite und Privatkredite).","c3");
+ mk("m_fin","fin","Kredite an Finanzinstitute (Bestand)","Bestand der Kredite an andere Finanzinstitute.","c4");
+ mk("m_staat","staat","Kredite an den Staat (Bestand)","Bestand der Kredite der ADIs an die öffentliche Hand.","c1");
+ mk("m_ein","einlagen","Einlagen bei den ADIs (Bestand)","Einlagen von Inländern bei allen ADIs (Haushalte, Unternehmen, Finanzinstitute, Staat).","c2");
+ mk("m_einhh","ein_hh","Einlagen der Haushalte (Bestand)","Einlagen privater Haushalte bei den ADIs.","c3");
+ if(G.kredite)add("m_kred_y","b3","c4","Kreditwachstum der ADIs (zum Vorjahr)",yoy(G.kredite),"%",1,"Veränderung des Bestands aller ADI-Kredite an Inländer zum Vorjahr (eigene Berechnung aus den APRA-Monatsdaten, nicht saisonbereinigt).","apm");
+ if(G.eigen&&G.invest){const w=G.eigen.map((p,i)=>[p[0],Math.round((p[1]+G.invest[i][1])*100)/100]);add("m_wohn","b3","c1","Wohnkredite der ADIs insgesamt (Bestand)",w,"Mrd. AUD",0,"Hypotheken an Eigennutzer und Investoren zusammen.","apm")}
+ add("v_wohn","b4","c1","Neue Wohnkredite insgesamt",V.wohn,"Mrd. AUD je Quartal",1,"Wert der neu zugesagten Wohnkredite (Eigennutzer und Investoren, für Kauf, Neubau und Umschuldung), saisonbereinigt, je Quartal.","abs");
+ add("v_eigen","b4","c2","Neue Wohnkredite an Eigennutzer",V.eigen,"Mrd. AUD je Quartal",1,"Neu zugesagte Wohnkredite an Eigennutzer, saisonbereinigt.","abs");
+ add("v_invest","b4","c3","Neue Wohnkredite an Investoren",V.invest,"Mrd. AUD je Quartal",1,"Neu zugesagte Wohnkredite an Investoren, saisonbereinigt.","abs");
+ add("v_pers","b4","c4","Neue Privatkredite",V.persoenlich,"Mrd. AUD je Quartal",1,"Neu zugesagte Privatkredite (Festkredite an Privatpersonen, ohne Umschuldung), saisonbereinigt.","abs");
+ add("a_kred","b5","c1","Anteil der Großbanken an den Krediten",M.anteil_kredite,"%",1,"Anteil der vier Großbanken an allen ADI-Krediten an Inländer (Kredite und Finanzierungsleasing).","apm");
+ add("a_ein","b5","c2","Anteil der Großbanken an den Einlagen",M.anteil_einlagen,"%",1,"Anteil der vier Großbanken an allen Einlagen von Inländern bei ADIs.","apm");
+ add("a_akt","b5","c3","Anteil der Großbanken an der Bilanzsumme",M.anteil_aktiva,"%",1,"Anteil der vier Großbanken an den gesamten Aktiva der ADIs auf den australischen Büchern.","apm");
+ const sk=K.sektor||{};
+ add("cet_maj","b5","c4","CET1-Quote der Großbanken (gewichtet)",sk["Major banks"],"%",1,"Hartes Kernkapital im Verhältnis zu den risikogewichteten Aktiva, zusammengerechnet für die vier Großbanken (eigene Summe aus den Einzelwerten der APRA).","apq");
+ add("cet_oth","b5","c1","CET1-Quote der übrigen inländischen Banken (gewichtet)",sk["Other domestic banks"],"%",1,"Wie die Kachel zur CET1-Quote der Großbanken, für die übrigen inländischen Banken.","apq");
+ add("npl","b5","c2","Notleidende Kredite der Großbanken",QL.npl,"%",2,"Anteil der notleidenden Kredite (non-performing exposures) an allen Krediten und Vorschüssen der vier Großbanken, Quartalswerte.","apl");
+ add("npl_mrd","b5","c3","Notleidende Kredite der Großbanken (Betrag)",QL.npl_mrd,"Mrd. AUD",1,"Betrag der notleidenden Kredite der vier Großbanken zusammen, Quartalswerte.","apl");
+ add("s_verm","b6","c1","Vermögen der Super-Fonds (Entitäten mit mehr als sechs Mitgliedern)",SU.vermoegen,"Mrd. AUD",0,"Nettovermögen am Ende des Quartals der Super-Fonds mit mehr als sechs Mitgliedern (ohne selbstverwaltete Fonds, SMSF).","aps");
+ add("s_beitr","b6","c2","Beiträge in die Super-Fonds (Quartal)",SU.beitr,"Mrd. AUD je Quartal",1,"Gesamte Beiträge je Quartal (Arbeitgeber und Mitglieder).","aps");
+ add("s_sg","b6","c3","Pflichtbeiträge der Arbeitgeber (Super Guarantee, Quartal)",SU.sg,"Mrd. AUD je Quartal",1,"Pflichtbeiträge der Arbeitgeber nach dem Super-Guarantee-Gesetz je Quartal. Die APRA weist die Reihe erst seit 2014 getrennt aus.","aps");
+ add("s_leist","b6","c4","Auszahlungen der Super-Fonds (Quartal)",SU.leistungen,"Mrd. AUD je Quartal",1,"Leistungen an Mitglieder (Einmalzahlungen und Renten) je Quartal.","aps");
+ add("s_netto","b6","c1","Netto-Mittelzufluss der Super-Fonds (Quartal)",SU.netto,"Mrd. AUD je Quartal",1,"Beiträge abzüglich Auszahlungen und Übertragungen je Quartal (Net contribution flows).","aps");
+ add("s_rend","b6","c2","Anlagerendite der Super-Fonds (Quartal)",SU.rendite_q,"%",1,"Rendite der Fonds im jeweiligen Quartal (nicht auf das Jahr hochgerechnet), nach Kosten und Steuern.","aps");
+ add("s_rend5","b6","c3","Anlagerendite der Super-Fonds (5 Jahre, je Jahr)",SU.rendite_5j,"%",1,"Auf ein Jahr umgerechnete Rendite der letzten fünf Jahre.","aps");
+ add("cash","b7","c4","Cash Rate",(ZB.cash_tag||{}).r,"%",2,"Leitzins der RBA (Zielwert, Monatsende). Beschlüsse und Hintergrund: Oberthema 3.","rba");
+ const kz=ZB.kreditzins||{};
+ add("z_eigen","b7","c1","Variabler Wohnkreditzins (Eigennutzer, Standardzins der Banken)",(kz.var_eigen||{}).r,"%",2,"Standardsatz der Banken für variable Wohnkredite an Eigennutzer (RBA, Tabelle F5).","rba");
+ if(R.var_invest)add("z_invest","b7","c2","Variabler Wohnkreditzins (Investoren, Standardzins der Banken)",R.var_invest.r,"%",2,"Standardsatz der Banken für variable Wohnkredite an Investoren (RBA, Tabelle F5).","rba");
+}
+
+/* ---------- Kennzahlen-Kacheln ---------- */
+function spark2(a){const n=a.slice(-48);const sv=el("svg",{class:"spark",viewBox:"0 0 100 30",preserveAspectRatio:"none"});
+ const v=n.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;let d="";
+ n.forEach((p,i)=>{const x=i/(n.length-1||1)*100,y=28-(p[1]-mn)/sp*26;d+=(i?" L":"M")+x.toFixed(1)+","+y.toFixed(1)});
+ el("path",{d:d,fill:"none",stroke:"var(--c)","stroke-width":1.6,"vector-effect":"non-scaling-stroke"},sv);return sv}
+function kachelBauen(s){
+ const host=document.getElementById(s.band);if(!host)return;
+ const l=letzte(s.r),vor=s.r.length>1?s.r[s.r.length-2]:null;
+ const b=document.createElement("button");b.className="k "+s.c;b.type="button";
+ b.innerHTML='<div class="kt"><span class="kn">'+esc(s.n)+'</span><span class="kd">'+perL(l[0],s.r)+'</span></div><div class="kw">'+zahl(s,l[1])+'</div><div class="ks">'+(vor?vorLabel(s.r)+zahl(s,vor[1]):"")+'</div>';
+ b.appendChild(spark2(s.r));b.onclick=()=>oeffneReihe(s.id);host.appendChild(b);
+}
+function kacheln(){Object.keys(S).forEach(id=>kachelBauen(S[id]))}
+
+/* ---------- Drawer ---------- */
+function kopf(gr,titel,farbe){const dr=$("#drawer");dr.style.setProperty("--c",farbe||"var(--c1)");return '<div class="dk"><div><div class="gr">'+esc(gr)+'</div><h2>'+esc(titel)+'</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div>'}
+function zeigen(h){const dr=$("#drawer");dr.innerHTML=h;dr.classList.add("offen");$("#schatten").classList.add("offen");dr.setAttribute("aria-hidden","false");dr.querySelector(".zu").onclick=schliessen;dr.querySelector(".zu").focus()}
+function schliessen(){$("#drawer").classList.remove("offen");$("#schatten").classList.remove("offen");$("#drawer").setAttribute("aria-hidden","true")}
+$("#schatten").onclick=schliessen;document.addEventListener("keydown",e=>{if(e.key==="Escape")schliessen()});
+const GRNAME={b1:"Verschuldung und Staat",b2:"Haushaltsfinanzen",b3:"Kreditbestand und Kreditwachstum",b4:"Neukredite",b5:"Banken",b6:"Superannuation",b7:"Geld und Zinsen"};
+function vorjahr(r){const l=letzte(r),ziel=Date.parse(l[0])-365*864e5;let best=null,bd=1e18;r.forEach(p=>{const dd=Math.abs(Date.parse(p[0])-ziel);if(dd<bd){bd=dd;best=p}});return bd<50*864e5?best:null}
+function einhSuffix(s){return s.einh==="%"||s.einh==="% des BIP"||s.einh==="% des Einkommens"?" %":(s.einh==="Mrd. AUD"||s.einh==="Mrd. AUD je Quartal")?" Mrd. AUD":""}
+function oeffneReihe(id){const s=byId[id],l=letzte(s.r),d=s.d,vj=vorjahr(s.r);
+ const dif=vj?l[1]-vj[1]:null;const pk=s.einh==="%"||s.einh==="% des BIP"||s.einh==="% des Einkommens";
+ zeigen(kopf(GRNAME[s.band]||"Finanz",s.n,"var(--"+s.c+")")+'<div class="db"><div class="gross">'+zahl(s,l[1])+'</div><div class="gsub">Stand '+perL(l[0],s.r)+(dif!==null?' · zum Vorjahr '+(dif>=0?"+":"")+pf(dif,d)+(pk?" Punkte":" Mrd. AUD"):"")+'</div><div class="btns" id="db-b"></div><div class="tip" id="db-t"></div><div id="db-c"></div><h3>Was ist das?</h3><p>'+esc(s.was)+'</p><h3>Quelle</h3><table class="zt"><tr><td>Reihe</td><td>'+esc(s.qn)+'</td></tr><tr><td>Link</td><td><a href="'+esc(s.qu)+'" target="_blank" rel="noopener">Quelle öffnen</a></td></tr></table></div>');
+ const st=zeitabstand(s.r);
+ bereich($("#db-b"),von=>chart($("#db-c"),[{n:s.n,farbe:"var(--c)",pts:s.r,dez:d,einh:einhSuffix(s)}],{von:von,tip:$("#db-t"),label:s.n}),st>=12?[["10 Jahre",10],["Max",0]]:[["2 Jahre",2],["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+}
+
+/* ---------- Kuchen und Balken ---------- */
+function kuchen(svgId,teile,opts){
+ const svg=document.getElementById(svgId),sum=teile.reduce((a,x)=>a+x.w,0);let w0=-Math.PI/2;const R=opts.R||200,cx=550,cy=opts.cy||280,H=opts.H||560;
+ let pfade="";const lab={r:[],l:[]};
+ teile.forEach(x=>{const dw=x.w/sum*2*Math.PI,w1=w0+dw,wm=(w0+w1)/2;const p=(wk,rr)=>[cx+rr*Math.cos(wk),cy+rr*Math.sin(wk)];const [x0,y0]=p(w0,R),[x1,y1]=p(w1,R);
+  pfade+='<path d="M'+cx+','+cy+' L'+x0.toFixed(2)+','+y0.toFixed(2)+' A'+R+','+R+' 0 '+(dw>Math.PI?1:0)+' 1 '+x1.toFixed(2)+','+y1.toFixed(2)+' Z" fill="'+x.c+'" tabindex="0" role="button" data-id="'+x.id+'" aria-label="'+esc(x.n)+' '+pf(x.w/sum*100,1)+' Prozent"><title>'+esc(x.n)+': '+pf(x.w/sum*100,2)+' %</title></path>';
+  const rechts=Math.cos(wm)>=0;lab[rechts?"r":"l"].push({x:x,a0:p(wm,R),a1:p(wm,R+20),y:p(wm,R+20)[1]});
+  w0=w1});
+ const GAP=19;let linien="",texte="";
+ ["r","l"].forEach(seite=>{const arr=lab[seite].sort((m,n)=>m.y-n.y);
+  for(let i=1;i<arr.length;i++)if(arr[i].y<arr[i-1].y+GAP)arr[i].y=arr[i-1].y+GAP;
+  const ueber=arr.length?arr[arr.length-1].y-(H-12):0;if(ueber>0)arr.forEach(o=>o.y-=ueber);
+  for(let i=1;i<arr.length;i++)if(arr[i].y<arr[i-1].y+GAP)arr[i-1].y=arr[i].y-GAP;
+  const lx=seite==="r"?cx+R+54:cx-R-54;
+  arr.forEach(o=>{const x=o.x,ex=seite==="r"?lx-8:lx+8;
+   linien+='<polyline class="fl" points="'+o.a0[0].toFixed(1)+','+o.a0[1].toFixed(1)+' '+o.a1[0].toFixed(1)+','+o.a1[1].toFixed(1)+' '+ex+','+o.y.toFixed(1)+' '+lx+','+o.y.toFixed(1)+'"/><circle cx="'+o.a0[0].toFixed(1)+'" cy="'+o.a0[1].toFixed(1)+'" r="2" fill="var(--text)"/>';
+   const nm=esc(x.n),pz=pf(x.w/sum*100,x.w/sum*100<10?2:1)+" %";
+   texte+=seite==="r"?'<text class="lbl" data-id="'+x.id+'" x="'+(lx+6)+'" y="'+(o.y+4.5).toFixed(1)+'"><tspan class="pz">'+pz+'</tspan><tspan dx="8">'+nm+'</tspan></text>'
+    :'<text class="lbl" data-id="'+x.id+'" x="'+(lx-6)+'" y="'+(o.y+4.5).toFixed(1)+'" text-anchor="end"><tspan>'+nm+'</tspan><tspan dx="8" class="pz">'+pz+'</tspan></text>'})});
+ svg.innerHTML='<g class="lbl">'+linien+'</g>'+pfade+texte;
+ svg.querySelectorAll("path,text[data-id]").forEach(e=>{const f=()=>opts.klick(e.dataset.id);e.addEventListener("click",f);if(e.tagName==="path")e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();f()}})});
+}
+const BANK={cba:"hsl(48,85%,42%)",wbc:"hsl(350,65%,46%)",nab:"hsl(20,25%,32%)",anz:"hsl(205,65%,40%)",rest:"hsl(210,8%,58%)"};
+const BKEY=["cba","wbc","nab","anz"];
+
+/* ---------- Großbanken ---------- */
+let BMETRIK="kredite";
+const METR={kredite:["Kredite an Inländer","kredite"],einlagen:["Einlagen von Inländern","einlagen"],aktiva:["Bilanzsumme (australische Bücher)","aktiva"],wohn:["Wohnkredite (Eigennutzer und Investoren)",null]};
+function bankWert(k,m){const b=F.monat.banken[k];if(m==="wohn")return letzte(b.eigen)[1]+letzte(b.invest)[1];return letzte(b[m])[1]}
+function gesWert(m){const g=F.monat.gesamt;if(m==="wohn")return letzte(g.eigen)[1]+letzte(g.invest)[1];return letzte(g[m])[1]}
+function bankenKuchen(){
+ const M=F.monat,stand=mon(M.stand+"-01");$("#bk-meta").textContent=stand+", "+METR[BMETRIK][0];
+ const tot=gesWert(BMETRIK);let teile=BKEY.map(k=>({id:k,n:M.banken[k].kurz,w:bankWert(k,BMETRIK),c:BANK[k]}));
+ const s4=teile.reduce((a,x)=>a+x.w,0);teile.push({id:"rest",n:"Alle übrigen ADIs",w:Math.max(0,tot-s4),c:BANK.rest});
+ kuchen("bk-pie",teile,{klick:id=>{if(id==="rest")oeffneRest(tot,s4);else oeffneBank(id)}});
+ $("#bk-hin").innerHTML='Die vier Großbanken zusammen: <b>'+pf(s4/tot*100,1)+' %</b> ('+nf(s4,0)+' von '+nf(tot,0)+' Mrd. AUD). Summe aller ADIs auf den australischen Büchern. Quelle: APRA, Monthly authorised deposit-taking institution statistics, '+stand+'.';
+}
+function bankenSchalter(){
+ const h=$("#bk-sw");h.innerHTML="";Object.keys(METR).forEach(m=>{const b=document.createElement("button");b.type="button";b.className="btn";b.textContent=METR[m][0];b.setAttribute("aria-pressed",m===BMETRIK);b.onclick=()=>{BMETRIK=m;[...h.children].forEach(x=>x.setAttribute("aria-pressed",x===b));bankenKuchen()};h.appendChild(b)});
+}
+function bankenTabelle(){
+ const M=F.monat,K=(F.kapital||{}).banken||{};
+ const kv=(k,f)=>{const s=(K[k]||{})[f];return s&&s.length?letzte(s):null};
+ let h='<tr><th>Bank</th><th>Bilanzsumme</th><th>Kredite</th><th>Einlagen</th><th>CET1-Quote</th><th>Gesamtkapital</th><th>LCR</th><th>NSFR</th></tr>';
+ BKEY.forEach(k=>{const b=M.banken[k],c1=kv(k,"cet1"),c2=kv(k,"tcr"),c3=kv(k,"lcr"),c4=kv(k,"nsfr");
+  h+='<tr class="kl2" tabindex="0" data-k="'+k+'"><td>'+esc(b.kurz)+'</td><td>'+nf(letzte(b.aktiva)[1],0)+'</td><td>'+nf(letzte(b.kredite)[1],0)+'</td><td>'+nf(letzte(b.einlagen)[1],0)+'</td><td>'+(c1?pf(c1[1],1)+" %":"–")+'</td><td>'+(c2?pf(c2[1],1)+" %":"–")+'</td><td>'+(c3?pf(c3[1],0)+" %":"–")+'</td><td>'+(c4?pf(c4[1],0)+" %":"–")+'</td></tr>'});
+ $("#bk-tab").innerHTML=h;
+ $("#bk-tab").querySelectorAll("tr.kl2").forEach(r=>{const f=()=>oeffneBank(r.dataset.k);r.onclick=f;r.onkeydown=e=>{if(e.key==="Enter")f()}});
+ const c0=kv("cba","cet1");
+ $("#bk-tab").insertAdjacentHTML("afterend",'<div class="hinw">Bilanzsumme, Kredite und Einlagen in Mrd. AUD, Stand '+mon(M.stand+"-01")+' (australische Bücher, ohne das Auslandsgeschäft). Kapital und Liquidität: konsolidierte Gruppe, Stand '+(c0?qL(c0[0]):"")+' (APRA, Centralised publication). Die Größen sind nicht direkt vergleichbar: Bilanzsumme und Kredite beziehen sich auf die australischen Bücher, die Quoten auf die ganze Gruppe.</div>');
+}
+function oeffneRest(tot,s4){zeigen(kopf("Großbanken","Alle übrigen ADIs","hsl(210,8%,50%)")+'<div class="db"><div class="gross">'+pf((tot-s4)/tot*100,1)+' %</div><div class="gsub">Anteil an '+METR[BMETRIK][0]+', '+mon(F.monat.stand+"-01")+'</div><table class="zt"><tr><td>Betrag</td><td class="z">'+nf(tot-s4,0)+' Mrd. AUD</td></tr><tr><td>Vier Großbanken</td><td class="z">'+nf(s4,0)+' Mrd. AUD</td></tr><tr><td>Alle ADIs</td><td class="z">'+nf(tot,0)+' Mrd. AUD</td></tr></table><h3>Was ist das?</h3><p>Alle anderen von der APRA zugelassenen Institute: übrige inländische Banken, Auslandsbanken (Tochtergesellschaften und Filialen), Kreditgenossenschaften und Bausparkassen.</p><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(Q.apm[0])+'.</p></div>')}
+function oeffneBank(k){
+ const M=F.monat.banken[k],K=((F.kapital||{}).banken||{})[k]||{},sec=((F.kapital||{}).sektor||{})["Major banks"];
+ const lv=a=>a&&a.length?letzte(a):null;const c1=lv(K.cet1),c2=lv(K.tcr),c3=lv(K.lcr),c4=lv(K.nsfr),c5=lv(K.cet1m),c6=lv(K.rwa);
+ const wohn=letzte(M.eigen)[1]+letzte(M.invest)[1],eh=letzte(M.ein_hh)[1];
+ const sw={cet1:["CET1-Quote",K.cet1,"%"],tcr:["Gesamtkapital",K.tcr,"%"],lcr:["LCR",K.lcr,"%"],nsfr:["NSFR",K.nsfr,"%"],kred:["Kredite",M.kredite,"Mrd. AUD"],ein:["Einlagen",M.einlagen,"Mrd. AUD"]};
+ zeigen(kopf("Großbanken",M.name,BANK[k])+'<div class="db"><div class="gross">'+(c1?pf(c1[1],1)+" % CET1":nf(letzte(M.aktiva)[1],0)+" Mrd. AUD")+'</div><div class="gsub">'+(c1?"Kapital und Liquidität: Quartalsende "+dts(c1[0])+" · ":"")+'Bilanzdaten: '+mon(F.monat.stand+"-01")+'</div><div class="btns" id="bm"></div><div class="tip" id="db-t"></div><div id="db-c"></div><h3>Zahlen im Überblick</h3><table class="zt"><tr><td>Bilanzsumme (australische Bücher)</td><td class="z">'+nf(letzte(M.aktiva)[1],0)+' Mrd. AUD</td></tr><tr><td>Kredite an Inländer</td><td class="z">'+nf(letzte(M.kredite)[1],0)+' Mrd. AUD</td></tr><tr><td>davon Wohnkredite (Eigennutzer und Investoren)</td><td class="z">'+nf(wohn,0)+' Mrd. AUD ('+pf(wohn/letzte(M.kredite)[1]*100,0)+' %)</td></tr><tr><td>Einlagen von Inländern</td><td class="z">'+nf(letzte(M.einlagen)[1],0)+' Mrd. AUD</td></tr><tr><td>davon Haushalte</td><td class="z">'+nf(eh,0)+' Mrd. AUD</td></tr>'+(c5?'<tr><td>Hartes Kernkapital (CET1)</td><td class="z">'+nf(c5[1],1)+' Mrd. AUD</td></tr>':'')+(c6?'<tr><td>Risikogewichtete Aktiva</td><td class="z">'+nf(c6[1],0)+' Mrd. AUD</td></tr>':'')+(c1?'<tr><td>CET1-Quote</td><td class="z">'+pf(c1[1],1)+' %</td></tr>':'')+(c2?'<tr><td>Gesamtkapitalquote</td><td class="z">'+pf(c2[1],1)+' %</td></tr>':'')+(c3?'<tr><td>Liquidity Coverage Ratio</td><td class="z">'+pf(c3[1],0)+' %</td></tr>':'')+(c4?'<tr><td>Net Stable Funding Ratio</td><td class="z">'+pf(c4[1],0)+' %</td></tr>':'')+'</table><h3>Hinweis</h3><p>Bilanzsumme, Kredite und Einlagen stammen aus der Monatsstatistik und gelten für die australischen Geschäfte, die Quoten aus der Quartalsstatistik für die ganze Bankengruppe. Die Quoten sind Quartalswerte der APRA (konsolidiert).</p><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(Q.apm[0])+'; '+esc(Q.apq[0])+'.</p></div>');
+ const host=$("#bm");let akt="cet1";
+ function zeichne(){const e=sw[akt];if(!e[1]||e[1].length<2){$("#db-c").innerHTML="<p class='hinw'>Keine Reihe verfügbar.</p>";return}
+  const ser=[{n:M.kurz,farbe:BANK[k],pts:e[1],dez:e[2]==="%"?1:0,einh:e[2]==="%"?" %":" Mrd. AUD"}];
+  if(akt==="cet1"&&sec&&sec.length)ser.push({n:"Großbanken gewichtet",farbe:"var(--stumm)",pts:sec,dez:1,einh:" %"});
+  chart($("#db-c"),ser,{von:null,tip:$("#db-t"),label:e[0]})}
+ Object.keys(sw).forEach(m=>{if(!sw[m][1]||sw[m][1].length<2)return;const b=document.createElement("button");b.type="button";b.className="btn";b.textContent=sw[m][0];b.setAttribute("aria-pressed",m===akt);b.onclick=()=>{akt=m;[...host.children].forEach(x=>x.setAttribute("aria-pressed",x===b));zeichne()};host.appendChild(b)});
+ zeichne();
+}
+
+/* ---------- Kredite nach Kreditnehmer ---------- */
+const KN=[["m_unt","Unternehmen (nichtfinanziell)","hsl(205,55%,42%)"],["m_eigen","Wohnkredite Eigennutzer","hsl(150,45%,34%)"],["m_invest","Wohnkredite Investoren","hsl(40,65%,44%)"],["m_karten","Kreditkarten","hsl(340,50%,48%)"],["m_hh","Sonstige Haushaltskredite","hsl(270,35%,50%)"],["m_fin","Finanzinstitute","hsl(190,45%,38%)"],["m_staat","Staat","hsl(15,60%,42%)"]];
+function kreditKuchen(){
+ const M=F.monat;$("#kn-meta").textContent=mon(M.stand+"-01");
+ const teile=KN.filter(x=>S[x[0]]).map(x=>({id:x[0],n:x[1],w:letzte(S[x[0]].r)[1],c:x[2]}));
+ kuchen("kn-pie",teile,{klick:id=>oeffneReihe(id)});
+ const tot=letzte(M.gesamt.kredite)[1];const wohn=letzte(M.gesamt.eigen)[1]+letzte(M.gesamt.invest)[1];
+ $("#kn-hin").innerHTML='Gesamtbestand: <b>'+nf(tot,0)+' Mrd. AUD</b>, davon Wohnkredite (Eigennutzer und Investoren) <b>'+pf(wohn/tot*100,1)+' %</b>. Kredite und Finanzierungsleasing an Inländer auf den australischen Büchern aller ADIs (Summe der Institute). Hypotheken im Einzelnen: Oberthema 11 Immobilien. Quelle: APRA, Monthly authorised deposit-taking institution statistics.';
+}
+
+/* ---------- Superannuation ---------- */
+const SUT=[["industrie","Industriefonds","hsl(205,55%,42%)"],["smsf","Selbstverwaltete Fonds (SMSF)","hsl(40,65%,44%)"],["retail","Retail-Fonds","hsl(340,50%,48%)"],["oeffentlich","Fonds des öffentlichen Sektors","hsl(150,45%,34%)"],["befreit","Befreite öffentliche Systeme","hsl(270,35%,50%)"],["leben","Lebensversicherer (Statutory funds)","hsl(190,45%,38%)"],["unternehmen","Unternehmensfonds","hsl(15,60%,42%)"],["klein","Kleine APRA-Fonds","hsl(80,35%,38%)"]];
+const SUTX={industrie:"Fonds, die ursprünglich für Beschäftigte bestimmter Branchen gegründet wurden und heute meist für alle offen sind. Die APRA führt sie als „Industry“.",smsf:"Selbstverwaltete Super-Fonds mit höchstens sechs Mitgliedern, die von der Steuerbehörde ATO beaufsichtigt werden, nicht von der APRA.",retail:"Fonds von Banken, Versicherern und Vermögensverwaltern, die für Kunden am Markt angeboten werden.",oeffentlich:"Fonds für Beschäftigte der öffentlichen Hand (Bund und Länder).",befreit:"Öffentliche Altersvorsorgesysteme, die von der APRA-Aufsicht ausgenommen sind (Exempt public sector superannuation schemes).",leben:"Teil des Vermögens, das Lebensversicherer in ihren Statutory Funds für Altersvorsorgeprodukte halten.",unternehmen:"Fonds einzelner Arbeitgeber für die eigenen Beschäftigten. Zahl und Vermögen sind klein.",klein:"Kleine APRA-Fonds mit höchstens sechs Mitgliedern (Small APRA funds)."};
+function superKuchen(){
+ const T=F.super.typen;const teile=SUT.filter(x=>T[x[0]]&&T[x[0]].length).map(x=>({id:x[0],n:x[1],w:letzte(T[x[0]])[1],c:x[2]}));
+ const tot=letzte(T.gesamt)[1],stand=letzte(T.gesamt)[0];$("#su-meta").textContent=qL(stand)+" (Mrd. AUD: "+nf(tot,0)+")";
+ kuchen("su-pie",teile,{klick:id=>{const x=SUT.find(y=>y[0]===id),r=T[id];
+   zeigen(kopf("Superannuation",x[1],x[2])+'<div class="db"><div class="gross">'+nf(letzte(r)[1],0)+' Mrd. AUD</div><div class="gsub">'+pf(letzte(r)[1]/tot*100,1)+' % des Gesamtvermögens, '+dts(letzte(r)[0])+'</div><h3>Was ist das?</h3><p>'+esc(SUTX[id])+'</p><h3>Die letzten Quartale</h3><table class="zt">'+r.slice().reverse().map(p=>'<tr><td>'+dts(p[0])+'</td><td class="z">'+nf(p[1],1)+' Mrd. AUD</td></tr>').join("")+'</table><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(Q.aps[0])+', Key Statistics.</p></div>')}});
+ $("#su-hin").innerHTML='Gesamtvermögen aller Einrichtungen einschließlich der selbstverwalteten Fonds: <b>'+nf(tot,0)+' Mrd. AUD</b>. Quelle: APRA, Quarterly superannuation statistics, Key Statistics.';
+ const A=F.super.alloc;
+ if(A&&A.teile){const farbe=["hsl(190,45%,38%)","hsl(205,55%,42%)","hsl(150,45%,34%)","hsl(40,65%,44%)","hsl(270,35%,50%)","hsl(80,35%,38%)","hsl(210,8%,58%)"];
+  $("#al-kopf").innerHTML="Anlageklassen der Super-Fonds, Stand "+mon(A.stand)+" (Anteil an den Anlagen in %)";
+  $("#al-bar").innerHTML=A.teile.map((t,i)=>'<i style="width:'+t[2]+'%;background:'+farbe[i]+'" title="'+esc(t[0])+': '+pf(t[2],1)+' % ('+nf(t[1],0)+' Mrd. AUD)">'+(t[2]>=6?pf(t[2],0)+" %":"")+'</i>').join("");
+  $("#al-leg").innerHTML=A.teile.map((t,i)=>'<span><b style="background:'+farbe[i]+'"></b>'+esc(t[0])+' '+pf(t[2],1)+' %</span>').join("");
+  $("#su-hin").innerHTML+='<br>Hinweis zu den Anlageklassen: Die APRA hat die Meldung der Anlageklassen ab der Ausgabe Dezember 2023 umgestellt und weist sie in dieser Statistik nicht mehr aus. Die jüngsten verfügbaren Werte stammen vom September 2023 (Fonds mit mehr als vier Mitgliedern, Tabelle 1d).'}
+}
+
+/* ---------- Aufsicht und Zeitstrahl (von Hand) ---------- */
+const AUF=[["RBA","Geldpolitik (Cash Rate), Stabilität des Finanzsystems (Financial Stability Review), Zahlungssystem.","https://www.rba.gov.au"],
+ ["APRA","Aufsicht über Banken (ADIs), Versicherer und Super-Fonds; Prudential Standards zu Kapital, Liquidität und Risiko; Financial Claims Scheme (Einlagensicherung); veröffentlicht die Statistiken auf dieser Seite.","https://www.apra.gov.au"],
+ ["ASIC","Aufsicht über Finanzmärkte, Finanzdienstleister und Verbraucherschutz (auch Verbraucherkredite).","https://asic.gov.au"],
+ ["Treasury","Politik und Gesetze zum Finanzsystem, berät die Regierung.","https://treasury.gov.au"],
+ ["Council of Financial Regulators","Abstimmungsgremium von RBA, APRA, ASIC und Treasury.","https://www.cfr.gov.au"]];
+const ZEIT=[["Juli 1998","APRA nimmt als einheitliche Aufsichtsbehörde für Banken, Versicherer und Super-Fonds die Arbeit auf (Folge des Financial System Inquiry unter Wallis). ASIC startet am selben Tag.","https://www.rba.gov.au/publications/bulletin/1998/jul/1.html","RBA, Bulletin Juli 1998"],
+ ["Oktober 2008","Am 12. Oktober kündigt die Regierung an, Einlagen bei Banken, Kreditgenossenschaften und Bausparkassen sowie die Großhandelsfinanzierung der Banken für drei Jahre zu garantieren (Einzelheiten am 24. Oktober).","https://treasury.gov.au/programs-and-initiatives-banking-and-finance/australian-governments-2008-deposit-and-wholesale-funding-guarantees","Treasury, 2008 deposit and wholesale funding guarantees"],
+ ["Dezember 2014","Der Abschlussbericht des Financial System Inquiry (Murray) erscheint am 7. Dezember und empfiehlt „unquestionably strong“ Kapitalquoten der Banken. Die APRA beschreibt das als oberes Viertel der international tätigen Banken.","https://treasury.gov.au/publication/c2014-fsi-final-report","Treasury, Financial System Inquiry Final Report"],
+ ["Februar 2019","Der Abschlussbericht der Royal Commission zu Fehlverhalten in der Finanzbranche (Hayne) wird am 1. Februar übergeben und am 4. Februar 2019 veröffentlicht. Er enthält 76 Empfehlungen.","https://aph.gov.au/About_Parliament/Parliamentary_Departments/Parliamentary_Library/pubs/BriefingBook46p/FinancialServicesRC","Parlamentsbibliothek, Financial Services Royal Commission"],
+ ["Oktober 2021","Am 6. Oktober kündigt die APRA an, dass Banken neue Kreditnehmer mit einem Puffer von mindestens 3,0 statt bisher 2,5 Prozentpunkten über dem Produktzins prüfen sollen (gilt ab 1. November 2021).","https://www.apra.gov.au/strengthening-residential-mortgage-lending-assessments","APRA, Strengthening residential mortgage lending assessments"],
+ ["1. Juli 2025","Der Pflichtbeitrag der Arbeitgeber zur Superannuation (Super Guarantee) steigt von 11,5 auf 12 %.","https://www.ato.gov.au/businesses-and-organisations/small-business-newsroom/the-final-sg-rate-increase-is-coming-on-1-july","ATO, The final SG rate increase"]];
+function aufsichtBauen(){
+ $("#auf-tab").innerHTML=AUF.map(a=>'<tr><td><a href="'+a[2]+'" target="_blank" rel="noopener">'+esc(a[0])+'</a></td><td>'+esc(a[1])+'</td></tr>').join("");
+ $("#zeit").innerHTML=ZEIT.map(z=>'<li><b>'+esc(z[0])+'</b><span>'+esc(z[1])+' <a href="'+z[2]+'" target="_blank" rel="noopener">'+esc(z[3])+'</a></span></li>').join("");
+}
+
+/* ---------- Schaubild: Wer vergibt Kredit, wer beaufsichtigt (Variante C) ---------- */
+(function(){
+const NS="http://www.w3.org/2000/svg",C={rot:"#a63a2a",blau:"#2a6590",gruen:"#337350",gold:"#8f5f00"};
+const N={
+ haush:{t:"Haushalte",s:"Einlagen, Hypotheken",c:"blau",x:"Haushalte halten Einlagen bei Banken, nehmen Wohnkredite (Hypotheken) und Konsumkredite auf und sparen über die Superannuation fürs Alter. Zahlen und Details: Bereiche Verschuldung und Haushaltsfinanzen (Hypotheken im Einzelnen bei Oberthema 11 Immobilien)."},
+ untern:{t:"Unternehmen",s:"Kredite, Anleihen, Aktien",c:"blau",x:"Unternehmen finanzieren sich über Bankkredite, Anleihen und Aktien und zahlen für ihre Beschäftigten Pflichtbeiträge in die Superannuation (Superannuation Guarantee). Zahlen: Bereich Kreditvergabe."},
+ banken:{t:"Die vier Großbanken",s:"CBA, Westpac, NAB, ANZ",c:"gruen",x:"Die vier Großbanken nehmen Einlagen an und vergeben Kredite, vor allem Wohnkredite. Sie finanzieren sich zusätzlich am Kapitalmarkt, zum Teil im Ausland. Marktanteile, Kapital (CET1) und faule Kredite: Bereich Bankensektor."},
+ super:{t:"Superannuation",s:"verpflichtende Altersvorsorge",c:"gruen",x:"Verpflichtende Altersvorsorge: Arbeitgeber zahlen Beiträge für ihre Beschäftigten, die Fonds legen das Geld an (Aktien, Anleihen, Immobilien, Bankeinlagen, Ausland) und zahlen im Ruhestand aus. Vermögen, Anlageklassen, Beiträge: Bereich Superannuation."},
+ ausland:{t:"Ausland",s:"Investoren, Kapitalmärkte",c:"rot",x:"Ausländische Investoren halten australische Anleihen und Bankanleihen, und Banken beschaffen sich zum Teil Geld im Ausland. Die Kapitalströme insgesamt stehen im Oberthema 5 Handel (Zahlungsbilanz, Auslandsvermögen)."},
+ rba:{t:"RBA",s:"Cash Rate, Finanzstabilität",c:"gold",x:"Die Zentralbank legt die Cash Rate fest, sorgt für das Zahlungssystem und beobachtet die Stabilität des Finanzsystems. Details im Oberthema 3."},
+ apra:{t:"APRA",s:"Aufsicht Banken und Super",c:"gold",x:"Die Aufsichtsbehörde für Banken, Versicherer und Super-Fonds. Setzt Regeln zu Kapital und Risiko (zum Beispiel Kapitalpuffer und Vorgaben zur Kreditvergabe) und veröffentlicht die Statistiken, die auf dieser Seite verwendet werden."},
+ asic:{t:"ASIC",s:"Märkte, Verbraucherschutz",c:"gold",x:"Die Behörde für Marktaufsicht, Finanzdienstleister und Verbraucherschutz (unter anderem bei der Kreditvergabe an Verbraucher)."},
+ treas:{t:"Treasury",s:"Gesetze und Regeln",c:"gold",x:"Das Finanzministerium bereitet die Gesetze und Regeln für das Finanzsystem vor und sitzt mit RBA, APRA und ASIC im Council of Financial Regulators, dem Abstimmungsgremium der Aufsichtsbehörden."}
+};
+const W=168,H=48,SX=1.2;
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function defs(svg){const d=el("defs",{},svg),m=el("marker",{id:"pf",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},d);el("path",{d:"M0,0 L10,5 L0,10 z",fill:"var(--text2)"},m)}
+function anker(p,s){const k=s[0],o=s[1]==="-"?-45:s[1]==="+"?45:0;
+ return k==="r"?[p[0]+W/2,p[1]+o]:k==="l"?[p[0]-W/2,p[1]+o]:k==="t"?[p[0]+o,p[1]-H/2]:[p[0]+o,p[1]+H/2]}
+function weg(A,sa,B,sb,via){
+ if(via)return [A].concat(via).concat([B]);
+ const ha="lr".includes(sa[0]),hb="lr".includes(sb[0]);
+ if(ha&&hb){const m=(A[0]+B[0])/2;return [A,[m,A[1]],[m,B[1]],B]}
+ if(!ha&&!hb){const m=(A[1]+B[1])/2;return [A,[A[0],m],[B[0],m],B]}
+ if(ha&&!hb)return [A,[B[0],A[1]],B];
+ return [A,[A[0],B[1]],B];
+}
+function mitte(P){let seg=[];for(let i=0;i<P.length-1;i++)seg.push(Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]));
+ let b=0;seg.forEach((l,i)=>{if(l>seg[b])b=i});return [(P[b][0]+P[b+1][0])/2,(P[b][1]+P[b+1][1])/2]}
+function bau(id,info,pos0,kanten,spuren){
+ const pos={};for(const k in pos0)pos[k]=[pos0[k][0]*SX,pos0[k][1]];
+ const svg=document.getElementById(id),box=document.getElementById(info);defs(svg);
+ (spuren||[]).forEach(s=>{el("rect",{x:8,y:s[1],width:1304,height:s[2],rx:10,fill:"none",stroke:"var(--rand)","stroke-dasharray":"3 5"},svg);const t=el("text",{x:20,y:s[1]-5,class:"sp"},svg);t.textContent=s[0]});
+ kanten.forEach(k=>{const [a,sa,b,sb,txt,o0]=k,op=Object.assign({},o0||{});if(op.via)op.via=op.via.map(q=>[q[0]*SX,q[1]]);if(op.lab)op.lab=[op.lab[0]*SX,op.lab[1]];
+  const P=weg(anker(pos[a],sa),sa,anker(pos[b],sb),sb,op.via);
+  const d=P.map((q,i)=>(i?"L":"M")+q[0]+","+q[1]).join(" ");
+  el("path",{d:d,class:"kt"+(op.zwei?" kb":""),stroke:op.gold?"var(--gold)":"var(--text2)","stroke-dasharray":op.dash?"6 4":"none"},svg);
+  if(txt){const m=op.lab||mitte(P),t=el("text",{x:m[0],y:m[1]-5,"text-anchor":"middle",class:"kl"},svg);t.textContent=txt}});
+ Object.keys(pos).forEach(k=>{const n=N[k],p=pos[k],g=el("g",{class:"nd",tabindex:0,role:"button","aria-label":n.t},svg);
+  el("rect",{x:p[0]-W/2,y:p[1]-H/2,width:W,height:H,rx:10,stroke:C[n.c],style:"fill:"+C[n.c]},g);
+  const a=el("text",{x:p[0],y:p[1]-1,"text-anchor":"middle"},g);a.textContent=n.t;
+  const b=el("text",{x:p[0],y:p[1]+15,"text-anchor":"middle",class:"s"},g);b.textContent=n.s;
+  const f=()=>{box.innerHTML="<b>"+n.t+":</b> "+n.x};g.addEventListener("click",f);g.addEventListener("keydown",e=>{if(e.key==="Enter")f()})});
+}
+const D={dash:1,gold:1},DZ={dash:1,gold:1,zwei:1},Z={zwei:1};
+
+/* C: Schichten */
+bau("C","iC",{treas:[330,50],rba:[550,50],apra:[770,50],asic:[990,50],super:[330,240],banken:[550,240],ausland:[770,240],haush:[330,430],untern:[770,430]},
+ [["treas","r","rba","l",null,DZ],["rba","r","apra","l",null,DZ],["apra","r","asic","l",null,DZ],
+  ["rba","b","banken","t","Cash Rate",{dash:1,gold:1,lab:[550,185]}],["apra","b","super","t",null,{dash:1,gold:1,via:[[770,110],[330,110],[330,216]]}],
+  ["banken","l","super","r","Anlagen",{}],["banken","r","ausland","l","Kapital",Z],
+  ["haush","t+","banken","b-","Einlagen / Hypotheken",Z],["untern","t","banken","b+","Einlagen / Kredite",Z],
+  ["haush","t-","super","b","Beiträge / Rente",Z],["asic","b","untern","r",null,{dash:1,gold:1,via:[[990,430]]}]],
+ [["REGELN UND AUFSICHT",24,76],["FINANZINSTITUTE",190,100],["HAUSHALTE UND UNTERNEHMEN",380,100]]);
+
+})();
+
+/* ---------- Infokasten ---------- */
+function infokasten0(){
+ const M=F.monat,T=F.super.typen,B=F.bis||{};
+ const a=M.anteil_kredite&&M.anteil_kredite.length?letzte(M.anteil_kredite):null;
+ const h=B.H&&B.H.length?letzte(B.H):null,g=letzte(T.gesamt);
+ infokasten("#ik1",{titel:"Charakter des australischen Finanzsystems",
+  satz:"Vier Großbanken stehen für den größten Teil der Kredite und Einlagen, und der Großteil der Bankkredite sind Wohnkredite. Die verpflichtende Altersvorsorge (Superannuation) hat ein eigenes Vermögen von mehreren Billionen AUD aufgebaut. Banken und Altersvorsorge beaufsichtigt die APRA.",
+  kacheln:[[a?pf(a[1],1)+" %":"–","Anteil der vier Großbanken an den Krediten der ADIs ("+(a?mon(a[0]):"")+")"],[h?pf(h[1],0)+" % des BIP":"–","Kredit an private Haushalte, BIS ("+(h?perL(h[0],B.H):"")+")"],[nf(g[1]/1000,1)+" Bio. AUD","Vermögen aller Super-Einrichtungen einschließlich SMSF ("+dts(g[0])+")"]],
+  quelle:"Quellen: APRA (Monthly ADI statistics, Quarterly superannuation statistics), BIS (Credit to the non-financial sector). Die Zahlen werden mit dem täglichen Abruf aktualisiert, der Text ist von Hand verfasst."});
+}
+
+/* ---------- Start ---------- */
+$("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-thema",r.dataset.theme)}catch(e){}});
+try{const t=localStorage.getItem("dashboard-thema");if(t)document.documentElement.dataset.theme=t}catch(e){}
+if(F&&F.monat&&F.super){
+ $("#unter").innerHTML+=" · Stand der Daten: Banken "+mon(F.monat.stand+"-01")+(DATA._abruf?", Datenabruf "+dts(DATA._abruf):"");
+ sicher("Reihen",reihenBauen);
+ sicher("Infokasten",infokasten0);
+ sicher("Banken",()=>{bankenSchalter();bankenKuchen();bankenTabelle()});
+ sicher("Kredite",kreditKuchen);
+ sicher("Super",superKuchen);
+ sicher("Kacheln",kacheln);
+ sicher("Aufsicht",aufsichtBauen);
+}else{
+ document.body.insertAdjacentHTML("afterbegin","<p style='padding:20px'>Noch keine Finanzdaten (wartet auf den Datenabruf).</p>");
+ aufsichtBauen();
+}
+</script>
+<script src="seitenhintergrund.js?v=20261023"></script>
+</body>
+</html>
