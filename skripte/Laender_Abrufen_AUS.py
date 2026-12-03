@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Laender_Abrufen_AUS.py - Datenabruf fuer die Laenderanalyse Australien (Stand 2026-12-01, Oberthema 2 Finanz, 3 Zentralbank, 5 Handel, 6 Inflation, 7 Arbeitsmarkt, 11 Immobilien)
+Laender_Abrufen_AUS.py - Datenabruf fuer die Laenderanalyse Australien (Stand 2026-12-03, Oberthema 2 Finanz, 3 Zentralbank, 4 Wirtschaft, 5 Handel, 6 Inflation, 7 Arbeitsmarkt, 11 Immobilien)
 
 Holt (alles ohne Zugangsschluessel):
   - RBA-Statistiktabellen (CSV): A1 Bilanz, A2 Zinsbeschluesse, F1 Cash Rate taeglich, F2 Renditen,
@@ -15,6 +15,8 @@ Holt (alles ohne Zugangsschluessel):
     ABS Lending Indicators, RBA E2/D1/F5 (nur Server)
   - Immobilien (Oberthema 11): ABS Data API (Residential Dwellings, Lending Indicators, Building Approvals, Building Activity,
     Net Overseas Migration, Population, CPI Mieten, Census 2021 Median Miete)
+  - Wirtschaft (Oberthema 4): ABS Data API (ANA_AGG, ANA_EXP, CAPEX, QBIS), ABS-Excel (ASNA 5204005 Branchen, GFS annual Staatsfinanzen),
+    Budget 2026-27 (Word-Datei Statement 3), AEMO (Preis und Nachfrage je Region, Monatsdateien)
 WICHTIG: Die RBA-Webseite sperrt Skripte vom PC aus (403), laesst aber den GitHub-Server durch.
 Dieses Skript ist daher nur auf dem Server voll testbar. Jeder Teil ist einzeln abgesichert: faellt eine
 Quelle aus, bleibt der letzte gute Stand stehen. Die Struktur der RBA-Dateien wird ins Protokoll geschrieben.
@@ -1472,6 +1474,254 @@ def zentralbank(fehler):
     return zb
 
 
+# ---------------- Oberthema 4: Wirtschaft ----------------
+WI_BRANCHEN = [("A", "Land-, Forstwirtschaft, Fischerei", "Agriculture, forestry and fishing (A)"), ("B", "Bergbau", "Mining (B)"), ("C", "Verarbeitendes Gewerbe", "Manufacturing (C)"),
+               ("D", "Strom, Gas, Wasser, Abfall", "Electricity, gas, water and waste services (D)"), ("E", "Bau", "Construction (E)"), ("F", "Großhandel", "Wholesale trade (F)"),
+               ("G", "Einzelhandel", "Retail trade (G)"), ("H", "Gastgewerbe", "Accommodation and food services (H)"), ("I", "Verkehr, Post, Lagerei", "Transport, postal and warehousing (I)"),
+               ("J", "Medien und Telekommunikation", "Information media and telecommunications (J)"), ("K", "Finanzen und Versicherungen", "Financial and insurance services (K)"),
+               ("L", "Vermietung und Immobilien", "Rental, hiring and real estate services (L)"), ("M", "Freiberufliche und technische Dienste", "Professional, scientific and technical services (M)"),
+               ("N", "Verwaltungs- und Unterstützungsdienste", "Administrative and support services (N)"), ("O", "Öffentliche Verwaltung und Sicherheit", "Public administration and safety (O)"),
+               ("P", "Bildung", "Education and training (P)"), ("Q", "Gesundheit und Soziales", "Health care and social assistance (Q)"), ("R", "Kunst und Erholung", "Arts and recreation services (R)"),
+               ("S", "Sonstige Dienste", "Other services (S)"), ("W", "Wohnungseigentum (unterstellte Mieten)", "Ownership of dwellings")]
+
+
+def wi_q(d):
+    """'2026-Q3' -> '2026-07-01'"""
+    m = re.fullmatch(r"(\d{4})-Q([1-4])", d)
+    return "%s-%02d-01" % (m.group(1), (int(m.group(2)) - 1) * 3 + 1) if m else None
+
+
+def wi_reihe(rows, **f):
+    """Quartalsreihe aus ABS-CSV-Zeilen; f = Spaltenfilter (z. B. MEASURE='M1')."""
+    out = []
+    for x in rows:
+        if all(x.get(k) == v for k, v in f.items()) and x.get("OBS_VALUE") not in (None, ""):
+            d = wi_q(x.get("TIME_PERIOD", ""))
+            if d:
+                try: out.append([d, round(float(x["OBS_VALUE"]) * 10 ** int(x.get("UNIT_MULT") or 0) / (10 ** int(x.get("UNIT_MULT") or 0)), 3)])
+                except ValueError: pass
+    out.sort()
+    return out
+
+
+def wi_yoy(r, abs_=False):
+    return [[r[i][0], round((r[i][1] / r[i - 4][1] - 1) * 100, 2)] for i in range(4, len(r)) if r[i - 4][1]]
+
+
+def wi_bip():
+    rows = abs_csv("ABS,ANA_AGG,1.0.0/all?startPeriod=1989-Q1&detail=dataonly")
+    A = lambda m, i, t="20": wi_reihe(rows, MEASURE=m, DATA_ITEM=i, TSEST=t)
+    niv = A("M1", "GPM"); kopf = A("M1", "GPM_PCA"); nom = A("M3", "GPM")
+    out = {"niveau": [p for p in niv if p[0] >= "1990-01-01"], "q": A("M2", "GPM"), "j": [p for p in wi_yoy(niv) if p[0] >= "1990-01-01"],
+           "nominal": [p for p in nom if p[0] >= "1990-01-01"], "kopf": [p for p in kopf if p[0] >= "1990-01-01"], "kopf_nom": A("M3", "GPM_PCA"),
+           "kopf_j": [p for p in wi_yoy(kopf) if p[0] >= "1990-01-01"],
+           "stunde": A("M5", "GPM_PHW"), "stunde_q": A("M6", "GPM_PHW"), "markt_stunde": A("M5", "GVA_MKT_PHW"), "std": A("M5", "GPM_HRW"), "std_q": A("M6", "GPM_HRW"),
+           "ulc": A("M5", "RULC_LAB", "30"), "tot": A("M5", "TTR"), "tot_q": A("M6", "TTR"), "nachfrage": A("M5", "DFD"), "nachfrage_q": A("M6", "DFD"),
+           "gni_q": A("M2", "GNI")}
+    out["stunde_j"] = [p for p in wi_yoy(out["stunde"]) if p[0] >= "1990-01-01"]
+    out["markt_stunde_j"] = [p for p in wi_yoy(out["markt_stunde"]) if p[0] >= "1990-01-01"]
+    out["ulc_j"] = [p for p in wi_yoy(out["ulc"]) if p[0] >= "1990-01-01"]
+    out["tot_j"] = [p for p in wi_yoy(out["tot"]) if p[0] >= "1990-01-01"]
+    for k in ("stunde", "markt_stunde", "std", "ulc", "tot", "nachfrage"): out[k] = [p for p in out[k] if p[0] >= "1990-01-01"]
+    if not out["niveau"] or not out["q"]: raise ValueError("ANA_AGG leer")
+    return out
+
+
+def wi_verwendung():
+    rows = abs_csv("ABS,ANA_EXP,1.0.0/all?startPeriod=1989-Q1&detail=dataonly")
+    def S(m, item, sec): return wi_reihe(rows, MEASURE=m, DATA_ITEM=item, SECTOR=sec, TSEST="20")
+    gdp = dict(S("C", "GPM", "SSS"))
+    teile = {"konsum_h": ("FCE", "PHS"), "konsum_staat": ("FCE", "GGS"), "invest": ("GFC", "SSS"), "lager": ("IST", "SSS"), "export": ("XGS", "SSS"), "import": ("MGS", "SSS")}
+    anteil = {}
+    for k, (it, sec) in teile.items():
+        r = S("C", it, sec)
+        anteil[k] = [[d, round(v / gdp[d] * 100, 2)] for d, v in r if gdp.get(d) and d >= "1990-01-01"]
+    beitr = {"konsum_h": S("TCH", "FCE", "PHS"), "konsum_staat": S("TCH", "FCE", "GGS"), "invest_priv": S("TCH", "GFC", "PSS"), "invest_oeff": S("TCH", "GFC", "GSS"),
+             "lager": S("TCH", "IST", "SSS"), "export": S("TCH", "XGS", "SSS"), "import": S("TCH", "MGS", "SSS"), "bip": S("PCT_VCH", "GPM", "SSS")}
+    beitr = {k: [p for p in v if p[0] >= "2010-01-01"] for k, v in beitr.items()}
+    if not anteil["konsum_h"] or not beitr["bip"]: raise ValueError("ANA_EXP leer")
+    return {"anteil": anteil, "beitrag": beitr, "invest_priv_n": [p for p in S("PCT_VCH", "GFC", "PSS") if p[0] >= "2010-01-01"],
+            "invest_oeff_n": [p for p in S("PCT_VCH", "GFC", "GSS") if p[0] >= "2010-01-01"]}
+
+
+def wi_branchen():
+    seite = get("https://www.abs.gov.au/statistics/economy/national-accounts/australian-system-national-accounts/latest-release")
+    m = re.search(r'href="([^"]*5204005[^"]*\.xlsx)"', seite)
+    if not m: raise ValueError("ASNA Tabelle 5204005 nicht gefunden")
+    url = "https://www.abs.gov.au" + m.group(1)
+    z = xlsx_blatt(get_bytes(url), "Data1")
+    kopf = z[0]
+    k = next(i for i, r in enumerate(z) if r and r[0] == "Series ID")
+    daten = [r for r in z[k + 1:] if r and isinstance(r[0], float)]
+    def spalte(name, art):
+        for i, t in enumerate(kopf):
+            if t and t.startswith(name) and art in t: return i
+        raise ValueError("Spalte fehlt: %s / %s" % (name, art))
+    def fj(v):
+        d = datetime.date(1899, 12, 30) + datetime.timedelta(days=int(v))
+        return "%d-%02d" % (d.year - 1, (d.year) % 100)
+    out = {"url": url, "liste": []}
+    for code, de, en in WI_BRANCHEN:
+        iw = spalte(en, "Percentage of GVA at basic prices, current prices")
+        ic = spalte(en, "Current prices") if code != "W" else spalte("Ownership of dwellings", "Current prices")
+        # Spalte 'Current prices ;' (nicht 'Percentage'): erste Spalte, deren Text mit 'Current prices' endet
+        ic = next(i for i, t in enumerate(kopf) if t and t.startswith(en) and t.strip().endswith("Current prices ;") and "Percentage" not in t)
+        ir = next((i for i, t in enumerate(kopf) if t and t.startswith(en) and t.strip().endswith("Chain volume measures - Percentage changes ;") and t.count(";") == 2), None)
+        pts = [[fj(r[0]), round(r[iw], 2)] for r in daten if len(r) > iw and isinstance(r[iw], float)]
+        wert = next((r[ic] for r in reversed(daten) if len(r) > ic and isinstance(r[ic], float)), None)
+        rate = next((r[ir] for r in reversed(daten) if ir and len(r) > ir and isinstance(r[ir], float)), None)
+        out["liste"].append({"k": code, "n": de, "anteil": pts, "wert": wert, "rate": rate})
+    ib = next(i for i, t in enumerate(kopf) if t and t.startswith("Gross domestic product: Current prices"))
+    out["bip_nominal"] = [[fj(r[0]), r[ib]] for r in daten if len(r) > ib and isinstance(r[ib], float)]
+    out["jahr"] = out["liste"][0]["anteil"][-1][0]
+    return out
+
+
+WI_CAPEX = [("P01", "Bergbau"), ("P02", "Verarbeitendes Gewerbe"), ("P95", "Alle Branchen außer Bergbau"), ("TOT", "Alle Branchen")]
+WI_MINING = [("06", "Kohle"), ("07", "Öl und Gas"), ("08", "Metallerze (u. a. Eisenerz)"), ("10", "Exploration und Bergbau-Dienste")]
+
+
+def wi_invest():
+    rows = abs_csv("ABS,CAPEX,1.0.0/all?startPeriod=2000-Q1&detail=dataonly")
+    def S(ind, price="CVM", meas="M1", ts="20"): return wi_reihe(rows, MEASURE=meas, PRICE_ADJUSTMENT=price, ASSET="TOT", INDUSTRY=ind, TSEST=ts, STATE="AUS")
+    out = {"real": {k: S(k) for k, _ in WI_CAPEX}, "laufend": {k: S(k, "CUR") for k, _ in WI_CAPEX}, "bergbau_teile": {k: S(k, "CUR", ts="10") for k, _ in WI_MINING}}
+    if not out["real"]["TOT"]: raise ValueError("CAPEX leer")
+    return out
+
+
+def wi_unternehmen():
+    rows = abs_csv("ABS,QBIS,1.0.0/all?startPeriod=2005-Q1&detail=dataonly")
+    def S(meas, ind="TOT", price="CUR"): return wi_reihe(rows, MEASURE=meas, PRICE_ADJUSTMENT=price, INDUSTRY=ind, SCOPE="TOT", TSEST="20", REGION="AUS")
+    out = {"gewinn": S("M7"), "gewinn_bergbau": S("M7", "B")}
+    if not out["gewinn"]: raise ValueError("QBIS leer")
+    return out
+
+
+GFS_URL = "https://www.abs.gov.au/statistics/economy/government/government-finance-statistics-annual/latest-release"
+GFS_TAB = (("bund", "55120DO002", "Commonwealth General Government"), ("staaten", "55120DO011", "State"), ("gemeinden", "55120DO019", "Local"))
+
+
+def gfs_tabelle(daten, blatt):
+    zl = xlsx_blatt(daten, blatt)
+    kopf = next(z for z in zl if z and len(z) > 2 and isinstance(z[1], str) and re.fullmatch(r"\d{4}-\d{2}", z[1]))
+    jahre = [j for j in kopf[1:] if isinstance(j, str) and re.fullmatch(r"\d{4}-\d{2}", j)]
+    zeilen = {}
+    for z in zl[zl.index(kopf) + 2:]:
+        if z and isinstance(z[0], str) and len(z) > 1 and isinstance(z[1], float):
+            zeilen.setdefault(z[0].strip(), [round(v, 0) for v in z[1:1 + len(jahre)] if isinstance(v, float)])
+    return jahre, zeilen
+
+
+def wi_staat(bip_nom):
+    seite = get(GFS_URL)
+    out = {}
+    ZW = {"Total general public services": ("Total general public services",), "Defence": ("Defence",), "Public order and safety": ("Public order and safety", "Total public order and safety"),
+          "Economic affairs": ("Economic affairs",), "Environmental protection": ("Environmental protection",), "Housing and community amenities": ("Housing and community amenities",),
+          "Total health": ("Total health",), "Recreation, culture and religion": ("Recreation, culture and religion",), "Total education": ("Total education",),
+          "Social protection": ("Social protection",), "Transport": ("Transport", "Total transport"), "Total Expenses": ("Total Expenses",)}
+    for schluessel, tab, _ in GFS_TAB:
+        m = re.search(r'href="([^"]*%s_[0-9]+\.xlsx)"' % tab, seite)
+        if not m: raise ValueError("GFS-Tabelle %s nicht gefunden" % tab)
+        daten = get_bytes("https://www.abs.gov.au" + m.group(1))
+        j1, b1 = gfs_tabelle(daten, "Table_1"); j3, b3 = gfs_tabelle(daten, "Table_3"); j4, b4 = gfs_tabelle(daten, "Table_4")
+        def R(zl, jahre, *namen):
+            low = {k.lower(): v for k, v in zl.items()}
+            for nm in namen:
+                v = low.get(nm.lower())
+                if v: return [[j, x] for j, x in zip(jahre, v)]
+            return []
+        low4 = {k.lower(): v for k, v in b4.items()}
+        zweck = {}
+        for k, alts in ZW.items():
+            for nm in alts:
+                if nm.lower() in low4 and low4[nm.lower()]: zweck[k] = low4[nm.lower()][-1]; break
+        out[schluessel] = {"jahre": j1,
+            "steuern": R(b1, j1, "Taxation revenue"), "einnahmen": R(b1, j1, "Total GFS revenue"), "ausgaben": R(b1, j1, "Total GFS expenses"),
+            "saldo": R(b1, j1, "GFS Net operating balance"), "kredit": R(b1, j1, "GFS Net Lending(+)/Borrowing(-)"), "investition": R(b1, j1, "Gross fixed capital formation"),
+            "zinsen": R(b1, j1, "Interest expenses n.e.c.", "Other interest expenses"), "schuldtitel": R(b3, j3, "Debt securities"),
+            "verbindlichkeiten": R(b3, j3, "Total Liabilities"), "nettovermoegen": R(b3, j3, "Net financial worth"), "zweck": zweck}
+        out[schluessel]["jahr"] = j1[-1]
+    out["gfs_url"] = GFS_URL
+    return out
+
+
+def wi_budget():
+    """Budget 2026-27, Statement 3 (Word-Datei): Saldo, Netto- und Bruttoschulden. Nur Saetze mit Zahlen, sonst leer."""
+    import zipfile
+    seite = get("https://budget.gov.au/content/bp1/index.htm")
+    m = re.search(r'href="(/content/bp1/download/bp1_bs-3\.docx)"', seite)
+    if not m: raise ValueError("Budget Statement 3 nicht gefunden")
+    z = zipfile.ZipFile(io.BytesIO(get_bytes("https://budget.gov.au" + m.group(1))))
+    x = z.read("word/document.xml").decode("utf-8")
+    t = html.unescape(re.sub(r"<[^>]+>", "", x.replace("</w:p>", "\n"))).replace("\xa0", " ").replace("\u00ad", "").replace("\u2013", "-")
+    t = t.replace("�", " ")
+    out = {"quelle": "Budget 2026-27, Budget Paper No. 1, Statement 3", "url": "https://budget.gov.au/content/bp1/index.htm"}
+    def f(pat, name):
+        mm = re.search(pat, t)
+        if mm: out[name] = mm.groups()
+    f(r"Net debt is estimated to be ([\d.]+)\s*per\s*cent of GDP \(\$([\d.]+) billion\) at 30 June (\d{4})", "nettoschuld")
+    f(r"underlying cash balance is estimated to be a (deficit|surplus) of \$([\d.]+) billion \(([\d.]+) per cent of GDP\) in (\d{4}-\d{2})", "saldo")
+    f(r"gross debt to be ([\d.]+)\s*per\s*cent of GDP in (\d{4})", "bruttoschuld")
+    return out
+
+
+AEMO_REG = ["NSW1", "QLD1", "SA1", "TAS1", "VIC1"]
+
+
+def wi_energie(alt=None):
+    """AEMO Preis und Nachfrage: Monatswerte je Region (Mittelwert Preis, Mittelwert Nachfrage, Anteil Intervalle mit negativem Preis).
+    Bereits abgeschlossene Monate werden aus dem letzten Stand uebernommen, nur neue und der laufende Monat werden geladen."""
+    alt = (alt or {}).get("monate") or {}
+    heute = datetime.date.today()
+    monate = []
+    j, m = heute.year, heute.month
+    for _ in range(24):
+        monate.append("%04d%02d" % (j, m)); m -= 1
+        if m == 0: j, m = j - 1, 12
+    monate.reverse()
+    out = {}
+    fehler = []
+    for ym in monate:
+        aktuell = ym == monate[-1] or ym == monate[-2]
+        if ym in alt and not aktuell and len(alt[ym]) == len(AEMO_REG): out[ym] = alt[ym]; continue
+        reg = {}
+        for r in AEMO_REG:
+            try:
+                zl = list(csv.DictReader(io.StringIO(get("https://www.aemo.com.au/aemo/data/nem/priceanddemand/PRICE_AND_DEMAND_%s_%s.csv" % (ym, r), wiederholen=2))))
+                pr = [float(x["RRP"]) for x in zl if x.get("RRP")]; nd = [float(x["TOTALDEMAND"]) for x in zl if x.get("TOTALDEMAND")]
+                if pr: reg[r] = [round(sum(pr) / len(pr), 2), round(sum(nd) / len(nd), 0), round(sum(1 for p in pr if p < 0) / len(pr) * 100, 1), len(pr)]
+            except Exception as e:
+                fehler.append("%s %s" % (ym, r))
+        if reg: out[ym] = reg
+        elif ym in alt: out[ym] = alt[ym]
+    if not out: raise ValueError("AEMO leer")
+    return {"monate": out, "regionen": AEMO_REG, "luecken": fehler[:10], "url": "https://aemo.com.au/energy-systems/electricity/national-electricity-market-nem/data-nem/aggregated-data"}
+
+
+def wirtschaft(alt=None):
+    alt = alt or {}
+    fehler = {}
+    out = {}
+    for k, f in (("bip", wi_bip), ("verw", wi_verwendung), ("branchen", wi_branchen), ("invest", wi_invest), ("unternehmen", wi_unternehmen), ("budget", wi_budget)):
+        try: out[k] = f(); print("OK wirtschaft", k, flush=True)
+        except Exception as e:
+            fehler[k] = str(e)[:140]; print("FEHLER wirtschaft", k, e, flush=True)
+            if alt.get(k): out[k] = alt[k]
+    try:
+        bn = (out.get("branchen") or {}).get("bip_nominal")
+        out["staat"] = wi_staat(bn); print("OK wirtschaft staat", flush=True)
+    except Exception as e:
+        fehler["staat"] = str(e)[:140]; print("FEHLER wirtschaft staat", e, flush=True)
+        if alt.get("staat"): out["staat"] = alt["staat"]
+    try: out["energie"] = wi_energie(alt.get("energie")); print("OK wirtschaft energie", flush=True)
+    except Exception as e:
+        fehler["energie"] = str(e)[:140]; print("FEHLER wirtschaft energie", e, flush=True)
+        if alt.get("energie"): out["energie"] = alt["energie"]
+    out["stand"] = (out.get("bip") or {}).get("q", [[None]])[-1][0]
+    out["_fehler"] = fehler
+    return out
+
+
 def holen(alt=None):
     fehler = {}
     zb = zentralbank(fehler)
@@ -1492,13 +1742,17 @@ def holen(alt=None):
     try: im = immobilien((alt or {}).get("immobilien"))
     except Exception as e: fehler["immobilien"] = str(e)[:140]; print("FEHLER immobilien", e, flush=True)
     if im is None and alt: im = alt.get("immobilien")
+    wi = None
+    try: wi = wirtschaft((alt or {}).get("wirtschaft"))
+    except Exception as e: fehler["wirtschaft"] = str(e)[:140]; print("FEHLER wirtschaft", e, flush=True)
+    if wi is None and alt: wi = alt.get("wirtschaft")
     if alt:
         for k, v in (alt.get("zb") or {}).items():
             if zb.get(k) in (None, [], {}): zb[k] = v
     if infl is None and alt: infl = alt.get("inflation")
     if am is None and alt: am = alt.get("arbeitsmarkt")
     if ha is None and alt: ha = alt.get("handel")
-    daten = {"zb": zb, "inflation": infl, "arbeitsmarkt": am, "handel": ha, "finanz": fi, "immobilien": im, "_abruf": datetime.date.today().isoformat(),
+    daten = {"zb": zb, "inflation": infl, "arbeitsmarkt": am, "handel": ha, "finanz": fi, "immobilien": im, "wirtschaft": wi, "_abruf": datetime.date.today().isoformat(),
              "_stand": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "_fehler": fehler}
     return daten
 

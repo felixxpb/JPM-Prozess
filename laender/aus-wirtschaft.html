@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Australien · Wirtschaft</title>
+<script src="infokasten.js?v=1"></script>
+<style>
+:root{
+  --flaeche:#fcfcfb; --ebene:#f9f9f7; --text:#0b0b0b; --text2:#52514e; --stumm:#898781;
+  --raster:#e1e0d9; --achse:#c3c2b7; --rand:rgba(11,11,11,.10);
+  --c1:#2f6f9f; --c2:#6b4f8a; --c3:#3d7a56; --c4:#8a5a2b; --cb:#52514e;
+  --h1:#e6f0f7; --hb:#efeee9;
+  --gut:#006300; --warn:#b97a00; --schatten:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --flaeche:#1a1a19; --ebene:#0d0d0d; --text:#fff; --text2:#c3c2b7; --stumm:#898781;
+  --raster:#2c2c2a; --achse:#383835; --rand:rgba(255,255,255,.12);
+  --c1:#5fa0d3; --c2:#ab8fd0; --c3:#56b27d; --c4:#d39a5a; --cb:#c3c2b7;
+  --h1:#16222c; --hb:#232321;
+  --gut:#0ca30c; --warn:#fab219; --schatten:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 20px 56px;background:var(--ebene);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto}
+header{padding:20px 0 6px;display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:650}
+.unter{color:var(--text2);font-size:13px}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.tool{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 12px;cursor:pointer}
+.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}
+.zurueck-knopf:hover{border-color:var(--text)}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:6px 0 12px}
+.pkt{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.pkt.auto{background:var(--gut)}.pkt.man{background:var(--stumm)}
+/* Wichtig-Kasten */
+.wichtig{display:flex;gap:12px;background:var(--flaeche);border:1px solid var(--rand);border-left:6px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0 14px;box-shadow:var(--schatten)}
+.wichtig .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+:root[data-theme="dark"] .wichtig .wi{color:#111}
+.wichtig b.wt{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
+.wichtig p{margin:0;font-size:14px}
+.wichtig .qq{font-size:11.5px;color:var(--stumm);margin-top:3px}
+/* Kacheln */
+.k{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-radius:9px;padding:9px 11px 8px;box-shadow:var(--schatten);transition:transform .15s,border-color .15s}
+.k:hover{transform:translateY(-1px);border-color:var(--c)}.k:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.kt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kn{font-size:12.5px;color:var(--text2);font-weight:600}
+.kd{font-size:11px;color:var(--stumm);white-space:nowrap}
+.kw{font-size:23px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.ks{font-size:11.8px;color:var(--text2);margin-top:1px}
+.spark{display:block;width:100%;height:30px;margin-top:3px}
+.k.offen{opacity:.8;border-style:dashed;cursor:default}.k.offen .kw{font-size:15px;color:var(--stumm)}
+.c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.cb{--c:var(--cb)}
+.band{background:var(--hb);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bandinhalt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* Verstaendnis */
+.versteh{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:6px 18px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.versteh>h2{margin:12px 0 2px;font-size:17px}
+.versteh .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px}
+.versteh details{border-top:1px solid var(--raster);padding:6px 0}
+.versteh details:first-of-type{border-top:0}
+.versteh summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:4px 0;list-style:none}
+.versteh summary::-webkit-details-marker{display:none}
+.versteh summary:before{content:"▸";display:inline-block;width:18px;color:var(--text2);transition:transform .15s}
+.versteh details[open]>summary:before{transform:rotate(90deg)}
+.versteh summary:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+.versteh .inh{padding:2px 0 6px 18px;font-size:14px}
+.versteh ul{margin:4px 0;padding-left:20px}.versteh li{margin:3px 0}
+.dia{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.dia svg{width:100%;height:auto;display:block}
+.dia text{font-family:inherit}
+.dia .nt{font-size:13px;font-weight:700;fill:#0b1620}.dia .ns{font-size:11px;fill:#16303f}
+.dia .lab{font-size:11.5px;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:5px;stroke-linejoin:round}
+.dia .zt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.dia .nd,.dia .fl{cursor:pointer;outline:none}
+.dia .nd:hover rect,.dia .nd:hover polygon,.dia .nd:focus-visible rect,.dia .nd.on rect,.dia .nd.on polygon{stroke:#fff;stroke-width:3.5}
+.dia .fl:hover .l,.dia .fl.on .l{stroke-width:6}
+.leg{font-size:12.5px;color:var(--text2);margin:2px 0 4px}
+.info{background:var(--ebene);border:1px solid var(--rand);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;font-size:13.5px;min-height:44px;margin-top:6px}
+/* Unterthemen */
+.ut{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.ut section{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.ut h3{margin:0 0 4px;font-size:15px}.ut h3 span{color:var(--c);margin-right:6px}
+.ut p,.ut li{font-size:13.5px;margin:3px 0}.ut ul{margin:4px 0;padding-left:18px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:3px 6px 3px 0}.tb td{padding:4px 6px 4px 0;border-bottom:1px solid var(--raster)}.tb td.hk{font-weight:700;color:var(--warn)}
+.ut .offenhin{font-size:12.5px;color:var(--warn);border-left:3px solid var(--warn);padding:2px 8px;margin-top:6px}
+.ut .wichtig{margin:8px 0 2px;padding:7px 10px}.ut .wichtig p{font-size:13px}
+/* Gilt-Kachel */
+.gilt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-left:8px solid var(--c4);border-radius:12px;padding:16px 20px;box-shadow:var(--schatten);margin-bottom:14px;transition:transform .15s,border-color .15s}
+.gilt:hover{transform:translateY(-1px);border-color:var(--c4)}.gilt:focus-visible{outline:2px solid var(--c4);outline-offset:2px}
+.gilt h2{margin:0 0 2px;font-size:19px}.gilt .gs{color:var(--text2);font-size:13.5px}
+.gilt .gz{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 6px}
+.gilt .gz div b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gilt .gz div span{font-size:12px;color:var(--text2)}
+.gilt .oeffnen{display:inline-block;background:var(--text);color:var(--flaeche);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:650}
+/* Zeitstrahl */
+.panel{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 16px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.panel h2{margin:4px 0 2px;font-size:17px}
+.ev{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
+.ev:first-of-type{border-top:0}.ev .d{width:92px;font-weight:650;flex:none}
+.termine{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
+/* Drawer + Overlay */
+#schatten{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#schatten.offen{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto}
+#drawer.offen{transform:none}
+#gp{position:fixed;inset:3vh 3vw;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:22;overflow-y:auto;display:none}
+#gp.offen{display:block}
+.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c,var(--c1));padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
+.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c,var(--c1));text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.zu{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 10px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
+.db{padding:14px 18px 40px}
+.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
+.btns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+svg.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
+.db p{margin:0 0 8px;font-size:14px}
+.db table{width:100%;border-collapse:collapse;font-size:13px}
+.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
+.db a{color:inherit}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tab{font:inherit;font-size:13.5px;font-weight:600;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--text);color:var(--flaeche)}
+.schritt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c4);border-radius:9px;padding:8px 12px;margin:8px 0}
+.schritt:hover,.schritt[aria-expanded="true"]{border-color:var(--c4)}
+.schritt b{display:block;font-size:14px}.schritt .sd{font-size:12px;color:var(--c4);font-weight:700}
+.schritt .st{display:none;font-size:13.5px;margin-top:4px;color:var(--text2)}.schritt[aria-expanded="true"] .st{display:block}
+@media (max-width:980px){.bandinhalt{grid-template-columns:repeat(2,1fr)}.ut{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+.chip{display:inline-block;font-size:11.5px;border:1px solid var(--rand);border-radius:99px;padding:0 9px;margin:2px 3px 0 0;background:var(--ebene);cursor:pointer;color:var(--text)}
+.chip:hover{border-color:var(--text)}
+.fl2k{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.fl2k svg{width:100%;height:auto;display:block}
+.fl2-leg{font-size:12.5px;color:#9fb0c8;margin:2px 6px 4px}
+.fl2k text{font-family:inherit}.fl2k .ebt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.fl2k .nd-t{font-size:13px;font-weight:700;fill:#0b1620}.fl2k .nd-s{font-size:11px;fill:#16303f}
+.fl2k .fl-t{font-size:10.5px;font-weight:500;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:4px;stroke-linejoin:round}
+.fl2k .std-knopf{float:right;margin:2px 4px 6px 10px;background:#18233a;color:#cfe0f5;border:1px solid #3a4d70;border-radius:999px;padding:5px 13px;font:600 12.5px system-ui;cursor:pointer}.fl2k .std-knopf:hover{border-color:#fff;color:#fff}
+.fl2k .flz,.fl2k .ndz{cursor:pointer;outline:none}.fl2k .flz:hover .fl-l,.fl2k .flz:focus-visible .fl-l{stroke-width:6}.fl2k .ndz:hover rect,.fl2k .ndz:focus-visible rect{stroke:#fff;stroke-width:3.5}
+.fl2k .kl-liste{display:none}
+@media (max-width:760px){.fl2k .kl-liste{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}}
+.struktur{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:12px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.kuchenkopf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}.kuchenkopf h3{margin:0;font-size:15px}.kuchenkopf span{font-size:12.5px;color:var(--text2)}
+.zt{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}.zt td,.zt th{padding:5px 6px;border-bottom:1px solid var(--rand);text-align:left}.zt th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text2)}
+.zt td.z,.zt th.z{text-align:right;white-space:nowrap}.zt tr.klick{cursor:pointer}.zt tr.klick:hover td{background:var(--hb)}
+.pos{color:var(--warn)}.neg{color:var(--c3)}
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
+.leer{color:var(--stumm);font-size:12.5px;border-left:3px solid var(--warn);padding:2px 8px;margin:6px 0}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:14px 2px 6px}
+.balken2{display:flex;height:40px;border-radius:9px;overflow:hidden;margin-top:6px;border:1px solid var(--rand)}
+.balken2 div{display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;padding:0 4px;box-sizing:border-box}
+.sb{display:grid;grid-template-columns:minmax(150px,290px) 1fr 70px;gap:8px;align-items:center;font-size:13.5px;padding:3px 6px;cursor:pointer;border-radius:6px}
+.sb:hover,.sb:focus-visible{background:var(--hb);outline:none}
+.sb .ax{height:14px;background:var(--hb);border-radius:4px;overflow:hidden}.sb .ax i{display:block;height:100%;border-radius:4px}
+.sb .zz{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+.abschn{margin:22px 0 6px}.abschn h2{font-size:17px;margin:0 0 2px}.abschn h2 span{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:var(--c);color:#fff;font-size:14px;margin-right:8px}
+.abschn .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px;max-width:980px}
+.legrow{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:4px 0 6px}.legrow i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.beit svg{width:100%;height:auto;display:block}
+.beit text{font-size:11px;fill:var(--text2)}
+.regw{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+</style>
+</head>
+<body data-flagge="../bilder/flaggen/australien.jpg">
+<div class="wrap">
+<header>
+  <div>
+    <a href="aus.html" class="zurueck-knopf">← Australien</a>
+    <h1>Australien – Wirtschaft</h1>
+    <div class="unter" id="unter">Länderanalyse, Oberthema 4 · Daten und Fakten, keine Bewertung · automatisch aus ABS, AEMO und Budget</div>
+  </div>
+  <button class="tool" id="theme" type="button">Dunkel / Hell</button>
+</header>
+<div class="legende">
+  <span><i class="pkt auto"></i>aus Abruf (ABS, AEMO, Budget), Datum in jeder Kachel</span>
+  <span><i class="pkt man"></i>fester Erklärtext</span>
+  <span>Kacheln, Balken und Pfeile anklicken: Verlauf, Erklärung, Quelle</span>
+</div>
+
+<div id="ik1"></div>
+
+<section class="versteh" aria-labelledby="vt">
+  <h2 id="vt">Zuerst verstehen: Wie die australische Wirtschaft zusammenhängt</h2>
+  <p class="lead">Links der Kreislauf der Binnenwirtschaft, rechts Rohstoffe und Ausland. Staat, Banken, Zentralbank und Energie verbinden beide Seiten. Die Daten darunter sind Belege für diesen Aufbau.</p>
+  <details open>
+    <summary>Der Kreislauf (Bausteine und Pfeile anklicken)</summary>
+    <div class="inh">
+      <div class="fl2k" id="fluss"></div>
+      <p style="font-size:12.5px;color:var(--text2);margin:6px 0 0">Lesart: Haushalte, Dienstleister und der Arbeitsmarkt bilden den Kern der Binnenwirtschaft, Bau und Immobilien hängen an Hypotheken. Der Bergbau liefert Rohstoffe an das Ausland und zahlt Steuern und Abgaben an den Staat. Blau und durchgezogen sind reale Ströme, gold und gestrichelt ist Geld. Der Knopf oben rechts zeigt den allgemeinen Standard-Wirtschaftskreislauf. Rohstoffpreise, Terms of Trade und Wechselkurs stehen in Oberthema 5.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Welche Zahl misst was</summary>
+    <div class="inh"><ul>
+      <li><b>BIP und Wertschöpfung:</b> Das BIP misst die Wirtschaftsleistung. Die Bruttowertschöpfung (GVA) zeigt, wie viel die einzelnen Branchen dazu beitragen. Der Balken unten zeigt die Anteile in laufenden Preisen (ABS, Australian System of National Accounts).</li>
+      <li><b>Preisbereinigt:</b> BIP-Niveau, Investitionen und Indizes sind als Kettenvolumen preisbereinigt, damit Preisänderungen nicht als Wachstum zählen. Anteile am BIP und Gewinne stehen in laufenden Preisen.</li>
+      <li><b>Beiträge zum Wachstum:</b> Sie zeigen in Prozentpunkten, wie viel jede Verwendung (Konsum, Investitionen, Staat, Außenbeitrag) zur BIP-Veränderung gegenüber dem Vorquartal beiträgt.</li>
+      <li><b>Staatsfinanzen:</b> Die ABS weist Einnahmen, Ausgaben und den Finanzierungssaldo (Net lending/borrowing) je Ebene aus. Die Budgetzahlen der Regierung (Underlying cash balance, Nettoschulden) sind anders abgegrenzt und stammen aus dem Budget Paper. Nettoschulden sind laut Budget die verzinslichen Verbindlichkeiten abzüglich ausgewählter Finanzaktiva (Kasse und Einlagen, gezahlte Darlehen und Anlagen).</li>
+      <li><b>Leistungsbilanz:</b> Saldo aus Waren, Dienstleistungen und Einkommen mit dem Ausland. Ein Defizit wird durch Kapitalzuflüsse finanziert. Details in Oberthema 5.</li>
+    </ul><div class="fuss">Quellen: ABS (Australian National Accounts, Government Finance Statistics, Balance of Payments), Budget 2026-27 (Budget Paper No. 1, Statement 3). Allgemeine Erläuterung, ohne eigene Zahlen.</div></div>
+  </details>
+</section>
+
+<div class="band"><div class="bandkopf">Die wichtigsten Kennzahlen (Klick öffnet Chart und Quelle)</div><div class="bandinhalt" id="k-top"></div></div>
+
+<section class="abschn" id="u1" style="--c:var(--c1)">
+  <h2><span>1</span>Größe und Struktur</h2>
+  <p class="lead">Wie groß die Wirtschaft ist und woraus sie besteht: Anteile der Branchen an der Wertschöpfung (Jahreswerte, laufende Preise).</p>
+  <div class="struktur">
+    <div class="kuchenkopf"><h3>Wertschöpfung nach Branchen, <span id="br-jahr"></span></h3><span>Anteil an der gesamten Bruttowertschöpfung in %, Klick für Verlauf seit 1974/75</span></div>
+    <div class="balken2" id="br-gruppen" role="group" aria-label="Güter, Dienste, Wohnungseigentum"></div>
+    <div class="hinw" id="br-gh"></div>
+    <div id="br-liste" style="margin-top:8px"></div>
+  </div>
+  <div class="band"><div class="bandinhalt" id="k-u1"></div></div>
+</section>
+
+<section class="abschn" id="u2" style="--c:var(--c2)">
+  <h2><span>2</span>Wachstum und Konjunktur</h2>
+  <p class="lead">Wie schnell die Wirtschaft wächst, wer das Wachstum trägt und wie sich die Unternehmensgewinne entwickeln (Quartalswerte, saisonbereinigt).</p>
+  <div class="struktur beit">
+    <div class="kuchenkopf"><h3>Beiträge zum BIP-Wachstum (zum Vorquartal)</h3><span>in Prozentpunkten, preisbereinigt, letzte 12 Quartale</span></div>
+    <div class="legrow" id="bt-leg"></div>
+    <svg id="bt-svg" viewBox="0 0 1000 300" role="img" aria-label="Beiträge zum BIP-Wachstum nach Verwendung"></svg>
+    <div class="tip" id="bt-info">Balken anklicken oder mit der Maus darüberfahren.</div>
+  </div>
+  <div class="struktur">
+    <div class="kuchenkopf"><h3>Wofür wird das BIP verwendet?</h3><span id="vw-meta"></span></div>
+    <table class="zt" id="vw-tab"></table>
+    <div class="hinw">Anteile am BIP in laufenden Preisen. Importe stehen mit positivem Anteil, sie werden vom BIP abgezogen. Die Anteile ergeben zusammen 100 % (zuzüglich einer kleinen statistischen Differenz).</div>
+  </div>
+  <div class="band"><div class="bandinhalt" id="k-u2"></div></div>
+</section>
+
+<section class="abschn" id="u3" style="--c:var(--c3)">
+  <h2><span>3</span>Investitionen und Produktivität</h2>
+  <p class="lead">Wie viel Unternehmen investieren (Schwerpunkt Bergbau) und wie viel Wertschöpfung eine Arbeitsstunde erzeugt.</p>
+  <div class="panel">
+    <h2 style="margin:4px 0 2px;font-size:16px">Bergbau-Investitionen im Vergleich</h2>
+    <p class="leg">Private Investitionen in Gebäude, Anlagen und Maschinen je Quartal, preisbereinigt (Kettenvolumen, Mio. AUD, saisonbereinigt). Linien mit der Maus verfolgen.</p>
+    <div class="legrow"><span><i style="background:var(--c4)"></i>Bergbau</span><span><i style="background:var(--c1)"></i>Alle außer Bergbau</span><span><i style="background:var(--c3)"></i>Verarbeitendes Gewerbe</span></div><div class="btns" id="bm-b"></div><div class="tip" id="bm-t"></div><div id="bm-c"></div>
+    <div class="bandkopf">Wohin die Investitionen im Bergbau fließen (laufende Preise, letztes Quartal)</div>
+    <table class="zt" id="bm-tab"></table>
+    <div class="fuss">Quelle: ABS, Private New Capital Expenditure and Expected Expenditure (Data API CAPEX). Die Aufteilung nach Bergbauzweigen liegt nur in laufenden Preisen vor und ist nicht saisonbereinigt oder preisbereinigt.</div>
+  </div>
+  <div class="band"><div class="bandinhalt" id="k-u3"></div></div>
+</section>
+
+<section class="abschn" id="u4" style="--c:var(--c4)">
+  <h2><span>4</span>Staat und Finanzen</h2>
+  <p class="lead">Einnahmen, Ausgaben und Schulden der drei Ebenen (Bund, Bundesstaaten, Gemeinden) und der aktuelle Budgetausblick des Bundes.</p>
+  <div class="struktur">
+    <div class="kuchenkopf"><h3>Die Ebenen im Vergleich, <span id="st-jahr"></span></h3><span>Allgemeiner Staat (General Government), in Mrd. AUD und in % des BIP</span></div>
+    <table class="zt" id="st-tab"></table>
+    <div class="hinw">Die Ebenen dürfen nicht addiert werden: Zahlungen des Bundes an die Staaten (Grants) stehen bei beiden. Saldo = Finanzierungssaldo (Net lending, plus = Überschuss).</div>
+  </div>
+  <div class="struktur">
+    <div class="kuchenkopf"><h3>Wofür die Ebenen ausgeben</h3><span id="zw-meta"></span></div>
+    <table class="zt" id="zw-tab"></table>
+    <div class="hinw">Anteil an den gesamten Ausgaben der jeweiligen Ebene (Gliederung nach Aufgaben, COFOG). Zeigt, wer wofür zuständig ist.</div>
+  </div>
+  <div class="band"><div class="bandinhalt" id="k-u4"></div></div>
+</section>
+
+<section class="abschn" id="u5" style="--c:var(--c1)">
+  <h2><span>5</span>Außenwirtschaft und Rohstoffe</h2>
+  <p class="lead">Die Zahlungsbilanz und der Preisvergleich von Ex- und Importen im Überblick. Handelspartner, Rohstoffe, Preise und Abkommen stehen im <a href="aus-handel.html">Oberthema 5 Handel</a>.</p>
+  <div class="band"><div class="bandinhalt" id="k-u5"></div></div>
+</section>
+
+<section class="abschn" id="u6" style="--c:var(--c3)">
+  <h2><span>6</span>Energie und Infrastruktur</h2>
+  <p class="lead">Strompreis und Stromnachfrage im Nationalen Strommarkt (NEM), Monatswerte je Region.</p>
+  <div class="panel">
+    <div class="regw" id="en-reg" role="group" aria-label="Region"></div>
+    <div class="regw" id="en-met" role="group" aria-label="Größe"></div>
+    <div class="tip" id="en-t"></div><div id="en-c"></div>
+    <div class="bandkopf">Alle Regionen im letzten vollständigen Monat</div>
+    <table class="zt" id="en-tab"></table>
+    <div class="fuss" id="en-fuss"></div>
+  </div>
+  <div class="struktur">
+    <div class="kuchenkopf"><h3>Infrastruktur im Überblick</h3><span>kurzer Text, ohne Zahlen</span></div>
+    <div id="infra"></div>
+  </div>
+</section>
+
+<div id="schatten"></div>
+<aside id="drawer" aria-hidden="true"></aside>
+
+<script src="daten/aus.js?v=1"></script>
+<script>
+"use strict";
+const DATA=window.AUS_DATEN||{};
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const nf=(v,d)=>v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const dts=iso=>{const p=iso.slice(0,10).split("-");return p[2]+"."+p[1]+"."+p[0]};
+const mon=iso=>{const M=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];return M[+iso.slice(5,7)-1]+" "+iso.slice(0,4)};
+const last=a=>a[a.length-1];
+const stufe=(a,iso)=>{let v=null;for(const p of a){if(p[0]<=iso)v=p[1];else break}return v};
+
+/* ---------- Chart ---------- */
+function chart(host,serien,opt){
+ opt=opt||{};const W=640,H=opt.h||280,L=46,R=10,T=10,B=24;
+ const svg=el("svg",{class:"chart",viewBox:"0 0 "+W+" "+H,role:"img","aria-label":opt.label||"Chart"});host.innerHTML="";host.appendChild(svg);
+ let von=opt.von?Date.parse(opt.von):Math.min(...serien.map(s=>Date.parse(s.pts[0][0])));
+ const bis=Math.max(...serien.map(s=>Date.parse(last(s.pts)[0])));
+ let vals=[];serien.forEach(s=>s.pts.forEach(p=>{if(Date.parse(p[0])>=von)vals.push(p[1])}));
+ if(!vals.length)return;
+ let mn=Math.min(...vals),mx=Math.max(...vals);if(opt.nullAn&&mn>0)mn=0;if(mn===mx){mn-=1;mx+=1}
+ const span=mx-mn,roh=span/5,pot=Math.pow(10,Math.floor(Math.log10(roh))),f=roh/pot,stp=(f<=1?1:f<=2?2:f<=5?5:10)*pot;
+ mn=Math.floor(mn/stp)*stp;mx=Math.ceil(mx/stp)*stp;
+ const X=t=>L+(t-von)/(bis-von||1)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+ for(let v=mn;v<=mx+stp/2;v+=stp){el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--raster)"},svg);const t=el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=nf(v,stp<1?1:0)}
+ const j0=new Date(von).getUTCFullYear(),j1=new Date(bis).getUTCFullYear(),sj=Math.max(1,Math.ceil((j1-j0)/8));
+ for(let j=j0+1;j<=j1;j+=sj){const x=X(Date.UTC(j,0,1));if(x<L||x>W-R)continue;const t=el("text",{x:x,y:H-7,"text-anchor":"middle","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=j}
+ (opt.ziele||[]).forEach(z=>{if(z>=mn&&z<=mx)el("line",{x1:L,x2:W-R,y1:Y(z),y2:Y(z),stroke:"var(--stumm)","stroke-dasharray":"5 4"},svg)});
+ if(opt.ziel!==undefined&&opt.ziel>=mn&&opt.ziel<=mx){el("line",{x1:L,x2:W-R,y1:Y(opt.ziel),y2:Y(opt.ziel),stroke:"var(--stumm)","stroke-dasharray":"5 4"},svg);const t=el("text",{x:W-R,y:Y(opt.ziel)-4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=opt.zielName||"Ziel"}
+ serien.forEach(s=>{let d="",p0=null;s.pts.forEach(p=>{const t=Date.parse(p[0]);if(t<von)return;const x=X(t),y=Y(p[1]);
+   if(d==="")d="M"+x+","+y;else if(s.step)d+=" L"+x+","+Y(p0[1])+" L"+x+","+y;else d+=" L"+x+","+y;p0=p});
+  if(d&&s.step&&p0)d+=" L"+X(bis)+","+Y(p0[1]);
+  el("path",{d:d,fill:"none",stroke:s.farbe,"stroke-width":2.2,"stroke-linejoin":"round"},svg)});
+ (opt.marken||[]).forEach(m=>{const t=Date.parse(m);if(t<von||t>bis)return;el("line",{x1:X(t),x2:X(t),y1:T,y2:H-B,stroke:"var(--warn)","stroke-dasharray":"2 3",opacity:.7},svg)});
+ const cur=el("line",{y1:T,y2:H-B,stroke:"var(--text)","stroke-width":1,opacity:0},svg);
+ const ov=el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent"},svg);
+ const tip=opt.tip;
+ function zeig(ev){const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;let t=von+(x-L)/(W-L-R)*(bis-von);t=Math.max(von,Math.min(bis,t));
+   const iso=new Date(t).toISOString().slice(0,10);cur.setAttribute("x1",X(t));cur.setAttribute("x2",X(t));cur.setAttribute("opacity",.6);
+   if(tip)tip.textContent=dts(iso)+" · "+serien.map(s=>{const v=stufe(s.pts,iso);return s.n+": "+(v===null?"–":nf(v,s.dez===undefined?2:s.dez)+(s.einh||""))}).join(" · ")}
+ ov.addEventListener("pointermove",zeig);ov.addEventListener("pointerdown",zeig);
+ ov.addEventListener("pointerleave",()=>{cur.setAttribute("opacity",0)});
+}
+function bereich(btnHost,haupt,opts){ // opts: [[label,jahre|0]]
+ btnHost.innerHTML="";let aktiv=opts.length-1;
+ const bs=opts.map((o,i)=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=o[0];b.setAttribute("aria-pressed",i===aktiv);b.onclick=()=>{aktiv=i;bs.forEach((x,j)=>x.setAttribute("aria-pressed",j===i));draw()};btnHost.appendChild(b);return b});
+ function draw(){const j=opts[aktiv][1];let von=null;if(j){const e=new Date();e.setUTCFullYear(e.getUTCFullYear()-j);von=e.toISOString().slice(0,10)}haupt(von)}
+ draw();
+}
+
+const W=DATA.wirtschaft,H=DATA.handel;
+const pf=(v,d)=>nf(v,d===undefined?1:d);
+const letzte=a=>a&&a.length?a[a.length-1]:null;
+const qlab=iso=>"Q"+(Math.floor((+iso.slice(5,7)-1)/3)+1)+" "+iso.slice(0,4);
+const fyIso=fy=>(+fy.slice(0,4)+1)+"-06-30";
+const fyLab=iso=>(+iso.slice(0,4)-1)+"-"+iso.slice(2,4);
+const plus=(v,d)=>(v>0?"+":"")+pf(v,d);
+const at=(a,iso)=>{const p=a.find(x=>x[0]===iso);return p?p[1]:null};
+const mrd=a=>a.map(p=>[p[0],p[1]/1000]);
+const jahrPts=a=>a.map(p=>[fyIso(p[0]),p[1]]);
+
+/* ---------- Detailfenster ---------- */
+function kopf(gr,titel,farbe){const dr=$("#drawer");dr.style.setProperty("--c",farbe||"var(--c1)");return '<div class="dk"><div><div class="gr">'+esc(gr)+'</div><h2>'+esc(titel)+'</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div>'}
+function zeigen(h){const dr=$("#drawer");dr.innerHTML=h;dr.classList.add("offen");$("#schatten").classList.add("offen");dr.setAttribute("aria-hidden","false");dr.querySelector(".zu").onclick=schliessen;dr.querySelector(".zu").focus()}
+function schliessen(){$("#drawer").classList.remove("offen");$("#schatten").classList.remove("offen");$("#drawer").setAttribute("aria-hidden","true")}
+$("#schatten").onclick=schliessen;document.addEventListener("keydown",e=>{if(e.key==="Escape")schliessen()});
+function offenK(farbe,kopfT,titel,inh){zeigen(kopf(kopfT,titel,farbe)+'<div class="db">'+inh+'</div>')}
+
+/* ---------- Kreislauf (Variante B, Standard-Kreislauf hinter dem Knopf) ---------- */
+const GELD="#ffd166",REAL="#6cb8f2";
+const D={
+G:{haushalte:"#f2a65a",arbeit:"#e8c25a",dienst:"#5aa9e6",bergbau:"#c98a5a",bau:"#7aa0d8",energie:"#4fd1c5",staat:"#b48ae6",banken:"#4cc38a",super:"#8fd18a",rba:"#2fa37a",immo:"#e58a7a",ausland:"#ef7fb0"},
+N:{
+ haushalte:{t:"Haushalte",s:"Konsum, Wohnen, Sparen",was:"Haushalte arbeiten, konsumieren, zahlen Steuern, Miete oder Hypothekenzinsen und zahlen über den Arbeitgeber in die Superannuation ein. Details: Oberthema 8 (Verbraucher)."},
+ arbeit:{t:"Arbeitsmarkt",s:"Beschäftigte, Zuwanderung",was:"Hier treffen Arbeitsangebot und Nachfrage zusammen. Das Arbeitsangebot wächst auch durch Zuwanderung. Details: Oberthema 7."},
+ dienst:{t:"Dienstleister",s:"Handel, Gesundheit",was:"Der Dienstleistungssektor (zum Beispiel Handel, Gesundheit, Bildung, Finanz- und Unternehmensdienste) erzeugt den größten Teil der Wertschöpfung und beschäftigt die meisten Menschen. Der Anteil wird mit ABS-Zahlen belegt."},
+ bergbau:{t:"Bergbau",s:"Eisenerz, Kohle, Gas",was:"Eisenerz, Kohle und Flüssigerdgas (LNG) sind die großen Exportrohstoffe. Der Sektor ist kapitalintensiv und stark vom Ausland abhängig (Nachfrage, Preise). Details zu Preisen und Partnern: Oberthema 5."},
+ bau:{t:"Bau & Industrie",s:"Wohnbau, Anlagen",was:"Wohnungsbau, Gewerbe- und Infrastrukturbau sowie die verarbeitende Industrie. Der Wohnungsbau hängt an Zinsen, Zuwanderung und Baukosten (Details: Oberthema 11)."},
+ energie:{t:"Energie",s:"Strom, Gas",was:"Strom aus Kohle, Gas und erneuerbaren Quellen im Nationalen Strommarkt (NEM); Gas wird teils exportiert, teils im Inland verbraucht. Energie ist Kostenfaktor für alle Branchen und Teil der Inflation (Oberthema 6) und des Umweltthemas (Oberthema 9)."},
+ staat:{t:"Bund und Staaten",s:"Steuern, Ausgaben",was:"Der Bund erhebt den größten Teil der Steuern, die Bundesstaaten sind unter anderem für Spitäler, Schulen und Verkehr zuständig und erhalten dafür Mittel vom Bund (zum Beispiel aus der Mehrwertsteuer GST). Die Verteilung der Aufgaben und Einnahmen wird mit Treasury-Quellen belegt."},
+ banken:{t:"Banken",s:"Vier Großbanken",was:"Vier Großbanken dominieren den Markt. Sie vergeben vor allem Hypotheken und finanzieren sich teils im Ausland. Details: Oberthema 2 (Finanz und Kredit)."},
+ super:{t:"Superannuation",s:"Pflicht-Altersvorsorge",was:"Arbeitgeber zahlen einen gesetzlich festgelegten Anteil des Lohns in die Superannuation ein. Der angesammelte Kapitalstock wird in Aktien, Anleihen, Immobilien und Infrastruktur angelegt. Details: Oberthema 2."},
+ rba:{t:"RBA",s:"Cash Rate, Ziel 2 bis 3 %",was:"Die Reserve Bank of Australia legt die Cash Rate fest (Inflationsziel 2 bis 3 %). Sie wirkt über Banken und Hypothekenzinsen auf die Haushalte. Details: Oberthema 3."},
+ immo:{t:"Immobilien",s:"Eigenheim, Miete, Hypothek",was:"Wohnungsmarkt mit hohen Preisen und überwiegend variabel oder kurz fest verzinsten Hypotheken. Zinsänderungen erreichen die Haushalte dadurch schnell. Details: Oberthema 11."},
+ ausland:{t:"Ausland",s:"China, Asien, Kapital",was:"Abnehmer der Rohstoffe, Lieferant von Maschinen, Fahrzeugen und Treibstoff, Herkunft der Zuwanderer und Geber von Kapital. Details: Oberthema 5 (Handel)."}},
+F:[
+["haushalte","arbeit","Arbeitskraft","Haushalte bieten ihre Arbeit an."],
+["arbeit","dienst","Beschäftigte","Arbeitskräfte für die Dienstleister."],
+["arbeit","bau","Beschäftigte","Arbeitskräfte für Bau und Industrie."],
+["dienst","arbeit","Löhne","Löhne der Dienstleister.",1],
+["bau","arbeit","Löhne","Löhne in Bau und Industrie.",1],
+["arbeit","haushalte","Lohneinkommen","Einkommen der Haushalte aus Arbeit.",1],
+["dienst","haushalte","Dienstleistungen","Haushalte beziehen vor allem Dienstleistungen."],
+["haushalte","dienst","Konsum","Konsumausgaben werden zum Umsatz der Dienstleister.",1],
+["haushalte","super","Super-Beiträge","Ein gesetzlich festgelegter Teil des Lohns fließt in die Superannuation.",1],
+["super","dienst","Beteiligungen","Superannuation-Fonds kaufen Aktien und Anteile an Unternehmen.",1],
+["haushalte","staat","Steuern","Einkommensteuer, Mehrwertsteuer (GST) und weitere Abgaben.",1],
+["staat","haushalte","Transfers","Renten, Familien- und andere Sozialleistungen.",1],
+["staat","dienst","Gesundheit, Bildung","Der Staat finanziert Spitäler, Schulen und Gesundheitsleistungen (Medicare, NDIS) und fragt dadurch Dienstleistungen nach.",1],
+["bergbau","staat","Steuern, Abgaben","Unternehmenssteuer und Förderabgaben (Royalties) aus dem Rohstoffsektor. Höhe wird mit Treasury-Zahlen belegt.",1],
+["haushalte","immo","Miete, Hypothekenzins","Wohnkosten der Haushalte.",1],
+["bau","immo","Wohnungsbau","Neue Wohnungen entstehen.",0],
+["banken","immo","Hypotheken","Banken finanzieren den Wohnungsmarkt.",1],
+["rba","banken","Cash Rate","Die Cash Rate steuert Zinsen im ganzen Finanzsystem, vor allem die Hypothekenzinsen.",1],
+["ausland","banken","Auslandskapital","Banken finanzieren sich zum Teil bei ausländischen Investoren, das Leistungsbilanzdefizit wird durch Kapitalzuflüsse finanziert.",1],
+["bergbau","ausland","Rohstoffexporte","Eisenerz, Kohle und LNG gehen vor allem nach Asien."],
+["ausland","bergbau","Exporterlöse","Das Ausland bezahlt die Rohstoffe, der Betrag hängt an Menge und Weltmarktpreis.",1],
+["dienst","ausland","Bildung, Reisen","Dienstleistungsexporte, zum Beispiel ausländische Studierende und Touristen."],
+["ausland","bau","Importe","Maschinen, Fahrzeuge, Treibstoff und andere Importe."],
+["ausland","arbeit","Zuwanderung","Zuwanderung erhöht das Arbeitsangebot."],
+["bergbau","energie","Gas, Kohle","Kohle und Gas sind Brennstoffe für den Strommarkt; LNG-Exporte und Inlandsversorgung konkurrieren um das Gas."],
+["energie","haushalte","Strom, Gas","Haushalte beziehen Energie, die Energierechnung geht in die Inflation ein."],
+]};
+const LP={"Zuwanderung":.25,"Beschäftigte":.5};
+const STD={
+G:{haushalte:"#f2a65a",unternehmen:"#5aa9e6",gueter:"#9aa7b5",faktor:"#9aa7b5",staat:"#b48ae6",finanz:"#4cc38a",ausland:"#ef7fb0"},
+N:{haushalte:{t:"Haushalte",s:"Konsum, Arbeit, Sparen",was:"Bieten Arbeit, Kapital und Boden an, erhalten Einkommen, konsumieren, zahlen Steuern und sparen."},
+ unternehmen:{t:"Unternehmen",s:"Produktion, Investition",was:"Erzeugen Güter und Dienstleistungen und setzen dafür Arbeit, Kapital und Boden ein."},
+ gueter:{t:"Gütermarkt",s:"Angebot trifft Nachfrage",was:"Hier treffen Angebot der Unternehmen und Nachfrage der Haushalte, des Staates und des Auslands aufeinander."},
+ faktor:{t:"Faktormärkte",s:"Arbeit, Kapital, Boden",was:"Hier werden Produktionsfaktoren gegen Löhne, Zinsen, Gewinne und Pachten getauscht."},
+ staat:{t:"Staat",s:"Steuern, Ausgaben",was:"Erhebt Steuern, zahlt Transfers und fragt Güter nach."},
+ finanz:{t:"Finanzsektor",s:"Sparen wird Kredit",was:"Sammelt Ersparnisse und leitet sie als Kredit und Beteiligung weiter."},
+ ausland:{t:"Ausland",s:"Exporte, Importe",was:"Handel mit Gütern und grenzüberschreitende Kapitalströme."}},
+F:[["unternehmen","gueter","Güter, Dienste","Unternehmen bieten ihre Produktion an."],["gueter","haushalte","Güter, Dienste","Haushalte erhalten die Güter."],
+["haushalte","gueter","Konsumausgaben","Haushalte bezahlen ihre Käufe.",1],["gueter","unternehmen","Umsatz","Das Geld wird zum Umsatz der Unternehmen.",1],
+["haushalte","faktor","Arbeit, Kapital","Haushalte bieten Produktionsfaktoren an."],["faktor","unternehmen","Arbeit, Kapital","Unternehmen setzen sie in der Produktion ein."],
+["unternehmen","faktor","Löhne, Zinsen, Gewinne","Bezahlung der Faktoren.",1],["faktor","haushalte","Einkommen","Einkommen der Haushalte.",1],
+["haushalte","staat","Steuern","Abgaben der Haushalte.",1],["staat","haushalte","Transfers","Sozialleistungen und mehr.",1],
+["haushalte","finanz","Ersparnisse","Was nicht ausgegeben wird, wird angelegt.",1],["finanz","unternehmen","Kredit, Kapital","Aus Sparen wird Kredit für Investitionen.",1],
+["unternehmen","ausland","Exporte","Güter für das Ausland."],["ausland","unternehmen","Importe","Güter aus dem Ausland."]]};
+const FARBE=Object.assign({},STD.G,D.G);
+const SUB={};Object.keys(STD.N).forEach(k=>SUB[k]=STD.N[k].s);Object.keys(D.N).forEach(k=>SUB[k]=D.N[k].s);
+const POS={super:[110,40],haushalte:[110,200],dienst:[380,170],arbeit:[250,380],bau:[250,550],immo:[110,700],energie:[640,40],staat:[640,330],banken:[640,600],rba:[640,720],bergbau:[920,110],ausland:[1000,420]};
+const POSSTD={gueter:[430,95],faktor:[430,455],haushalte:[130,275],unternehmen:[730,275],staat:[430,275],finanz:[130,455],ausland:[730,455]};
+const FL=D.F;
+const NK=[];
+Object.keys(STD.N).forEach(k=>NK.push({id:k,t:STD.N[k].t,s:STD.N[k].s,was:STD.N[k].was,zus:""}));
+Object.keys(D.N).forEach(k=>{const n={id:k,t:D.N[k].t,s:D.N[k].s,was:D.N[k].was,zus:""};const i=NK.findIndex(x=>x.id===k);if(i>=0)NK[i]=n;else NK.push(n)});
+function svgEl(n,a,p){const e=document.createElementNS("http://www.w3.org/2000/svg",n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function netzBauen(box,pos,F,vb,pre,ring,titel){
+  const W=150,H=54;const labs=[];
+  const svg=svgEl("svg",{viewBox:vb,role:"group","aria-label":titel});
+  box.appendChild(svg);
+  const defs=svgEl("defs",{},svg);
+  [["geld",GELD],["real",REAL]].forEach(k=>{const m=svgEl("marker",{id:pre+k[0],viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},defs);svgEl("path",{d:"M0 0L10 5L0 10z",fill:k[1]},m)});
+  if(ring){ringeZeichnen(svg,svgEl)}
+  F.forEach(f=>{const a=pos[f[0]],b=pos[f[1]];if(!a||!b)return;
+    const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+    const hasRev=F.some(q=>q[0]===f[1]&&q[1]===f[0]);const o=hasRev?17:0,px=-uy*o,py=ux*o;
+    const t=Math.min(Math.abs(ux)<1e-6?1e9:(W/2+5)/Math.abs(ux),Math.abs(uy)<1e-6?1e9:(H/2+5)/Math.abs(uy));
+    const x1=a[0]+px+ux*t,y1=a[1]+py+uy*t,x2=b[0]+px-ux*t,y2=b[1]+py-uy*t;
+    const g=svgEl("g",{class:"flz",tabindex:0,role:"button","aria-label":f[2]},svg);
+    svgEl("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:"transparent","stroke-width":16},g);
+    const ln={class:"fl-l",x1:x1,y1:y1,x2:x2,y2:y2,stroke:f[4]?GELD:REAL,"stroke-width":2.4,opacity:.95,"marker-end":"url(#"+pre+(f[4]?"geld":"real")+")"};if(f[4])ln["stroke-dasharray"]="8 5";svgEl("line",ln,g);
+    let ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI,flip=false;if(ang>90){ang-=180;flip=true}if(ang<-90){ang+=180;flip=true}
+    const fr=(pre==="pf-"&&LP[f[2]])||.5;const ty=hasRev?(flip?-4:12):11;
+    const tx=svgEl("text",{class:"fl-t",x:0,y:ty,"text-anchor":"middle",transform:"translate("+(x1+(x2-x1)*fr)+","+(y1+(y2-y1)*fr)+") rotate("+ang+")"},g);tx.textContent=f[2];labs.push(tx);
+    const op=()=>geldfluss(f);g.addEventListener("click",op);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();op()}})});
+  Object.keys(pos).forEach(id=>{const n=NK.find(x=>x.id===id);if(!n)return;const p=pos[id],g=svgEl("g",{class:"ndz",tabindex:0,role:"button","aria-label":n.t},svg);
+    svgEl("rect",{x:p[0]-W/2,y:p[1]-H/2,width:W,height:H,rx:H/2,fill:FARBE[id],stroke:"#0c1220","stroke-width":2},g);
+    const a=svgEl("text",{class:"nd-t",x:p[0],y:p[1]-3,"text-anchor":"middle"},g);a.textContent=n.t;
+    const b=svgEl("text",{class:"nd-s",x:p[0],y:p[1]+14,"text-anchor":"middle"},g);b.textContent=SUB[id]||n.s;
+    const op=()=>knoten(id);g.addEventListener("click",op);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();op()}})});
+  const top=svgEl("g",{style:"pointer-events:none"},svg);labs.forEach(x=>top.appendChild(x));
+  return svg}
+
+function flussBauen(){
+  const box=document.getElementById("fluss");if(!box)return;
+  const leg=document.createElement("p");leg.className="fl2-leg";leg.innerHTML='Durchgezogen, <b style="color:'+REAL+'">blau: reale Ströme</b> (Güter, Arbeit, Kapital) · gestrichelt, <b style="color:'+GELD+'">gold: Geld</b>. Oben rechts öffnet der Knopf den Standard-Wirtschaftskreislauf.';
+  const bt=document.createElement("button");bt.type="button";bt.className="std-knopf";bt.textContent="Standard-Kreislauf ▸";
+  const hauptBox=document.createElement("div"),stdBox=document.createElement("div");stdBox.style.display="none";
+  box.appendChild(bt);box.appendChild(hauptBox);box.appendChild(stdBox);hauptBox.appendChild(leg);
+  netzBauen(hauptBox,POS,FL,"0 0 1100 760","pf-","ringe","Wirtschaftskreislauf Australiens");
+  const sl=document.createElement("p");sl.className="fl2-leg";sl.textContent="Das allgemeine Lehrbuch-Modell, auf dem der Australien-Kreislauf aufbaut. Pfeile und Bausteine anklicken.";stdBox.appendChild(sl);
+  netzBauen(stdBox,POSSTD,STD.F,"0 0 860 560","ps-","","Standard-Wirtschaftskreislauf");
+  bt.addEventListener("click",()=>{const an=stdBox.style.display==="none";stdBox.style.display=an?"":"none";hauptBox.style.display=an?"none":"";bt.textContent=an?"◂ zurück zum Australien-Kreislauf":"Standard-Kreislauf ▸"});
+  const li=document.createElement("div");li.className="kl-liste";li.innerHTML=NK.map(n=>'<button type="button" class="chip" data-id="'+n.id+'">'+esc(n.t)+'</button>').join("");
+  li.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>knoten(b.dataset.id)));box.appendChild(li);
+}
+
+
+function ringeZeichnen(svg,svgEl){
+ svgEl("ellipse",{cx:250,cy:375,rx:235,ry:365,fill:"rgba(90,169,230,.05)",stroke:"#2b3b58","stroke-dasharray":"7 6"},svg);
+ svgEl("ellipse",{cx:960,cy:290,rx:130,ry:310,fill:"rgba(201,138,90,.06)",stroke:"#5a4630","stroke-dasharray":"7 6"},svg);
+ [[250,754,"Binnenwirtschaft"],[960,628,"Rohstoffe, Ausland"],[640,395,"Verbindung"]].forEach(t=>{const a=svgEl("text",{class:"ebt",x:t[0],y:t[1],"text-anchor":"middle"},svg);a.textContent=t[2]})}
+function geldfluss(f){const von=NK.find(x=>x.id===f[0]),nach=NK.find(x=>x.id===f[1]);
+ offenK(f[4]?GELD:REAL,f[4]?"Geldstrom":"Realer Strom",f[2],'<h3>Von wem zu wem?</h3><p>'+esc(von.t)+' → '+esc(nach.t)+'</p><h3>Was passiert?</h3><p>'+esc(f[3])+'</p><h3>Beteiligte Bausteine</h3><p><button class="chip" type="button" data-k="'+von.id+'">'+esc(von.t)+'</button><button class="chip" type="button" data-k="'+nach.id+'">'+esc(nach.t)+'</button></p>');
+ document.querySelectorAll("#drawer .chip").forEach(c=>c.addEventListener("click",()=>knoten(c.dataset.k)))}
+const WISO={dienst:"Balken und Liste der Branchen (Unterthema 1), Beiträge zum Wachstum (Unterthema 2).",bergbau:"Branchenliste (Unterthema 1), Bergbau-Investitionen (Unterthema 3), Gewinne (Unterthema 2); Preise und Partner: Oberthema 5.",bau:"Branchenliste (Unterthema 1), Investitionen (Unterthema 3); Wohnungsbau: Oberthema 11.",energie:"Strompreis und Nachfrage (Unterthema 6); Energiepreise in der Inflation: Oberthema 6.",staat:"Ebenen-Vergleich und Ausgaben nach Aufgaben (Unterthema 4); Staatsanleihen: Oberthema 3.",ausland:"Außenwirtschaft (Unterthema 5); Details: Oberthema 5.",arbeit:"Oberthema 7 (Arbeitsmarkt); Arbeitsproduktivität: Unterthema 3.",haushalte:"Konsum im BIP (Unterthema 2); Details: Oberthema 8 (Verbraucher).",banken:"Oberthema 2 (Finanz und Kredit).",super:"Oberthema 2 (Finanz und Kredit).",rba:"Oberthema 3 (RBA).",immo:"Oberthema 11 (Immobilien)."};
+function knoten(id){const n=NK.find(x=>x.id===id);
+ const aus=FL.filter(f=>f[0]===id).map(f=>f[2]),ein=FL.filter(f=>f[1]===id).map(f=>f[2]);
+ offenK(FARBE[id],"Baustein des Systems",n.t,'<h3>Was ist das?</h3><p>'+esc(n.was)+'</p><h3>Wie hängt es zusammen?</h3><p>Gibt ab: '+esc(aus.join(", ")||"nichts")+'.<br>Bekommt: '+esc(ein.join(", ")||"nichts")+'.</p><h3>Wo sieht man es in den Daten?</h3><p>'+(WISO[id]||"Verwandte Oberthemen: 2, 3, 5, 6, 7, 11.")+'</p>')}
+
+/* ---------- Kacheln ---------- */
+const byId={};
+function spark(a){const n=a.slice(-40);const sv=el("svg",{class:"spark",viewBox:"0 0 100 30",preserveAspectRatio:"none"});
+ const v=n.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;let d="";
+ n.forEach((p,i)=>{const x=i/(n.length-1||1)*100,y=28-(p[1]-mn)/sp*26;d+=(i?" L":"M")+x.toFixed(1)+","+y.toFixed(1)});
+ el("path",{d:d,fill:"none",stroke:"var(--c)","stroke-width":1.6,"vector-effect":"non-scaling-stroke"},sv);return sv}
+function dl(k,iso){return k.jahr?fyLab(iso):qlab(iso)}
+function kachel(k,host){const a=k.pts;if(!a||a.length<2)return;byId[k.id]=k;
+ const l=letzte(a),vor=a[a.length-2];
+ const b=document.createElement("button");b.className="k "+k.c;b.type="button";
+ b.innerHTML='<div class="kt"><span class="kn">'+esc(k.n)+'</span><span class="kd">'+dl(k,l[0])+'</span></div><div class="kw">'+(k.vz?plus(l[1],k.d):pf(l[1],k.d))+esc(k.e)+'</div><div class="ks">'+(k.sub?esc(k.sub(l,vor)):(k.jahr?"Vorjahr ":"Vorquartal ")+(k.vz?plus(vor[1],k.d):pf(vor[1],k.d))+esc(k.e))+'</div>';
+ b.appendChild(spark(a));b.onclick=()=>oeffneReihe(k.id);$(host).appendChild(b)}
+function oeffneReihe(id){const k=byId[id],l=letzte(k.pts);
+ zeigen(kopf(k.gr,k.n,"var(--"+k.c+")")+'<div class="db"><div class="gross">'+(k.vz?plus(l[1],k.d):pf(l[1],k.d))+esc(k.e)+'</div><div class="gsub">Stand '+dl(k,l[0])+' · '+esc(k.art)+'</div><div class="btns" id="db-b"></div><div class="tip" id="db-t"></div><div id="db-c"></div><h3>Was ist das?</h3><p>'+esc(k.was)+'</p><h3>Quelle</h3><table class="zt"><tr><td>Reihe</td><td>'+esc(k.q)+'</td></tr><tr><td>Link</td><td><a href="'+esc(k.u)+'" target="_blank" rel="noopener">'+esc(k.ul||"Quelle")+'</a></td></tr><tr><td>Datenabruf</td><td>'+dts(DATA._abruf||"")+'</td></tr></table></div>');
+ bereich($("#db-b"),von=>chart($("#db-c"),[{n:k.n,farbe:"var(--c)",pts:k.pts,dez:k.d,einh:k.e}],{von:von,tip:$("#db-t"),label:k.n,nullAn:k.nullAn,ziele:k.ziele,h:260}),k.jahr?[["10 Jahre",10],["25 Jahre",25],["Max",0]]:[["2 Jahre",2],["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+}
+function infoKachel(o,host){byId[o.id]=o;const b=document.createElement("button");b.type="button";b.className="k "+o.c;b.innerHTML='<div class="kt"><span class="kn">'+esc(o.n)+'</span><span class="kd">'+esc(o.datum)+'</span></div><div class="kw">'+esc(o.wert)+'</div><div class="ks">'+esc(o.sub)+'</div>';b.onclick=()=>oeffneInfo(o.id);$(host).appendChild(b)}
+function oeffneInfo(id){const k=byId[id];
+ zeigen(kopf(k.gr,k.n,"var(--"+k.c+")")+'<div class="db"><div class="gross">'+esc(k.wert)+'</div><div class="gsub">'+esc(k.sub)+'</div><h3>Was ist das?</h3><p>'+esc(k.was)+'</p><h3>Einzelheiten</h3><table class="zt">'+k.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join("")+'</table>'+(k.hin?'<div class="hinw">'+esc(k.hin)+'</div>':'')+'<h3>Quelle</h3><p><a href="'+esc(k.u)+'" target="_blank" rel="noopener">'+esc(k.q)+'</a></p></div>')}
+
+const SQ_ABS="ABS, Australian National Accounts: National Income, Expenditure and Product (Data API ANA_AGG, saisonbereinigt)";
+const U_ABS="https://www.abs.gov.au/statistics/economy/national-accounts/australian-national-accounts-national-income-expenditure-and-product/latest-release";
+function kachelnBauen(){
+ const B=W.bip,V=W.verw,I=W.invest,Q=W.unternehmen;
+ const stunde=B.stunde;
+ // Hauptband
+ [{id:"bip_q",n:"BIP zum Vorquartal",c:"c1",gr:"Wachstum",pts:B.q,e:" %",d:1,vz:1,art:"Veränderung zum Vorquartal, preisbereinigt, saisonbereinigt",was:"Veränderung der preisbereinigten Wirtschaftsleistung (BIP) gegenüber dem Vorquartal, saisonbereinigt.",q:SQ_ABS,u:U_ABS,ziele:[0]},
+  {id:"bip_j",n:"BIP zum Vorjahr",c:"c1",gr:"Wachstum",pts:B.j,e:" %",d:1,vz:1,art:"Veränderung zum Vorjahresquartal, preisbereinigt",was:"Veränderung der preisbereinigten Wirtschaftsleistung gegenüber dem gleichen Quartal des Vorjahres. Berechnet aus dem saisonbereinigten BIP-Niveau (Kettenvolumen).",q:SQ_ABS,u:U_ABS,ziele:[0]},
+  {id:"kopf_j",n:"BIP je Einwohner, zum Vorjahr",c:"c2",gr:"Wohlstand",pts:B.kopf_j,e:" %",d:1,vz:1,art:"Veränderung zum Vorjahresquartal, preisbereinigt",was:"Veränderung des preisbereinigten BIP je Einwohner gegenüber dem Vorjahresquartal. Es steigt nur, wenn die Wirtschaft schneller wächst als die Bevölkerung.",q:SQ_ABS,u:U_ABS,ziele:[0]},
+  {id:"stunde_j",n:"Produktivität (BIP je Arbeitsstunde), zum Vorjahr",c:"c3",gr:"Produktivität",pts:B.stunde_j,e:" %",d:1,vz:1,art:"Veränderung zum Vorjahresquartal",was:"Veränderung des BIP je geleisteter Arbeitsstunde (Index) gegenüber dem Vorjahresquartal. Zeigt, wie viel Wertschöpfung eine Arbeitsstunde erzeugt.",q:SQ_ABS,u:U_ABS,ziele:[0]},
+  {id:"tot_j",n:"Terms of Trade, zum Vorjahr",c:"c4",gr:"Außenwirtschaft",pts:B.tot_j,e:" %",d:1,vz:1,art:"Veränderung zum Vorjahresquartal",was:"Verhältnis der Exportpreise zu den Importpreisen (Index) gegenüber dem Vorjahresquartal. Steigen die Exportpreise stärker, kann Australien mit derselben Menge Exporte mehr Importe bezahlen. Details in Oberthema 5.",q:SQ_ABS,u:U_ABS,ziele:[0]}].forEach(k=>kachel(k,"#k-top"));
+ if(W.budget&&W.budget.nettoschuld){const n=W.budget.nettoschuld,s=W.budget.saldo,g=W.budget.bruttoschuld,dz=x=>String(x).replace(".",",");
+  infoKachel({id:"budget",n:"Nettoschulden des Bundes (Budget)",c:"c4",gr:"Staat",wert:dz(n[0])+" % des BIP",sub:"Schätzung zum 30.06."+n[2]+", Budget 2026-27",datum:"Budget 2026-27",
+   was:"Die Regierung schätzt im Budget 2026-27 die Nettoschulden des Bundes (verzinsliche Verbindlichkeiten abzüglich ausgewählter Finanzaktiva) zum Ende des Haushaltsjahres. Es ist eine Schätzung, kein Istwert.",
+   rows:[["Nettoschulden",dz(n[0])+" % des BIP ("+dz(n[1])+" Mrd. AUD) zum 30.06."+n[2]],["Underlying cash balance",s?(s[0]==="deficit"?"Defizit ":"Überschuss ")+dz(s[1])+" Mrd. AUD ("+dz(s[2])+" % des BIP) in "+s[3]:"–"],["Bruttoschulden",g?dz(g[0])+" % des BIP in "+g[1]:"–"]],
+   hin:"Nächste Aktualisierung: Halbjahresbericht (MYEFO), üblicherweise im Dezember. Die Budgetzahlen sind anders abgegrenzt als die ABS-Staatsfinanzstatistik unten.",
+   q:W.budget.quelle,u:W.budget.url},"#k-top")}
+ // 1
+ [{id:"bip_n",n:"BIP (preisbereinigt, pro Quartal)",c:"c1",gr:"Größe",pts:mrd(B.niveau),e:" Mrd. AUD",d:0,art:"Kettenvolumen, saisonbereinigt, Mrd. AUD pro Quartal",was:"Preisbereinigte Wirtschaftsleistung eines Quartals (Kettenvolumenmaß, saisonbereinigt).",q:SQ_ABS,u:U_ABS},
+  {id:"bip_nom",n:"BIP (laufende Preise, pro Quartal)",c:"c1",gr:"Größe",pts:mrd(B.nominal),e:" Mrd. AUD",d:0,art:"laufende Preise, saisonbereinigt, Mrd. AUD pro Quartal",was:"Wirtschaftsleistung eines Quartals zu laufenden Preisen (nicht preisbereinigt, saisonbereinigt).",q:SQ_ABS,u:U_ABS},
+  {id:"kopf",n:"BIP je Einwohner (preisbereinigt, pro Quartal)",c:"c2",gr:"Wohlstand",pts:B.kopf,e:" AUD",d:0,art:"Kettenvolumen, saisonbereinigt, AUD je Einwohner pro Quartal",was:"Preisbereinigtes BIP je Einwohner eines Quartals.",q:SQ_ABS,u:U_ABS}].forEach(k=>kachel(k,"#k-u1"));
+ // 2
+ [{id:"bip_q2",n:"BIP zum Vorquartal",c:"c2",gr:"Wachstum",pts:B.q,e:" %",d:1,vz:1,art:"Veränderung zum Vorquartal, preisbereinigt",was:"Veränderung der preisbereinigten Wirtschaftsleistung gegenüber dem Vorquartal.",q:SQ_ABS,u:U_ABS,ziele:[0]},
+  {id:"nach_q",n:"Inlandsnachfrage zum Vorquartal",c:"c2",gr:"Nachfrage",pts:B.nachfrage_q,e:" %",d:1,vz:1,art:"Veränderung zum Vorquartal",was:"Inlandsnachfrage (Konsum und Investitionen von Haushalten, Unternehmen und Staat, ohne Außenbeitrag und Lager) als Index, Veränderung zum Vorquartal.",q:SQ_ABS,u:U_ABS,ziele:[0]},
+  {id:"gni_q",n:"Bruttonationaleinkommen zum Vorquartal",c:"c4",gr:"Einkommen",pts:B.gni_q,e:" %",d:1,vz:1,art:"Veränderung zum Vorquartal, preisbereinigt",was:"Das Bruttonationaleinkommen (BNE) enthält zusätzlich die Einkommen mit dem Ausland. Es schwankt stärker mit Preisen der Ex- und Importe als das BIP.",q:SQ_ABS,u:U_ABS,ziele:[0]},
+  {id:"gew",n:"Unternehmensgewinne (brutto, pro Quartal)",c:"c3",gr:"Unternehmen",pts:mrd(Q.gewinn),e:" Mrd. AUD",d:0,art:"Bruttobetriebsüberschuss aller Branchen, laufende Preise, saisonbereinigt",was:"Bruttobetriebsgewinne aller Branchen (Unternehmenserhebung der ABS) zu laufenden Preisen, saisonbereinigt.",q:"ABS, Business Indicators, Australia (Data API QBIS, Gross Operating Profits)",u:"https://www.abs.gov.au/statistics/economy/business-indicators/business-indicators-australia/latest-release"},
+  {id:"gew_b",n:"Gewinne im Bergbau (pro Quartal)",c:"c4",gr:"Unternehmen",pts:mrd(Q.gewinn_bergbau),e:" Mrd. AUD",d:0,art:"Bruttobetriebsüberschuss Bergbau, laufende Preise, saisonbereinigt",was:"Bruttobetriebsgewinne im Bergbau zu laufenden Preisen. Sie hängen stark an den Rohstoffpreisen.",q:"ABS, Business Indicators, Australia (QBIS, Branche Bergbau)",u:"https://www.abs.gov.au/statistics/economy/business-indicators/business-indicators-australia/latest-release"}].forEach(k=>kachel(k,"#k-u2"));
+ const ohne=Q.gewinn.map(p=>{const b=at(Q.gewinn_bergbau,p[0]);return b===null?null:[p[0],p[1]-b]}).filter(Boolean);
+ kachel({id:"gew_o",n:"Gewinne ohne Bergbau (pro Quartal)",c:"c3",gr:"Unternehmen",pts:mrd(ohne),e:" Mrd. AUD",d:0,art:"alle Branchen minus Bergbau, laufende Preise, saisonbereinigt",was:"Differenz aus den Gewinnen aller Branchen und den Gewinnen im Bergbau (eigene Rechnung).",q:"ABS, Business Indicators (QBIS), eigene Differenzrechnung",u:"https://www.abs.gov.au/statistics/economy/business-indicators/business-indicators-australia/latest-release"},"#k-u2");
+ // 3
+ [{id:"inv_tot",n:"Investitionen aller Branchen (pro Quartal)",c:"c3",gr:"Investitionen",pts:I.real.TOT,e:" Mio. AUD",d:0,art:"Kettenvolumen, saisonbereinigt",was:"Private Neuinvestitionen in Gebäude, Anlagen und Maschinen aller erfassten Branchen, preisbereinigt (ohne Landwirtschaft, öffentliche Verwaltung und Finanzbranche).",q:"ABS, Private New Capital Expenditure (Data API CAPEX)",u:"https://www.abs.gov.au/statistics/industry/building-and-construction/private-new-capital-expenditure-and-expected-expenditure-australia/latest-release"},
+  {id:"inv_b",n:"Investitionen im Bergbau (pro Quartal)",c:"c4",gr:"Investitionen",pts:I.real.P01,e:" Mio. AUD",d:0,art:"Kettenvolumen, saisonbereinigt",was:"Private Neuinvestitionen im Bergbau, preisbereinigt.",q:"ABS, Private New Capital Expenditure (CAPEX, Bergbau)",u:"https://www.abs.gov.au/statistics/industry/building-and-construction/private-new-capital-expenditure-and-expected-expenditure-australia/latest-release"},
+  {id:"inv_o",n:"Investitionen ohne Bergbau (pro Quartal)",c:"c3",gr:"Investitionen",pts:I.real.P95,e:" Mio. AUD",d:0,art:"Kettenvolumen, saisonbereinigt",was:"Private Neuinvestitionen aller erfassten Branchen außer Bergbau, preisbereinigt (einschließlich Bildung und Gesundheit).",q:"ABS, Private New Capital Expenditure (CAPEX, ohne Bergbau)",u:"https://www.abs.gov.au/statistics/industry/building-and-construction/private-new-capital-expenditure-and-expected-expenditure-australia/latest-release"},
+  {id:"inv_m",n:"Investitionen im Verarbeitenden Gewerbe (pro Quartal)",c:"c3",gr:"Investitionen",pts:I.real.P02,e:" Mio. AUD",d:0,art:"Kettenvolumen, saisonbereinigt",was:"Private Neuinvestitionen im Verarbeitenden Gewerbe, preisbereinigt.",q:"ABS, Private New Capital Expenditure (CAPEX, Verarbeitendes Gewerbe)",u:"https://www.abs.gov.au/statistics/industry/building-and-construction/private-new-capital-expenditure-and-expected-expenditure-australia/latest-release"},
+  {id:"ip",n:"Investitionen der Unternehmen, zum Vorquartal",c:"c3",gr:"Investitionen",pts:V.invest_priv_n,e:" %",d:1,vz:1,art:"private Anlageinvestitionen, preisbereinigt (Volkswirtschaftliche Gesamtrechnung)",was:"Veränderung der privaten Anlageinvestitionen (alle Sektoren der Privatwirtschaft, einschließlich Wohnungsbau) gegenüber dem Vorquartal, preisbereinigt.",q:"ABS, Australian National Accounts (ANA_EXP, Bruttoanlageinvestitionen privat)",u:U_ABS,ziele:[0]},
+  {id:"io",n:"Öffentliche Investitionen, zum Vorquartal",c:"c4",gr:"Investitionen",pts:V.invest_oeff_n,e:" %",d:1,vz:1,art:"öffentliche Anlageinvestitionen, preisbereinigt",was:"Veränderung der Anlageinvestitionen der öffentlichen Hand (Bund, Staaten und Gemeinden, öffentliche Unternehmen) gegenüber dem Vorquartal, preisbereinigt.",q:"ABS, Australian National Accounts (ANA_EXP, Bruttoanlageinvestitionen öffentlich)",u:U_ABS,ziele:[0]},
+  {id:"prod",n:"BIP je Arbeitsstunde (Index)",c:"c2",gr:"Produktivität",pts:B.stunde,e:"",d:1,art:"Index, saisonbereinigt",was:"BIP je geleisteter Arbeitsstunde als Index. Steigt der Index, erzeugt eine Arbeitsstunde mehr Wertschöpfung.",q:SQ_ABS,u:U_ABS},
+  {id:"prod_m",n:"Wertschöpfung je Stunde, Marktsektor (Index)",c:"c2",gr:"Produktivität",pts:B.markt_stunde,e:"",d:1,art:"Index, saisonbereinigt",was:"Wertschöpfung je Arbeitsstunde im Marktsektor (ohne öffentliche Verwaltung, Bildung, Gesundheit und Wohnungseigentum). Das Maß der ABS für die Produktivität der marktwirtschaftlichen Branchen.",q:SQ_ABS,u:U_ABS},
+  {id:"std",n:"Geleistete Arbeitsstunden (Index)",c:"c3",gr:"Arbeitseinsatz",pts:B.std,e:"",d:1,art:"Index, saisonbereinigt",was:"Alle geleisteten Arbeitsstunden der Volkswirtschaft als Index.",q:SQ_ABS,u:U_ABS},
+  {id:"ulc",n:"Reale Lohnstückkosten (Index)",c:"c4",gr:"Kosten",pts:B.ulc,e:"",d:1,art:"Index, Trendreihe",was:"Lohnkosten je Produktionseinheit im Verhältnis zum Preisniveau (Trend). Steigt der Index, steigen die Arbeitskosten stärker als die Preise der Produktion.",q:SQ_ABS,u:U_ABS}].forEach(k=>kachel(k,"#k-u3"));
+ // 4: jaehrliche Staatsreihen als Kacheln (Mrd. AUD)
+ const S=W.staat;
+ if(S){const sj=(e,f)=>jahrPts(mrd(S[e][f]));
+  [{id:"b_ein",n:"Bund: Einnahmen",c:"c4",gr:"Staat",pts:sj("bund","einnahmen"),e:" Mrd. AUD",d:0,jahr:1,art:"Haushaltsjahr (Juli bis Juni)",was:"Gesamteinnahmen des Bundes (General Government, Steuern, Zuschüsse, Gebühren und weitere).",q:"ABS, Government Finance Statistics, Australia (Commonwealth General Government)",u:S.gfs_url},
+   {id:"b_aus",n:"Bund: Ausgaben",c:"c4",gr:"Staat",pts:sj("bund","ausgaben"),e:" Mrd. AUD",d:0,jahr:1,art:"Haushaltsjahr",was:"Gesamtausgaben des Bundes (Konsum, Sozialleistungen, Zinsen, Zahlungen an die Staaten und weitere).",q:"ABS, Government Finance Statistics (Commonwealth General Government)",u:S.gfs_url},
+   {id:"b_sal",n:"Bund: Finanzierungssaldo",c:"c4",gr:"Staat",pts:sj("bund","kredit"),e:" Mrd. AUD",d:0,jahr:1,vz:1,art:"Haushaltsjahr, plus = Überschuss",was:"Einnahmen minus Ausgaben einschließlich Investitionen (Net lending/borrowing). Minus bedeutet Neuverschuldung.",q:"ABS, Government Finance Statistics (Commonwealth General Government)",u:S.gfs_url,ziele:[0]},
+   {id:"b_zins",n:"Bund: Zinsausgaben (ohne Pensionszusagen)",c:"c4",gr:"Staat",pts:sj("bund","zinsen"),e:" Mrd. AUD",d:0,jahr:1,art:"Haushaltsjahr",was:"Zinsausgaben des Bundes ohne die Zinsen auf Pensionsverpflichtungen für Beamte (Interest expenses n.e.c.).",q:"ABS, Government Finance Statistics (Commonwealth General Government)",u:S.gfs_url},
+   {id:"s_sal",n:"Bundesstaaten: Finanzierungssaldo",c:"c2",gr:"Staat",pts:sj("staaten","kredit"),e:" Mrd. AUD",d:0,jahr:1,vz:1,art:"Haushaltsjahr, alle Staaten zusammen",was:"Einnahmen minus Ausgaben einschließlich Investitionen der Bundesstaaten zusammen (Net lending/borrowing).",q:"ABS, Government Finance Statistics (State General Government, total)",u:S.gfs_url,ziele:[0]},
+   {id:"s_ein",n:"Bundesstaaten: Einnahmen",c:"c2",gr:"Staat",pts:sj("staaten","einnahmen"),e:" Mrd. AUD",d:0,jahr:1,art:"Haushaltsjahr, alle Staaten zusammen",was:"Gesamteinnahmen der Bundesstaaten einschließlich der Zuweisungen des Bundes.",q:"ABS, Government Finance Statistics (State General Government, total)",u:S.gfs_url},
+   {id:"s_inv",n:"Bundesstaaten: Investitionen",c:"c3",gr:"Staat",pts:sj("staaten","investition"),e:" Mrd. AUD",d:0,jahr:1,art:"Haushaltsjahr, Bruttoanlageinvestitionen",was:"Bruttoanlageinvestitionen der Bundesstaaten (Straßen, Bahn, Spitäler, Schulen).",q:"ABS, Government Finance Statistics (State General Government, total)",u:S.gfs_url}].forEach(k=>{if(k.pts.length>1)kachel(k,"#k-u4")})}
+ // 5: aus dem Handel-Abruf
+ if(H&&H.reihen){const R=H.reihen,mq=(r)=>r?r.r:null;
+  const lb=mq(R.leist);
+  if(lb){kachel({id:"lb",n:"Leistungsbilanz (pro Quartal)",c:"c1",gr:"Zahlungsbilanz",pts:mrd(lb),e:" Mrd. AUD",d:1,vz:1,art:"saisonbereinigt, laufende Preise",was:"Saldo aus Waren, Dienstleistungen und Einkommen mit dem Ausland je Quartal. Minus bedeutet Defizit, das durch Kapitalzuflüsse finanziert wird.",q:R.leist.qname,u:R.leist.qurl,ul:R.leist.qlabel,ziele:[0]},"#k-u5");
+   const lbp=lb.map(p=>{const g=at(B.nominal,p[0]);return g?[p[0],p[1]/g*100]:null}).filter(Boolean);
+   kachel({id:"lbp",n:"Leistungsbilanz in % des BIP (Quartal)",c:"c1",gr:"Zahlungsbilanz",pts:lbp,e:" %",d:1,vz:1,art:"Quartalssaldo / BIP des Quartals, laufende Preise",was:"Leistungsbilanzsaldo des Quartals im Verhältnis zum nominalen BIP des gleichen Quartals (eigene Rechnung aus ABS-Zahlungsbilanz und ABS-BIP).",q:"ABS, Balance of Payments (BOP) und Australian National Accounts (ANA_AGG), eigene Rechnung",u:R.leist.qurl,ziele:[0]},"#k-u5")}
+  [["waren","Saldo Waren (pro Quartal)","c1"],["dienste","Saldo Dienstleistungen (pro Quartal)","c2"],["prim","Saldo Primäreinkommen (pro Quartal)","c4"]].forEach(a=>{const r=R[a[0]];if(r&&r.r&&r.r.length>1)kachel({id:"o5_"+a[0],n:a[1],c:a[2],gr:"Zahlungsbilanz",pts:mrd(r.r),e:" Mrd. AUD",d:1,vz:1,art:"saisonbereinigt, laufende Preise",was:"Teilsaldo der Leistungsbilanz. Primäreinkommen sind vor allem Gewinne und Zinsen, die zwischen Inland und Ausland fließen.",q:r.qname,u:r.qurl,ul:r.qlabel,ziele:[0]},"#k-u5")});
+  const tot=R.tot;if(tot&&tot.r&&tot.r.length>1)kachel({id:"o5_tot",n:"Terms of Trade (Index)",c:"c4",gr:"Preise",pts:tot.r,e:"",d:1,art:"Index, saisonbereinigt",was:"Verhältnis der Exportpreise zu den Importpreisen. Details in Oberthema 5.",q:tot.qname,u:tot.qurl,ul:tot.qlabel},"#k-u5");
+  const ip=R.iip_netto;if(ip&&ip.r&&ip.r.length>1)kachel({id:"o5_iip",n:"Nettoverbindlichkeiten gegenüber dem Ausland",c:"c2",gr:"Auslandsvermögen",pts:mrd(ip.r),e:" Mrd. AUD",d:0,art:"Stand am Quartalsende",was:"Verbindlichkeiten abzüglich Forderungen gegenüber dem Ausland (International Investment Position). Die ABS weist Vermögen mit negativem und Verbindlichkeiten mit positivem Vorzeichen aus.",q:ip.qname,u:ip.qurl,ul:ip.qlabel},"#k-u5")}
+}
+
+/* ---------- 1: Branchen ---------- */
+const FARBEN_G={g:"var(--c4)",d:"var(--c1)",w:"var(--c2)"};
+function branchenBauen(){
+ const BR=W.branchen;if(!BR)return;const L=BR.liste.map(x=>({k:x.k,n:x.n,a:letzte(x.anteil)[1],all:x.anteil,wert:x.wert,rate:x.rate}));
+ $("#br-jahr").textContent=BR.jahr;
+ const gut=L.filter(x=>"ABCDE".includes(x.k)).reduce((s,x)=>s+x.a,0),woh=L.find(x=>x.k==="W").a,dien=L.filter(x=>!"ABCDEW".includes(x.k)).reduce((s,x)=>s+x.a,0);
+ $("#br-gruppen").innerHTML=[["g","Güterproduktion und Bau",gut],["d","Dienstleistungen",dien],["w","Wohnen",woh]].map(t=>'<div style="width:'+t[2]+'%;background:'+FARBEN_G[t[0]]+'">'+esc(t[1])+' '+pf(t[2],1)+' %</div>').join("");
+ $("#br-gh").textContent="Güterproduktion und Bau = Land-, Forstwirtschaft, Bergbau, Verarbeitendes Gewerbe, Strom/Gas/Wasser, Bau (Abschnitte A bis E). Dienstleistungen = Abschnitte F bis S. Wohnen = Wohnungseigentum, also die unterstellten Mieten der Eigentümer (die ABS weist sie als eigene Branche aus).";
+ const mx=Math.max(...L.map(x=>x.a));
+ const sort=L.slice().sort((a,b)=>b.a-a.a);
+ $("#br-liste").innerHTML=sort.map(x=>'<div class="sb" tabindex="0" role="button" data-k="'+x.k+'"><span>'+esc(x.n)+'</span><div class="ax"><i style="width:'+(x.a/mx*100).toFixed(1)+'%;background:'+("ABCDE".includes(x.k)?FARBEN_G.g:x.k==="W"?FARBEN_G.w:FARBEN_G.d)+'"></i></div><span class="zz">'+pf(x.a,1)+' %</span></div>').join("");
+ $("#br-liste").querySelectorAll(".sb").forEach(e=>{const f=()=>branche(e.dataset.k);e.addEventListener("click",f);e.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();f()}})});
+ function branche(k){const x=L.find(y=>y.k===k),zehn=x.all.length>10?x.all[x.all.length-11]:null;
+  zeigen(kopf("Branche",x.n,"var(--c1)")+'<div class="db"><div class="gross">'+pf(x.a,1)+' %</div><div class="gsub">Anteil an der Wertschöpfung, '+BR.jahr+'</div><div class="btns" id="db-b"></div><div class="tip" id="db-t"></div><div id="db-c"></div><h3>Einzelheiten</h3><table class="zt"><tr><td>Wertschöpfung '+BR.jahr+'</td><td class="z">'+pf(x.wert/1000,1)+' Mrd. AUD (laufende Preise)</td></tr><tr><td>Wachstum zum Vorjahr (preisbereinigt)</td><td class="z">'+(x.rate===null?"–":plus(x.rate,1)+" %")+'</td></tr>'+(zehn?'<tr><td>Anteil vor 10 Jahren ('+zehn[0]+')</td><td class="z">'+pf(zehn[1],1)+' %</td></tr>':'')+'</table><h3>Quelle</h3><p><a href="'+esc(BR.url)+'" target="_blank" rel="noopener">ABS, Australian System of National Accounts, Tabelle 5 (Bruttowertschöpfung nach Branchen)</a>. Jahreswerte, laufende Preise, Haushaltsjahr Juli bis Juni.</p></div>');
+  bereich($("#db-b"),von=>chart($("#db-c"),[{n:x.n,farbe:"var(--c1)",pts:jahrPts(x.all),dez:1,einh:" %"}],{von:von,tip:$("#db-t"),label:x.n,h:260,nullAn:true}),[["10 Jahre",10],["25 Jahre",25],["Max",0]])}
+}
+
+/* ---------- 2: Beiträge und Verwendung ---------- */
+const BT=[["konsum_h","Konsum Haushalte","var(--c1)"],["konsum_staat","Konsum Staat","var(--c2)"],["invest_priv","Investitionen privat","var(--c3)"],["invest_oeff","Investitionen öffentlich","var(--c4)"],["lager","Lager","var(--stumm)"],["export","Exporte","#c95f9d"],["import","Importe","#d9453a"]];
+function beitraegeBauen(){
+ const V=W.verw;if(!V)return;const B=V.beitrag,n=12,qs=B.bip.slice(-n).map(p=>p[0]);
+ $("#bt-leg").innerHTML=BT.map(t=>'<span><i style="background:'+t[2]+'"></i>'+t[1]+'</span>').join("")+'<span><i style="background:var(--text);border-radius:50%"></i>BIP gesamt</span>';
+ const svg=$("#bt-svg"),Wd=1000,Hd=300,L=44,R=10,T=14,Bm=30;
+ const sums=qs.map(q=>{let p=0,m=0;BT.forEach(t=>{const v=at(B[t[0]],q)||0;if(v>=0)p+=v;else m+=v});return [p,m]});
+ const mx=Math.max(1,...sums.map(s=>s[0]))*1.1,mn=Math.min(-1,...sums.map(s=>s[1]))*1.1;
+ const Y=v=>T+(1-(v-mn)/(mx-mn))*(Hd-T-Bm),bw=(Wd-L-R)/n*.62,X=i=>L+(i+.5)*(Wd-L-R)/n;
+ svg.innerHTML="";
+ for(let v=Math.ceil(mn);v<=mx;v+=1){el("line",{x1:L,x2:Wd-R,y1:Y(v),y2:Y(v),stroke:v===0?"var(--text2)":"var(--raster)"},svg);const t=el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end"},svg);t.textContent=nf(v,0)}
+ qs.forEach((q,i)=>{let p=0,m=0;const g=el("g",{tabindex:0,role:"img"},svg);
+  BT.forEach(t=>{const v=at(B[t[0]],q)||0;let y0,y1;if(v>=0){y0=p;p+=v;y1=p}else{y0=m;m+=v;y1=m}
+   const r=el("rect",{x:X(i)-bw/2,y:Y(Math.max(y0,y1)),width:bw,height:Math.max(.5,Math.abs(Y(y0)-Y(y1))),fill:t[2]},g);const ti=el("title",{},r);ti.textContent=t[1]+": "+plus(v,1)+" Pp."});
+  const bip=at(B.bip,q);if(bip!==null)el("circle",{cx:X(i),cy:Y(bip),r:5,fill:"var(--text)",stroke:"var(--flaeche)","stroke-width":1.5},g);
+  const lb=el("text",{x:X(i),y:Hd-10,"text-anchor":"middle"},svg);lb.textContent=qlab(q).replace(" 20","/");
+  const f=()=>{$("#bt-info").textContent=qlab(q)+": BIP "+plus(bip,1)+" % · "+BT.map(t=>t[1]+" "+plus(at(B[t[0]],q)||0,1)).join(" · ")+" (Prozentpunkte)"};
+  g.addEventListener("mouseenter",f);g.addEventListener("focus",f);g.addEventListener("click",f)});
+ const l=qs[qs.length-1];$("#bt-info").textContent=qlab(l)+": BIP "+plus(at(B.bip,l),1)+" % · "+BT.map(t=>t[1]+" "+plus(at(B[t[0]],l)||0,1)).join(" · ")+" (Prozentpunkte)";
+ // Verwendung
+ const A=V.anteil,lq=letzte(A.konsum_h)[0],j10=(+lq.slice(0,4)-10)+lq.slice(4);
+ $("#vw-meta").textContent=qlab(lq)+", Vergleich "+qlab(j10);
+ const NAM={konsum_h:"Konsum der Haushalte",konsum_staat:"Konsum des Staates",invest:"Investitionen (Anlagen)",lager:"Lagerveränderung",export:"Exporte",import:"Importe (abgezogen)"};
+ $("#vw-tab").innerHTML='<tr><th>Verwendung</th><th class="z">Anteil am BIP</th><th class="z">vor 10 Jahren</th></tr>'+Object.keys(NAM).map(k=>{const a=at(A[k],lq),b=at(A[k],j10);return '<tr><td>'+NAM[k]+'</td><td class="z">'+pf(a,1)+' %</td><td class="z">'+(b===null?"–":pf(b,1)+" %")+'</td></tr>'}).join("")+'<tr><td colspan="3" class="hinw">Quelle: ABS, Australian National Accounts (Data API ANA_EXP, laufende Preise, saisonbereinigt). Beiträge: Kettenvolumen, saisonbereinigt.</td></tr>';
+}
+
+/* ---------- 3: Bergbau-Investitionen ---------- */
+function bergbauBauen(){
+ const I=W.invest;if(!I)return;
+ const R=I.real;
+ bereich($("#bm-b"),von=>chart($("#bm-c"),[{n:"Bergbau",farbe:"var(--c4)",pts:R.P01,dez:0,einh:" Mio."},{n:"Alle außer Bergbau",farbe:"var(--c1)",pts:R.P95,dez:0,einh:" Mio."},{n:"Verarbeitendes Gewerbe",farbe:"var(--c3)",pts:R.P02,dez:0,einh:" Mio."}],{von:von,tip:$("#bm-t"),h:300,nullAn:true,label:"Investitionen Bergbau und andere Branchen"}),[["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+ const T=I.bergbau_teile,ges=letzte(T["06"]||[]);
+ const q=ges?ges[0]:"";
+ const sum=Object.keys(T).reduce((s,k)=>s+(at(T[k],q)||0),0);
+ $("#bm-tab").innerHTML='<tr><th>Bergbauzweig</th><th class="z">Investitionen im Quartal ('+(q?qlab(q):"")+')</th><th class="z">Anteil</th></tr>'+[["06","Kohle"],["07","Öl und Gas"],["08","Metallerze (u. a. Eisenerz)"],["10","Exploration und Bergbau-Dienste"]].map(t=>{const v=at(T[t[0]]||[],q);return v===null?'':'<tr><td>'+t[1]+'</td><td class="z">'+pf(v/1000,2)+' Mrd. AUD</td><td class="z">'+(sum?pf(v/sum*100,0)+" %":"–")+'</td></tr>'}).join("");
+}
+
+/* ---------- 4: Staat ---------- */
+function staatBauen(){
+ const S=W.staat;if(!S)return;
+ const J=S.bund.jahr,BN=W.branchen&&W.branchen.bip_nominal?Object.fromEntries(W.branchen.bip_nominal):{},bip=BN[J];
+ $("#st-jahr").textContent=J;
+ const E=[["bund","Bund"],["staaten","Bundesstaaten (gesamt)"],["gemeinden","Gemeinden (gesamt)"]];
+ const g=(e,f)=>{const a=S[e][f],p=a&&a.find(x=>x[0]===J);return p?p[1]:null};
+ const zel=(v)=>v===null?'<td class="z">–</td>':'<td class="z">'+pf(v/1000,1)+' Mrd.'+(bip?' <span style="color:var(--stumm)">('+pf(v/bip*100,1)+' %)</span>':'')+'</td>';
+ $("#st-tab").innerHTML='<tr><th>Größe</th>'+E.map(e=>'<th class="z">'+e[1]+'</th>').join("")+'</tr>'+[["einnahmen","Einnahmen"],["steuern","davon Steuern"],["ausgaben","Ausgaben"],["kredit","Finanzierungssaldo (Net lending)"],["investition","Anlageinvestitionen"],["verbindlichkeiten","Verbindlichkeiten (Bilanz)"],["schuldtitel","davon Schuldverschreibungen"]].map(r=>'<tr><td>'+r[1]+'</td>'+E.map(e=>zel(g(e[0],r[0]))).join("")+'</tr>').join("")+'<tr><td colspan="4" class="hinw">Quelle: ABS, Government Finance Statistics, Australia (Tabellen Commonwealth, State total, Local total, General Government), Haushaltsjahr '+J+'. In Klammern: Anteil am nominalen BIP des Haushaltsjahres (ABS, ASNA Tabelle 5).</td></tr>';
+ // Zweck
+ const NAM=[["Total health","Gesundheit"],["Total education","Bildung"],["Social protection","Soziale Sicherung"],["Transport","Verkehr"],["Total general public services","Allgemeine öffentliche Dienste (inkl. Staatsschuldendienst)"],["Public order and safety","Öffentliche Ordnung und Sicherheit"],["Economic affairs","Wirtschaftliche Angelegenheiten"],["Defence","Verteidigung"],["Housing and community amenities","Wohnen und Gemeinschaftseinrichtungen"],["Environmental protection","Umweltschutz"],["Recreation, culture and religion","Erholung, Kultur, Religion"]];
+ $("#zw-meta").textContent="Haushaltsjahr "+J+", Anteil an den Ausgaben der Ebene";
+ $("#zw-tab").innerHTML='<tr><th>Aufgabe</th>'+E.map(e=>'<th class="z">'+e[1]+'</th>').join("")+'</tr>'+NAM.map(n=>'<tr><td>'+n[1]+'</td>'+E.map(e=>{const z=S[e[0]].zweck,t=z["Total Expenses"],v=z[n[0]];return '<td class="z">'+(v!==undefined&&t?pf(v/t*100,1)+" %":"–")+'</td>'}).join("")+'</tr>').join("");
+}
+
+/* ---------- 6: Energie ---------- */
+function energieBauen(){
+ const EN=W.energie;if(!EN)return;
+ const NAM={NSW1:"New South Wales",QLD1:"Queensland",SA1:"Südaustralien",TAS1:"Tasmanien",VIC1:"Victoria"};
+ const mk=Object.keys(EN.monate).sort();
+ const iso=ym=>ym.slice(0,4)+"-"+ym.slice(4,6)+"-01";
+ let reg="NSW1",met=0;
+ const MET=[["Preis (Mittelwert, AUD/MWh)",0," AUD",1],["Nachfrage (Mittelwert, MW)",1," MW",0],["Anteil Intervalle mit negativem Preis (%)",2," %",1]];
+ const rb=$("#en-reg"),mb=$("#en-met");
+ EN.regionen.forEach(r=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=NAM[r];b.dataset.r=r;b.setAttribute("aria-pressed",r===reg);b.onclick=()=>{reg=r;rb.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.r===r));zeichne()};rb.appendChild(b)});
+ MET.forEach((m,i)=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=m[0];b.setAttribute("aria-pressed",i===met);b.onclick=()=>{met=i;mb.querySelectorAll("button").forEach((x,j)=>x.setAttribute("aria-pressed",j===i));zeichne()};mb.appendChild(b)});
+ function zeichne(){const m=MET[met];const pts=mk.map(ym=>{const v=EN.monate[ym][reg];return v?[iso(ym),v[m[1]]]:null}).filter(Boolean);
+  chart($("#en-c"),[{n:NAM[reg]+": "+m[0],farbe:"var(--c3)",pts:pts,dez:m[3],einh:m[2]}],{tip:$("#en-t"),h:280,nullAn:m[1]!==0,label:m[0]})}
+ zeichne();
+ // letzter Monat mit allen Regionen
+ const volle=mk.filter(ym=>Object.keys(EN.monate[ym]).length===EN.regionen.length);const lm=volle[volle.length-2]||volle[volle.length-1];
+ const mn=iso(lm);
+ $("#en-tab").innerHTML='<tr><th>Region ('+mon(mn)+')</th><th class="z">Preis (AUD/MWh)</th><th class="z">Nachfrage (MW)</th><th class="z">negative Preise</th></tr>'+EN.regionen.map(r=>{const v=EN.monate[lm][r];return v?'<tr><td>'+NAM[r]+'</td><td class="z">'+pf(v[0],1)+'</td><td class="z">'+nf(v[1],0)+'</td><td class="z">'+pf(v[2],1)+' %</td></tr>':''}).join("");
+ $("#en-fuss").innerHTML='Quelle: <a href="'+esc(EN.url)+'" target="_blank" rel="noopener">AEMO, Aggregated price and demand data</a> (5-Minuten-Werte, hier zu Monatsmittelwerten verdichtet; Preis = regionaler Referenzpreis, Nachfrage = Gesamtnachfrage der Region). Region Hauptstadtterritorium zählt zu New South Wales. Der laufende Monat ist unvollständig und nicht in der Tabelle.'+(EN.luecken&&EN.luecken.length?' Lücken im Abruf: '+esc(EN.luecken.join(", "))+'.':'');
+}
+function infraBauen(){
+ $("#infra").innerHTML='<ul style="font-size:13.5px;margin:4px 0;padding-left:20px"><li><b>Häfen für Eisenerz:</b> Eisenerz wird vor allem in der Pilbara-Region in Westaustralien verschifft (Port Hedland, Dampier und Cape Lambert). Dampier und Cape Lambert nutzt Rio Tinto, Port Hedland nutzen unter anderem BHP, Fortescue und Atlas Iron.</li><li><b>Häfen für Kohle:</b> Newcastle in New South Wales gilt als größter Kohleexporthafen, dazu kommen in Queensland Hay Point, Gladstone und Abbot Point.</li><li><b>Bahn:</b> In der Pilbara verbinden Bahnstrecken Minen und Häfen. Sie gehören den Bergbauunternehmen (zum Beispiel Rio Tinto, BHP, Fortescue und Roy Hill).</li><li><b>Strom:</b> Der Nationale Strommarkt (NEM) verbindet fünf Regionen an der Ostküste (Queensland, New South Wales mit dem Hauptstadtterritorium, Victoria, Südaustralien, Tasmanien). Westaustralien und das Nordterritorium sind nicht angeschlossen, Westaustralien hat einen eigenen Strommarkt (WEM).</li></ul><div class="fuss">Quellen: <a href="https://www.aemc.gov.au/energy-system/electricity/electricity-system/national-electricity-market" target="_blank" rel="noopener">AEMC, National Electricity Market</a>; <a href="https://infrastructureaustralia.gov.au/ipl/ports-capacity-and-connectivity/maritime-ports-bulk" target="_blank" rel="noopener">Infrastructure Australia, Häfen für Massengüter</a>; <a href="https://en.wikipedia.org/wiki/Pilbara_railways" target="_blank" rel="noopener">Wikipedia, Pilbara-Bahnen</a> und <a href="https://en.wikipedia.org/wiki/Port_of_Port_Hedland" target="_blank" rel="noopener">Hafen Port Hedland</a> (Sekundärquellen, vor Freigabe gegen Hafenbetreiber prüfen). Allgemeine Beschreibung ohne Zahlen; Verkehrsausgaben der drei Ebenen stehen oben in der Tabelle nach Aufgaben.</div>'
+}
+
+/* ---------- Infokasten ---------- */
+function infokasten0(){
+ const B=W.bip,BR=W.branchen,f=(x)=>x===null||x===undefined?"–":x;
+ let dien="–",bergA="–",bergE="",lb="–",lbw="Saldo";
+ if(BR){const L=BR.liste,d=L.filter(x=>!"ABCDE".includes(x.k)).reduce((s,x)=>s+letzte(x.anteil)[1],0);dien=pf(d,1)+" %";bergA=pf(letzte(L.find(x=>x.k==="B").anteil)[1],1)+" %"}
+ if(H&&H.roh&&H.summe){const ex=["Eisenerz","Kohle","Erdgas (LNG)"].reduce((s,n)=>{const r=H.roh.find(x=>x.n===n);return s+(r&&r.exp?r.exp.v:0)},0),t=H.summe.exp[0];if(t)bergE=pf(ex/t*100,0)+" %"}
+ if(H&&H.reihen&&H.reihen.leist){const l=letzte(H.reihen.leist.r),g=at(B.nominal,l[0]);if(g){const v=l[1]/g*100;lb=plus(v,1)+" %";lbw=v<0?"Defizit":"Überschuss"}}
+ const bn=W.budget&&W.budget.nettoschuld?W.budget.nettoschuld:null;
+ infokasten("#ik1",{titel:"Charakter der australischen Wirtschaft",
+  satz:"Australien ist eine Dienstleistungswirtschaft mit einem großen Rohstoffsektor, der die Exporte prägt, einer Leistungsbilanz im "+lbw+" und einem Bundeshaushalt mit Nettoschulden.",
+  kacheln:[[dien,"der Wertschöpfung entfallen auf Dienstleistungen und Wohnungseigentum ("+(BR?BR.jahr:"")+"), der Rest auf Güterproduktion und Bau"],
+   [bergA,"der Wertschöpfung entfallen auf den Bergbau"+(bergE?"; Eisenerz, Kohle und Flüssigerdgas machen "+bergE+" der Warenexporte aus (12 Monate bis "+mon(H.bis+"-01")+")":"")],
+   [plus(letzte(B.q)[1],1)+" %","BIP-Wachstum zum Vorquartal, "+plus(letzte(B.j)[1],1)+" % zum Vorjahr ("+qlab(letzte(B.q)[0])+")"],
+   [bn?pf(+bn[0],1)+" %":"–","Nettoschulden des Bundes in % des BIP, Schätzung der Regierung zum 30.06."+(bn?bn[2]:"")+" (Budget 2026-27)"],
+   [lb,"Leistungsbilanz in % des BIP ("+(H&&H.reihen&&H.reihen.leist?qlab(letzte(H.reihen.leist.r)[0]):"")+", "+lbw+")"]],
+  quelle:"Quellen: ABS (Australian System of National Accounts Tabelle 5, Australian National Accounts, Balance of Payments, Warenhandel), Budget 2026-27 (Budget Paper No. 1, Statement 3). Anteile in laufenden Preisen, Haushaltsjahr Juli bis Juni."});
+}
+
+/* ---------- Start ---------- */
+$("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-thema",r.dataset.theme)}catch(e){}});
+try{const t=localStorage.getItem("dashboard-thema");if(t)document.documentElement.dataset.theme=t}catch(e){}
+function sicher(f,name){try{f()}catch(e){console.error(name,e);const d=document.createElement("div");d.className="leer";d.textContent="Dieser Teil konnte nicht aufgebaut werden ("+name+").";document.querySelector(".wrap").appendChild(d)}}
+if(W&&W.bip){
+ $("#unter").innerHTML+=" · Stand der Daten: "+qlab(W.stand)+(DATA._abruf?", Datenabruf "+dts(DATA._abruf):"");
+ sicher(infokasten0,"Infokasten");sicher(flussBauen,"Kreislauf");sicher(kachelnBauen,"Kacheln");sicher(branchenBauen,"Branchen");sicher(beitraegeBauen,"Beiträge");sicher(bergbauBauen,"Bergbau");sicher(staatBauen,"Staat");sicher(energieBauen,"Energie");sicher(infraBauen,"Infrastruktur");
+}else{
+ document.body.insertAdjacentHTML("afterbegin","<p style='padding:20px'>Noch keine Wirtschaftsdaten (wartet auf den Datenabruf).</p>");
+}
+</script>
+<script src="seitenhintergrund.js?v=20261023"></script>
+</body>
+</html>
