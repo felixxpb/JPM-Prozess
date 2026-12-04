@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Australien · Politik: Die Verfassung verständlich</title>
+<style>
+:root{
+  --flaeche:#fcfcfb; --ebene:#f9f9f7; --text:#0b0b0b; --text2:#52514e; --stumm:#898781;
+  --raster:#e1e0d9; --achse:#c3c2b7; --rand:rgba(11,11,11,.10);
+  --c1:#2f6f9f; --c2:#6b4f8a; --c3:#3d7a56; --c4:#8a5a2b; --cb:#52514e;
+  --h1:#e6f0f7; --hb:#efeee9;
+  --gut:#006300; --warn:#b97a00; --schatten:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --flaeche:#1a1a19; --ebene:#0d0d0d; --text:#fff; --text2:#c3c2b7; --stumm:#898781;
+  --raster:#2c2c2a; --achse:#383835; --rand:rgba(255,255,255,.12);
+  --c1:#5fa0d3; --c2:#ab8fd0; --c3:#56b27d; --c4:#d39a5a; --cb:#c3c2b7;
+  --h1:#16222c; --hb:#232321;
+  --gut:#0ca30c; --warn:#fab219; --schatten:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 20px 56px;background:var(--ebene);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto}
+header{padding:20px 0 6px;display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:650}
+.unter{color:var(--text2);font-size:13px}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.tool{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 12px;cursor:pointer}
+.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}
+.zurueck-knopf:hover{border-color:var(--text)}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:6px 0 12px}
+.pkt{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.pkt.auto{background:var(--gut)}.pkt.man{background:var(--stumm)}
+/* Wichtig-Kasten */
+.wichtig{display:flex;gap:12px;background:var(--flaeche);border:1px solid var(--rand);border-left:6px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0 14px;box-shadow:var(--schatten)}
+.wichtig .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+:root[data-theme="dark"] .wichtig .wi{color:#111}
+.wichtig b.wt{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
+.wichtig p{margin:0;font-size:14px}
+.wichtig .qq{font-size:11.5px;color:var(--stumm);margin-top:3px}
+/* Kacheln */
+.k{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-radius:9px;padding:9px 11px 8px;box-shadow:var(--schatten);transition:transform .15s,border-color .15s}
+.k:hover{transform:translateY(-1px);border-color:var(--c)}.k:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.kt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kn{font-size:12.5px;color:var(--text2);font-weight:600}
+.kd{font-size:11px;color:var(--stumm);white-space:nowrap}
+.kw{font-size:23px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.ks{font-size:11.8px;color:var(--text2);margin-top:1px}
+.spark{display:block;width:100%;height:30px;margin-top:3px}
+.k.offen{opacity:.8;border-style:dashed;cursor:default}.k.offen .kw{font-size:15px;color:var(--stumm)}
+.c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.cb{--c:var(--cb)}
+.band{background:var(--hb);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bandinhalt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* Verstaendnis */
+.versteh{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:6px 18px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.versteh>h2{margin:12px 0 2px;font-size:17px}
+.versteh .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px}
+.versteh details{border-top:1px solid var(--raster);padding:6px 0}
+.versteh details:first-of-type{border-top:0}
+.versteh summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:4px 0;list-style:none}
+.versteh summary::-webkit-details-marker{display:none}
+.versteh summary:before{content:"▸";display:inline-block;width:18px;color:var(--text2);transition:transform .15s}
+.versteh details[open]>summary:before{transform:rotate(90deg)}
+.versteh summary:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+.versteh .inh{padding:2px 0 6px 18px;font-size:14px}
+.versteh ul{margin:4px 0;padding-left:20px}.versteh li{margin:3px 0}
+.dia{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.dia svg{width:100%;height:auto;display:block}
+.dia text{font-family:inherit}
+.dia .nt{font-size:13px;font-weight:700;fill:#0b1620}.dia .ns{font-size:11px;fill:#16303f}
+.dia .lab{font-size:11.5px;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:5px;stroke-linejoin:round}
+.dia .zt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.dia .nd,.dia .fl{cursor:pointer;outline:none}
+.dia .nd:hover rect,.dia .nd:hover polygon,.dia .nd:focus-visible rect,.dia .nd.on rect,.dia .nd.on polygon{stroke:#fff;stroke-width:3.5}
+.dia .fl:hover .l,.dia .fl.on .l{stroke-width:6}
+.leg{font-size:12.5px;color:var(--text2);margin:2px 0 4px}
+.info{background:var(--ebene);border:1px solid var(--rand);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;font-size:13.5px;min-height:44px;margin-top:6px}
+/* Unterthemen */
+.ut{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.ut section{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.ut h3{margin:0 0 4px;font-size:15px}.ut h3 span{color:var(--c);margin-right:6px}
+.ut p,.ut li{font-size:13.5px;margin:3px 0}.ut ul{margin:4px 0;padding-left:18px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:3px 6px 3px 0}.tb td{padding:4px 6px 4px 0;border-bottom:1px solid var(--raster)}.tb td.hk{font-weight:700;color:var(--warn)}
+.ut .offenhin{font-size:12.5px;color:var(--warn);border-left:3px solid var(--warn);padding:2px 8px;margin-top:6px}
+.ut .wichtig{margin:8px 0 2px;padding:7px 10px}.ut .wichtig p{font-size:13px}
+/* Gilt-Kachel */
+.gilt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-left:8px solid var(--c4);border-radius:12px;padding:16px 20px;box-shadow:var(--schatten);margin-bottom:14px;transition:transform .15s,border-color .15s}
+.gilt:hover{transform:translateY(-1px);border-color:var(--c4)}.gilt:focus-visible{outline:2px solid var(--c4);outline-offset:2px}
+.gilt h2{margin:0 0 2px;font-size:19px}.gilt .gs{color:var(--text2);font-size:13.5px}
+.gilt .gz{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 6px}
+.gilt .gz div b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gilt .gz div span{font-size:12px;color:var(--text2)}
+.gilt .oeffnen{display:inline-block;background:var(--text);color:var(--flaeche);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:650}
+/* Zeitstrahl */
+.panel{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 16px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.panel h2{margin:4px 0 2px;font-size:17px}
+.ev{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
+.ev:first-of-type{border-top:0}.ev .d{width:92px;font-weight:650;flex:none}
+.termine{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
+/* Drawer + Overlay */
+#schatten{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#schatten.offen{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto}
+#drawer.offen{transform:none}
+#gp{position:fixed;inset:3vh 3vw;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:22;overflow-y:auto;display:none}
+#gp.offen{display:block}
+.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c,var(--c1));padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
+.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c,var(--c1));text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.zu{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 10px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
+.db{padding:14px 18px 40px}
+.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
+.btns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+svg.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
+.db p{margin:0 0 8px;font-size:14px}
+.db table{width:100%;border-collapse:collapse;font-size:13px}
+.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
+.db a{color:inherit}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tab{font:inherit;font-size:13.5px;font-weight:600;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--text);color:var(--flaeche)}
+.schritt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c4);border-radius:9px;padding:8px 12px;margin:8px 0}
+.schritt:hover,.schritt[aria-expanded="true"]{border-color:var(--c4)}
+.schritt b{display:block;font-size:14px}.schritt .sd{font-size:12px;color:var(--c4);font-weight:700}
+.schritt .st{display:none;font-size:13.5px;margin-top:4px;color:var(--text2)}.schritt[aria-expanded="true"] .st{display:block}
+@media (max-width:980px){.bandinhalt{grid-template-columns:repeat(2,1fr)}.ut{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+
+.art{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.art div{background:var(--ebene);border:1px solid var(--rand);border-radius:8px;padding:6px 10px;font-size:13px}.art b{display:block}
+.prinz{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.prinz span{border:1px solid var(--rand);background:var(--ebene);border-radius:99px;padding:2px 12px;font-size:12.5px;font-weight:600}
+.saeulen{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0}
+.sl{background:var(--flaeche);border:1px solid var(--rand);border-top:5px solid var(--c);border-radius:12px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.sl.k{--c:#4cc38a}.sl.p{--c:#5aa9e6}.sl.g{--c:#f2a65a}
+.sl .art1{font-size:11.5px;font-weight:700;letter-spacing:.07em;color:var(--c)}.sl h3{margin:2px 0 2px;font-size:17px}.sl .kern{color:var(--text2);font-size:13.5px;margin:0 0 6px}
+.sl h4{margin:8px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2)}.sl ul{margin:2px 0;padding-left:18px;font-size:13.5px}
+.zahl{display:flex;gap:10px}.zahl div{flex:1;background:var(--ebene);border-radius:8px;padding:6px 10px}.zahl b{font-size:22px;display:block}.zahl span{font-size:12px;color:var(--text2)}
+.h2{font-size:17px;margin:22px 0 4px}
+.was{color:var(--text2);font-size:13.5px;margin:0 0 6px}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
+.zw{background:var(--flaeche);border:1px solid var(--rand);border-top:5px solid var(--c);border-radius:12px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.zw h3{margin:0 0 4px;font-size:16px}.zw ul{margin:3px 0;padding-left:18px;font-size:13.5px}.zw .nm{font-size:12.5px;color:var(--text2)}
+/* Wahlsystem */
+.wkacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.wk{all:unset;box-sizing:border-box;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:6px solid var(--c);border-radius:9px;padding:9px 12px}
+.wk:hover,.wk.on{outline:2px solid var(--c)}
+.wk .z{display:block;font-size:22px;font-weight:700;color:var(--c)}.wk b{display:block;font-size:13.5px}.wk span.t{font-size:12px;color:var(--text2)}
+.zettel{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.zz{flex:1 1 300px;border-radius:9px;padding:10px 12px;border:1px solid var(--rand);font-size:13px;background:var(--ebene)}
+.zz.g{border-left:6px solid #4cc38a}.zz.w{border-left:6px solid var(--achse)}
+.zz b{display:block;font-size:13.5px;margin-bottom:3px}
+.knopf{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1.5px solid var(--achse);border-radius:8px;padding:5px 14px;cursor:pointer;margin-right:6px}
+.knopf.on{border-color:var(--text);font-weight:700}
+.balken{margin:10px 0}
+.bz{display:grid;grid-template-columns:130px 1fr 60px;gap:10px;align-items:center;margin:5px 0;font-size:13px}
+.bg{position:relative;height:26px;background:var(--ebene);border-radius:6px;border:1px solid var(--rand)}
+.bf{height:100%;border-radius:5px;transition:width .35s}
+.mitte{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--text)}
+.mlab{position:absolute;top:-20px;transform:translateX(-50%);font-size:11px;color:var(--text2);white-space:nowrap}
+.bsp{font-size:12px;color:var(--warn);font-weight:600}
+.quote{margin:12px 0 4px;font-size:13px;color:var(--text2)}
+@media(max-width:900px){.saeulen,.zwei{grid-template-columns:1fr}.art{grid-template-columns:repeat(2,1fr)}.bz{grid-template-columns:90px 1fr 50px}}
+</style>
+<script src="infokasten.js?v=1"></script>
+</head>
+<body data-flagge="../bilder/flaggen/australien.jpg">
+<div class="wrap">
+<a href="aus-politik.html" class="zurueck-knopf">← Australien, Politik</a>
+<h1>Australien – Politik: Die Verfassung verständlich</h1>
+<div class="unter">Länderanalyse, Oberthema 1 · Wie die Macht in Australien verteilt ist: Fundament, die drei Gewalten, Bund und Staaten, der Kreislauf, das Wahlsystem und der Weg eines Gesetzes · Alles anklickbar, wo Pfeile, Bausteine und Kacheln stehen · Grundwissen, mit AEC, PEO und Verfassungstext belegt · Daten und Fakten, keine Bewertung</div>
+
+<div id="ik1"></div>
+
+<h2 class="h2">1 · Das Fundament: die geschriebene Verfassung</h2>
+<div class="panel"><h3 style="margin:0 0 4px">Die Commonwealth Constitution von 1901</h3>
+<p style="margin:0">Anders als im Vereinigten Königreich gibt es ein einzelnes Verfassungsdokument. Es gründete 1901 den Bund (Commonwealth) aus sechs ehemaligen Kolonien, verteilt die Macht auf Bund und Staaten und legt Aufbau und Befugnisse von Parlament, Regierung und High Court fest. Staatsoberhaupt ist der König (Charles III als König von Australien), vertreten durch den Governor-General. Das System verbindet das britische Westminster-Modell (die Regierung sitzt im Parlament) mit amerikanischem Föderalismus (Bundesstaaten, Senat als Staatenkammer, Verfassungsgericht).</p>
+<div class="prinz"><span>Föderalismus</span><span>Verantwortliche Regierung</span><span>Gewaltenteilung</span><span>Verfassungsgericht</span><span>Referendum nur für Änderungen</span><span>Rolle der Krone</span></div>
+<div class="art">
+<div><b>Verfassung (1901)</b>in Kraft seit 1. Januar 1901</div>
+<div><b>Statute of Westminster (1931)</b>übernommen 1942, mehr Selbstständigkeit gegenüber London</div>
+<div><b>Australia Acts (1986)</b>beenden die letzten rechtlichen Bindungen an das UK-Parlament</div>
+<div><b>Entlassung Whitlam (1975)</b>Governor-General entlässt den Premierminister nach Blockade im Senat</div>
+<div><b>Republik-Referendum (1999)</b>abgelehnt</div>
+<div><b>Voice-Referendum (2023)</b>abgelehnt</div>
+</div></div>
+
+<h2 class="h2">2 · Die drei Gewalten</h2>
+<p class="was">Wie im Westminster-System bildet die Regierung sich aus dem Parlament und braucht dessen Vertrauen. Anders als dort kann der High Court Gesetze für verfassungswidrig erklären, und der Senat ist eine starke zweite Kammer.</p>
+<div class="saeulen">
+<div class="sl k"><div class="art1">PARLAMENT · LEGISLATIVE</div><h3>Repräsentantenhaus und Senat</h3><p class="kern">Beschließt Gesetze, bewilligt Steuern und kontrolliert die Regierung. Beide Kammern müssen jedem Gesetz zustimmen.</p>
+<div class="zahl"><div><b>150</b><span>Haus (House of Representatives), Präferenzwahl</span></div><div><b>76</b><span>Senat, Verhältniswahl, 12 je Staat</span></div></div>
+<h4>Repräsentantenhaus</h4><ul><li>Gewählte Abgeordnete, je ein Wahlkreis, höchstens 3 Jahre</li><li>Hier entsteht die Regierung, hier beginnen Haushalts- und Steuergesetze</li></ul>
+<h4>Senat</h4><ul><li>Staatenkammer, 6 Jahre, Hälfte alle 3 Jahre</li><li>Kann Gesetze ablehnen, auch Haushaltsgesetze, aber diese nicht ändern</li></ul></div>
+<div class="sl p"><div class="art1">REGIERUNG · EXEKUTIVE</div><h3>Premierminister und Kabinett</h3><p class="kern">Führt Politik und Verwaltung, bringt die meisten Gesetze und den Haushalt ein.</p>
+<div class="zahl"><div><b>1</b><span>Premierminister, führt die Mehrheit im Haus</span></div><div><b>Kabinett</b><span>Minister, müssen Parlamentsmitglieder sein</span></div></div>
+<h4>Befugnisse</h4><ul><li>Gesetzentwürfe und Haushalt einbringen</li><li>Ministerien und Behörden leiten</li><li>Außenpolitik, Verteidigung, Handel</li></ul>
+<h4>Bindung</h4><ul><li>Braucht das Vertrauen des Hauses</li><li>Der Governor-General handelt in der Praxis auf Rat der Minister</li></ul></div>
+<div class="sl g"><div class="art1">GERICHTE · JUDIKATIVE</div><h3>High Court und Gerichte</h3><p class="kern">Legt Gesetze aus und prüft sie an der Verfassung.</p>
+<div class="zahl"><div><b>7</b><span>Richter am High Court</span></div><div><b>letzte Instanz</b><span>Streit Bund gegen Staaten, Verfassungsfragen</span></div></div>
+<h4>Befugnisse</h4><ul><li>Streitfälle entscheiden und Recht auslegen</li><li>Gesetze von Bund und Staaten für verfassungswidrig und ungültig erklären</li><li>Zuständigkeit des Bundes prüfen (Section 51)</li></ul>
+<h4>Unterschied zum UK</h4><ul><li>Ein Gesetz des Parlaments kann hier aufgehoben werden, wenn es gegen die Verfassung verstößt</li></ul></div>
+</div>
+
+<h2 class="h2">3 · Bund und Staaten</h2>
+<p class="was">Die Verfassung zählt die Bundeskompetenzen auf (Section 51). Was dort nicht steht, bleibt bei den Staaten (Section 107). Bei Widerspruch gilt Bundesrecht (Section 109).</p>
+<div class="zwei">
+<div class="zw" style="--c:#5aa9e6"><h3>Bund (Commonwealth)</h3>
+<ul><li>Handel zwischen Staaten und mit dem Ausland, Zölle</li><li>Besteuerung (in der Praxis fast die gesamte Einkommensteuer)</li><li>Verteidigung, Außenpolitik, Einwanderung</li><li>Währung, Banken, Versicherungen</li><li>Unternehmen (Corporations), Arbeitsrecht in Teilen</li><li>Soziale Sicherung (Medicare, Renten)</li></ul>
+<p class="nm">Section 51 listet die Bereiche einzeln auf. Quelle: Verfassung, Section 51.</p></div>
+<div class="zw" style="--c:#9aa7b5"><h3>Staaten und Territorien</h3>
+<ul><li>Spitäler und Gesundheitsversorgung (Betrieb)</li><li>Schulen</li><li>Polizei und Justiz (Staatsgerichte)</li><li>Verkehr, Straßen, öffentlicher Nahverkehr</li><li>Raumplanung, Zonierung, Mietrecht, Stempelsteuern</li><li>Lokale Verwaltung (Gemeinden)</li></ul>
+<p class="nm">Sechs Staaten haben eigene Verfassungen, Parlamente und Regierungen. ACT und NT regieren sich selbst auf Grundlage von Bundesgesetzen, der Bund kann diese ändern.</p></div>
+</div>
+<p class="was">Finanzielle Folge: Der Bund erhebt den größten Teil der Steuern, die Staaten tragen viele Ausgaben. Der Bund verteilt deshalb Mittel an die Staaten (unter anderem Einnahmen aus der Mehrwertsteuer GST). Die Aufteilung der Zuständigkeiten für Gesundheit, Wohnen und Planung ist Thema in den Oberthemen 10 (Gesundheit) und 11 (Immobilien).</p>
+
+<h2 class="h2">4 · So funktioniert das System: der Kreislauf</h2>
+<p class="was">Das Volk wählt Haus und Senat. Aus der Mehrheit im Haus entsteht die Regierung. Der Senat prüft und kann blockieren. Der Governor-General ernennt formal. Der High Court prüft das Handeln der Regierung an der Verfassung, und die Verfassung kann nur das Volk per Referendum ändern. Alles ist anklickbar.</p>
+<div class="panel">
+<p class="leg"><b style="color:#b48ae6">Lila</b>: Wahl und Volk · <b style="color:#6cb8f2">Blau</b>: Kontrolle · <b style="color:#ffd166">Gold</b>: Krone und Verfassung · <b style="color:#9aa7b5">Grau</b>: Bund und Staaten</p>
+<div class="dia"><svg id="kr" viewBox="0 0 1100 800" role="group" aria-label="Kreislauf des australischen Systems"></svg></div>
+<div class="info" id="kri">Klicke auf einen Baustein oder einen Pfeil.</div>
+</div>
+
+<h2 class="h2">5 · Das Wahlsystem</h2>
+<p class="was">Zwei Wahlzettel, zwei Systeme: das Repräsentantenhaus mit Präferenzwahl, der Senat mit Verhältniswahl. Wahlpflicht gilt seit 1924. Kacheln und Knöpfe anklicken.</p>
+<div class="panel">
+<div class="wkacheln" id="w1"></div>
+<div class="info" id="w1i">Klicke auf eine Kachel.</div>
+</div>
+<h3 style="margin:16px 0 4px;font-size:15px">Repräsentantenhaus: Präferenzwahl</h3>
+<p class="was">Wähler nummerieren alle Kandidaten ihres Wahlkreises nach Wunsch. Gewonnen hat, wer am Ende mehr als 50 Prozent hat. Solange das niemand hat, scheidet der Letzte aus und seine Stimmen gehen an die jeweils nächste Präferenz. <span class="bsp">Rechenbeispiel mit erfundenen Zahlen (100 Stimmen), keine echte Wahl.</span></p>
+<div class="panel">
+<div class="zettel"><div class="zz g"><b>Grüner Wahlzettel: Repräsentantenhaus</b>Alle Kandidaten im Wahlkreis nummerieren (1, 2, 3 ...). Ein Wahlkreis, ein Sitz, 150 Wahlkreise.</div></div>
+<div><button class="knopf on" data-r="0" type="button">Runde 1</button><button class="knopf" data-r="1" type="button">Runde 2</button><button class="knopf" data-r="2" type="button">Runde 3</button></div>
+<div class="balken" id="hb"></div>
+<div class="info" id="hbi"></div>
+</div>
+<h3 style="margin:16px 0 4px;font-size:15px">Senat: Verhältniswahl</h3>
+<p class="was">Der Senat wird staatenweise gewählt. Wer eine bestimmte Stimmenzahl (Quote) erreicht, bekommt einen Sitz. Je mehr Sitze auf einmal zu vergeben sind, desto niedriger ist die Quote. Deshalb haben kleine Parteien im Senat bessere Chancen als im Repräsentantenhaus.</p>
+<div class="panel">
+<div class="zettel"><div class="zz w"><b>Weißer Wahlzettel: Senat</b>Oberhalb der Linie mindestens 6 Parteien oder Gruppen nummerieren, <u>oder</u> unterhalb der Linie mindestens 12 einzelne Kandidaten.</div></div>
+<div class="wkacheln" id="sn"></div>
+<div class="quote">Quote = Stimmen im Staat ÷ (Sitze + 1) + 1 Stimme. Überschüssige Stimmen der Gewählten und die Stimmen ausgeschiedener Kandidaten werden nach den Präferenzen weitergegeben.</div>
+<div class="info" id="sni">Klicke auf eine Karte.</div>
+</div>
+<h3 style="margin:16px 0 4px;font-size:15px">Wahlpflicht</h3>
+<p class="was">Wahlpflicht heißt in Australien: eintragen, erscheinen, den Wahlzettel entgegennehmen. Geheim bleibt, was man darauf ankreuzt.</p>
+<div class="panel"><div class="wkacheln" id="w4"></div><div class="info" id="w4i">Klicke auf eine Kachel.</div></div>
+
+<h2 class="h2">6 · Der Weg eines Gesetzes (Prozessdiagramm)</h2>
+<p class="was">Von der Idee bis zum gültigen Gesetz: Rauten sind Entscheidungen, Rechtecke Schritte, Kapseln Ergebnisse. Farbe: grün Parlament, blau Governor-General und Regierung, orange Gerichte, rot gescheitert, hellgrün gilt. Alles ist anklickbar.</p>
+<div class="panel">
+<div class="dia"><svg id="pz" viewBox="0 0 1100 1100" role="group" aria-label="Prozessdiagramm: Weg eines Gesetzes"></svg></div>
+<div class="info" id="pzi">Klicke auf einen Schritt oder eine Entscheidung.</div>
+</div>
+
+<h2 class="h2">7 · Wenn Haus und Senat sich nicht einigen: Section 57</h2>
+<p class="was">Blockiert der Senat einen Entwurf des Hauses, sieht die Verfassung einen Ausweg vor: Auflösung beider Kammern (Double Dissolution) und im Notfall eine gemeinsame Sitzung. Es gab sieben Auflösungen dieser Art (1914, 1951, 1974, 1975, 1983, 1987, 2016) und nur eine gemeinsame Sitzung (6. und 7. August 1974).</p>
+<div class="panel">
+<div class="dia"><svg id="dd" viewBox="0 0 1100 1180" role="group" aria-label="Prozessdiagramm: Double Dissolution und gemeinsame Sitzung"></svg></div>
+<div class="info" id="ddi">Klicke auf einen Schritt oder eine Entscheidung.</div>
+</div>
+<div class="fuss">Quellen: Verfassung (legislation.gov.au: Sections 7, 24, 28, 51, 53, 57, 107, 109, 128), AEC (Referendums; Voting in the Senate; Compulsory voting; Participation in the 2025 federal election), Parliamentary Education Office (Compulsory voting; Double dissolution; Joint sitting), House of Representatives Practice (Double dissolutions). Wahlpflicht seit 1924, Präferenzwahl im Haus seit 1918, Senat Verhältniswahl per Gesetz 1948. Noch zu prüfen: Wahltag Samstag (Gesetz), Aufteilung der Bund- und Staatenaufgaben im Einzelnen (Hinweise, keine vollständige Liste).</div>
+</div>
+<div id="schatten"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+try{infokasten("#ik1",{titel:"Charakter des australischen Systems",satz:"Ein Bundesstaat mit geschriebener Verfassung: Die Regierung entsteht aus dem Haus, aber der Senat ist stark, und der High Court kann Gesetze kippen.",kacheln:[["150 + 76","Sitze in Haus und Senat"],["8","Staaten und Territorien mit eigenen Parlamenten"],["8 von 45","Verfassungsänderungen per Referendum angenommen"]],quelle:"Quellen: Verfassung (legislation.gov.au), AEC (Referendums)."})}catch(e){}
+
+/* ---------- Kreislauf (Variante A) ---------- */
+const GK="#6cb8f2",GW="#b48ae6",GR="#ffd166",GS="#9aa7b5";
+const N={
+ volk:{t:"Wähler",s:"ab 18, Wahlpflicht",c:"#b48ae6",p:[550,430],was:"Alle Wahlberechtigten ab 18 Jahren müssen sich eintragen und wählen (Wahlpflicht auf Bundesebene seit 1924). Sie wählen das Repräsentantenhaus und den Senat und entscheiden bei Verfassungsänderungen im Referendum."},
+ house:{t:"Repräsentantenhaus",s:"150 Sitze, Präferenzwahl",c:"#4cc38a",p:[220,240],was:"House of Representatives, Unterhaus. 150 Abgeordnete in Einerwahlkreisen, gewählt mit Präferenzwahl (seit 1918), höchstens 3 Jahre Amtszeit. Die Partei oder Koalition mit der Mehrheit stellt die Regierung. Haushaltsgesetze beginnen hier."},
+ senate:{t:"Senat",s:"76 Sitze, Staatenkammer",c:"#4cc38a",p:[220,440],was:"76 Senatoren: 12 je Staat, 2 je Territorium ACT und NT. Verhältniswahl (übertragbare Einzelstimme), 6 Jahre Amtszeit, alle 3 Jahre wird etwa die Hälfte gewählt. Jedes Gesetz braucht auch seine Zustimmung. Haushaltsgesetze kann er ablehnen, aber nicht ändern."},
+ gov:{t:"Regierung",s:"Premierminister, Kabinett",c:"#5aa9e6",p:[880,240],was:"Der Premierminister führt die Partei oder Koalition mit der Mehrheit im Repräsentantenhaus. Minister müssen Mitglieder des Parlaments sein. Die Regierung bringt die meisten Gesetze und den Haushalt ein und ist dem Parlament verantwortlich (responsible government)."},
+ gg:{t:"Governor-General",s:"vertritt König Charles III",c:"#ffd166",p:[550,70],was:"Der Generalgouverneur vertritt das Staatsoberhaupt, König Charles III als König von Australien. Er ernennt den Premierminister, gibt Gesetzen die Zustimmung (Royal Assent) und löst das Parlament auf. In der Praxis handelt er auf Rat der Minister. Reservebefugnisse bleiben (1975: Entlassung der Whitlam-Regierung)."},
+ court:{t:"High Court",s:"7 Richter",c:"#f2a65a",p:[880,440],was:"Oberstes Gericht mit 7 Richtern. Es entscheidet Streit zwischen Bund und Staaten und kann Gesetze für verfassungswidrig und damit ungültig erklären. Das unterscheidet Australien vom Vereinigten Königreich."},
+ staat:{t:"Staaten und Territorien",s:"6 Staaten, ACT, NT",c:"#9aa7b5",p:[880,640],was:"6 Staaten mit eigener Verfassung, Parlament und Regierung. Alles, was nicht ausdrücklich dem Bund zugewiesen ist, bleibt bei ihnen (zum Beispiel Spitäler, Schulen, Polizei, Zonierung). Bei Widerspruch gilt Bundesrecht (Section 109). ACT und NT regieren sich selbst auf Grundlage von Bundesgesetzen."},
+ verf:{t:"Verfassung von 1901",s:"nur per Referendum änderbar",c:"#ef8f6b",p:[550,700],was:"Die Commonwealth Constitution gilt seit 1. Januar 1901. Sie verteilt die Macht auf Bund und Staaten (Bundeskompetenzen in Section 51). Änderung: Parlament beschließt, dann Referendum mit doppelter Mehrheit. Von 45 Vorlagen wurden 8 angenommen (AEC)."}
+};
+const F=[
+ ["volk","house","wählt","Wahl mit Präferenzwahl in 150 Einerwahlkreisen, spätestens alle 3 Jahre.","w"],
+ ["volk","senate","wählt","Verhältniswahl, 12 Senatoren je Staat, etwa die Hälfte alle 3 Jahre.","w"],
+ ["house","gov","trägt","Die Mehrheit im Repräsentantenhaus bildet die Regierung und kann sie kontrollieren: Fragestunde, Ausschüsse, Vertrauensfrage. Ohne Mehrheit endet die Regierung.","k"],
+ ["senate","gov","prüft, kann blockieren","Der Senat prüft Gesetze und kann sie ablehnen, auch Haushaltsgesetze. Hat die Regierung dort keine Mehrheit, braucht sie Stimmen von Kleinparteien oder Unabhängigen. 1975 führte eine Blockade des Haushalts im Senat zur Entlassung der Regierung.","k"],
+ ["gg","gov","ernennt","Der Generalgouverneur ernennt den Premierminister (den, der das Vertrauen des Hauses hat) und die Minister und gibt Gesetzen die Zustimmung.","r"],
+ ["court","gov","prüft","Der High Court prüft, ob Gesetze und Regierungshandeln mit der Verfassung vereinbar sind.","k"],
+ ["verf","court","Maßstab","Die Verfassung ist der Maßstab des High Court, anders als im UK.","r"],
+ ["volk","verf","Referendum","Verfassungsänderung nur durch Volksabstimmung: Mehrheit der Wähler landesweit und Mehrheit in mindestens 4 von 6 Staaten (Section 128). Wähler in ACT und NT zählen nur landesweit.","w"],
+ ["staat","senate","entsenden Senatoren","Jeder Staat hat 12 Senatoren, unabhängig von der Größe. Tasmanien hat damit so viele wie New South Wales.","w"],
+ ["verf","staat","teilt Macht","Section 51 listet Bundeskompetenzen (Handel, Steuern, Verteidigung, Außenpolitik, Einwanderung, Banken, Währung), Section 107 lässt den Rest bei den Staaten, Section 109 gibt Bundesrecht Vorrang.","s"]
+];
+function farbe(a){return a==="w"?GW:a==="r"?GR:a==="s"?GS:GK}
+(function(){
+ const svg=$("#kr"),info=$("#kri"),W=190,H=58;
+ const defs=el("defs",{},svg);
+ [["k",GK],["w",GW],["r",GR],["s",GS]].forEach(k=>{const m=el("marker",{id:"km"+k[0],viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},defs);el("path",{d:"M0 0L10 5L0 10z",fill:k[1]},m)});
+ const liste=id=>"<br>Gibt ab: "+(F.filter(f=>f[0]===id).map(f=>esc(f[2])).join(", ")||"nichts")+".<br>Bekommt: "+(F.filter(f=>f[1]===id).map(f=>esc(f[2])).join(", ")||"nichts")+".";
+ F.forEach(f=>{const a=N[f[0]].p,b=N[f[1]].p,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+  const t=Math.min(Math.abs(ux)<1e-6?1e9:(W/2+5)/Math.abs(ux),Math.abs(uy)<1e-6?1e9:(H/2+5)/Math.abs(uy));
+  const x1=a[0]+ux*t,y1=a[1]+uy*t,x2=b[0]-ux*t,y2=b[1]-uy*t;
+  const g=el("g",{class:"fl",tabindex:0,role:"button","aria-label":f[2]},svg);
+  el("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:"transparent","stroke-width":16},g);
+  el("line",{class:"l",x1:x1,y1:y1,x2:x2,y2:y2,stroke:farbe(f[4]),"stroke-width":3.2,"marker-end":"url(#km"+f[4]+")"},g);
+  let ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+  const tt=(f[0]==="verf"&&f[1]==="court")?0.5:(f[0]==="staat"?0.72:0.5);
+  const tx=el("text",{class:"lab",x:0,y:-6,"text-anchor":"middle",transform:"translate("+(x1+(x2-x1)*tt)+","+(y1+(y2-y1)*tt)+") rotate("+ang+")"},g);tx.textContent=f[2];
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");info.innerHTML="<b>"+esc(f[2])+"</b> ("+esc(N[f[0]].t)+" → "+esc(N[f[1]].t)+"): "+esc(f[3])};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})});
+ Object.keys(N).forEach(k=>{const n=N[k],g=el("g",{class:"nd",tabindex:0,role:"button","aria-label":n.t},svg);
+  el("rect",{x:n.p[0]-W/2,y:n.p[1]-H/2,width:W,height:H,rx:H/2,fill:n.c,stroke:"#0c1220","stroke-width":2},g);
+  const a=el("text",{class:"nt",x:n.p[0],y:n.p[1]-3,"text-anchor":"middle"},g);a.textContent=n.t;
+  const b=el("text",{class:"ns",x:n.p[0],y:n.p[1]+14,"text-anchor":"middle"},g);b.textContent=n.s;
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");info.innerHTML="<b>"+esc(n.t)+":</b> "+esc(n.was)+liste(k)};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})})
+})();
+
+/* ---------- Prozessdiagramme ---------- */
+const COL={k:"#4cc38a",p:"#5aa9e6",g:"#f2a65a",ok:"#8be0a8",no:"#ef6f6f"};
+function prozess(svgSel,infoSel,K,P,idp){
+ const svg=$(svgSel),info=$(infoSel);
+ const defs=el("defs",{},svg);
+ [["a","#9fb0c8"],["j","#4cc38a"],["n","#ef6f6f"]].forEach(k=>{const m=el("marker",{id:idp+k[0],viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},defs);el("path",{d:"M0 0L10 5L0 10z",fill:k[1]},m)});
+ P.forEach(p=>{const pts=p[3],d="M"+pts.map(q=>q.join(",")).join(" L"),ja=p[2]==="Ja",nein=p[2].indexOf("Nein")===0;
+  el("path",{d:d,fill:"none",stroke:ja?"#4cc38a":nein?"#ef6f6f":"#9fb0c8","stroke-width":2.6,"marker-end":"url(#"+idp+(ja?"j":nein?"n":"a")+")"},svg);
+  if(p[2]){const q=pts[0],hz=pts[0][1]===pts[1][1];const t=el("text",{class:"lab",x:hz?(q[0]+pts[1][0])/2:q[0]+10,y:hz?q[1]-8:(q[1]+pts[1][1])/2,"text-anchor":hz?"middle":"start"},svg);t.textContent=p[2]}});
+ K.forEach(k=>{const g=el("g",{class:"nd",tabindex:0,role:"button","aria-label":k.l.join(" ")},svg),c=COL[k.c];
+  if(k.a==="d"){const w=110,h=46;el("polygon",{points:[[k.x,k.y-h],[k.x+w/2+30,k.y],[k.x,k.y+h],[k.x-w/2-30,k.y]].map(q=>q.join(",")).join(" "),fill:"#18233a",stroke:c,"stroke-width":2.6},g)}
+  else if(k.a==="s")el("rect",{x:k.x-150,y:k.y-26,width:300,height:52,rx:8,fill:"#18233a",stroke:c,"stroke-width":2.6},g);
+  else el("rect",{x:k.x-130,y:k.y-24,width:260,height:48,rx:24,fill:c,stroke:"#0c1220","stroke-width":2},g);
+  const dunkel=k.a==="t";k.l.forEach((s,i)=>{const t=el("text",{x:k.x,y:k.y+4+(i-(k.l.length-1)/2)*16,"text-anchor":"middle","font-weight":700},g);t.textContent=s;t.style.fill=dunkel?"#0b1620":"#eaf0fb";t.style.fontSize="12.5px"});
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");info.innerHTML="<b>"+esc(k.l.join(" "))+":</b> "+esc(k.e)};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})})
+}
+prozess("#pz","#pzi",[
+ {a:"t",x:330,y:50,c:"k",l:["Gesetzentwurf (Bill)"],e:"Ein Entwurf wird im Repräsentantenhaus oder im Senat eingebracht. Die meisten Entwürfe stammen von der Regierung. Gesetze, die Steuern erheben oder Haushaltsmittel bewilligen, müssen im Haus beginnen (Section 53)."},
+ {a:"s",x:330,y:150,c:"k",l:["1. und 2. Lesung im Haus","(Debatte über die Grundzüge)"],e:"Die erste Lesung ist formal. In der zweiten Lesung debattiert das Haus über die Grundzüge des Gesetzes."},
+ {a:"d",x:330,y:260,c:"k",l:["Haus:","Mehrheit?"],e:"Das Haus stimmt mit einfacher Mehrheit ab. Hat die Regierung eine Mehrheit, ist sie in der Regel sicher, kann aber an Abweichlern in der eigenen Partei scheitern."},
+ {a:"s",x:330,y:380,c:"k",l:["Detailberatung im Haus,","3. Lesung (Änderungen)"],e:"Das Haus berät den Entwurf im Einzelnen (Consideration in Detail), Änderungen sind möglich. Danach folgt die dritte Lesung."},
+ {a:"s",x:330,y:490,c:"k",l:["Senat: Lesungen, Ausschüsse,","Abstimmung"],e:"Der Senat berät in ähnlichen Schritten und prüft Entwürfe oft in Ausschüssen. Jedes Gesetz braucht die Zustimmung beider Kammern."},
+ {a:"d",x:330,y:600,c:"k",l:["Senat stimmt","dem Text zu?"],e:"Stimmt der Senat dem Text unverändert zu, geht der Entwurf zum Governor-General. Hat die Regierung im Senat keine Mehrheit, braucht sie Stimmen von Greens, Koalition oder der übrigen Crossbench. Steuer- und Haushaltsgesetze kann der Senat nur ablehnen oder Änderungen erbitten, nicht selbst ändern (Section 53)."},
+ {a:"s",x:760,y:600,c:"k",l:["Senat ändert oder lehnt ab:","Hin und Her zwischen den Häusern"],e:"Ändert der Senat den Text oder lehnt er ihn ab, geht er an das Haus zurück. Das Haus nimmt Änderungen an oder nicht, und der Entwurf geht hin und her, bis beide Kammern denselben Text beschließen."},
+ {a:"d",x:760,y:720,c:"k",l:["Einigung?"],e:"Einigen sich die Kammern, geht der Entwurf zur Zustimmung. Wenn nicht, bleibt er stecken. Die Verfassung kennt dafür das Verfahren nach Section 57 (Double Dissolution), siehe nächstes Diagramm."},
+ {a:"s",x:760,y:830,c:"p",l:["Blockade: Verfahren nach Section 57","(Double Dissolution, nächstes Diagramm)"],e:"Nach mindestens drei Monaten kann das Haus den Entwurf erneut beschließen. Lehnt der Senat wieder ab, darf der Governor-General Haus und Senat gleichzeitig auflösen. Ablauf im nächsten Diagramm."},
+ {a:"t",x:330,y:720,c:"p",l:["Royal Assent:","Zustimmung des Governor-General"],e:"Der Governor-General gibt dem Gesetz die Zustimmung (Royal Assent), in der Praxis auf Rat der Regierung. Danach ist es ein Act of Parliament."},
+ {a:"t",x:330,y:830,c:"ok",l:["Gesetz tritt in Kraft"],e:"Das Gesetz gilt. Behörden und Ministerien führen es aus. Bundesgesetze gelten im ganzen Land, bei Widerspruch zu Staatsrecht hat das Bundesrecht Vorrang (Section 109)."},
+ {a:"d",x:330,y:940,c:"g",l:["Klage vor","Gericht?"],e:"Wer betroffen ist, kann klagen, zum Beispiel ein Staat oder ein Unternehmen."},
+ {a:"s",x:330,y:1045,c:"g",l:["High Court: gültig oder","verfassungswidrig?"],e:"Der High Court prüft, ob der Bund für das Gesetz zuständig war (zum Beispiel Section 51) und ob es der Verfassung entspricht. Verfassungswidrige Gesetze sind ungültig. Das unterscheidet Australien vom Vereinigten Königreich."},
+ {a:"t",x:760,y:260,c:"no",l:["Entwurf gescheitert"],e:"Ohne Mehrheit im Haus ist der Entwurf gescheitert."},
+ {a:"t",x:760,y:940,c:"ok",l:["Gesetz gilt weiter"],e:"Ohne Klage gilt das Gesetz weiter."}
+],[
+ ["a1","a2","",[[330,74],[330,124]]],["a2","a3","",[[330,176],[330,214]]],["a3","a4","Ja",[[330,306],[330,354]]],["a3","n1","Nein",[[415,260],[630,260]]],
+ ["a4","a5","",[[330,406],[330,464]]],["a5","a6","",[[330,516],[330,554]]],["a6","a8","Ja",[[330,646],[330,696]]],["a6","a7","Nein",[[415,600],[610,600]]],
+ ["a7","a7b","",[[760,626],[760,674]]],["a7b","a8","Ja",[[675,720],[460,720]]],["a7b","x1","Nein",[[760,766],[760,804]]],
+ ["a8","g1","",[[330,744],[330,806]]],["g1","c1","",[[330,854],[330,894]]],["c1","c2","Ja",[[330,986],[330,1019]]],["c1","o1","Nein",[[415,940],[630,940]]]
+],"pm");
+prozess("#dd","#ddi",[
+ {a:"s",x:330,y:60,c:"k",l:["Haus beschließt den Entwurf,","Senat lehnt ab oder verzögert"],e:"Das Haus beschließt einen Entwurf. Der Senat lehnt ihn ab, kommt nicht zu einem Beschluss oder ändert ihn so, dass das Haus nicht zustimmt (Section 57)."},
+ {a:"s",x:330,y:170,c:"k",l:["Nach mindestens 3 Monaten:","Haus beschließt ihn erneut"],e:"Nach einer Frist von mindestens drei Monaten beschließt das Haus denselben Entwurf in derselben oder der nächsten Sitzungsperiode noch einmal, mit oder ohne Änderungen des Senats."},
+ {a:"d",x:330,y:290,c:"k",l:["Senat blockiert","erneut?"],e:"Lehnt der Senat wieder ab oder kommt nicht zum Beschluss, sind die Voraussetzungen für eine Auflösung erfüllt. Stimmt er zu, geht der Entwurf den normalen Weg."},
+ {a:"s",x:330,y:430,c:"p",l:["Governor-General löst Haus","und Senat gleichzeitig auf"],e:"Der Governor-General kann Haus und Senat gleichzeitig auflösen (Double Dissolution), in der Praxis auf Rat des Premierministers. Nicht möglich in den letzten sechs Monaten vor dem Ablauf des Hauses."},
+ {a:"s",x:330,y:540,c:"p",l:["Neuwahl: 150 Hausmitglieder","und alle 76 Senatssitze"],e:"Es werden das ganze Haus und alle 76 Senatssitze gewählt (12 je Staat statt 6). Die Quote im Senat sinkt dadurch auf 7,7 Prozent (1/13), kleine Parteien kommen leichter hinein."},
+ {a:"s",x:330,y:650,c:"k",l:["Neues Parlament: Haus beschließt","den Entwurf erneut"],e:"Nach der Wahl kann das Haus den Entwurf noch einmal beschließen."},
+ {a:"d",x:330,y:770,c:"k",l:["Senat","stimmt zu?"],e:"Stimmt der neue Senat jetzt zu, ist der Entwurf von beiden Kammern angenommen."},
+ {a:"s",x:330,y:910,c:"p",l:["Governor-General beruft eine","gemeinsame Sitzung ein"],e:"Lehnt der Senat wieder ab, darf der Governor-General Haus und Senat zu einer gemeinsamen Sitzung (Joint Sitting) einberufen. Sie fand bisher nur einmal statt, am 6. und 7. August 1974."},
+ {a:"d",x:330,y:1030,c:"k",l:["Absolute Mehrheit aller","226 Mitglieder (114)?"],e:"In der gemeinsamen Sitzung zählen alle Mitglieder von Haus (150) und Senat (76) zusammen. Der Entwurf braucht die absolute Mehrheit aller Mitglieder, also 114 Stimmen."},
+ {a:"t",x:330,y:1135,c:"no",l:["Entwurf gescheitert"],e:"Ohne absolute Mehrheit der gemeinsamen Sitzung ist der Entwurf gescheitert."},
+ {a:"t",x:760,y:290,c:"ok",l:["Normaler Weg: Royal Assent"],e:"Stimmt der Senat im zweiten Anlauf zu, geht der Entwurf ohne Auflösung zum Governor-General."},
+ {a:"t",x:760,y:770,c:"ok",l:["Royal Assent, Gesetz gilt"],e:"Der Governor-General gibt dem Gesetz die Zustimmung. Es gilt wie jedes andere Gesetz."},
+ {a:"t",x:760,y:1030,c:"ok",l:["Gilt als beschlossen, Royal Assent"],e:"Mit absoluter Mehrheit der gemeinsamen Sitzung gilt der Entwurf als von beiden Kammern ordnungsgemäß beschlossen und geht zur Zustimmung an den Governor-General. 1974 wurden so sechs Entwürfe angenommen."}
+],[
+ ["b1","b2","",[[330,86],[330,144]]],["b2","b3","",[[330,196],[330,244]]],["b3","b4","Ja",[[330,336],[330,404]]],["b3","r1","Nein",[[415,290],[630,290]]],
+ ["b4","b5","",[[330,456],[330,514]]],["b5","b6","",[[330,566],[330,624]]],["b6","b7","",[[330,676],[330,724]]],["b7","b8","Nein",[[330,816],[330,884]]],["b7","r2","Ja",[[415,770],[630,770]]],
+ ["b8","b9","",[[330,936],[330,984]]],["b9","r3","Ja",[[415,1030],[630,1030]]],["b9","n2","Nein",[[330,1076],[330,1111]]]
+],"dm");
+
+/* ---------- Wahlsystem ---------- */
+function liste(root,infoEl,items){
+ root.innerHTML=items.map((k,i)=>'<button class="wk" type="button" style="--c:'+k.c+'" data-i="'+i+'"><span class="z">'+esc(k.z)+'</span><b>'+esc(k.t)+'</b><span class="t">'+esc(k.s)+'</span></button>').join("");
+ root.querySelectorAll(".wk").forEach(b=>b.addEventListener("click",()=>{root.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));b.classList.add("on");const k=items[+b.dataset.i];infoEl.innerHTML="<b>"+esc(k.t)+":</b> "+esc(k.x)}))
+}
+liste($("#w1"),$("#w1i"),[
+ {c:"#4cc38a",z:"150",t:"Sitze im Repräsentantenhaus",s:"Einerwahlkreise, Präferenzwahl",x:"Jeder der 150 Wahlkreise wählt genau einen Abgeordneten. Die Partei oder Koalition mit den meisten Sitzen stellt in der Regel die Regierung."},
+ {c:"#4cc38a",z:"76",t:"Sitze im Senat",s:"12 je Staat, 2 je ACT und NT",x:"Staatenweise Verhältniswahl. Die Staaten haben unabhängig von ihrer Größe gleich viele Senatoren. Die Territorien ACT und NT haben je 2."},
+ {c:"#b48ae6",z:"3 Jahre",t:"Höchstdauer des Hauses",s:"Senatoren 6 Jahre",x:"Das Repräsentantenhaus wird längstens 3 Jahre nach seiner ersten Sitzung neu gewählt. Senatoren der Staaten haben 6 Jahre Amtszeit, etwa die Hälfte wird alle 3 Jahre gewählt. Die Senatoren der Territorien werden zusammen mit dem Haus gewählt."},
+ {c:"#9aa7b5",z:"2",t:"Wahlzettel",s:"grün Haus, weiß Senat",x:"Jeder Wähler füllt zwei Wahlzettel aus: einen für das Repräsentantenhaus (grün) und einen für den Senat (weiß)."}
+]);
+(function(){
+ const R=[
+  {t:"Runde 1: erste Präferenzen",v:{A:38,B:34,C:18,D:10},aus:null,x:"Niemand hat mehr als 50. A führt mit 38, B ist knapp dahinter. D hat die wenigsten Stimmen und scheidet aus. Seine 10 Wähler haben eine zweite Präferenz angegeben."},
+  {t:"Runde 2: D ist ausgeschieden",v:{A:40,B:40,C:20,D:0},aus:"D",x:"Die 10 Stimmen von D gehen nach der nächsten Präferenz: 2 an A, 6 an B, 2 an C. Noch hat niemand mehr als 50. C ist jetzt Letzter und scheidet aus."},
+  {t:"Runde 3: C ist ausgeschieden",v:{A:46,B:54,C:0,D:0},aus:"C",x:"Die 20 Stimmen von C gehen nach der nächsten Präferenz: 6 an A, 14 an B. B hat jetzt 54 Prozent und gewinnt, obwohl B in Runde 1 nur Zweiter war. So zeigt die Präferenzwahl, welchen der beiden Kandidaten die Mehrheit der Wähler eher akzeptiert."}
+ ];
+ const FARBE={A:"#5aa9e6",B:"#f2a65a",C:"#b48ae6",D:"#9aa7b5"};
+ const hb=$("#hb"),hi=$("#hbi");
+ function zeige(i){
+  const r=R[i];
+  hb.innerHTML='<div style="position:relative;padding-top:18px">'+Object.keys(r.v).map(k=>{const out=r.v[k]===0;return '<div class="bz"><span>Kandidat '+k+'</span><div class="bg"><div class="bf" style="width:'+r.v[k]+'%;background:'+FARBE[k]+';opacity:'+(out?0.25:1)+'"></div>'+(k==="A"?'<div class="mitte" style="left:50%"></div><div class="mlab" style="left:50%">50 % = Mehrheit</div>':'<div class="mitte" style="left:50%;opacity:0"></div>')+'</div><b>'+(out?"raus":r.v[k]+" %")+'</b></div>'}).join("")+'</div>';
+  hi.innerHTML="<b>"+esc(r.t)+":</b> "+esc(r.x);
+  document.querySelectorAll(".knopf").forEach(b=>b.classList.toggle("on",+b.dataset.r===i));
+ }
+ document.querySelectorAll(".knopf").forEach(b=>b.addEventListener("click",()=>zeige(+b.dataset.r)));
+ zeige(0);
+})();
+liste($("#sn"),$("#sni"),[
+ {c:"#4cc38a",z:"14,3 %",t:"Normale Wahl im Staat",s:"6 Sitze (halber Senat)",x:"Bei einer normalen Wahl werden in jedem Staat 6 der 12 Sitze neu vergeben. Quote 1/7 der Stimmen, also 14,3 Prozent. Wer sie erreicht, ist gewählt."},
+ {c:"#ffd166",z:"7,7 %",t:"Wahl nach Double Dissolution",s:"alle 12 Sitze",x:"Nach einer Auflösung beider Kammern (Section 57) werden alle 12 Sitze je Staat vergeben. Quote 1/13, also 7,7 Prozent. Kleine Parteien kommen leichter über die Quote."},
+ {c:"#9aa7b5",z:"33,3 %",t:"Territorien ACT und NT",s:"2 Sitze je Territorium",x:"Jedes Territorium wählt 2 Senatoren zusammen mit dem Haus. Quote 1/3, also 33,3 Prozent. Mit nur 2 Sitzen ist die Hürde hoch, für kleine Parteien ist es hier schwerer als in den Staaten."}
+]);
+liste($("#w4"),$("#w4i"),[
+ {c:"#b48ae6",z:"20 A$",t:"Strafe bei Nichtwählen",s:"ohne triftigen Grund",x:"Wer nicht wählt und keinen gültigen Grund nennt, kann eine Verwaltungsstrafe von 20 A$ bezahlen. Dann stellt die AEC das Verfahren ein. Geht es vor Gericht, ist die Strafe höher."},
+ {c:"#b48ae6",z:"90,7 %",t:"Beteiligung 2025 (Haus)",s:"Senat 90,9 %",x:"Laut AEC lag die Wahlbeteiligung bei der Wahl am 3. Mai 2025 bei 90,7 Prozent im Repräsentantenhaus und 90,9 Prozent im Senat. Die Eintragungsquote war mit 98,2 Prozent ein Rekord."},
+ {c:"#9aa7b5",z:"1924",t:"Seit wann",s:"Eintragung schon 1911/12",x:"Die Pflicht zur Eintragung kam 1911. Die Wahlpflicht auf Bundesebene wurde 1924 mit einer Änderung des Commonwealth Electoral Act eingeführt, bei der Wahl 1925 lag die Beteiligung bei 91,4 Prozent."}
+]);
+</script>
+<script src="seitenhintergrund.js?v=20261023"></script>
+</body>
+</html>

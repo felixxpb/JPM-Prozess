@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Australien · Politik und Verfassung</title>
+<style>
+:root{
+  --flaeche:#fcfcfb; --ebene:#f9f9f7; --text:#0b0b0b; --text2:#52514e; --stumm:#898781;
+  --raster:#e1e0d9; --achse:#c3c2b7; --rand:rgba(11,11,11,.10);
+  --c1:#2f6f9f; --c2:#6b4f8a; --c3:#3d7a56; --c4:#8a5a2b; --cb:#52514e;
+  --h1:#e6f0f7; --hb:#efeee9;
+  --gut:#006300; --warn:#b97a00; --schatten:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --flaeche:#1a1a19; --ebene:#0d0d0d; --text:#fff; --text2:#c3c2b7; --stumm:#898781;
+  --raster:#2c2c2a; --achse:#383835; --rand:rgba(255,255,255,.12);
+  --c1:#5fa0d3; --c2:#ab8fd0; --c3:#56b27d; --c4:#d39a5a; --cb:#c3c2b7;
+  --h1:#16222c; --hb:#232321;
+  --gut:#0ca30c; --warn:#fab219; --schatten:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 20px 56px;background:var(--ebene);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto}
+header{padding:20px 0 6px;display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:650}
+.unter{color:var(--text2);font-size:13px}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.tool{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 12px;cursor:pointer}
+.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}
+.zurueck-knopf:hover{border-color:var(--text)}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:6px 0 12px}
+.pkt{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.pkt.auto{background:var(--gut)}.pkt.man{background:var(--stumm)}
+/* Wichtig-Kasten */
+.wichtig{display:flex;gap:12px;background:var(--flaeche);border:1px solid var(--rand);border-left:6px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0 14px;box-shadow:var(--schatten)}
+.wichtig .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+:root[data-theme="dark"] .wichtig .wi{color:#111}
+.wichtig b.wt{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
+.wichtig p{margin:0;font-size:14px}
+.wichtig .qq{font-size:11.5px;color:var(--stumm);margin-top:3px}
+/* Kacheln */
+.k{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-radius:9px;padding:9px 11px 8px;box-shadow:var(--schatten);transition:transform .15s,border-color .15s}
+.k:hover{transform:translateY(-1px);border-color:var(--c)}.k:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.kt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kn{font-size:12.5px;color:var(--text2);font-weight:600}
+.kd{font-size:11px;color:var(--stumm);white-space:nowrap}
+.kw{font-size:23px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.ks{font-size:11.8px;color:var(--text2);margin-top:1px}
+.spark{display:block;width:100%;height:30px;margin-top:3px}
+.k.offen{opacity:.8;border-style:dashed;cursor:default}.k.offen .kw{font-size:15px;color:var(--stumm)}
+.c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.cb{--c:var(--cb)}
+.band{background:var(--hb);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bandinhalt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* Verstaendnis */
+.versteh{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:6px 18px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.versteh>h2{margin:12px 0 2px;font-size:17px}
+.versteh .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px}
+.versteh details{border-top:1px solid var(--raster);padding:6px 0}
+.versteh details:first-of-type{border-top:0}
+.versteh summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:4px 0;list-style:none}
+.versteh summary::-webkit-details-marker{display:none}
+.versteh summary:before{content:"▸";display:inline-block;width:18px;color:var(--text2);transition:transform .15s}
+.versteh details[open]>summary:before{transform:rotate(90deg)}
+.versteh summary:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+.versteh .inh{padding:2px 0 6px 18px;font-size:14px}
+.versteh ul{margin:4px 0;padding-left:20px}.versteh li{margin:3px 0}
+.dia{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.dia svg{width:100%;height:auto;display:block}
+.dia text{font-family:inherit}
+.dia .nt{font-size:13px;font-weight:700;fill:#0b1620}.dia .ns{font-size:11px;fill:#16303f}
+.dia .lab{font-size:11.5px;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:5px;stroke-linejoin:round}
+.dia .zt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.dia .nd,.dia .fl{cursor:pointer;outline:none}
+.dia .nd:hover rect,.dia .nd:hover polygon,.dia .nd:focus-visible rect,.dia .nd.on rect,.dia .nd.on polygon{stroke:#fff;stroke-width:3.5}
+.dia .fl:hover .l,.dia .fl.on .l{stroke-width:6}
+.leg{font-size:12.5px;color:var(--text2);margin:2px 0 4px}
+.info{background:var(--ebene);border:1px solid var(--rand);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;font-size:13.5px;min-height:44px;margin-top:6px}
+/* Unterthemen */
+.ut{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.ut section{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.ut h3{margin:0 0 4px;font-size:15px}.ut h3 span{color:var(--c);margin-right:6px}
+.ut p,.ut li{font-size:13.5px;margin:3px 0}.ut ul{margin:4px 0;padding-left:18px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:3px 6px 3px 0}.tb td{padding:4px 6px 4px 0;border-bottom:1px solid var(--raster)}.tb td.hk{font-weight:700;color:var(--warn)}
+.ut .offenhin{font-size:12.5px;color:var(--warn);border-left:3px solid var(--warn);padding:2px 8px;margin-top:6px}
+.ut .wichtig{margin:8px 0 2px;padding:7px 10px}.ut .wichtig p{font-size:13px}
+/* Gilt-Kachel */
+.gilt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-left:8px solid var(--c4);border-radius:12px;padding:16px 20px;box-shadow:var(--schatten);margin-bottom:14px;transition:transform .15s,border-color .15s}
+.gilt:hover{transform:translateY(-1px);border-color:var(--c4)}.gilt:focus-visible{outline:2px solid var(--c4);outline-offset:2px}
+.gilt h2{margin:0 0 2px;font-size:19px}.gilt .gs{color:var(--text2);font-size:13.5px}
+.gilt .gz{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 6px}
+.gilt .gz div b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gilt .gz div span{font-size:12px;color:var(--text2)}
+.gilt .oeffnen{display:inline-block;background:var(--text);color:var(--flaeche);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:650}
+/* Zeitstrahl */
+.panel{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 16px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.panel h2{margin:4px 0 2px;font-size:17px}
+.ev{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
+.ev:first-of-type{border-top:0}.ev .d{width:92px;font-weight:650;flex:none}
+.termine{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
+/* Drawer + Overlay */
+#schatten{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#schatten.offen{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto}
+#drawer.offen{transform:none}
+#gp{position:fixed;inset:3vh 3vw;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:22;overflow-y:auto;display:none}
+#gp.offen{display:block}
+.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c,var(--c1));padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
+.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c,var(--c1));text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.zu{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 10px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
+.db{padding:14px 18px 40px}
+.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
+.btns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+svg.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
+.db p{margin:0 0 8px;font-size:14px}
+.db table{width:100%;border-collapse:collapse;font-size:13px}
+.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
+.db a{color:inherit}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tab{font:inherit;font-size:13.5px;font-weight:600;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--text);color:var(--flaeche)}
+.schritt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c4);border-radius:9px;padding:8px 12px;margin:8px 0}
+.schritt:hover,.schritt[aria-expanded="true"]{border-color:var(--c4)}
+.schritt b{display:block;font-size:14px}.schritt .sd{font-size:12px;color:var(--c4);font-weight:700}
+.schritt .st{display:none;font-size:13.5px;margin-top:4px;color:var(--text2)}.schritt[aria-expanded="true"] .st{display:block}
+@media (max-width:980px){.bandinhalt{grid-template-columns:repeat(2,1fr)}.ut{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+
+.bandinhalt{grid-template-columns:repeat(4,1fr)}
+.sitz{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.sitz svg{width:100%;height:auto;display:block}
+.sitz .pt{cursor:pointer;transition:opacity .15s}
+.sitz.fokus .pt{opacity:.18}.sitz.fokus .pt.an{opacity:1}
+table.lg{width:100%;border-collapse:collapse;font-size:13px}
+table.lg td{padding:4px 6px;border-bottom:1px solid var(--raster);cursor:pointer}
+table.lg tr:hover td,table.lg tr.an td{background:var(--ebene)}
+table.lg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+table.lg td.z{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+table.st{width:100%;border-collapse:collapse;font-size:13px}
+table.st th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);padding:4px 8px;border-bottom:2px solid var(--achse)}
+table.st td{padding:6px 8px;border-bottom:1px solid var(--raster);cursor:pointer;vertical-align:top}
+table.st tr.zl:hover td,table.st tr.an td{background:var(--ebene)}
+table.st td.n{font-weight:700;white-space:nowrap}
+.kab{width:100%;border-collapse:collapse;font-size:13px}.kab td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.kab td:first-child{color:var(--text2);width:52%}
+.tl{position:relative;margin:14px 0 4px;padding:6px 0}
+.tl:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--achse);border-radius:2px}
+.tly{position:relative;text-align:center;margin:10px 0 12px;z-index:1}
+.tly span{display:inline-block;background:var(--text);color:var(--flaeche);font-weight:700;font-size:13px;padding:2px 14px;border-radius:99px}
+.tly.heute span{background:var(--warn);color:#111}
+.tle{position:relative;width:50%;padding:0 30px 14px 0;box-sizing:border-box}
+.tle.r{left:50%;padding:0 0 14px 30px}
+.tle:after{content:"";position:absolute;top:12px;right:-8px;width:15px;height:15px;border-radius:50%;background:var(--c);border:3px solid var(--flaeche);box-shadow:0 0 0 2px var(--c)}
+.tle.r:after{right:auto;left:-8px}
+.tle.ver{--c:#e0a800}.tle.bund{--c:#5aa9e6}.tle.staat{--c:#9aa7b5}
+.tlk{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c);border-radius:10px;padding:8px 12px;text-align:left}
+.tlk:hover,.tlk[aria-expanded="true"]{border-color:var(--c);box-shadow:var(--schatten)}
+.tlk:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.tlk .dd{font-size:12px;font-weight:700;color:var(--c)}
+.tlk b{display:block;font-size:14px;margin-top:1px}
+.tlk .tx{display:none;font-size:13px;color:var(--text2);margin-top:6px}
+.tlk[aria-expanded="true"] .tx{display:block}
+.tlk .qu{display:block;font-size:11.5px;color:var(--stumm);margin-top:3px}
+.tle.zk .tlk{opacity:.85}
+@media(max-width:760px){.tl:before{left:14px}.tle,.tle.r{width:100%;left:0;padding:0 0 14px 40px}.tle:after,.tle.r:after{left:7px;right:auto}.tly{text-align:left;padding-left:2px}}
+@media(max-width:980px){.sitz{grid-template-columns:1fr}.bandinhalt{grid-template-columns:1fr 1fr}}
+</style>
+<script src="infokasten.js?v=1"></script>
+</head>
+<body data-flagge="../bilder/flaggen/australien.jpg">
+<div class="wrap">
+<header>
+  <div>
+    <a href="aus.html" class="zurueck-knopf">← Australien, alle Oberthemen</a>
+    <h1>Australien – Politik und Verfassung</h1>
+    <div class="unter" id="unter">Länderanalyse, Oberthema 1 · Daten und Fakten, keine Bewertung · Stand 04.12.2026, Ämter und Sitzverteilung von Hand gepflegt (Parlamentsseite aph.gov.au sperrt Abrufe)</div>
+  </div>
+  <button class="tool" id="theme" type="button">Dunkel / Hell</button>
+</header>
+<div class="legende">
+  <span><i class="pkt man"></i>manuell gepflegt (Quelle und Stand in der Kachel)</span>
+  <span>Kacheln, Parteien und Staaten anklicken: Erklärung und Quelle</span>
+</div>
+
+<div id="ik1"></div>
+
+<a class="gilt" href="aus-politik-schaubild.html" style="display:block;text-decoration:none;color:inherit;border-left-color:var(--c1)">
+  <h2>Die Verfassung verständlich: Gewalten, Bund und Staaten, Kreislauf, Wahlsystem, Weg eines Gesetzes</h2>
+  <div class="gs">Fundament der geschriebenen Verfassung, die drei Gewalten, Aufteilung zwischen Bund und Staaten, der Kreislauf (Wahl, Kontrolle, Rahmen), das Wahlsystem mit Rechenbeispiel, ein Prozessdiagramm für den Weg eines Gesetzes und das Verfahren bei Blockade im Senat (Double Dissolution). Bausteine und Pfeile sind anklickbar.</div>
+  <span class="oeffnen" style="margin-top:8px">Öffnen</span>
+</a>
+
+<div class="band"><div class="bandkopf">Aktuell (Klick öffnet Erklärung und Quelle)</div><div class="bandinhalt" id="kachel"></div></div>
+
+<div class="panel"><h2>Sitzverteilung im Repräsentantenhaus</h2>
+  <p class="leg">Jeder Punkt ist ein Sitz. Parteien anklicken (in der Tabelle oder im Halbrund) hebt sie hervor. Die Anordnung nach Größe ist nur Darstellung, keine politische Einordnung.</p>
+  <div class="sitz" id="sitzH"><div><svg id="hrH" viewBox="0 0 700 380" role="img" aria-label="Sitzverteilung im Repräsentantenhaus als Halbrund"></svg></div><div><table class="lg" id="lgH"></table><div class="info" id="pinfoH" style="margin-top:8px">Klicke auf eine Partei (Tabelle oder Halbrund): Was für eine Partei ist das, wofür steht sie, welche Rolle hat sie?</div><div class="fuss" id="sitzqH"></div></div></div>
+</div>
+
+<div class="panel"><h2>Sitzverteilung im Senat</h2>
+  <p class="leg">76 Senatoren: 12 je Staat, 2 je Territorium. Etwa die Hälfte der Staatensenatoren wird alle drei Jahre gewählt.</p>
+  <div class="sitz" id="sitzS"><div><svg id="hrS" viewBox="0 0 700 380" role="img" aria-label="Sitzverteilung im Senat als Halbrund"></svg></div><div><table class="lg" id="lgS"></table><div class="info" id="pinfoS" style="margin-top:8px">Klicke auf eine Partei (Tabelle oder Halbrund).</div><div class="fuss" id="sitzqS"></div></div></div>
+</div>
+
+<div class="panel"><h2>Staaten und Territorien</h2>
+  <p class="leg">Sechs Staaten und zwei Territorien haben eigene Parlamente und Regierungen. Zeile anklicken für Einzelheiten. Die Staaten sind zuständig für Spitäler, Schulen, Polizei, Verkehr und Raumplanung (Hinweise zur Aufteilung im Schaubild).</p>
+  <table class="st" id="st"></table>
+  <div class="info" id="sti" style="margin-top:8px">Klicke auf einen Staat.</div>
+  <div class="fuss" id="stq"></div>
+</div>
+
+<div class="panel"><h2>Zeitstrahl</h2>
+  <p class="leg">Die wichtigsten Ereignisse in zeitlicher Reihenfolge, das Neueste oben. Ereignis anklicken für Details. <b style="color:#e0a800">Gold</b>: Verfassung und Geschichte · <b style="color:#5aa9e6">Blau</b>: Bund · <b style="color:#9aa7b5">Grau</b>: Staaten.</p>
+  <div class="btns" id="zb"></div><div class="btns" id="zf"></div>
+  <div class="tl" id="zl"></div>
+</div>
+<div class="termine"><h2>Termine</h2><div id="trm"></div></div>
+<div class="fuss">Quellen: AEC (Tally Room: Ergebnisse 2025, Wahlpflicht, Referendums), Wikipedia (48th Parliament of Australia, Premiers and chief ministers, Seiten der Staaten, abgerufen am 04.12.2026), Parliamentary Education Office, Verfassung (legislation.gov.au). Alle Angaben ohne Bewertung. Die Seite des Parlaments (aph.gov.au) war vom Abruf-PC aus gesperrt. Ämter, Fraktionsstärken und Parteivorsitz werden deshalb von Hand gepflegt und vor der Freigabe gegen Parlaments- und Staatsseiten geprüft.</div>
+</div>
+<div id="schatten"></div>
+<aside id="drawer" aria-hidden="true"></aside>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const dts=iso=>{const p=iso.slice(0,10).split("-");return p[2]+"."+p[1]+"."+p[0]};
+const STAND="04.12.2026";
+function drawer(k){const dr=$("#drawer");dr.style.setProperty("--c","var(--"+(k.c||"c1")+")");
+ dr.innerHTML='<div class="dk"><div><div class="gr">'+esc(k.gr)+'</div><h2>'+esc(k.n)+'</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div><div class="db"><div class="gross" style="font-size:'+(k.wert.length>14?'22px':'30px')+'">'+esc(k.wert)+'</div><div class="gsub">'+esc(k.sub||"")+'</div><h3>Was ist das?</h3><p>'+esc(k.was)+'</p>'+(k.rows?'<h3>Einzelheiten</h3><table class="kab">'+k.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join("")+'</table>':'')+(k.hin?'<h3>Hinweis</h3><div class="hin">'+esc(k.hin)+'</div>':'')+'<h3>Quelle</h3><table class="kab"><tr><td>Dokument</td><td>'+esc(k.q)+'</td></tr>'+(k.u?'<tr><td>Link</td><td><a href="'+esc(k.u)+'" target="_blank" rel="noopener">'+esc(k.u)+'</a></td></tr>':'')+'</table></div>';
+ dr.classList.add("offen");$("#schatten").classList.add("offen");dr.setAttribute("aria-hidden","false");dr.querySelector(".zu").onclick=schliessen;dr.querySelector(".zu").focus()}
+function schliessen(){$("#drawer").classList.remove("offen");$("#schatten").classList.remove("offen");$("#drawer").setAttribute("aria-hidden","true")}
+$("#schatten").onclick=schliessen;document.addEventListener("keydown",e=>{if(e.key==="Escape")schliessen()});
+
+/* ---------- Daten (Handpflege, Stand 04.12.2026) ---------- */
+/* Haus: [Name, Sitze, Farbe]. Stand 25.06.2026 nach Nachwahl Farrer und Gründung Community Strong. */
+const HAUS=[["Labor",94,"e0393e"],["Liberal",27,"2f6fb5"],["National",14,"1f8a5b"],["Unabhängige",8,"8a8f98"],["One Nation",2,"f08a24"],["Community Strong",2,"2aa6a6"],["Greens",1,"22b45a"],["Katter's Australian Party",1,"a02c2c"],["Centre Alliance",1,"7a5aa6"]];
+/* Senat: Stand Wikipedia (Members of the Australian Senate), Austritt Blyth zu One Nation am 25.11.2026 eingerechnet. */
+const SENAT=[["Labor",30,"e0393e"],["Liberal",22,"2f6fb5"],["Greens",10,"22b45a"],["One Nation",5,"f08a24"],["National",4,"1f8a5b"],["Unabhängige",2,"8a8f98"],["Jacqui Lambie Network",1,"b9772e"],["United Australia Party",1,"c9b21a"],["Australia's Voice",1,"7a5aa6"]];
+const PARTEIEN={
+ "Labor":{rolle:"Regierung (seit Mai 2022)",gr:"gegründet 1891, älteste Partei Australiens",region:"ganz Australien",ri:"Mitte-links, Sozialdemokratie",idee:"Entstand aus der Gewerkschaftsbewegung. Selbstverständnis: Politik für Arbeitnehmer, öffentliche Dienste (z. B. Medicare), Mindestlohn und Sozialstaat bei einer Wirtschaft mit Markt und Staat.",vorsitz:"Anthony Albanese (Parteichef seit 2019, Premierminister seit 23.05.2022)"},
+ "Liberal":{rolle:"größte Oppositionspartei, führt die Koalition",gr:"gegründet 1944",region:"ganz Australien",ri:"Mitte-rechts, liberal-konservativ",idee:"Selbstverständnis: Marktwirtschaft, niedrigere Steuern, individuelle Freiheit, starke Landesverteidigung. In Queensland gibt es mit der Liberal National Party (LNP) eine gemeinsame Partei, deren Abgeordnete je nach Fraktionsraum bei Liberalen oder Nationals sitzen.",vorsitz:"Angus Taylor (Oppositionsführer seit 13.02.2026, löste Sussan Ley ab)"},
+ "National":{rolle:"Oppositionspartei, Koalitionspartner der Liberalen",gr:"gegründet 1920 als Country Party",region:"ländliche und regionale Wahlkreise",ri:"Mitte-rechts, Interessen des ländlichen Raums",idee:"Vertritt vor allem Landwirtschaft, Bergbau und Regionen. Die Koalition mit den Liberalen wurde 2025 und 2026 mehrfach aufgelöst und wieder geschlossen (zuletzt wieder vereint am 08.02.2026).",vorsitz:"Matt Canavan (seit 11.03.2026)"},
+ "Unabhängige":{rolle:"keiner Partei zugehörig, Crossbench",gr:"–",region:"verschieden (meist städtische Wahlkreise)",ri:"keine einheitliche Richtung",idee:"Abgeordnete ohne Parteimitgliedschaft. Im Haus sind es acht: Nicolette Boele, Kate Chaney, Andrew Gee, Helen Haines, Dai Le, Monique Ryan, Sophie Scamps und Andrew Wilkie. Im Senat zählen unter anderem David Pocock und Lidia Thorpe dazu. Sie bilden keine Fraktion und haben kein gemeinsames Programm.",vorsitz:"–"},
+ "One Nation":{rolle:"Crossbench",gr:"gegründet 1997 (Pauline Hanson's One Nation)",region:"ganz Australien, stärker in Queensland",ri:"rechts, Nationalpopulismus",idee:"Selbstverständnis: begrenzte Einwanderung, Skepsis gegenüber der Netto-Null-Politik, Kritik an etablierten Parteien. Im Haus seit Dezember 2025 mit Barnaby Joyce (zuvor Nationals) und seit der Nachwahl in Farrer am 09.05.2026 mit David Farley. Im Senat wechselte am 25.11.2026 Senatorin Leah Blyth von den Liberalen zu One Nation.",vorsitz:"Pauline Hanson"},
+ "Community Strong":{rolle:"Crossbench",gr:"gegründet 25.06.2026",region:"städtische Wahlkreise (Warringah, Wentworth)",ri:"Mitte, aus dem Umfeld der „Community Independents“",idee:"Neue Partei der bisher unabhängigen Abgeordneten Zali Steggall (Warringah) und Allegra Spender (Wentworth). Programm und Registrierung bei der AEC werden geprüft (laut Wikipedia im Oktober 2026 erwartet).",vorsitz:"Zali Steggall und Allegra Spender (Gründerinnen)"},
+ "Greens":{rolle:"Crossbench, im Senat drittstärkste Kraft",gr:"gegründet 1992",region:"ganz Australien",ri:"links-grün, Ökologie",idee:"Selbstverständnis: Klimaschutz, Umweltpolitik, sozialer Ausgleich und Ausbau öffentlicher Dienste. Im Haus nur noch ein Sitz (Ryan, Queensland), im Senat zehn Sitze.",vorsitz:"David Shoebridge (seit 30.09.2026, Senator), zuvor Larissa Waters"},
+ "Katter's Australian Party":{rolle:"Crossbench",gr:"gegründet 2011",region:"Nord-Queensland",ri:"ländlich, populistisch-konservativ",idee:"Regionalpartei, im Haus mit einem Sitz (Kennedy). Selbstverständnis: Interessen des ländlichen Nordens, Landwirtschaft, Bergbau.",vorsitz:"Bob Katter (Abgeordneter für Kennedy)"},
+ "Centre Alliance":{rolle:"Crossbench",gr:"gegründet 2018 (aus dem Nick Xenophon Team)",region:"Südaustralien",ri:"Mitte, regional",idee:"Kleinpartei aus Südaustralien, im Haus mit einem Sitz (Mayo).",vorsitz:"Rebekha Sharkie (Abgeordnete für Mayo)"},
+ "Jacqui Lambie Network":{rolle:"Crossbench",gr:"gegründet 2013",region:"Tasmanien",ri:"populistisch, regionale Interessen",idee:"Partei der Senatorin Jacqui Lambie aus Tasmanien, im Senat mit einem Sitz. Schwerpunkte: Veteranen, Regionen, Verteidigung. Senatorin Tammy Tyrrell wechselte am 14.05.2026 zu Labor.",vorsitz:"Jacqui Lambie"},
+ "United Australia Party":{rolle:"Crossbench",gr:"gegründet 2013",region:"Victoria (Senator)",ri:"rechts, wirtschaftsliberal-populistisch",idee:"Gegründet von Clive Palmer, im Senat mit einem Sitz (Ralph Babet, Victoria). Palmer zog sich nach der Wahl 2025 aus der Politik zurück.",vorsitz:"Ralph Babet (Senator)"},
+ "Australia's Voice":{rolle:"Crossbench",gr:"junge Partei",region:"Westaustralien (Senatorin)",ri:"wird geprüft",idee:"Partei der Senatorin Fatima Payman, die 2024 aus der Labor-Partei ausgetreten ist. Gründung, Programm und Führung werden geprüft.",vorsitz:"Fatima Payman (Senatorin)"}
+};
+const QP="Wikipedia: 48th Parliament of Australia, Stand 04.12.2026 (aph.gov.au ist für den Abruf gesperrt)";
+const QA="AEC Tally Room, 2025 Federal Election, House of Representatives final results";
+function kacheln(){
+ const K=[
+ {n:"Premierminister",c:"c1",gr:"Regierung",wert:"Anthony Albanese",sub:"seit 23.05.2022 · Labor",datum:"manuell, "+STAND,
+  was:"Der Premierminister führt die Partei oder Koalition mit der Mehrheit im Repräsentantenhaus. Der Governor-General ernennt die Person, die das Vertrauen des Hauses hat.",
+  rows:[["Amtsbezeichnung","Prime Minister of Australia"],["Amtsantritt","23.05.2022"],["Wiederwahl","03.05.2025, Labor mit 94 von 150 Sitzen"]],q:QP+"; "+QA,u:"https://www.pm.gov.au/"},
+ {n:"Treasurer",c:"c4",gr:"Regierung",wert:"Jim Chalmers",sub:"Treasurer · Haushalt 2026/27 am 12.05.2026",datum:"manuell, "+STAND,
+  was:"Der Treasurer verantwortet Steuern und Haushalt und legt jährlich das Budget vor. Er ist auch Kontaktstelle zur Reserve Bank of Australia (siehe Oberthema 3).",
+  rows:[["Amtsantritt","Mai 2022"],["Budget 2026/27","12.05.2026"],["Nächste Haushaltsprognose","MYEFO, Dezember 2026"]],q:QP,u:"https://treasury.gov.au/"},
+ {n:"Governor-General",c:"c3",gr:"Staatsoberhaupt",wert:"Sam Mostyn",sub:"vertritt König Charles III",datum:"manuell, "+STAND,
+  was:"Der Generalgouverneur vertritt den König als australisches Staatsoberhaupt. Er ernennt den Premierminister, eröffnet das Parlament und gibt Gesetzen die Zustimmung, in der Praxis auf Rat der Regierung. Reservebefugnisse bleiben (1975).",
+  rows:[["Amtsantritt","01.07.2024"],["Parlamentseröffnung","22.07.2025 (48. Parlament)"]],q:QP,u:"https://www.gg.gov.au/"},
+ {n:"Oppositionsführer",c:"c2",gr:"Opposition",wert:"Angus Taylor",sub:"Liberal · seit 13.02.2026",datum:"manuell, "+STAND,
+  was:"Der Oppositionsführer führt die größte Partei außerhalb der Regierung. Taylor löste am 13.02.2026 Sussan Ley als Liberalen-Chef ab. Koalitionspartner sind die Nationals unter Matt Canavan (seit 11.03.2026).",
+  rows:[["Zuvor","Sussan Ley (Mai 2025 bis Februar 2026)"],["Nationals","Matt Canavan (seit 11.03.2026)"],["Greens","David Shoebridge (seit 30.09.2026)"]],q:QP},
+ {n:"Mehrheit im Haus",c:"c1",gr:"Parlament",wert:"94 von 150",sub:"Labor · Mehrheit ab 76 Sitzen",datum:"manuell, "+STAND,
+  was:"Labor stellt die klare Mehrheit der Sitze im Repräsentantenhaus. Der Speaker stimmt in der Regel nicht mit. Die Koalition aus Liberalen und Nationals hat 41 Sitze.",
+  rows:HAUS.map(s=>[s[0],s[1]+" Sitze"]),hin:"Stand nach der Nachwahl in Farrer (09.05.2026) und der Gründung von Community Strong (25.06.2026).",q:QP+"; "+QA,u:"https://results.aec.gov.au/"},
+ {n:"Mehrheit im Senat",c:"c3",gr:"Parlament",wert:"Labor 30 von 76",sub:"Mehrheit ab 39 Stimmen",datum:"manuell, "+STAND,
+  was:"Labor hat im Senat keine eigene Mehrheit. Für Gesetze braucht die Regierung Stimmen von Greens (10), der Koalition (26) oder der übrigen Crossbench. Labor und Greens kommen zusammen auf 40 Stimmen.",
+  rows:SENAT.map(s=>[s[0],s[1]+" Sitze"]),hin:"Austritt von Senatorin Blyth zu One Nation am 25.11.2026 eingerechnet. Quelle ist eine Wikipedia-Übersicht, der Stand wird gegen das Parlament geprüft.",q:QP},
+ {n:"Nächste Bundeswahl",c:"c2",gr:"Wahlen",wert:"spätestens 2028",sub:"Haus: höchstens 3 Jahre nach der ersten Sitzung (22.07.2025)",datum:"manuell",
+  was:"Das Repräsentantenhaus wird längstens 3 Jahre nach seiner ersten Sitzung neu gewählt (Section 28). Der Premierminister kann dem Governor-General früher eine Auflösung vorschlagen. Zusammen mit dem Haus wird etwa die Hälfte der Staatensenatoren gewählt (Amtszeit der 2022 Gewählten endet am 30.06.2028).",
+  hin:"Der genaue Wahltag ist offen. Die AEC hat am 23.07.2026 entschieden, dass es bei 150 Hausmitgliedern bleibt. Queensland bekommt eine neue Wahlkreiseinteilung (Abschluss in der zweiten Hälfte 2027).",q:"Verfassung Section 28; AEC Media release 23.07.2026",u:"https://www.aec.gov.au/media/2026/07-23.htm"},
+ {n:"Haushalt 2026/27",c:"c4",gr:"Staatsfinanzen",wert:"12.05.2026",sub:"Budget, Jim Chalmers · MYEFO folgt im Dezember",datum:"manuell",
+  was:"Der Bundeshaushalt wird jährlich im Mai vorgelegt, im Dezember folgt die Zwischenprognose (MYEFO). Zahlen zu Haushaltssaldo, Schulden und Steuern stehen im Oberthema 4 (Wirtschaft).",
+  rows:[["Vorlage","12.05.2026 (Treasurer Chalmers)"],["Nächste Prognose","MYEFO, Dezember 2026"]],hin:"Zahlen stehen auf der Wirtschaftsseite und werden nach MYEFO aktualisiert.",q:QP,u:"https://budget.gov.au/"}
+ ];
+ const host=$("#kachel");
+ K.forEach(k=>{const b=document.createElement("button");b.type="button";b.className="k "+k.c;
+  b.innerHTML='<div class="kt"><span class="kn">'+esc(k.n)+'</span><span class="kd">'+esc(k.datum)+'</span></div><div class="kw" style="font-size:'+(k.wert.length>14?'17px':'23px')+'">'+esc(k.wert)+'</div><div class="ks">'+esc(k.sub)+'</div>';
+  b.onclick=()=>drawer(k);host.appendChild(b)});
+}
+
+/* ---------- Sitzverteilung (Halbrund) ---------- */
+function halbrund(c){
+ const S=c.daten.slice().sort((a,b)=>b[1]-a[1]),T=S.reduce((a,s)=>a+s[1],0);
+ const svg=$(c.svg),cx=350,cy=350,R0=120,R1=330,rows=c.reihen;
+ const radii=[];for(let i=0;i<rows;i++)radii.push(R0+(R1-R0)*i/(rows-1));
+ const sumr=radii.reduce((a,b)=>a+b,0);const cnt=radii.map(r=>Math.round(T*r/sumr));
+ let diff=T-cnt.reduce((a,b)=>a+b,0);cnt[cnt.length-1]+=diff;
+ const pts=[];radii.forEach((r,i)=>{const n=cnt[i];for(let j=0;j<n;j++){const a=Math.PI*(1-j/(n-1||1));pts.push({a:a,x:cx+r*Math.cos(a),y:cy-r*Math.sin(a)})}});
+ pts.sort((p,q)=>q.a-p.a||0);
+ let k=0;const sitzDot=[];
+ S.forEach((s,i)=>{for(let j=0;j<s[1];j++){const p=pts[k++];if(!p)break;sitzDot.push([p,i])}});
+ const rad=Math.max(2.3,(R1-R0)/rows/2.6);
+ sitzDot.forEach(([p,i])=>{const ci=el("circle",{cx:p.x.toFixed(1),cy:p.y.toFixed(1),r:rad,fill:"#"+S[i][2],class:"pt p"+i},svg);ci.addEventListener("click",()=>fokus(i))});
+ const t=el("text",{x:cx,y:cy-24,"text-anchor":"middle","font-size":34,"font-weight":700,fill:"var(--text)"},svg);t.textContent=T;
+ const u=el("text",{x:cx,y:cy-2,"text-anchor":"middle","font-size":13,fill:"var(--text2)"},svg);u.textContent=c.einheit;
+ const tb=$(c.tab);tb.innerHTML=S.map((s,i)=>'<tr data-i="'+i+'"><td><i style="background:#'+s[2]+'"></i>'+esc(s[0])+'</td><td class="z">'+s[1]+'</td></tr>').join("");
+ tb.querySelectorAll("tr").forEach(r=>r.onclick=()=>fokus(+r.dataset.i));
+ let akt=-1;
+ function fokus(i){const box=$(c.box);akt=(akt===i)?-1:i;box.classList.toggle("fokus",akt>=0);
+  svg.querySelectorAll(".pt").forEach(x=>x.classList.toggle("an",akt>=0&&x.classList.contains("p"+akt)));
+  tb.querySelectorAll("tr").forEach(r=>r.classList.toggle("an",+r.dataset.i===akt));
+  const pi=$(c.info);
+  if(akt<0){pi.innerHTML="Klicke auf eine Partei (Tabelle oder Halbrund): Was für eine Partei ist das, wofür steht sie, welche Rolle hat sie?";return}
+  const nm=S[akt][0],P=PARTEIEN[nm];
+  if(!P){pi.innerHTML="<b>"+esc(nm)+"</b>, "+S[akt][1]+" Sitze. Zu dieser Gruppe liegt noch keine Beschreibung vor."}
+  else pi.innerHTML="<b>"+esc(nm)+"</b> · "+S[akt][1]+" von "+T+" Sitzen<br><b>Rolle:</b> "+esc(P.rolle)+"<br><b>Einordnung:</b> "+esc(P.ri)+" ("+esc(P.gr)+", Schwerpunkt: "+esc(P.region)+")<br><b>Wofür sie steht:</b> "+esc(P.idee)+"<br><b>Vorsitz:</b> "+esc(P.vorsitz)+"<br><span style='font-size:11.5px;color:var(--stumm)'>Beschreibung nach gängiger Einordnung und Selbstverständnis der Partei, ohne Bewertung. Vorsitz laut Presse und Wikipedia, Stand wird geprüft.</span>"}
+ $(c.quelle).innerHTML=c.qtext;
+}
+
+/* ---------- Staaten ---------- */
+const ST=[
+ {n:"New South Wales",k:"NSW",h:"Sydney",r:"Chris Minns",p:"Labor",seit:"seit 2023",par:"zwei Kammern: Legislative Assembly 93, Legislative Council 42",w:"geplant 13.03.2027 (Wikipedia, gegen NSW Electoral Commission prüfen)",haus:46,x:"Bevölkerungsreichster Staat und größte Gruppe im Bundeshaus (46 von 150 Sitzen)."},
+ {n:"Victoria",k:"VIC",h:"Melbourne",r:"Jess Wilson",p:"Liberal (Koalition)",seit:"seit 30.11.2026",par:"zwei Kammern: Legislative Assembly 88, Legislative Council 40",w:"nächste Wahl Ende November 2030 (feste Legislaturperiode)",haus:38,x:"Wahl am 28.11.2026: Die Koalition unter Jess Wilson löste die Labor-Regierung von Ben Carroll ab. Wilson ist laut Wikipedia seit 30.11.2026 Premierministerin des Staates. Endergebnis der Wahlkommission noch prüfen."},
+ {n:"Queensland",k:"QLD",h:"Brisbane",r:"David Crisafulli",p:"Liberal National Party",seit:"seit 28.10.2024",par:"nur eine Kammer: Legislative Assembly (93), Oberhaus seit 1922 abgeschafft",w:"bis 28.10.2028 (feste Legislaturperiode)",haus:30,x:"Einziger Staat ohne zweite Kammer. Die LNP ist eine gemeinsame Partei von Liberalen und Nationals."},
+ {n:"Western Australia",k:"WA",h:"Perth",r:"Roger Cook",p:"Labor",seit:"seit 08.06.2023",par:"zwei Kammern: Legislative Assembly 59, Legislative Council 36",w:"erwartet März 2029",haus:16,x:"Bergbau- und Energiestaat (siehe Oberthemen Handel und Wirtschaft)."},
+ {n:"South Australia",k:"SA",h:"Adelaide",r:"Peter Malinauskas",p:"Labor",seit:"seit 21.03.2022",par:"zwei Kammern: House of Assembly 47, Legislative Council 22",w:"16.03.2030 (nach Wahl vom 21.03.2026)",haus:10,x:"Wahl am 21.03.2026: Labor gewann laut Wikipedia 34 von 47 Sitzen."},
+ {n:"Tasmanien",k:"TAS",h:"Hobart",r:"Jeremy Rockliff",p:"Liberal (Minderheitsregierung)",seit:"seit 08.04.2022",par:"zwei Kammern: House of Assembly 35, Legislative Council 15",w:"erwartet 2029",haus:5,x:"Kleinster Staat mit 5 Hausmitgliedern, aber 12 Senatoren wie New South Wales."},
+ {n:"Australian Capital Territory",k:"ACT",h:"Canberra",r:"Andrew Barr",p:"Labor (Minderheitsregierung)",seit:"seit 11.12.2014",par:"nur eine Kammer: Legislative Assembly (25)",w:"21.10.2028",haus:3,x:"Territorium, regiert sich selbst auf Grundlage eines Bundesgesetzes. Der Bund kann diese Selbstregierung ändern. 2 Senatoren, 3 Hausmitglieder."},
+ {n:"Northern Territory",k:"NT",h:"Darwin",r:"Lia Finocchiaro",p:"Country Liberal Party",seit:"seit 28.08.2024",par:"nur eine Kammer: Legislative Assembly (25)",w:"August 2028 (Stand wird geprüft)",haus:2,x:"Territorium, regiert sich selbst auf Grundlage eines Bundesgesetzes. 2 Senatoren, 2 Hausmitglieder. Titel des Regierungschefs: Chief Minister."}
+];
+function staaten(){
+ const tb=$("#st");
+ tb.innerHTML='<tr><th>Staat</th><th>Regierungschef</th><th>Partei</th><th>Parlament</th><th>Nächste Wahl</th></tr>'+ST.map((s,i)=>'<tr class="zl" data-i="'+i+'"><td class="n">'+esc(s.n)+' ('+s.k+')</td><td>'+esc(s.r)+'<br><span style="font-size:11.5px;color:var(--stumm)">'+esc(s.seit)+'</span></td><td>'+esc(s.p)+'</td><td>'+esc(s.par)+'</td><td>'+esc(s.w)+'</td></tr>').join("");
+ tb.querySelectorAll("tr.zl").forEach(r=>r.onclick=()=>{tb.querySelectorAll("tr.an").forEach(x=>x.classList.remove("an"));r.classList.add("an");const s=ST[+r.dataset.i];
+  $("#sti").innerHTML="<b>"+esc(s.n)+"</b> · Hauptstadt "+esc(s.h)+"<br><b>Regierungschef:</b> "+esc(s.r)+" ("+esc(s.p)+", "+esc(s.seit)+")<br><b>Parlament:</b> "+esc(s.par)+"<br><b>Im Bundesparlament:</b> "+s.haus+" von 150 Hausmitgliedern<br>"+esc(s.x)});
+ $("#stq").innerHTML="Quellen: Wikipedia (Seiten der Staatsparlamente und Regierungschefs, Stand "+STAND+"), AEC (Sitze je Staat im Haus, Wahl 2025). Sitzzahlen der Staatsparlamente und Wahltermine werden vor der Freigabe gegen die Parlamente und Wahlkommissionen der Staaten geprüft.";
+}
+
+/* ---------- Zeitstrahl ---------- */
+const SEED=[
+ {d:"1901-01-01",a:"1901",t:"Gründung des Commonwealth",x:"Die sechs Kolonien schließen sich zum Commonwealth of Australia zusammen. Die Verfassung tritt am 1. Januar 1901 in Kraft.",k:"ver"},
+ {d:"1918-01-01",a:"1918",t:"Präferenzwahl für das Repräsentantenhaus",x:"Mit dem Commonwealth Electoral Act 1918 kommt die Präferenzwahl für das Repräsentantenhaus.",k:"ver",q:"AEC, History of electoral reform"},
+ {d:"1924-01-01",a:"1924",t:"Wahlpflicht auf Bundesebene",x:"Eine Änderung des Commonwealth Electoral Act macht die Stimmabgabe zur Pflicht. Bei der Wahl 1925 lag die Beteiligung bei 91,4 Prozent.",k:"ver",q:"PEO, AEC"},
+ {d:"1948-01-01",a:"1948",t:"Verhältniswahl für den Senat",x:"Der Commonwealth Electoral Act 1948 führt die Verhältniswahl für den Senat ein. Die erste Wahl nach dem neuen System fand 1949 statt.",k:"ver",q:"PEO, AEC (Datum der ersten Wahl noch prüfen)"},
+ {d:"1975-11-11",t:"Entlassung der Regierung Whitlam",x:"Governor-General John Kerr entlässt Premierminister Gough Whitlam, nachdem der Senat den Haushalt blockiert hatte, und löst beide Kammern auf.",k:"ver",q:"PEO, Parlament"},
+ {d:"1986-03-03",t:"Australia Acts treten in Kraft",x:"Die letzten rechtlichen Bindungen an das britische Parlament enden.",k:"ver"},
+ {d:"1999-11-06",t:"Republik-Referendum abgelehnt",x:"Die Vorlage, Australien zur Republik zu machen, scheitert.",k:"ver",q:"AEC"},
+ {d:"2016-07-02",t:"Wahl nach Double Dissolution",x:"Nach der Ablehnung der Gesetze zur Baugewerkschaftsaufsicht (ABCC) im Senat werden Haus und Senat aufgelöst. Es ist bisher die siebte und letzte Auflösung dieser Art.",k:"bund",q:"House of Representatives Practice, PEO"},
+ {d:"2022-05-21",t:"Bundeswahl, Wechsel zu Labor",x:"Labor unter Anthony Albanese gewinnt die Wahl. Albanese wird am 23.05.2022 Premierminister.",k:"bund"},
+ {d:"2023-10-14",t:"Voice-Referendum abgelehnt",x:"Die Vorlage zur Anerkennung der Aboriginal and Torres Strait Islander Voice in der Verfassung scheitert. Von 45 Vorlagen seit 1901 wurden bisher nur 8 angenommen.",k:"ver",q:"AEC (Zählung 45 Vorlagen, 8 angenommen; Ergebnis des Voice-Referendums noch gegen AEC-Seite prüfen)"},
+ {d:"2024-07-01",t:"Sam Mostyn wird Governor-General",x:"Sam Mostyn übernimmt das Amt als Vertreterin des Königs.",k:"bund"},
+ {d:"2025-05-03",t:"Bundeswahl: Labor mit 94 Sitzen",x:"Labor gewinnt 94 von 150 Sitzen, die Koalition kommt auf 43, die Greens verlieren drei ihrer vier Sitze.",k:"bund",q:"AEC Tally Room"},
+ {d:"2025-07-22",t:"48. Parlament eröffnet",x:"Governor-General Mostyn eröffnet das 48. Parlament.",k:"bund"},
+ {d:"2025-11-27",t:"Joyce verlässt die Nationals",x:"Barnaby Joyce verlässt die Nationals und sitzt als Unabhängiger im Haus. Am 08.12.2025 tritt er One Nation bei.",k:"bund",q:"Wikipedia, 48th Parliament"},
+ {d:"2026-02-13",t:"Angus Taylor löst Sussan Ley ab",x:"Taylor setzt sich im Liberalen Parteiraum durch und wird Oppositionsführer. Ley legt ihr Mandat (Farrer) nieder.",k:"bund",q:"Wikipedia, 48th Parliament"},
+ {d:"2026-03-11",t:"Matt Canavan wird Chef der Nationals",x:"David Littleproud tritt als Parteichef zurück, Canavan folgt.",k:"bund",q:"Wikipedia, 48th Parliament"},
+ {d:"2026-03-21",t:"Wahl in South Australia",x:"Labor unter Peter Malinauskas gewinnt laut Wikipedia 34 von 47 Sitzen.",k:"staat",q:"Wikipedia, 2026 South Australian state election"},
+ {d:"2026-05-09",t:"Nachwahl in Farrer",x:"David Farley (One Nation) gewinnt den Sitz von Sussan Ley. One Nation hat damit zwei Mitglieder im Haus.",k:"bund",q:"Wikipedia, 48th Parliament"},
+ {d:"2026-05-12",t:"Bundeshaushalt 2026/27",x:"Treasurer Jim Chalmers legt den Haushalt vor.",k:"bund",q:"Wikipedia, 48th Parliament"},
+ {d:"2026-06-25",t:"Community Strong Australia gegründet",x:"Die Abgeordneten Zali Steggall und Allegra Spender gründen eine neue Partei. Die Registrierung bei der AEC wird für Oktober 2026 erwartet.",k:"bund",q:"Wikipedia, 48th Parliament"},
+ {d:"2026-09-30",t:"David Shoebridge wird Chef der Greens",x:"Larissa Waters tritt aus gesundheitlichen Gründen zurück. Shoebridge setzt sich gegen Mehreen Faruqi und Sarah Hanson-Young durch.",k:"bund",q:"Wikipedia, 48th Parliament"},
+ {d:"2026-11-25",t:"Senatorin Blyth wechselt zu One Nation",x:"Senatorin Leah Blyth verlässt die Liberalen und schließt sich One Nation an.",k:"bund",q:"Wikipedia, 48th Parliament"},
+ {d:"2026-11-28",t:"Wahl in Victoria",x:"Die Koalition unter Jess Wilson gewinnt die Wahl deutlich und löst Labor unter Ben Carroll ab. Wilson wird am 30.11.2026 Premierministerin.",k:"staat",q:"Wikipedia, 2026 Victorian state election (Endergebnis noch prüfen)"},
+ {d:"2027-03-13",t:"Wahl in New South Wales (geplant)",x:"Geplanter Wahltag laut Wikipedia. Der Termin wird gegen die NSW Electoral Commission geprüft.",k:"staat",zk:true},
+ {d:"2028-07-21",a:"2028",t:"Späteste Hauswahl (ca.)",x:"Das Repräsentantenhaus endet spätestens drei Jahre nach seiner ersten Sitzung am 22.07.2025. Der genaue Wahltag steht erst mit der Auflösung fest.",k:"bund",zk:true}
+];
+let zbereich=1,zkat=0;
+function zeitstrahl(){
+ const E=SEED.slice().sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:0),host=$("#zl"),heute=new Date().toISOString().slice(0,10);
+ const R=[["Alles (ab 1901)","1900-01-01","2030-12-31"],["Ab 2022","2022-01-01","2030-12-31"],["Letzte 12 Monate",new Date(Date.now()-365*864e5).toISOString().slice(0,10),new Date(Date.now()+400*864e5).toISOString().slice(0,10)]];
+ const KT=[["Alle",""],["Verfassung und Geschichte","ver"],["Bund","bund"],["Staaten","staat"]];
+ const mk=(box,arr,akt,fn)=>{box.innerHTML="";arr.forEach((r,i)=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=r[0];b.setAttribute("aria-pressed",i===akt);b.onclick=()=>fn(i);box.appendChild(b)})};
+ mk($("#zb"),R,zbereich,i=>{zbereich=i;zeitstrahl()});
+ mk($("#zf"),KT,zkat,i=>{zkat=i;zeitstrahl()});
+ const sicht=E.filter(e=>e.d>=R[zbereich][1]&&e.d<=R[zbereich][2]&&(!KT[zkat][1]||e.k===KT[zkat][1])).reverse();
+ let html="",jahr=null,seite=0,heuteDa=false;
+ sicht.forEach(e=>{
+  if(!heuteDa&&e.d<=heute){html+='<div class="tly heute"><span>heute · '+dts(heute)+'</span></div>';heuteDa=true}
+  const j=e.d.slice(0,4);if(j!==jahr){html+='<div class="tly"><span>'+j+'</span></div>';jahr=j}
+  html+='<div class="tle '+(seite%2?'r':'l')+' '+e.k+(e.zk?' zk':'')+'"><button class="tlk" type="button" aria-expanded="false"><span class="dd">'+(e.a||dts(e.d))+'</span><b>'+esc(e.t)+'</b><span class="tx">'+esc(e.x)+(e.q?'<span class="qu">Quelle: '+esc(e.q)+'</span>':'')+'</span></button></div>';
+  seite++});
+ if(!sicht.length)html='<p>Keine Ereignisse in diesem Bereich.</p>';
+ else if(!heuteDa)html+='<div class="tly heute"><span>heute · '+dts(heute)+'</span></div>';
+ host.innerHTML=html;
+ host.querySelectorAll(".tlk").forEach(b=>b.onclick=()=>b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")!=="true"));
+}
+function ende(){
+ zeitstrahl();
+ $("#trm").innerHTML='<div class="ev"><span class="d">13.03.2027</span><span>Wahl in New South Wales (geplant, Termin wird geprüft)</span></div><div class="ev"><span class="d">Dezember 2026</span><span>MYEFO, Haushaltsprognose (Zahlen im Oberthema 4 Wirtschaft)</span></div><div class="ev"><span class="d">2028</span><span>Spätestens: Bundeswahl für das Repräsentantenhaus, zusammen mit etwa der Hälfte der Staatensenatoren</span></div><div class="ev"><span class="d">offen</span><span>Weitere Termine (Sitzungswochen des Parlaments, Wahlen in Tasmanien, Western Australia 2029) werden ergänzt.</span></div>';
+}
+$("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-thema",r.dataset.theme)}catch(e){}});
+try{const t=localStorage.getItem("dashboard-thema");if(t)document.documentElement.dataset.theme=t}catch(e){}
+try{infokasten("#ik1",{titel:"Föderalismus und Institutionen",satz:"Bund und Staaten teilen sich die Macht, und der Senat als Staatenkammer ist stark: Die Regierung entsteht im Haus, braucht aber für Gesetze beide Kammern.",kacheln:[["8","Staaten und Territorien mit eigenem Parlament"],["3 Jahre","Höchstdauer des Repräsentantenhauses"],["226","Mitglieder in Haus und Senat zusammen"]],quelle:"Quellen: Verfassung (legislation.gov.au), AEC, Parliamentary Education Office."})}catch(e){}
+kacheln();
+halbrund({daten:HAUS,svg:"#hrH",tab:"#lgH",box:"#sitzH",info:"#pinfoH",quelle:"#sitzqH",reihen:11,einheit:"Sitze im Haus",qtext:"Quelle: AEC Tally Room (Ergebnis 2025: Labor 94, Koalition 43, Greens 1, Centre Alliance 1, KAP 1, Unabhängige 10) und Wikipedia (Änderungen seit der Wahl), Stand "+STAND+". Die Koalition aus Liberalen (27) und Nationals (14) hat 41 Sitze. Die Abgeordneten der Community Strong waren bis 25.06.2026 unabhängig."});
+halbrund({daten:SENAT,svg:"#hrS",tab:"#lgS",box:"#sitzS",info:"#pinfoS",quelle:"#sitzqS",reihen:8,einheit:"Sitze im Senat",qtext:"Quelle: Wikipedia (Members of the Australian Senate 2025 bis 2028), Stand "+STAND+". Die Koalition hat im Senat 26 Sitze (Liberale 22, Nationals 4). Wird gegen das Parlament geprüft."});
+staaten();ende();
+</script>
+<script src="seitenhintergrund.js?v=20261023"></script>
+</body>
+</html>

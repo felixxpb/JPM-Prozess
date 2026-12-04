@@ -31,7 +31,7 @@
 </header>
 
 <main class="themen-raster">
-  <div class="bereich-kachel bereich-kachel-offen thema-kachel" style="background-image:url('../bilder/themen/laender/aus-politik.jpg') !important"><span class="thema-nr">1</span><div class="bereich-kachel-titel">Politik und Verfassung</div><p class="bereich-kachel-text">Bund und Staaten, Parlament, Regierung, Staatsparlamente.</p><span class="bereich-kachel-status status-offen">folgt · Tiefe: Hoch</span></div>
+  <a class="bereich-kachel thema-kachel" href="aus-politik.html" style="background-image:url('../bilder/themen/laender/aus-politik.jpg') !important"><span class="thema-nr">1</span><div class="bereich-kachel-titel">Politik und Verfassung</div><p class="bereich-kachel-text">Bund und Staaten, Parlament, Regierung, Staatsparlamente.</p><span class="bereich-kachel-status status-fertig">Tiefe: Hoch</span></a>
   <a class="bereich-kachel thema-kachel" href="aus-finanz.html"><span class="thema-nr">2</span><div class="bereich-kachel-titel">Finanzsystem und Kreditsystem</div><p class="bereich-kachel-text">Vier Großbanken, Superannuation, Kredit, Verschuldung, Aufsicht.</p><span class="bereich-kachel-status status-fertig">Tiefe: Sehr hoch</span></a>
   <a class="bereich-kachel thema-kachel" href="aus-zentralbank.html" style="background-image:url('../bilder/themen/laender/aus-zentralbank.jpg') !important"><span class="thema-nr">3</span><div class="bereich-kachel-titel">Zentralbank (Reserve Bank of Australia)</div><p class="bereich-kachel-text">Aufbau, Monetary Policy Board, Abstimmung, Cash Rate, Bilanz, Termine.</p><span class="bereich-kachel-status status-fertig">Tiefe: Voll ausgebaut</span></a>
   <a class="bereich-kachel thema-kachel" href="aus-wirtschaft.html"><span class="thema-nr">4</span><div class="bereich-kachel-titel">Wirtschaft und Infrastruktur</div><p class="bereich-kachel-text">Kreislauf, Branchen, Wachstum, Investitionen, Staat, Energie.</p><span class="bereich-kachel-status status-fertig">Tiefe: Hoch</span></a>
@@ -60,7 +60,7 @@
     document.documentElement.setAttribute("data-theme", neu);
     try { localStorage.setItem("dashboard-thema", neu); } catch (e) { }
   });
-  document.getElementById("stand").innerHTML="Stand: Oberthema 2, 3, 5, 6, 7 und 11 sind gebaut, die weiteren Oberthemen folgen. Bundesstaaten werden nur bei Politik, Gesundheit und Immobilien einzeln gezeigt.";
+  document.getElementById("stand").innerHTML="Stand: Oberthema 1, 2, 3, 4, 5, 6, 7 und 11 sind gebaut, die weiteren Oberthemen folgen. Bundesstaaten werden nur bei Politik, Gesundheit und Immobilien einzeln gezeigt.";
 })();
 </script>
 <script src="../einstellungen.js?v=20261130"></script>
