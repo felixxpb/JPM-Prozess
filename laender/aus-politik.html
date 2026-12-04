@@ -170,6 +170,8 @@ table.st td.n{font-weight:700;white-space:nowrap}
 .tlk[aria-expanded="true"] .tx{display:block}
 .tlk .qu{display:block;font-size:11.5px;color:var(--stumm);margin-top:3px}
 .tle.zk .tlk{opacity:.85}
+.tle.auto .tlk{border-style:dashed}
+.tlauto{display:inline-block;border:1px dashed var(--text2);border-radius:99px;padding:0 8px;font-size:11px;color:var(--text2);margin-left:6px;vertical-align:1px}
 @media(max-width:760px){.tl:before{left:14px}.tle,.tle.r{width:100%;left:0;padding:0 0 14px 40px}.tle:after,.tle.r:after{left:7px;right:auto}.tly{text-align:left;padding-left:2px}}
 @media(max-width:980px){.sitz{grid-template-columns:1fr}.bandinhalt{grid-template-columns:1fr 1fr}}
 </style>
@@ -181,11 +183,12 @@ table.st td.n{font-weight:700;white-space:nowrap}
   <div>
     <a href="aus.html" class="zurueck-knopf">← Australien, alle Oberthemen</a>
     <h1>Australien – Politik und Verfassung</h1>
-    <div class="unter" id="unter">Länderanalyse, Oberthema 1 · Daten und Fakten, keine Bewertung · Stand 04.12.2026, Ämter und Sitzverteilung von Hand gepflegt (Parlamentsseite aph.gov.au sperrt Abrufe)</div>
+    <div class="unter" id="unter">Länderanalyse, Oberthema 1 · Daten und Fakten, keine Bewertung · Ämter und Sitzverteilung werden automatisch aus Wikidata und Wikipedia abgerufen (Parlamentsseite aph.gov.au sperrt Abrufe), Rückfall auf den Handstand vom 04.12.2026</div>
   </div>
   <button class="tool" id="theme" type="button">Dunkel / Hell</button>
 </header>
 <div class="legende">
+  <span><i class="pkt auto"></i>automatisch (Wikidata, Wikipedia), Datum in der Kachel</span>
   <span><i class="pkt man"></i>manuell gepflegt (Quelle und Stand in der Kachel)</span>
   <span>Kacheln, Parteien und Staaten anklicken: Erklärung und Quelle</span>
 </div>
@@ -227,6 +230,7 @@ table.st td.n{font-weight:700;white-space:nowrap}
 </div>
 <div id="schatten"></div>
 <aside id="drawer" aria-hidden="true"></aside>
+<script src="daten/aus.js?v=1"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
@@ -241,14 +245,11 @@ function drawer(k){const dr=$("#drawer");dr.style.setProperty("--c","var(--"+(k.
 function schliessen(){$("#drawer").classList.remove("offen");$("#schatten").classList.remove("offen");$("#drawer").setAttribute("aria-hidden","true")}
 $("#schatten").onclick=schliessen;document.addEventListener("keydown",e=>{if(e.key==="Escape")schliessen()});
 
-/* ---------- Daten (Handpflege, Stand 04.12.2026) ---------- */
-/* Haus: [Name, Sitze, Farbe]. Stand 25.06.2026 nach Nachwahl Farrer und Gründung Community Strong. */
-const HAUS=[["Labor",94,"e0393e"],["Liberal",27,"2f6fb5"],["National",14,"1f8a5b"],["Unabhängige",8,"8a8f98"],["One Nation",2,"f08a24"],["Community Strong",2,"2aa6a6"],["Greens",1,"22b45a"],["Katter's Australian Party",1,"a02c2c"],["Centre Alliance",1,"7a5aa6"]];
-/* Senat: Stand Wikipedia (Members of the Australian Senate), Austritt Blyth zu One Nation am 25.11.2026 eingerechnet. */
-const SENAT=[["Labor",30,"e0393e"],["Liberal",22,"2f6fb5"],["Greens",10,"22b45a"],["One Nation",5,"f08a24"],["National",4,"1f8a5b"],["Unabhängige",2,"8a8f98"],["Jacqui Lambie Network",1,"b9772e"],["United Australia Party",1,"c9b21a"],["Australia's Voice",1,"7a5aa6"]];
+/* ---------- Daten: Parteibeschreibungen von Hand, Zahlen siehe unten (Abruf oder Handstand) ---------- */
 const PARTEIEN={
  "Labor":{rolle:"Regierung (seit Mai 2022)",gr:"gegründet 1891, älteste Partei Australiens",region:"ganz Australien",ri:"Mitte-links, Sozialdemokratie",idee:"Entstand aus der Gewerkschaftsbewegung. Selbstverständnis: Politik für Arbeitnehmer, öffentliche Dienste (z. B. Medicare), Mindestlohn und Sozialstaat bei einer Wirtschaft mit Markt und Staat.",vorsitz:"Anthony Albanese (Parteichef seit 2019, Premierminister seit 23.05.2022)"},
- "Liberal":{rolle:"größte Oppositionspartei, führt die Koalition",gr:"gegründet 1944",region:"ganz Australien",ri:"Mitte-rechts, liberal-konservativ",idee:"Selbstverständnis: Marktwirtschaft, niedrigere Steuern, individuelle Freiheit, starke Landesverteidigung. In Queensland gibt es mit der Liberal National Party (LNP) eine gemeinsame Partei, deren Abgeordnete je nach Fraktionsraum bei Liberalen oder Nationals sitzen.",vorsitz:"Angus Taylor (Oppositionsführer seit 13.02.2026, löste Sussan Ley ab)"},
+ "Liberal":{rolle:"größte Oppositionspartei, führt die Koalition",gr:"gegründet 1944",region:"ganz Australien",ri:"Mitte-rechts, liberal-konservativ",idee:"Selbstverständnis: Marktwirtschaft, niedrigere Steuern, individuelle Freiheit, starke Landesverteidigung. In Queensland treten Liberale und Nationals als gemeinsame Partei an (LNP, eigene Zeile).",vorsitz:"Angus Taylor (Oppositionsführer seit 13.02.2026, löste Sussan Ley ab)"},
+ "Liberal National Party (QLD)":{rolle:"Oppositionspartei, Teil der Koalition",gr:"gegründet 2008 (Fusion der Queenslander Liberalen und Nationals)",region:"Queensland",ri:"Mitte-rechts, liberal-konservativ",idee:"Gemeinsame Partei von Liberalen und Nationals in Queensland. Ihre Bundesabgeordneten sitzen je nach Fraktionsraum bei den Liberalen oder bei den Nationals. Regiert Queensland seit Oktober 2024 (Premier David Crisafulli).",vorsitz:"auf Bundesebene gemeinsam mit Liberalen und Nationals (Angus Taylor, Matt Canavan)"},
  "National":{rolle:"Oppositionspartei, Koalitionspartner der Liberalen",gr:"gegründet 1920 als Country Party",region:"ländliche und regionale Wahlkreise",ri:"Mitte-rechts, Interessen des ländlichen Raums",idee:"Vertritt vor allem Landwirtschaft, Bergbau und Regionen. Die Koalition mit den Liberalen wurde 2025 und 2026 mehrfach aufgelöst und wieder geschlossen (zuletzt wieder vereint am 08.02.2026).",vorsitz:"Matt Canavan (seit 11.03.2026)"},
  "Unabhängige":{rolle:"keiner Partei zugehörig, Crossbench",gr:"–",region:"verschieden (meist städtische Wahlkreise)",ri:"keine einheitliche Richtung",idee:"Abgeordnete ohne Parteimitgliedschaft. Im Haus sind es acht: Nicolette Boele, Kate Chaney, Andrew Gee, Helen Haines, Dai Le, Monique Ryan, Sophie Scamps und Andrew Wilkie. Im Senat zählen unter anderem David Pocock und Lidia Thorpe dazu. Sie bilden keine Fraktion und haben kein gemeinsames Programm.",vorsitz:"–"},
  "One Nation":{rolle:"Crossbench",gr:"gegründet 1997 (Pauline Hanson's One Nation)",region:"ganz Australien, stärker in Queensland",ri:"rechts, Nationalpopulismus",idee:"Selbstverständnis: begrenzte Einwanderung, Skepsis gegenüber der Netto-Null-Politik, Kritik an etablierten Parteien. Im Haus seit Dezember 2025 mit Barnaby Joyce (zuvor Nationals) und seit der Nachwahl in Farrer am 09.05.2026 mit David Farley. Im Senat wechselte am 25.11.2026 Senatorin Leah Blyth von den Liberalen zu One Nation.",vorsitz:"Pauline Hanson"},
@@ -262,26 +263,51 @@ const PARTEIEN={
 };
 const QP="Wikipedia: 48th Parliament of Australia, Stand 04.12.2026 (aph.gov.au ist für den Abruf gesperrt)";
 const QA="AEC Tally Room, 2025 Federal Election, House of Representatives final results";
+const FARBEN={"Labor":"e0393e","Liberal":"2f6fb5","Liberal National Party (QLD)":"4a8fd6","National":"1f8a5b","Unabhängige":"8a8f98","One Nation":"f08a24","Community Strong":"2aa6a6","Greens":"22b45a","Katter's Australian Party":"a02c2c","Centre Alliance":"7a5aa6","Jacqui Lambie Network":"b9772e","United Australia Party":"c9b21a","Australia's Voice":"7a5aa6"};
+/* Handstand (Rueckfall, Stand 04.12.2026). Haus: Stand 25.06.2026, Senat: Stand 26.11.2026 */
+const HAUS_H=[["Labor",94],["Liberal",17],["Liberal National Party (QLD)",16],["Unabhängige",8],["National",8],["Community Strong",2],["One Nation",2],["Greens",1],["Centre Alliance",1],["Katter's Australian Party",1]];
+const SENAT_H=[["Labor",30],["Liberal",22],["Greens",10],["One Nation",5],["National",4],["Unabhängige",2],["Jacqui Lambie Network",1],["United Australia Party",1],["Australia's Voice",1]];
+const AMT_H={pm:["Anthony Albanese","2022-05-23"],treasurer:["Jim Chalmers","2022-05-23"],gg:["Sam Mostyn","2024-07-01"],opposition:["Angus Taylor","2026-02-13"]};
+/* Abruf (Wikidata, Wikipedia) aus daten/aus.js, Schluessel politik; sonst Handstand */
+const AD=(window.AUS_DATEN&&window.AUS_DATEN.politik)||null;
+const summe=l=>l.reduce((a,p)=>a+p[1],0);
+function liste(auto,hand,sum){const ok=!!(auto&&auto.partei&&summe(auto.partei)===sum);const l=ok?auto.partei:hand;
+ const key=x=>JSON.stringify(x.slice().sort());
+ return {l:l.map(p=>[p[0],p[1],FARBEN[p[0]]||"8a8f98"]),auto:ok,stand:ok?auto.stand:null,geaendert:ok&&key(auto.partei)!==key(hand)}}
+const HAUS_L=liste(AD&&AD.haus,HAUS_H,150),SENAT_L=liste(AD&&AD.senat,SENAT_H,76);
+const HAUS=HAUS_L.l,SENAT=SENAT_L.l;
+function amt(k){const a=AD&&AD.aemter&&AD.aemter[k],h=AMT_H[k];
+ if(a&&a.name&&a.aktuell!==false)return {name:a.name,seit:a.seit||h[1],auto:true,wechsel:a.name!==h[0]};
+ return {name:h[0],seit:h[1],auto:false,wechsel:false}}
+const dat=(auto)=>auto?"automatisch, "+dts(AD._abruf):"manuell, "+STAND;
+const QW="Wikidata (Amtsinhaber, automatischer Abruf)";
+const hinAmt=a=>a.wechsel?"Der Abruf meldet einen anderen Amtsinhaber als der Handstand vom 04.12.2026. Partei und Zusatzangaben werden geprüft.":(a.auto?"Amtsinhaber automatisch aus Wikidata (Abruf "+dts(AD._abruf)+"), Zusatzangaben von Hand.":"Von Hand gepflegt, der Abruf lieferte keinen Wert.");
 function kacheln(){
+ const pm=amt("pm"),tr=amt("treasurer"),gg=amt("gg"),op=amt("opposition");
+ const hs=HAUS.slice().sort((a,b)=>b[1]-a[1]),ss=SENAT.slice().sort((a,b)=>b[1]-a[1]);
+ const cnt=(l,n)=>(l.find(p=>p[0]===n)||[0,0])[1];
+ const koaH=cnt(HAUS,"Liberal")+cnt(HAUS,"Liberal National Party (QLD)")+cnt(HAUS,"National"),koaS=cnt(SENAT,"Liberal")+cnt(SENAT,"National");
+ const lab=cnt(SENAT,"Labor"),gr=cnt(SENAT,"Greens");
+ const ah=HAUS_L.auto,as=SENAT_L.auto;
  const K=[
- {n:"Premierminister",c:"c1",gr:"Regierung",wert:"Anthony Albanese",sub:"seit 23.05.2022 · Labor",datum:"manuell, "+STAND,
+ {n:"Premierminister",c:"c1",gr:"Regierung",wert:pm.name,sub:pm.wechsel?"Amtswechsel laut Abruf, seit "+dts(pm.seit):"seit "+dts(pm.seit)+" · Labor",datum:dat(pm.auto),
   was:"Der Premierminister führt die Partei oder Koalition mit der Mehrheit im Repräsentantenhaus. Der Governor-General ernennt die Person, die das Vertrauen des Hauses hat.",
-  rows:[["Amtsbezeichnung","Prime Minister of Australia"],["Amtsantritt","23.05.2022"],["Wiederwahl","03.05.2025, Labor mit 94 von 150 Sitzen"]],q:QP+"; "+QA,u:"https://www.pm.gov.au/"},
- {n:"Treasurer",c:"c4",gr:"Regierung",wert:"Jim Chalmers",sub:"Treasurer · Haushalt 2026/27 am 12.05.2026",datum:"manuell, "+STAND,
+  rows:[["Amtsbezeichnung","Prime Minister of Australia"],["Amtsantritt",dts(pm.seit)]].concat(pm.wechsel?[]:[["Wiederwahl","03.05.2025, Labor mit 94 von 150 Sitzen"]]),hin:hinAmt(pm),q:(pm.auto?QW+"; ":"")+QP+"; "+QA,u:"https://www.pm.gov.au/"},
+ {n:"Treasurer",c:"c4",gr:"Regierung",wert:tr.name,sub:"Finanzminister des Bundes · Haushalt 2026/27 am 12.05.2026",datum:dat(tr.auto),
   was:"Der Treasurer verantwortet Steuern und Haushalt und legt jährlich das Budget vor. Er ist auch Kontaktstelle zur Reserve Bank of Australia (siehe Oberthema 3).",
-  rows:[["Amtsantritt","Mai 2022"],["Budget 2026/27","12.05.2026"],["Nächste Haushaltsprognose","MYEFO, Dezember 2026"]],q:QP,u:"https://treasury.gov.au/"},
- {n:"Governor-General",c:"c3",gr:"Staatsoberhaupt",wert:"Sam Mostyn",sub:"vertritt König Charles III",datum:"manuell, "+STAND,
+  rows:[["Amtsantritt",dts(tr.seit)],["Budget 2026/27","12.05.2026"],["Nächste Haushaltsprognose","MYEFO, Dezember 2026"]],hin:hinAmt(tr),q:(tr.auto?QW+"; ":"")+QP,u:"https://treasury.gov.au/"},
+ {n:"Governor-General",c:"c3",gr:"Staatsoberhaupt",wert:gg.name,sub:"vertritt König Charles III",datum:dat(gg.auto),
   was:"Der Generalgouverneur vertritt den König als australisches Staatsoberhaupt. Er ernennt den Premierminister, eröffnet das Parlament und gibt Gesetzen die Zustimmung, in der Praxis auf Rat der Regierung. Reservebefugnisse bleiben (1975).",
-  rows:[["Amtsantritt","01.07.2024"],["Parlamentseröffnung","22.07.2025 (48. Parlament)"]],q:QP,u:"https://www.gg.gov.au/"},
- {n:"Oppositionsführer",c:"c2",gr:"Opposition",wert:"Angus Taylor",sub:"Liberal · seit 13.02.2026",datum:"manuell, "+STAND,
+  rows:[["Amtsantritt",dts(gg.seit)],["Parlamentseröffnung","22.07.2025 (48. Parlament)"]],hin:hinAmt(gg),q:(gg.auto?QW+"; ":"")+QP,u:"https://www.gg.gov.au/"},
+ {n:"Oppositionsführer",c:"c2",gr:"Opposition",wert:op.name,sub:op.wechsel?"Amtswechsel laut Abruf, seit "+dts(op.seit):"Liberal · seit "+dts(op.seit),datum:dat(op.auto),
   was:"Der Oppositionsführer führt die größte Partei außerhalb der Regierung. Taylor löste am 13.02.2026 Sussan Ley als Liberalen-Chef ab. Koalitionspartner sind die Nationals unter Matt Canavan (seit 11.03.2026).",
-  rows:[["Zuvor","Sussan Ley (Mai 2025 bis Februar 2026)"],["Nationals","Matt Canavan (seit 11.03.2026)"],["Greens","David Shoebridge (seit 30.09.2026)"]],q:QP},
- {n:"Mehrheit im Haus",c:"c1",gr:"Parlament",wert:"94 von 150",sub:"Labor · Mehrheit ab 76 Sitzen",datum:"manuell, "+STAND,
-  was:"Labor stellt die klare Mehrheit der Sitze im Repräsentantenhaus. Der Speaker stimmt in der Regel nicht mit. Die Koalition aus Liberalen und Nationals hat 41 Sitze.",
-  rows:HAUS.map(s=>[s[0],s[1]+" Sitze"]),hin:"Stand nach der Nachwahl in Farrer (09.05.2026) und der Gründung von Community Strong (25.06.2026).",q:QP+"; "+QA,u:"https://results.aec.gov.au/"},
- {n:"Mehrheit im Senat",c:"c3",gr:"Parlament",wert:"Labor 30 von 76",sub:"Mehrheit ab 39 Stimmen",datum:"manuell, "+STAND,
-  was:"Labor hat im Senat keine eigene Mehrheit. Für Gesetze braucht die Regierung Stimmen von Greens (10), der Koalition (26) oder der übrigen Crossbench. Labor und Greens kommen zusammen auf 40 Stimmen.",
-  rows:SENAT.map(s=>[s[0],s[1]+" Sitze"]),hin:"Austritt von Senatorin Blyth zu One Nation am 25.11.2026 eingerechnet. Quelle ist eine Wikipedia-Übersicht, der Stand wird gegen das Parlament geprüft.",q:QP},
+  rows:[["Amtsantritt",dts(op.seit)],["Zuvor","Sussan Ley (Mai 2025 bis Februar 2026)"],["Nationals","Matt Canavan (seit 11.03.2026, von Hand)"],["Greens","David Shoebridge (seit 30.09.2026, von Hand)"]],hin:hinAmt(op),q:(op.auto?QW+"; ":"")+QP},
+ {n:"Mehrheit im Haus",c:"c1",gr:"Parlament",wert:hs[0][1]+" von 150",sub:hs[0][0]+" · Mehrheit ab 76 Sitzen",datum:ah?"automatisch, "+dts(AD._abruf):"manuell, "+STAND,
+  was:"Die größte Partei ("+hs[0][0]+") stellt "+hs[0][1]+" der 150 Sitze im Repräsentantenhaus. Der Speaker stimmt in der Regel nicht mit. Die Koalition aus Liberalen, LNP (Queensland) und Nationals hat "+koaH+" Sitze.",
+  rows:HAUS.map(s=>[s[0],s[1]+" Sitze"]),hin:ah?"Automatisch aus Wikipedia (Mitgliederliste des 48. Parlaments), Stand der Quelle "+dts(HAUS_L.stand||AD._abruf)+".":"Handstand nach der Nachwahl in Farrer (09.05.2026) und der Gründung von Community Strong (25.06.2026).",q:ah?"Wikipedia: Members of the Australian House of Representatives, 2025–2028 (automatisch); "+QA:QP+"; "+QA,u:"https://results.aec.gov.au/"},
+ {n:"Mehrheit im Senat",c:"c3",gr:"Parlament",wert:ss[0][0]+" "+ss[0][1]+" von 76",sub:"Mehrheit ab 39 Stimmen",datum:as?"automatisch, "+dts(AD._abruf):"manuell, "+STAND,
+  was:"Keine Partei hat im Senat eine eigene Mehrheit (39 Stimmen nötig). Für Gesetze braucht die Regierung Stimmen von Greens ("+gr+"), der Koalition ("+koaS+") oder der übrigen Crossbench. Labor und Greens kommen zusammen auf "+(lab+gr)+" Stimmen.",
+  rows:SENAT.map(s=>[s[0],s[1]+" Sitze"]),hin:as?"Automatisch aus Wikipedia (Mitgliederliste des Senats), Stand der Quelle "+dts(SENAT_L.stand||AD._abruf)+". Das Parlament (aph.gov.au) war für den Abruf gesperrt.":"Handstand. Das Parlament (aph.gov.au) war für den Abruf gesperrt.",q:as?"Wikipedia: Members of the Australian Senate, 2025–2028 (automatisch)":QP},
  {n:"Nächste Bundeswahl",c:"c2",gr:"Wahlen",wert:"spätestens 2028",sub:"Haus: höchstens 3 Jahre nach der ersten Sitzung (22.07.2025)",datum:"manuell",
   was:"Das Repräsentantenhaus wird längstens 3 Jahre nach seiner ersten Sitzung neu gewählt (Section 28). Der Premierminister kann dem Governor-General früher eine Auflösung vorschlagen. Zusammen mit dem Haus wird etwa die Hälfte der Staatensenatoren gewählt (Amtszeit der 2022 Gewählten endet am 30.06.2028).",
   hin:"Der genaue Wahltag ist offen. Die AEC hat am 23.07.2026 entschieden, dass es bei 150 Hausmitgliedern bleibt. Queensland bekommt eine neue Wahlkreiseinteilung (Abschluss in der zweiten Hälfte 2027).",q:"Verfassung Section 28; AEC Media release 23.07.2026",u:"https://www.aec.gov.au/media/2026/07-23.htm"},
@@ -384,7 +410,7 @@ function zeitstrahl(){
  sicht.forEach(e=>{
   if(!heuteDa&&e.d<=heute){html+='<div class="tly heute"><span>heute · '+dts(heute)+'</span></div>';heuteDa=true}
   const j=e.d.slice(0,4);if(j!==jahr){html+='<div class="tly"><span>'+j+'</span></div>';jahr=j}
-  html+='<div class="tle '+(seite%2?'r':'l')+' '+e.k+(e.zk?' zk':'')+'"><button class="tlk" type="button" aria-expanded="false"><span class="dd">'+(e.a||dts(e.d))+'</span><b>'+esc(e.t)+'</b><span class="tx">'+esc(e.x)+(e.q?'<span class="qu">Quelle: '+esc(e.q)+'</span>':'')+'</span></button></div>';
+  html+='<div class="tle '+(seite%2?'r':'l')+' '+e.k+(e.zk?' zk':'')+(e.auto?' auto':'')+'"><button class="tlk" type="button" aria-expanded="false"><span class="dd">'+(e.a||dts(e.d))+'</span><b>'+esc(e.t)+(e.auto?' <span class="tlauto">automatisch erkannt</span>':'')+'</b><span class="tx">'+esc(e.x)+(e.q?'<span class="qu">Quelle: '+esc(e.q)+'</span>':'')+'</span></button></div>';
   seite++});
  if(!sicht.length)html='<p>Keine Ereignisse in diesem Bereich.</p>';
  else if(!heuteDa)html+='<div class="tly heute"><span>heute · '+dts(heute)+'</span></div>';
@@ -398,9 +424,19 @@ function ende(){
 $("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-thema",r.dataset.theme)}catch(e){}});
 try{const t=localStorage.getItem("dashboard-thema");if(t)document.documentElement.dataset.theme=t}catch(e){}
 try{infokasten("#ik1",{titel:"Föderalismus und Institutionen",satz:"Bund und Staaten teilen sich die Macht, und der Senat als Staatenkammer ist stark: Die Regierung entsteht im Haus, braucht aber für Gesetze beide Kammern.",kacheln:[["8","Staaten und Territorien mit eigenem Parlament"],["3 Jahre","Höchstdauer des Repräsentantenhauses"],["226","Mitglieder in Haus und Senat zusammen"]],quelle:"Quellen: Verfassung (legislation.gov.au), AEC, Parliamentary Education Office."})}catch(e){}
+/* automatisch erkannte Aenderungen gegenueber dem Handstand (04.12.2026) als Zeitstrahl-Ereignisse */
+(function(){
+ if(!AD)return;
+ const bez={pm:"Premierminister",treasurer:"Treasurer",opposition:"Oppositionsführer",gg:"Governor-General"};
+ Object.keys(bez).forEach(k=>{const a=amt(k);if(a.auto&&a.wechsel)SEED.push({d:a.seit||AD._abruf,t:"Amtswechsel: "+bez[k]+" "+a.name,x:"Der Abruf (Wikidata) meldet einen neuen Amtsinhaber: "+a.name+". Zusatzangaben werden geprüft.",k:"bund",auto:true,q:"Wikidata"})});
+ if(HAUS_L.geaendert)SEED.push({d:HAUS_L.stand||AD._abruf,t:"Sitzverteilung im Haus geändert",x:"Die Sitzverteilung im Repräsentantenhaus weicht vom Handstand ab (Fraktionswechsel, Nachwahl oder Ausscheiden). Siehe Halbrund.",k:"bund",auto:true,q:"Wikipedia (Mitgliederliste)"});
+ if(SENAT_L.geaendert)SEED.push({d:SENAT_L.stand||AD._abruf,t:"Sitzverteilung im Senat geändert",x:"Die Sitzverteilung im Senat weicht vom Handstand ab (Wechsel oder Nachrücken). Siehe Halbrund.",k:"bund",auto:true,q:"Wikipedia (Mitgliederliste)"});
+})();
 kacheln();
-halbrund({daten:HAUS,svg:"#hrH",tab:"#lgH",box:"#sitzH",info:"#pinfoH",quelle:"#sitzqH",reihen:11,einheit:"Sitze im Haus",qtext:"Quelle: AEC Tally Room (Ergebnis 2025: Labor 94, Koalition 43, Greens 1, Centre Alliance 1, KAP 1, Unabhängige 10) und Wikipedia (Änderungen seit der Wahl), Stand "+STAND+". Die Koalition aus Liberalen (27) und Nationals (14) hat 41 Sitze. Die Abgeordneten der Community Strong waren bis 25.06.2026 unabhängig."});
-halbrund({daten:SENAT,svg:"#hrS",tab:"#lgS",box:"#sitzS",info:"#pinfoS",quelle:"#sitzqS",reihen:8,einheit:"Sitze im Senat",qtext:"Quelle: Wikipedia (Members of the Australian Senate 2025 bis 2028), Stand "+STAND+". Die Koalition hat im Senat 26 Sitze (Liberale 22, Nationals 4). Wird gegen das Parlament geprüft."});
+const qh=HAUS_L.auto?"Quelle: Wikipedia (Mitgliederliste des 48. Parlaments, Stand der Quelle "+dts(HAUS_L.stand||AD._abruf)+"), automatisch abgerufen am "+dts(AD._abruf)+". Ergebnis der Wahl 2025: AEC Tally Room. Die Koalition aus Liberalen, LNP (Queensland) und Nationals hat "+(HAUS.filter(p=>["Liberal","Liberal National Party (QLD)","National"].indexOf(p[0])>=0).reduce((a,p)=>a+p[1],0))+" Sitze. Die LNP ist eine gemeinsame Partei in Queensland, ihre Abgeordneten sitzen je nach Fraktionsraum bei Liberalen oder Nationals.":"Quelle: AEC Tally Room (Ergebnis 2025) und Wikipedia (Änderungen seit der Wahl), Handstand "+STAND+". Die LNP ist eine gemeinsame Partei in Queensland, ihre Abgeordneten sitzen je nach Fraktionsraum bei Liberalen oder Nationals. Die Abgeordneten der Community Strong waren bis 25.06.2026 unabhängig.";
+const qs=SENAT_L.auto?"Quelle: Wikipedia (Members of the Australian Senate, Stand der Quelle "+dts(SENAT_L.stand||AD._abruf)+"), automatisch abgerufen am "+dts(AD._abruf)+". Das Parlament (aph.gov.au) war für den Abruf gesperrt, die Zahlen werden deshalb gegen die Parlamentsseite geprüft, sobald sie erreichbar ist.":"Quelle: Wikipedia (Members of the Australian Senate 2025 bis 2028), Handstand "+STAND+". Wird gegen das Parlament geprüft.";
+halbrund({daten:HAUS,svg:"#hrH",tab:"#lgH",box:"#sitzH",info:"#pinfoH",quelle:"#sitzqH",reihen:11,einheit:"Sitze im Haus",qtext:qh});
+halbrund({daten:SENAT,svg:"#hrS",tab:"#lgS",box:"#sitzS",info:"#pinfoS",quelle:"#sitzqS",reihen:8,einheit:"Sitze im Senat",qtext:qs});
 staaten();ende();
 </script>
 <script src="seitenhintergrund.js?v=20261023"></script>

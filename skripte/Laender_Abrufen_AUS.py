@@ -20,6 +20,8 @@ Holt (alles ohne Zugangsschluessel):
 WICHTIG: Die RBA-Webseite sperrt Skripte vom PC aus (403), laesst aber den GitHub-Server durch.
 Dieses Skript ist daher nur auf dem Server voll testbar. Jeder Teil ist einzeln abgesichert: faellt eine
 Quelle aus, bleibt der letzte gute Stand stehen. Die Struktur der RBA-Dateien wird ins Protokoll geschrieben.
+  - Politik (Oberthema 1): Wikidata (Amtsinhaber PM, Treasurer, Oppositionsfuehrer, Governor-General), Wikipedia (Sitzverteilung Haus und Senat),
+    Server-Test aph.gov.au (Statuscodes im Schluessel politik.aph)
 Schreibt laender/daten/aus.js (window.AUS_DATEN = {...}).
 Aufruf: python -X utf8 Laender_Abrufen_AUS.py   (Umgebungsvariable LAENDER_DATEN setzt den Zielordner)
 """
@@ -1722,6 +1724,154 @@ def wirtschaft(alt=None):
     return out
 
 
+# ---------------------------------------------------------------------------
+# Politik (Oberthema 1): Aemter aus Wikidata, Sitzverteilung aus Wikipedia (Mitgliederlisten des 48. Parlaments).
+# aph.gov.au (Parlament) sperrt Abrufe vom PC; der Server-Test steht im Schluessel "aph" (Statuscodes), damit man sieht, ob eine Primaerquelle moeglich ist.
+# Alles ist Sekundaerquelle (Wikipedia/Wikidata) und wird als solche angezeigt. Faellt ein Teil aus, bleibt der letzte gute Stand.
+# ---------------------------------------------------------------------------
+WP_UA = {"User-Agent": "JPM-Prozess Laenderanalyse (Datenabruf, automatisch)"}
+WD_AEMTER = {"pm": ("Prime Minister", "Q319145"), "treasurer": ("Treasurer", "Q2390270"),
+             "opposition": ("Leader of the Opposition", "Q2460433"), "gg": ("Governor-General", "Q610669")}
+HAUS_ABK = {"ALP": "Labor", "LIB": "Liberal", "LNP": "Liberal National Party (QLD)", "NAT": "National", "GRN": "Greens", "CA": "Centre Alliance",
+            "KAP": "Katter's Australian Party", "IND": "Unabhängige", "CSA": "Community Strong", "ONP": "One Nation"}
+SENAT_ABK = {"GRN": "Greens", "ALP": "Labor", "IND": "Unabhängige", "JLN": "Jacqui Lambie Network", "LPA": "Liberal", "NPA": "National",
+             "ON": "One Nation", "UAP": "United Australia Party", "PFP": "Gerard Rennick People First", "AV": "Australia's Voice"}
+
+
+def wp_get(url, wiederholen=4):
+    letzte = None
+    for i in range(wiederholen):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers=WP_UA), timeout=60).read().decode("utf-8", "replace")
+        except Exception as e:
+            letzte = e; time.sleep(5 + i * 8)
+    raise letzte
+
+
+def wp_wikitext(titel):
+    import urllib.parse
+    return json.loads(wp_get("https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&format=json&page=" + urllib.parse.quote(titel)))["parse"]["wikitext"]["*"]
+
+
+def wt_sauber(t):
+    t = re.sub(r"(?s)<ref[^>]*/>|<ref.*?</ref>", "", t)
+    for _ in range(6):
+        n = re.sub(r"\{\{[^{}]*\}\}", "", t)
+        if n == t: break
+        t = n
+    t = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", t)
+    return re.sub(r"\s+", " ", t.replace("&nbsp;", " ")).strip(" '|!")
+
+
+def wt_tabelle(txt):
+    """liest eine Wikitext-Tabelle mit rowspan/colspan in eine Liste von Zeilen (Zellen als Text)"""
+    i = txt.index("{|"); j = txt.index("\n|}", i)
+    zeilen = re.split(r"\n\|-[^\n]*", txt[i:j])
+    out = []; pend = {}
+    for z in zeilen:
+        zellen = []
+        for ln in z.split("\n"):
+            if ln[:1] in ("|", "!") and not ln.startswith(("{|", "|+", "|}")):
+                zellen.extend(re.split(r"(?<!\|)\|\||!!", ln[1:]))
+        if not zellen: continue
+        row = []; col = 0
+
+        def fuelle(col):
+            while col in pend and pend[col][0] > 0:
+                row.append(pend[col][1]); pend[col][0] -= 1; col += 1
+            return col
+        for c in zellen:
+            col = fuelle(col)
+            m = re.match(r"\s*((?:[a-zA-Z-]+\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s|]+)\s*)+)\|(?!\|)(.*)", c, re.S)
+            attr, wert = (m.group(1), m.group(2)) if m else ("", c)
+            rs = int((re.search(r"rowspan\s*=\s*\"?(\d+)", attr) or [0, 1])[1]); cs = int((re.search(r"colspan\s*=\s*\"?(\d+)", attr) or [0, 1])[1])
+            v = wt_sauber(wert)
+            for k in range(cs):
+                row.append(v)
+                if rs > 1: pend[col] = [rs - 1, v]
+                col += 1
+        fuelle(col)
+        out.append(row)
+    return out
+
+
+def wd_amt(q):
+    import urllib.parse
+    sp = ("SELECT ?pLabel ?start ?end WHERE { ?p p:P39 ?st . ?st ps:P39 wd:%s . OPTIONAL{?st pq:P580 ?start} OPTIONAL{?st pq:P582 ?end} "
+          "SERVICE wikibase:label { bd:serviceParam wikibase:language 'en'. } } ORDER BY DESC(?start) LIMIT 3" % q)
+    b = json.loads(wp_get("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(sp)))["results"]["bindings"]
+    offen = [x for x in b if not x.get("end")]
+    x = (offen or b)[0]
+    return {"name": x["pLabel"]["value"], "seit": (x.get("start") or {}).get("value", "")[:10], "aktuell": bool(offen)}
+
+
+def politik_aemter():
+    out = {}
+    for k, (titel, q) in WD_AEMTER.items():
+        out[k] = wd_amt(q); out[k]["amt"] = titel
+        time.sleep(1.5)
+    return out
+
+
+def politik_haus():
+    x = wp_wikitext("Members of the Australian House of Representatives, 2025–2028")
+    i = x.index("==Current party standings==")
+    teil = x[i:i + 4000]
+    m = re.search(r"\{\{As of\|(\d{4})\|(\d{1,2})\|(\d{1,2})", teil)
+    stand = "%s-%02d-%02d" % (m.group(1), int(m.group(2)), int(m.group(3))) if m else None
+    zahlen = re.findall(r"^\| style=\"background:.*\|'''(\d+)'''\s*$", teil, re.M)
+    abk = re.findall(r"^\| style=\"color:.*\|\s*'''([A-Z]{2,4})'''\s*$", teil, re.M)
+    if not zahlen or len(zahlen) != len(abk): raise ValueError("Haus: Tabelle nicht lesbar (%d Zahlen, %d Kuerzel)" % (len(zahlen), len(abk)))
+    partei = [[HAUS_ABK.get(a, a), int(z)] for a, z in zip(abk, zahlen)]
+    if sum(p[1] for p in partei) != 150: raise ValueError("Haus: Summe %d statt 150" % sum(p[1] for p in partei))
+    return {"stand": stand, "partei": sorted(partei, key=lambda p: -p[1])}
+
+
+def politik_senat():
+    x = wp_wikitext("Members of the Australian Senate, 2025–2028")
+    i = x.index("===Party composition===")
+    t = wt_tabelle(x[i:])
+    kopf = next(r for r in t if "GRN" in r or "ALP" in r)
+    zeilen = [r for r in t if len(r) == len(kopf) and r[-2:] != ["Total", "Vacant"] and re.fullmatch(r"\d+", r[-2] or "")]
+    letzte = [r for r in zeilen if r[-2] == "76"][-1]
+    partei = []
+    for n, a in enumerate(kopf):
+        if a in SENAT_ABK and re.fullmatch(r"\d+", letzte[n] or "") and int(letzte[n]) > 0: partei.append([SENAT_ABK[a], int(letzte[n])])
+    if sum(p[1] for p in partei) != 76: raise ValueError("Senat: Summe %d statt 76" % sum(p[1] for p in partei))
+    ds = re.findall(r"\{\{small\|(\d{1,2}) ([A-Za-z]+) (\d{4})\}\}", x[i:])
+    stand = None
+    if ds:
+        d, mo, y = ds[-1]; stand = "%s-%02d-%02d" % (y, MONEN.get(mo.lower(), 0), int(d))
+    return {"stand": stand, "partei": sorted(partei, key=lambda p: -p[1])}
+
+
+def politik_aph():
+    """Server-Test: ist die Parlamentsseite erreichbar? (Primaerquelle moeglich?)"""
+    erg = {}
+    for u in ("https://www.aph.gov.au/", "https://www.aph.gov.au/Senators_and_Members/Parliamentarian_Search_Results?mem=1&par=-1&gen=0&ps=0",
+              "https://parlinfo.aph.gov.au/", "https://www.aph.gov.au/Senators_and_Members/Senators"):
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30)
+            erg[u] = r.status
+        except urllib.error.HTTPError as e: erg[u] = e.code
+        except Exception as e: erg[u] = str(e)[:60]
+    return erg
+
+
+def politik(alt=None):
+    alt = alt or {}
+    fehler = {}; out = {}
+    for k, f in (("aemter", politik_aemter), ("haus", politik_haus), ("senat", politik_senat), ("aph", politik_aph)):
+        try: out[k] = f(); print("OK politik", k, flush=True)
+        except Exception as e:
+            fehler[k] = str(e)[:140]; print("FEHLER politik", k, e, flush=True)
+            if alt.get(k): out[k] = alt[k]
+    out["quelle"] = "Wikidata (Aemter), Wikipedia (Sitzverteilung, Mitgliederlisten 48. Parlament)"
+    out["_abruf"] = datetime.date.today().isoformat()
+    out["_fehler"] = fehler
+    return out
+
+
 def holen(alt=None):
     fehler = {}
     zb = zentralbank(fehler)
@@ -1746,13 +1896,17 @@ def holen(alt=None):
     try: wi = wirtschaft((alt or {}).get("wirtschaft"))
     except Exception as e: fehler["wirtschaft"] = str(e)[:140]; print("FEHLER wirtschaft", e, flush=True)
     if wi is None and alt: wi = alt.get("wirtschaft")
+    po = None
+    try: po = politik((alt or {}).get("politik"))
+    except Exception as e: fehler["politik"] = str(e)[:140]; print("FEHLER politik", e, flush=True)
+    if po is None and alt: po = alt.get("politik")
     if alt:
         for k, v in (alt.get("zb") or {}).items():
             if zb.get(k) in (None, [], {}): zb[k] = v
     if infl is None and alt: infl = alt.get("inflation")
     if am is None and alt: am = alt.get("arbeitsmarkt")
     if ha is None and alt: ha = alt.get("handel")
-    daten = {"zb": zb, "inflation": infl, "arbeitsmarkt": am, "handel": ha, "finanz": fi, "immobilien": im, "wirtschaft": wi, "_abruf": datetime.date.today().isoformat(),
+    daten = {"zb": zb, "inflation": infl, "arbeitsmarkt": am, "handel": ha, "finanz": fi, "immobilien": im, "wirtschaft": wi, "politik": po, "_abruf": datetime.date.today().isoformat(),
              "_stand": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "_fehler": fehler}
     return daten
 
