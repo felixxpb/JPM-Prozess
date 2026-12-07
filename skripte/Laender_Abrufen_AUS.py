@@ -1872,6 +1872,167 @@ def politik(alt=None):
     return out
 
 
+# ---------------- Oberthema 8: Verbraucher ----------------
+VB_STAATEN = [("1", "NSW", "New South Wales"), ("2", "VIC", "Victoria"), ("3", "QLD", "Queensland"), ("4", "SA", "South Australia"),
+              ("5", "WA", "Western Australia"), ("6", "TAS", "Tasmanien"), ("7", "NT", "Nordterritorium"), ("8", "ACT", "Hauptstadtterritorium")]
+VB_KAT = [("10", "Nahrungsmittel"), ("15", "Alkohol und Tabak"), ("20", "Kleidung und Schuhe"), ("30", "Möbel und Haushaltsgeräte"), ("35", "Gesundheit"),
+          ("40", "Verkehr"), ("50", "Freizeit und Kultur"), ("60", "Hotels, Cafés, Restaurants"), ("65", "Sonstige Waren und Dienste")]
+VB_WEALTH = "https://www.abs.gov.au/statistics/economy/national-accounts/australian-national-accounts-finance-and-wealth/latest-release"
+
+
+def q_iso(p):
+    m = re.fullmatch(r"(\d{4})-Q([1-4])", p)
+    return "%s-%02d-01" % (m.group(1), (int(m.group(2)) - 1) * 3 + 1) if m else None
+
+
+def vb_nach(rows, spalte, quartal=False, faktor=1.0, runden=2):
+    out = {}
+    for x in rows:
+        v = x.get("OBS_VALUE")
+        if v in (None, ""): continue
+        p = x["TIME_PERIOD"]
+        d = q_iso(p) if quartal else (p + "-01" if re.fullmatch(r"\d{4}-\d{2}", p) else None)
+        if d is None: continue
+        out.setdefault(x[spalte], []).append([d, round(float(v) * faktor, runden)])
+    for k in out: out[k].sort()
+    return out
+
+
+def vb_stimmung():
+    t = get("https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_STES@DF_CLI,4.1/AUS.M.CCICP.......?startPeriod=1990-01&format=csvfilewithlabels")
+    r = [[x["TIME_PERIOD"] + "-01", round(float(x["OBS_VALUE"]), 2)] for x in csv.DictReader(io.StringIO(t)) if x.get("OBS_VALUE")]
+    r.sort()
+    if len(r) < 24: raise ValueError("OECD CCI leer")
+    return {"oecd": r, "quelle": "OECD, Composite Leading Indicators, Composite consumer confidence (CCICP), Australien, Index (Mittel 100)",
+            "url": "https://www.oecd.org/en/data/indicators/consumer-confidence-index-cci.html"}
+
+
+def vb_konsum():
+    kats = "TOT+" + "+".join(k for k, _ in VB_KAT)
+    sa = vb_nach(abs_csv("ABS,HSI_M,1.6.0/7.%s.CUR.20.AUS.M?startPeriod=2019-01" % kats), "CATEGORY", faktor=1e-3, runden=3)
+    o = vb_nach(abs_csv("ABS,HSI_M,1.6.0/7.%s.CUR.10.AUS.M?startPeriod=2024-01" % kats), "CATEGORY", faktor=1e-3, runden=3)
+    j = vb_nach(abs_csv("ABS,HSI_M,1.6.0/9.TOT.CUR.10.AUS.M?startPeriod=2019-01"), "CATEGORY", runden=1)
+    jk = vb_nach(abs_csv("ABS,HSI_M,1.6.0/9.%s.CUR.10.AUS.M?startPeriod=2025-01" % "+".join(k for k, _ in VB_KAT)), "CATEGORY", runden=1)
+    m = vb_nach(abs_csv("ABS,HSI_M,1.6.0/8.TOT.CUR.20.AUS.M?startPeriod=2019-01"), "CATEGORY", runden=1)
+    if "TOT" not in sa or "TOT" not in o: raise ValueError("HSI ohne Gesamtwert")
+    bis = o["TOT"][-1][0]
+    def summe(c, n, ab=0):
+        r = o.get(c, [])
+        r = r[:len(r) - ab] if ab else r
+        return round(sum(v for _, v in r[-n:]), 2) if len(r) >= n else None
+    kuchen = {"bis": bis[:7], "stuecke": []}
+    for c, n in VB_KAT:
+        kuchen["stuecke"].append({"k": c, "n": n, "w": summe(c, 12), "vor": summe(c, 12, 12), "ja": (jk.get(c) or [[None, None]])[-1][1], "reihe": sa.get(c, [])})
+    st = vb_nach(abs_csv("ABS,HSI_M,1.6.0/7.TOT.CUR.20.1+2+3+4+5+6+7+8.M?startPeriod=2019-01"), "STATE", faktor=1e-3, runden=3)
+    so = vb_nach(abs_csv("ABS,HSI_M,1.6.0/7.TOT.CUR.10.1+2+3+4+5+6+7+8.M?startPeriod=2024-01"), "STATE", faktor=1e-3, runden=3)
+    sj = vb_nach(abs_csv("ABS,HSI_M,1.6.0/9.TOT.CUR.10.1+2+3+4+5+6+7+8.M?startPeriod=2024-01"), "STATE", runden=1)
+    staaten = {}
+    for c, kz, nm in VB_STAATEN:
+        if c in st: staaten[kz] = {"n": nm, "reihe": st[c], "jahr": summe_liste(so.get(c), 12), "j": (sj.get(c) or [[None, None]])[-1][1]}
+    gj = o["TOT"]
+    return {"gesamt": sa["TOT"], "gesamt_monat_pct": m.get("TOT", []), "gesamt_jahr_pct": j.get("TOT", []), "kuchen": kuchen, "staaten": staaten,
+            "summe12": summe("TOT", 12), "summe12_vor": summe("TOT", 12, 12), "stand": bis[:7],
+            "quelle": "ABS, Monthly Household Spending Indicator (Data API HSI_M, laufende Preise)", "url": "https://www.abs.gov.au/statistics/economy/finance/monthly-household-spending-indicator/latest-release"}
+
+
+def summe_liste(r, n):
+    return round(sum(v for _, v in r[-n:]), 2) if r and len(r) >= n else None
+
+
+def vb_einkommen():
+    w = vb_nach(abs_csv("ABS,WPI,1.2.0/3.THRPEB.7.TOT.10.AUS.Q?startPeriod=1998-Q1"), "INDEX", quartal=True, runden=1)
+    wq = vb_nach(abs_csv("ABS,WPI,1.2.0/2.THRPEB.7.TOT.10.AUS.Q?startPeriod=1998-Q1"), "INDEX", quartal=True, runden=1)
+    awe = []
+    for x in abs_csv("ABS,AWE,1.0.0/3.1.3.7.TOT.10.AUS.S?startPeriod=1990-S1"):
+        m = re.fullmatch(r"(\d{4})-S([12])", x["TIME_PERIOD"])
+        if m and x.get("OBS_VALUE"): awe.append(["%s-%s-01" % (m.group(1), "05" if m.group(2) == "1" else "11"), round(float(x["OBS_VALUE"]), 1)])
+    awe.sort()
+    nn = vb_nach(abs_csv("ABS,ANA_AGG,1.0.0/M1.NNDI_PCA.20.AUS.Q?startPeriod=1990-Q1"), "DATA_ITEM", quartal=True, runden=0)
+    out = {"wpi_j": w.get("THRPEB", []), "wpi_q": wq.get("THRPEB", []), "awe": awe, "nndi_kopf": nn.get("NNDI_PCA", [])}
+    if len(out["wpi_j"]) < 8 or len(awe) < 8: raise ValueError("Lohnreihen zu kurz")
+    return out
+
+
+def vb_vermoegen():
+    s = get(VB_WEALTH)
+    links = {}
+    for tab in ("5232035", "5232036"):
+        m = re.search(r'href="([^"]*%s\.xlsx)"' % tab, s)
+        if not m: raise ValueError("Link %s nicht gefunden" % tab)
+        links[tab] = "https://www.abs.gov.au" + m.group(1)
+    def tabelle(tab, spalten):
+        rows = xlsx_blatt(get_bytes(links[tab]), "Data1")
+        kopf = rows[0]
+        idx = {}
+        for k, name in spalten.items():
+            idx[k] = next(i for i, c in enumerate(kopf) if c and str(c).strip() == name)
+        out = {k: [] for k in spalten}
+        for r in rows:
+            if r and isinstance(r[0], float) and r[0] > 20000:
+                d = xl_datum(r[0])
+                for k, i in idx.items():
+                    if i < len(r) and isinstance(r[i], float): out[k].append([d, round(r[i], 1)])
+        return out
+    b = tabelle("5232035", {"total": "Total Assets ;", "wohn": "Residential land and dwellings ;", "fin": "Financial assets ;", "super": "Financial assets - Insurance technical reserves - Superannuation ;",
+                            "schulden": "Liabilities (including share capital) ;", "netto": "NET WORTH ;"})
+    a = tabelle("5232036", {"einkommen": "Gross disposable income ;", "konsum": "Final consumption expenditure ;"})
+    if len(b["netto"]) < 20: raise ValueError("Haushaltsbilanz zu kurz")
+    # Nettovermoegen im Verhaeltnis zum verfuegbaren Einkommen (letzte 4 Quartale)
+    ei = dict((d, v) for d, v in a["einkommen"])
+    ds = sorted(ei)
+    verh = []
+    for i in range(3, len(ds)):
+        j4 = sum(ei[d] for d in ds[i - 3:i + 1])
+        nw = next((v for d, v in b["netto"] if d == ds[i]), None)
+        if nw and j4: verh.append([ds[i], round(nw / j4, 2)])
+    out = dict(b); out.update(a); out["verhaeltnis"] = verh
+    out["quelle"] = "ABS, Australian National Accounts: Finance and Wealth (Tabelle 35 Household Balance Sheet, Tabelle 36 Analytical Measures of Household Income, Consumption, Saving and Wealth), Mrd. AUD, laufende Preise"
+    out["url"] = VB_WEALTH
+    return out
+
+
+def vb_bevoelkerung():
+    reg = "AUS+" + "+".join(c for c, _, _ in VB_STAATEN)
+    rows = abs_csv("ABS,ERP_COMP_Q,1.0.0/10+1+2+9+6.%s.Q?startPeriod=2000-Q1" % reg)
+    komp = {}
+    for x in rows:
+        if not x.get("OBS_VALUE"): continue
+        d = q_iso(x["TIME_PERIOD"])
+        komp.setdefault(x["REGION"], {}).setdefault(x["MEASURE"], []).append([d, round(float(x["OBS_VALUE"]) * 10 ** int(x.get("UNIT_MULT") or 0), 0)])
+    for r_ in komp.values():
+        for m in r_: r_[m].sort()
+    wj = vb_nach(abs_csv("ABS,ERP_Q,1.0.0/3.3.TOT.%s.Q?startPeriod=2000-Q1" % reg), "REGION", quartal=True)
+    nom = {}
+    for x in abs_csv("ABS,NOM_FY,1.0.0/3.TOT.3.%s.A?startPeriod=2004" % reg):
+        if x.get("OBS_VALUE"): nom.setdefault(x["REGION"], []).append([x["TIME_PERIOD"], round(float(x["OBS_VALUE"]), 0)])
+    for r_ in nom.values(): r_.sort()
+    if "AUS" not in komp or "10" not in komp["AUS"]: raise ValueError("Bevoelkerung leer")
+    def reihe_(r, m): return [[d, v] for d, v in komp[r].get(m, [])]
+    def aend(erp): return [[erp[i][0], round(erp[i][1] - erp[i - 1][1], 0)] for i in range(1, len(erp))]  # Aenderung zum Vorquartal (Messgroesse 13 der ABS hat keine Einheit)
+    out = {"aus": {"erp": reihe_("AUS", "10"), "geburten": reihe_("AUS", "1"), "todesfaelle": reihe_("AUS", "2"), "nom": reihe_("AUS", "9"), "aenderung": aend(reihe_("AUS", "10")),
+                   "jahr_pct": wj.get("AUS", []), "nom_fy": nom.get("AUS", [])}, "staaten": {}}
+    for c, kz, nm in VB_STAATEN:
+        if c in komp:
+            out["staaten"][kz] = {"n": nm, "erp": reihe_(c, "10"), "geburten": reihe_(c, "1"), "todesfaelle": reihe_(c, "2"), "nom": reihe_(c, "9"), "intern": reihe_(c, "6"),
+                                  "jahr_pct": wj.get(c, []), "nom_fy": nom.get(c, [])}
+    out["quelle"] = "ABS, National, state and territory population (ERP_COMP_Q, ERP_Q), Net overseas migration (NOM_FY)"
+    out["url"] = "https://www.abs.gov.au/statistics/people/population/national-state-and-territory-population/latest-release"
+    return out
+
+
+def verbraucher(alt=None):
+    alt = alt or {}
+    fehler, out = {}, {}
+    for k, f in (("stimmung", vb_stimmung), ("konsum", vb_konsum), ("einkommen", vb_einkommen), ("vermoegen", vb_vermoegen), ("bevoelkerung", vb_bevoelkerung)):
+        try: out[k] = f(); print("OK verbraucher", k, flush=True)
+        except Exception as e:
+            fehler[k] = str(e)[:140]; print("FEHLER verbraucher", k, e, flush=True)
+            if alt.get(k) is not None: out[k] = alt[k]
+    out["_abruf"] = datetime.date.today().isoformat()
+    out["_fehler"] = fehler
+    return out
+
+
 def holen(alt=None):
     fehler = {}
     zb = zentralbank(fehler)
@@ -1896,6 +2057,10 @@ def holen(alt=None):
     try: wi = wirtschaft((alt or {}).get("wirtschaft"))
     except Exception as e: fehler["wirtschaft"] = str(e)[:140]; print("FEHLER wirtschaft", e, flush=True)
     if wi is None and alt: wi = alt.get("wirtschaft")
+    vb = None
+    try: vb = verbraucher((alt or {}).get("verbraucher"))
+    except Exception as e: fehler["verbraucher"] = str(e)[:140]; print("FEHLER verbraucher", e, flush=True)
+    if vb is None and alt: vb = alt.get("verbraucher")
     po = None
     try: po = politik((alt or {}).get("politik"))
     except Exception as e: fehler["politik"] = str(e)[:140]; print("FEHLER politik", e, flush=True)
@@ -1906,7 +2071,7 @@ def holen(alt=None):
     if infl is None and alt: infl = alt.get("inflation")
     if am is None and alt: am = alt.get("arbeitsmarkt")
     if ha is None and alt: ha = alt.get("handel")
-    daten = {"zb": zb, "inflation": infl, "arbeitsmarkt": am, "handel": ha, "finanz": fi, "immobilien": im, "wirtschaft": wi, "politik": po, "_abruf": datetime.date.today().isoformat(),
+    daten = {"zb": zb, "inflation": infl, "arbeitsmarkt": am, "handel": ha, "finanz": fi, "immobilien": im, "wirtschaft": wi, "verbraucher": vb, "politik": po, "_abruf": datetime.date.today().isoformat(),
              "_stand": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "_fehler": fehler}
     return daten
 
