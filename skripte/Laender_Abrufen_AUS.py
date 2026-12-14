@@ -2033,6 +2033,110 @@ def verbraucher(alt=None):
     return out
 
 
+# ---------------- Oberthema 9: Umwelt und Klima ----------------
+OWID_ENERGIE = "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv"
+OWID_CO2 = "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv"
+BOM = "https://www.bom.gov.au/web01/ncc/www/cli_chg/timeseries/%s/allmonths/aus/latest.txt"
+
+
+def owid_zeilen(url):
+    t = get(url)
+    return [x for x in csv.DictReader(io.StringIO(t)) if x["country"] == "Australia"]
+
+
+def owid_reihe(rows, spalte, ab=1985, faktor=1.0, runden=2):
+    out = []
+    for x in rows:
+        v = x.get(spalte)
+        if v not in (None, "") and int(x["year"]) >= ab: out.append([int(x["year"]), round(float(v) * faktor, runden)])
+    out.sort()
+    return out
+
+
+def um_strom(en):
+    spalten = [("Kohle", "coal_share_elec"), ("Öl", "oil_share_elec"), ("Gas", "gas_share_elec"), ("Wasserkraft", "hydro_share_elec"), ("Wind", "wind_share_elec"),
+               ("Solar", "solar_share_elec"), ("Biomasse", "biofuel_share_elec")]
+    reihen = [{"n": n, "r": owid_reihe(en, c)} for n, c in spalten]
+    reihen = [r for r in reihen if len(r["r"]) > 5]
+    if len(reihen) < 5: raise ValueError("Strommix zu kurz")
+    gen = owid_reihe(en, "electricity_generation", 1985, 1.0, 1)
+    return {"reihen": reihen, "erzeugung": gen, "quelle": "Our World in Data auf Basis von Ember und Energy Institute (Statistical Review of World Energy), Anteile an der Stromerzeugung",
+            "link": "https://ourworldindata.org/electricity-mix"}
+
+
+def um_bilanz(en):
+    def jahrwert(sp, y):
+        for x in en:
+            if int(x["year"]) == y and x.get(sp) not in (None, ""): return float(x[sp])
+        return None
+    ys = sorted(int(x["year"]) for x in en if x.get("primary_energy_consumption") not in (None, "") and x.get("coal_production") not in (None, ""))
+    if not ys: raise ValueError("Energiebilanz leer")
+    y = ys[-1]
+    def teil(n, prod, cons):
+        p, c = prod or 0.0, cons or 0.0
+        return {"n": n, "prod": round(p, 1), "imp": round(max(0.0, c - p), 1), "exp": round(max(0.0, p - c), 1), "einh": "TWh"}
+    ern_p = jahrwert("renewables_consumption", y) or 0.0
+    br = [teil("Kohle", jahrwert("coal_production", y), jahrwert("coal_consumption", y)), teil("Erdgas", jahrwert("gas_production", y), jahrwert("gas_consumption", y)),
+          teil("Erdöl", jahrwert("oil_production", y), jahrwert("oil_consumption", y)), teil("Erneuerbare (Strom aus Wasser, Wind, Sonne, Biomasse)", ern_p, ern_p)]
+    prod = sum(x["prod"] for x in br)
+    verbr = jahrwert("primary_energy_consumption", y)
+    imp = sum(x["imp"] for x in br); exp = sum(x["exp"] for x in br)
+    reihe = []
+    for x in ys:
+        if x < 1990: continue
+        pr = sum((jahrwert(c, x) or 0.0) for c in ("coal_production", "gas_production", "oil_production", "renewables_consumption"))
+        vb = jahrwert("primary_energy_consumption", x)
+        if vb: reihe.append([x, round((vb - pr) / vb * 100, 1)])
+    return {"jahr": y, "einheit": "TWh", "gesamt": {"prod": round(prod, 1), "imp": round(imp, 1), "exp": round(exp, 1), "netto": round(imp - exp, 1), "verbrauch": round(verbr, 1),
+                                                    "abh": round((verbr - prod) / verbr * 100, 1)},
+            "brennstoffe": br, "abh_reihe": reihe, "quelle": "Our World in Data auf Basis des Energy Institute (Statistical Review of World Energy), Produktion und Verbrauch je Energieträger",
+            "link": "https://ourworldindata.org/energy"}
+
+
+def um_co2(co):
+    spalten = [("Gesamt", "co2"), ("Kohle", "coal_co2"), ("Öl", "oil_co2"), ("Gas", "gas_co2"), ("Zement", "cement_co2"), ("Abfackeln (Flaring)", "flaring_co2"), ("Sonstige Industrie", "other_industry_co2"),
+               ("Mit Landnutzung", "co2_including_luc"), ("Je Einwohner (t)", "co2_per_capita")]
+    reihen = {n: owid_reihe(co, c, 1990, 1.0, 2) for n, c in spalten}
+    if len(reihen["Gesamt"]) < 10: raise ValueError("CO2 leer")
+    return {"reihen": reihen, "quelle": "Global Carbon Project (Fossile CO2-Emissionen) über Our World in Data", "link": "https://ourworldindata.org/co2/country/australia"}
+
+
+def um_bom(name):
+    out = []
+    for z in get(BOM % name).splitlines():
+        m = re.match(r"\s*(\d{6})\d{6}\s+(-?\d+(?:\.\d+)?)", z)
+        if m:
+            j, mo = int(m.group(1)[:4]), int(m.group(1)[4:])
+            if j >= 1980: out.append(["%04d-%02d-01" % (j, mo), float(m.group(2))])
+    if len(out) < 120: raise ValueError("BoM %s zu kurz" % name)
+    return out
+
+
+def umwelt(alt=None):
+    alt = alt or {}
+    fehler, out = {}, {}
+    try:
+        en = owid_zeilen(OWID_ENERGIE)
+        for k, f in (("strom", um_strom), ("bilanz", um_bilanz)):
+            try: out[k] = f(en); print("OK umwelt", k, flush=True)
+            except Exception as e:
+                fehler[k] = str(e)[:140]; print("FEHLER umwelt", k, e, flush=True)
+                if alt.get(k) is not None: out[k] = alt[k]
+    except Exception as e:
+        fehler["energie"] = str(e)[:140]; print("FEHLER umwelt energie", e, flush=True)
+        for k in ("strom", "bilanz"):
+            if alt.get(k) is not None: out[k] = alt[k]
+    for k, f in (("co2", lambda: um_co2(owid_zeilen(OWID_CO2))), ("temp", lambda: um_bom("tmean")), ("regen", lambda: um_bom("rain"))):
+        try: out[k] = f(); print("OK umwelt", k, flush=True)
+        except Exception as e:
+            fehler[k] = str(e)[:140]; print("FEHLER umwelt", k, e, flush=True)
+            if alt.get(k) is not None: out[k] = alt[k]
+    if out.get("temp"): out["stand"] = out["temp"][-1][0]
+    out["_abruf"] = datetime.date.today().isoformat()
+    out["_fehler"] = fehler
+    return out
+
+
 def holen(alt=None):
     fehler = {}
     zb = zentralbank(fehler)
@@ -2061,6 +2165,10 @@ def holen(alt=None):
     try: vb = verbraucher((alt or {}).get("verbraucher"))
     except Exception as e: fehler["verbraucher"] = str(e)[:140]; print("FEHLER verbraucher", e, flush=True)
     if vb is None and alt: vb = alt.get("verbraucher")
+    um = None
+    try: um = umwelt((alt or {}).get("umwelt"))
+    except Exception as e: fehler["umwelt"] = str(e)[:140]; print("FEHLER umwelt", e, flush=True)
+    if um is None and alt: um = alt.get("umwelt")
     po = None
     try: po = politik((alt or {}).get("politik"))
     except Exception as e: fehler["politik"] = str(e)[:140]; print("FEHLER politik", e, flush=True)
@@ -2071,7 +2179,7 @@ def holen(alt=None):
     if infl is None and alt: infl = alt.get("inflation")
     if am is None and alt: am = alt.get("arbeitsmarkt")
     if ha is None and alt: ha = alt.get("handel")
-    daten = {"zb": zb, "inflation": infl, "arbeitsmarkt": am, "handel": ha, "finanz": fi, "immobilien": im, "wirtschaft": wi, "verbraucher": vb, "politik": po, "_abruf": datetime.date.today().isoformat(),
+    daten = {"zb": zb, "inflation": infl, "arbeitsmarkt": am, "handel": ha, "finanz": fi, "immobilien": im, "wirtschaft": wi, "verbraucher": vb, "umwelt": um, "politik": po, "_abruf": datetime.date.today().isoformat(),
              "_stand": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "_fehler": fehler}
     return daten
 
