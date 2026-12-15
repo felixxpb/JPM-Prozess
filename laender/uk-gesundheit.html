@@ -1,12 +1,15 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ENTWURF · UK Gesundheit (Layout-Vorlage)</title>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Vereinigtes Königreich · Gesundheitswesen</title>
 <style>
 :root{
   --flaeche:#fcfcfb; --ebene:#f9f9f7; --text:#0b0b0b; --text2:#52514e; --stumm:#898781;
   --raster:#e1e0d9; --achse:#c3c2b7; --rand:rgba(11,11,11,.10);
   --c1:#2f6f9f; --c2:#6b4f8a; --c3:#3d7a56; --c4:#8a5a2b; --cb:#52514e;
-  --h1:#e6f0f7; --hb:#efeee9;
+  --h1:#e6f0f7; --h2:#eee9f4; --h3:#e5f2ea; --h4:#f4ebe1; --hb:#efeee9;
   --gut:#006300; --warn:#b97a00; --schatten:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.06);
   color-scheme:light;
 }
@@ -14,7 +17,7 @@
   --flaeche:#1a1a19; --ebene:#0d0d0d; --text:#fff; --text2:#c3c2b7; --stumm:#898781;
   --raster:#2c2c2a; --achse:#383835; --rand:rgba(255,255,255,.12);
   --c1:#5fa0d3; --c2:#ab8fd0; --c3:#56b27d; --c4:#d39a5a; --cb:#c3c2b7;
-  --h1:#16222c; --hb:#232321;
+  --h1:#16222c; --h2:#221b2c; --h3:#16261d; --h4:#2a2016; --hb:#232321;
   --gut:#0ca30c; --warn:#fab219; --schatten:none; color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -25,32 +28,64 @@ h1{margin:0;font-size:21px;font-weight:650}
 .unter{color:var(--text2);font-size:13px}
 .entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
 .tool{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 12px;cursor:pointer}
-.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}
-.zurueck-knopf:hover{border-color:var(--text)}
 .legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:6px 0 12px}
 .pkt{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.pkt.auto{background:var(--gut)}.pkt.man{background:var(--stumm)}
-/* Wichtig-Kasten */
-.wichtig{display:flex;gap:12px;background:var(--flaeche);border:1px solid var(--rand);border-left:6px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0 14px;box-shadow:var(--schatten)}
-.wichtig .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
-:root[data-theme="dark"] .wichtig .wi{color:#111}
-.wichtig b.wt{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
-.wichtig p{margin:0;font-size:14px}
-.wichtig .qq{font-size:11.5px;color:var(--stumm);margin-top:3px}
-/* Kacheln */
+/* Kachel */
 .k{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-radius:9px;padding:9px 11px 8px;box-shadow:var(--schatten);transition:transform .15s,border-color .15s}
 .k:hover{transform:translateY(-1px);border-color:var(--c)}.k:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.k.aktiv{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
 .kt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
 .kn{font-size:12.5px;color:var(--text2);font-weight:600}
 .kd{font-size:11px;color:var(--stumm);white-space:nowrap}
 .kw{font-size:23px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
-.ks{font-size:11.8px;color:var(--text2);margin-top:1px}
+.ks{font-size:11.8px;color:var(--text2);display:flex;justify-content:space-between;gap:6px;align-items:center;margin-top:1px}
+.dl{white-space:nowrap}
 .spark{display:block;width:100%;height:30px;margin-top:3px}
-.k.offen{opacity:.8;border-style:dashed;cursor:default}.k.offen .kw{font-size:15px;color:var(--stumm)}
 .c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.cb{--c:var(--cb)}
+/* Layout */
 .band{background:var(--hb);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px}
 .bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
-.bandinhalt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-/* Verstaendnis */
+.bandinhalt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.raster{display:grid;grid-template-columns:1fr 54px 1fr 54px 1fr 54px 1fr;align-items:stretch}
+.sp{padding:8px;border-radius:12px;display:flex;flex-direction:column;gap:9px}
+.sp.s1{background:var(--h1)}.sp.s2{background:var(--h2)}.sp.s3{background:var(--h3)}.sp.s4{background:var(--h4)}
+.spkopf{color:#fff;font-weight:700;text-align:center;padding:9px 6px;border-radius:9px;font-size:13px;background:var(--c)}
+.pill{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;text-align:center;color:var(--text2);padding:4px 2px}
+.pill .pf{font-size:20px;color:var(--text);line-height:1}.pill:hover,.pill.aktiv{color:var(--text)}.pill:focus-visible{outline:2px solid var(--text);border-radius:6px}
+.termine{margin-top:16px;background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten)}
+.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.termin{display:flex;gap:10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
+.termin:first-of-type{border-top:0}.termin .d{width:96px;font-weight:600}.termin .t{flex:1}.termin .r{color:var(--text2);white-space:nowrap}.termin.n .r{color:var(--warn);font-weight:700}
+.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
+/* Drawer */
+#schatten{position:fixed;inset:0;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#schatten.offen{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto;padding:0}
+#drawer.offen{transform:none}
+.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c);padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
+.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c);text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.zu{all:unset;cursor:pointer;font-size:22px;line-height:1;padding:2px 8px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
+.db{padding:14px 18px 40px}
+.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
+.btns{display:flex;gap:6px;margin:6px 0 4px}
+.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+svg.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
+.db p{margin:0 0 8px;font-size:14px}
+.db table{width:100%;border-collapse:collapse;font-size:13px}
+.db th{font-weight:600;text-align:left;color:var(--text2);font-size:11.5px;border-bottom:1px solid var(--rand);padding:3px 8px 3px 0}
+.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
+.db ul{margin:4px 0 0;padding-left:18px;font-size:13.5px}
+.db a{color:inherit}
+@media (max-width:980px){
+  .raster{grid-template-columns:1fr}.pill{display:none}.sp{margin-bottom:12px}.bandinhalt{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+/* Verständnis-Block */
 .versteh{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:6px 18px 14px;box-shadow:var(--schatten);margin-bottom:14px}
 .versteh>h2{margin:12px 0 2px;font-size:17px}
 .versteh .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px}
@@ -62,150 +97,401 @@ h1{margin:0;font-size:21px;font-weight:650}
 .versteh details[open]>summary:before{transform:rotate(90deg)}
 .versteh summary:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
 .versteh .inh{padding:2px 0 6px 18px;font-size:14px}
-.versteh ul{margin:4px 0;padding-left:20px}.versteh li{margin:3px 0}
-.dia{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
-.dia svg{width:100%;height:auto;display:block}
-.dia text{font-family:inherit}
-.dia .nt{font-size:13px;font-weight:700;fill:#0b1620}.dia .ns{font-size:11px;fill:#16303f}
-.dia .lab{font-size:11.5px;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:5px;stroke-linejoin:round}
-.dia .zt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
-.dia .nd,.dia .fl{cursor:pointer;outline:none}
-.dia .nd:hover rect,.dia .nd:hover polygon,.dia .nd:focus-visible rect,.dia .nd.on rect,.dia .nd.on polygon{stroke:#fff;stroke-width:3.5}
-.dia .fl:hover .l,.dia .fl.on .l{stroke-width:6}
-.leg{font-size:12.5px;color:var(--text2);margin:2px 0 4px}
-.info{background:var(--ebene);border:1px solid var(--rand);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;font-size:13.5px;min-height:44px;margin-top:6px}
-/* Unterthemen */
-.ut{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
-.ut section{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px 12px;box-shadow:var(--schatten)}
-.ut h3{margin:0 0 4px;font-size:15px}.ut h3 span{color:var(--c);margin-right:6px}
-.ut p,.ut li{font-size:13.5px;margin:3px 0}.ut ul{margin:4px 0;padding-left:18px}
-.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:3px 6px 3px 0}.tb td{padding:4px 6px 4px 0;border-bottom:1px solid var(--raster)}.tb td.hk{font-weight:700;color:var(--warn)}
-.ut .offenhin{font-size:12.5px;color:var(--warn);border-left:3px solid var(--warn);padding:2px 8px;margin-top:6px}
-.ut .wichtig{margin:8px 0 2px;padding:7px 10px}.ut .wichtig p{font-size:13px}
-/* Gilt-Kachel */
-.gilt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-left:8px solid var(--c4);border-radius:12px;padding:16px 20px;box-shadow:var(--schatten);margin-bottom:14px;transition:transform .15s,border-color .15s}
-.gilt:hover{transform:translateY(-1px);border-color:var(--c4)}.gilt:focus-visible{outline:2px solid var(--c4);outline-offset:2px}
-.gilt h2{margin:0 0 2px;font-size:19px}.gilt .gs{color:var(--text2);font-size:13.5px}
-.gilt .gz{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 6px}
-.gilt .gz div b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gilt .gz div span{font-size:12px;color:var(--text2)}
-.gilt .oeffnen{display:inline-block;background:var(--text);color:var(--flaeche);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:650}
-/* Zeitstrahl */
-.panel{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 16px 14px;box-shadow:var(--schatten);margin-bottom:14px}
-.panel h2{margin:4px 0 2px;font-size:17px}
-.ev{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
-.ev:first-of-type{border-top:0}.ev .d{width:92px;font-weight:650;flex:none}
-.termine{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten);margin-bottom:14px}
-.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
-.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
-/* Drawer + Overlay */
-#schatten{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
-#schatten.offen{opacity:1;pointer-events:auto}
-#drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto}
-#drawer.offen{transform:none}
-#gp{position:fixed;inset:3vh 3vw;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:22;overflow-y:auto;display:none}
-#gp.offen{display:block}
-.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c,var(--c1));padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
-.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c,var(--c1));text-transform:uppercase;letter-spacing:.05em;font-weight:700}
-.zu{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 10px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
-.db{padding:14px 18px 40px}
-.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
-.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
-.btns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
-.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
-.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
-svg.chart{width:100%;height:auto;display:block;touch-action:none}
-.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
-.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
-.db p{margin:0 0 8px;font-size:14px}
-.db table{width:100%;border-collapse:collapse;font-size:13px}
-.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
-.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
-.db a{color:inherit}
-.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
-.tab{font:inherit;font-size:13.5px;font-weight:600;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 14px;cursor:pointer}
-.tab[aria-selected="true"]{background:var(--text);color:var(--flaeche)}
-.schritt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c4);border-radius:9px;padding:8px 12px;margin:8px 0}
-.schritt:hover,.schritt[aria-expanded="true"]{border-color:var(--c4)}
-.schritt b{display:block;font-size:14px}.schritt .sd{font-size:12px;color:var(--c4);font-weight:700}
-.schritt .st{display:none;font-size:13.5px;margin-top:4px;color:var(--text2)}.schritt[aria-expanded="true"] .st{display:block}
-@media (max-width:980px){.bandinhalt{grid-template-columns:repeat(2,1fr)}.ut{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+.versteh ol.kern{margin:4px 0 4px;padding-left:20px}.versteh ol.kern li{margin:3px 0}
+.fluss{display:grid;grid-template-columns:1fr 78px 1fr 78px 1fr;grid-template-rows:auto 56px auto 56px auto;align-items:center;gap:0;margin:8px 0 4px}
+.nk{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-top:3px solid var(--c);border-radius:9px;padding:8px 10px;text-align:center;transition:transform .15s,border-color .15s}
+.nk:hover{transform:translateY(-1px);border-color:var(--c)}.nk:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.nk b{display:block;font-size:13.5px}.nk span{display:block;font-size:11.5px;color:var(--text2);margin-top:1px}
+.pf2{font-size:11px;color:var(--text2);text-align:center;line-height:1.25;padding:0 3px}
+.pf2 i{display:block;font-style:normal;font-size:18px;color:var(--text);line-height:1}
+.nk.n1{--c:var(--c1)}.nk.n2{--c:var(--c3)}.nk.n3{--c:var(--c4)}.nk.n4{--c:var(--c2)}.nk.n5{--c:var(--c2)}.nk.n6{--c:var(--c1)}.nk.n7{--c:var(--cb)}
+.bed{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:4px}
+.bed div{background:var(--ebene);border:1px solid var(--rand);border-radius:9px;padding:8px 11px;font-size:13.5px}
+.bed b{display:block;font-size:13px;margin-bottom:2px}
+.chip{display:inline-block;font-size:11.5px;border:1px solid var(--rand);border-radius:99px;padding:0 9px;margin:2px 3px 0 0;background:var(--ebene);cursor:pointer;color:var(--text)}
+.chip:hover{border-color:var(--text)}
+@media (max-width:980px){.fluss{grid-template-columns:1fr;grid-template-rows:none;gap:8px}.pf2{display:none}.bed{grid-template-columns:1fr}}
 
-.vgl{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.vgl th,.vgl td{border:1px solid var(--raster);padding:6px 8px;text-align:left;vertical-align:top}.vgl th{background:var(--hb);font-size:12px}
-.vgl td.o{color:var(--stumm);font-style:italic}
-.kern{margin:4px 0;padding-left:22px}.kern li{margin:4px 0}
-.struktur{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:12px 14px;box-shadow:var(--schatten);margin-bottom:14px}
-.sek{font-size:15px;margin:18px 0 6px}.sek small{display:block;font-weight:400;color:var(--text2);font-size:12.5px}
-.k.offen{cursor:default}.k.offen .kw{font-size:14px;color:var(--stumm)}
-.quelle{font-size:11px;color:var(--stumm);margin-top:3px}
-.fluss text{font-family:inherit;fill:var(--text)}.fluss .b{fill:var(--flaeche);stroke:var(--achse);stroke-width:1.4}
-.fluss .t2{fill:var(--text2);font-size:11.5px}.fluss .t1{font-size:13px;font-weight:650}
-.fluss .pf{fill:none;stroke:var(--achse);stroke-width:1.8;marker-end:url(#pfeil)}
-.zl{border-left:3px solid var(--achse);margin:6px 0 4px 6px;padding-left:12px;font-size:13px}.zl div{margin:5px 0}.zl b{color:var(--text2)}
-.hinweis{background:var(--hb);border:1px dashed var(--achse);border-radius:10px;padding:8px 12px;font-size:12.5px;color:var(--text2);margin:8px 0 14px}
-.bandinhalt{grid-template-columns:repeat(4,1fr)}@media(max-width:980px){.bandinhalt{grid-template-columns:1fr 1fr}}
+.struktur{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 14px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.skraster{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:18px;align-items:center}
+#kuchen{width:100%;max-width:1000px;height:auto;display:block;margin:0 auto}
+.kmitte{margin:4px 0 0}
+.leg{display:none}
+#kuchen text{font-size:14px;fill:var(--text);cursor:pointer}
+#kuchen text b,#kuchen .pz{font-weight:700;font-variant-numeric:tabular-nums}
+#kuchen text:hover{text-decoration:underline}
+#kuchen .fl{stroke:var(--achse);stroke-width:1;fill:none}
+#kuchen .gk2{font-size:12px;fill:var(--text2);cursor:default;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+#kuchen path{cursor:pointer;stroke:var(--flaeche);stroke-width:1.5;transition:opacity .15s}
+#kuchen path:hover,#kuchen path:focus{opacity:.8;outline:none}
+.leg{display:none;grid-template-columns:repeat(2,1fr);gap:3px 14px}
+.leg button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 6px;border-radius:6px}
+.leg button:hover,.leg button:focus-visible{background:var(--ebene);outline:none}
+.leg i{width:11px;height:11px;border-radius:3px;flex:none}
+.leg b{margin-left:auto;font-variant-numeric:tabular-nums}
+.leg .gk{grid-column:1/-1;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin-top:6px}
+.balken{display:flex;height:44px;border-radius:9px;overflow:hidden;margin-top:6px;border:1px solid var(--rand)}
+.balken button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap}
+.balken button:hover,.balken button:focus-visible{filter:brightness(1.12);outline:none}
+.bhin{font-size:11.5px;color:var(--stumm);margin-top:6px}
+.bandinhalt{grid-template-columns:repeat(4,1fr)!important}
+@media (max-width:980px){.bandinhalt{grid-template-columns:1fr!important}}
+@media (max-width:760px){#kuchen .lbl{display:none}#kuchen{max-width:360px}.leg{display:grid;grid-template-columns:1fr;margin-top:8px}}
 
-</style></head><body><div class="wrap">
-<header><div>
- <a href="uk.html" class="zurueck-knopf">← Vereinigtes Königreich, alle Oberthemen</a>
- <h1>Vereinigtes Königreich – Gesundheitswesen <span class="entwurf">Layout-Vorlage, ohne Zahlen</span></h1>
- <div class="unter">Länderanalyse, Oberthema 10 · Daten und Fakten, keine Bewertung · Zahlen kommen erst nach deiner Freigabe des Aufbaus</div>
-</div><button class="tool" id="theme" type="button">Dunkel / Hell</button></header>
+.kreislauf svg{width:100%;height:auto;display:block}
+.kreislauf .nd{cursor:pointer}
+.kreislauf .nd rect{fill:var(--ebene);stroke:var(--c);stroke-width:2;transition:fill .15s}
+.kreislauf .nd:hover rect,.kreislauf .nd:focus rect{fill:var(--flaeche)}
+.kreislauf .nd:focus{outline:none}.kreislauf .nd:focus rect{stroke-width:3.5}
+.kreislauf .nd text{pointer-events:none}
+.kreislauf .nt{font-size:15px;font-weight:700;fill:var(--text)}
+.kreislauf .ns{font-size:11.5px;fill:var(--text2)}
+.kreislauf .mk rect{fill:var(--h2);stroke-dasharray:none}
+.kreislauf .fr{stroke:var(--c1);stroke-width:2.4;fill:none}
+.kreislauf .fg{stroke:var(--c4);stroke-width:2.2;fill:none;stroke-dasharray:6 4}
+.kreislauf .fz{stroke:var(--text2);stroke-width:1.8;fill:none}
+.kreislauf .fl2{font-size:11.5px;fill:var(--text2)}
+.kreislauf .mitte{font-size:13px;font-weight:700;fill:var(--text2);text-anchor:middle}
+.kreislauf .mitte2{font-size:11.5px;fill:var(--stumm);text-anchor:middle}
+.kl-liste{display:none}
+@media (max-width:760px){.kreislauf .nd text.ns,.kreislauf .fl2{display:none}.kl-liste{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}}
+/* Inflation: eigene Ergänzungen */
+.bandinhalt{grid-template-columns:repeat(3,1fr)!important}
+.bandinhalt.v4{grid-template-columns:repeat(4,1fr)!important}
+@media (max-width:980px){.bandinhalt,.bandinhalt.v4{grid-template-columns:1fr!important}}
+.kuchenkopf{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.kuchenkopf h3{margin:0;font-size:16px}
+.kuchenkopf span{font-size:12px;color:var(--text2)}
+.pie{width:100%;max-width:1100px;height:auto;display:block;margin:0 auto}
+.pie path{cursor:pointer;stroke:var(--flaeche);stroke-width:.8;transition:opacity .15s}
+.pie path:hover,.pie path:focus{opacity:.75;outline:none}
+.pie text{font-size:13px;fill:var(--text);cursor:pointer}
+.pie text:hover{text-decoration:underline}
+.pie .pz{font-weight:700;font-variant-numeric:tabular-nums}
+.pie .fl{stroke:var(--achse);stroke-width:1;fill:none}
+.pie .mt{font-size:12px;fill:var(--text2);text-anchor:middle;cursor:default;font-weight:700}
+.pie .mt2{font-size:11px;fill:var(--stumm);text-anchor:middle;cursor:default}
+.balken2{display:flex;height:40px;border-radius:9px;overflow:hidden;margin-top:6px;border:1px solid var(--rand)}
+.balken2 button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;padding:0 3px}
+.balken2 button:hover,.balken2 button:focus-visible{filter:brightness(1.12);outline:none}
+.liste summary{cursor:pointer;font-size:13px;font-weight:650;padding:6px 0}
+.liste input{font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--rand);border-radius:7px;background:var(--ebene);color:var(--text);width:min(360px,100%);margin:4px 0 8px}
+.liste .tab{max-height:420px;overflow:auto;border:1px solid var(--rand);border-radius:8px}
+.liste table{width:100%;border-collapse:collapse;font-size:12.5px}
+.liste th{position:sticky;top:0;background:var(--flaeche);text-align:left;font-size:11.5px;color:var(--text2);padding:5px 8px;border-bottom:1px solid var(--rand)}
+.liste td{padding:3px 8px;border-bottom:1px solid var(--raster)}
+.liste tr[data-id]{cursor:pointer}.liste tr[data-id]:hover{background:var(--ebene)}
+.liste td.zahl,.db td.zahl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline}
+.vgl{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0}
+.vgl th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:4px 8px 4px 0}
+.vgl td{padding:6px 8px 6px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.vgl td:first-child{font-weight:650;white-space:nowrap}
+.db .pfad{font-size:12.5px;color:var(--text2);margin:2px 0 6px}
+.gwb{height:12px;background:var(--raster);border-radius:6px;overflow:hidden;margin:4px 0 2px}.gwb i{display:block;height:100%}
+@media (max-width:760px){.pie .lbl{display:none}}
 
-<div class="legende"><span><i class="pkt auto"></i>später aus Abruf (NHS England, ONS, Landesämter, OECD)</span><span><i class="pkt man"></i>später von Hand mit Quelle</span><span>Kacheln mit „Wert folgt“ sind Platzhalter, keine echten Zahlen</span></div>
+.bandinhalt{grid-template-columns:repeat(3,1fr)!important}
+@media (max-width:980px){.bandinhalt{grid-template-columns:1fr!important}}
+.sektion{margin:22px 0 6px;font-size:16px;font-weight:650}
+.sektion small{display:block;font-size:13px;font-weight:400;color:var(--text2);margin-top:2px;max-width:900px}
+.kasten{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:16px 18px;box-shadow:var(--schatten)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 4px}
+.kpi{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten)}
+.kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.kpi span{font-size:12px;color:var(--text2)}
+@media (max-width:900px){.kpis{grid-template-columns:1fr 1fr}}
+/* Geldfluss-Balken */
+.dl{margin:4px 0 5px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);font-weight:700}
+.gbar{display:flex;gap:2px;height:78px}
+.gbar .seg{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;font-size:12.5px;font-weight:700;line-height:1.25;overflow:hidden;min-width:0;padding:0 3px;transition:opacity .15s}
+.gbar .seg:first-child{border-radius:9px 0 0 9px}.gbar .seg:last-child{border-radius:0 9px 9px 0}
+.gbar .seg small{font-weight:500;font-size:12px;opacity:.95}
+.gbar.sel .seg{opacity:.35}.gbar.sel .seg.on{opacity:1}
+.gbar .seg:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+.ginfo{margin-top:12px;border-top:1px solid var(--rand);padding-top:10px;font-size:14px;min-height:40px}
+.ginfo table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.ginfo td{padding:4px 8px 4px 0;border-bottom:1px solid var(--raster)}
+.ginfo td.zahl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:650}
+.ginfo td.bar{width:42%}.ginfo td.bar i{display:block;height:9px;border-radius:5px}
+/* Sankey */
+svg.sk{width:100%;height:auto;display:block}
+svg.sk text{fill:var(--text);font-size:13px}svg.sk .t2{fill:var(--text2);font-size:11.5px}svg.sk .kop{fill:var(--text2);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+svg.sk .nd{cursor:pointer}svg.sk .band2{transition:fill-opacity .15s}
+svg.sk .pill rect{fill:var(--flaeche);stroke:var(--achse)}svg.sk .pill text{font-weight:700;font-size:12.5px}
+.zeile{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:13.5px}
+.zeile span b{font-variant-numeric:tabular-nums}
+/* Zeitleiste und Ticker */
+.zl{display:grid;gap:0}
+.zl .e{display:grid;grid-template-columns:104px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--raster);font-size:13.5px}
+.zl .e:first-child{border-top:0}
+.zl .d{font-weight:700;color:var(--c2);font-variant-numeric:tabular-nums}
+.zl .e.zk .d{color:var(--warn)}
+.zl .t b{display:block}.zl .t span{color:var(--text2);font-size:12.5px}
+.tick{width:100%;border-collapse:collapse;font-size:12.8px}
+.tick td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.tick td.d{white-space:nowrap;color:var(--text2);width:92px}.tick td.a{white-space:nowrap;font-weight:650;width:48px}
+.tick a{color:inherit}
+/* Firmen */
+.sparten{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:980px){.sparten{grid-template-columns:1fr}}
+.sparte{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:11px;padding:12px 12px 8px;box-shadow:var(--schatten)}
+.sparte h3{margin:0;font-size:14.5px}.sparte p{margin:0 0 6px;font-size:12px;color:var(--text2)}
+.firma{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:7px 8px;border-top:1px solid var(--raster);border-radius:6px}
+.firma:hover{background:var(--ebene)}.firma:focus-visible{outline:2px solid var(--c)}
+.firma .z1{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:650}
+.firma .z1 em{font-style:normal;font-variant-numeric:tabular-nums}
+.firma .z2{font-size:11.5px;color:var(--text2);margin-top:1px}
+.firma i{display:block;height:5px;border-radius:3px;background:var(--c);opacity:.7;margin-top:4px}
+.klein{font-size:12px;color:var(--text2);margin:8px 2px 0}
+</style>
+<style>.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}.zurueck-knopf:hover,.zurueck-knopf:focus-visible{border-color:var(--text2);outline:none}</style>
+<script src="infokasten.js?v=1"></script>
+</head>
+</head>
+<body data-flagge="../bilder/flaggen/uk.jpg">
+<div class="wrap">
+<header>
+  <div>
+    <a href="uk.html" class="zurueck-knopf">← Vereinigtes Königreich, alle Oberthemen</a>
+    <h1>Vereinigtes Königreich – Gesundheitswesen</h1>
+    <div class="unter">Länderanalyse, Oberthema 10 · Daten und Fakten, keine Bewertung · Aufbau wie USA · Zahlen: OECD und Weltbank (jährlich, „manuell"), Datum und Quelle stehen im Detailfenster</div>
+  </div>
+  <button class="tool" id="theme" type="button">Dunkel / Hell</button>
+</header>
+<div class="legende">
+  <span><i class="pkt man"></i>manuell (OECD Health Statistics, Weltbank, jährlich)</span>
+  <span>Alles Farbige ist anklickbar: Einordnung, Verlauf, Quelle</span>
+</div>
 
-<div class="wichtig"><div class="wi">!</div><div><b class="wt">Wichtig: Es gibt in UK vier Gesundheitssysteme</b>
-<p>Gesundheit ist an Schottland, Wales und Nordirland übertragen. Jeder Landesteil hat eigenes Budget, eigene Wartelisten und eigene Regeln (zum Beispiel bei Rezeptgebühren). Darum werden die Landesteile auf dieser Seite einzeln gezeigt, nicht als ein UK-Wert.</p>
-<div class="qq">Aus allgemeinem Wissen geschrieben, jede Aussage wird vor Freigabe mit einer Quelle belegt.</div></div></div>
-
-<section class="versteh"><h2>Zuerst verstehen: Wie das britische Gesundheitswesen aufgebaut ist und bezahlt wird</h2>
-<p class="lead">Der NHS (National Health Service) wird überwiegend aus Steuern bezahlt und ist für Patienten meist kostenlos. Das Geld läuft vom Finanzministerium zu den Regierungen der Landesteile und von dort zu den Einrichtungen.</p>
-<details open><summary>Die Grundidee in sechs Punkten</summary><div class="inh"><ol class="kern">
-<li><b>Finanzierung:</b> überwiegend Steuern und Sozialabgaben (National Insurance), kaum Eigenbeteiligung.</li>
-<li><b>Vier Systeme:</b> NHS England, NHS Scotland, NHS Wales und Health and Social Care in Nordirland.</li>
-<li><b>Budget:</b> Das Finanzministerium legt das Gesundheitsbudget für England fest. Die anderen Landesteile erhalten Pauschalbeträge (Barnett-Formel) und entscheiden selbst, wie viel davon in die Gesundheit geht.</li>
-<li><b>Leistung:</b> Hausärzte sind der erste Anlaufpunkt, Krankenhäuser behandeln auf Überweisung (Warteliste), Notfälle über die Notaufnahme.</li>
-<li><b>Soziale Pflege</b> (Pflegeheime, Hilfe zu Hause) liegt bei den Kommunen und wird getrennt vom NHS finanziert.</li>
-<li><b>Private Ergänzung:</b> kleiner Markt für private Behandlung und Versicherung neben dem NHS.</li></ol></div></details>
-<details open><summary>Die vier Landesteile im Vergleich</summary><div class="inh"><table class="vgl">
-<tr><th></th><th>England</th><th>Schottland</th><th>Wales</th><th>Nordirland</th></tr>
-<tr><td>Träger</td><td>Gesundheitsministerium DHSC, NHS England</td><td>Scottish Government, Health Boards</td><td>Welsh Government, Health Boards</td><td>Department of Health NI, Health and Social Care Trusts</td></tr>
-<tr><td>Bevölkerung</td><td class="o">folgt (ONS)</td><td class="o">folgt</td><td class="o">folgt</td><td class="o">folgt</td></tr>
-<tr><td>Gesundheitsbudget</td><td class="o">folgt</td><td class="o">folgt</td><td class="o">folgt</td><td class="o">folgt</td></tr>
-<tr><td>Warteliste</td><td class="o">folgt</td><td class="o">folgt</td><td class="o">folgt</td><td class="o">folgt</td></tr>
-<tr><td>Rezeptgebühr</td><td class="o">folgt (gov.uk)</td><td class="o">folgt</td><td class="o">folgt</td><td class="o">folgt</td></tr>
-</table><p class="quelle">Die Zahlen werden einzeln je Landesteil mit Quelle eingetragen. Die Statistiken sind zwischen den Landesteilen nicht immer vergleichbar, das steht dann dabei.</p></div></details>
+<div id="ik1"></div><script>infokasten("#ik1",{"titel": "Charakter des britischen Gesundheitswesens", "satz": "Der NHS wird überwiegend aus Steuern bezahlt: Der Staat trägt rund 81 % der Ausgaben, privat bezahlt wird nur ein kleiner Teil.", "kacheln": [["11,1 %", "Gesundheitsausgaben in % des BIP im Jahr 2024"], ["297 Mrd. GBP", "Gesundheitsausgaben 2023, laufende Preise (OECD)"], ["81,4 Jahre", "Lebenserwartung bei Geburt 2024 (Weltbank)"]], "quelle": "Quellen: OECD Health Statistics (System of Health Accounts), Weltbank. Gesundheit ist an England, Schottland, Wales und Nordirland übertragen; die Zahlen hier gelten für das ganze Vereinigte Königreich, Aufteilungen je Landesteil folgen."});</script>
+<section class="versteh" aria-labelledby="vt">
+  <h2 id="vt">Zuerst verstehen: Wie das Geld im britischen Gesundheitswesen fließt</h2>
+  <p class="lead">Der NHS (National Health Service) ist überwiegend steuerfinanziert und für Patienten meist kostenlos. Das Geld läuft vom Finanzministerium zu den Regierungen der vier Landesteile und von dort zu Krankenhäusern, Hausärzten und anderen Anbietern. Die Zahlen stammen von der OECD (System of Health Accounts) und der Weltbank.</p>
+  <details open>
+    <summary>Die Grundidee in sechs Punkten</summary>
+    <div class="inh"><ol class="kern"><li><b>Großer Sektor:</b> Die Gesundheitsausgaben lagen 2023 bei 297 Mrd. GBP, das sind 11,1 % des BIP und rund 5.860 USD je Einwohner (OECD, Weltbank).</li><li><b>Der Staat zahlt fast alles:</b> Staatliche Stellen tragen 81 % der Ausgaben, freiwillige Versicherungen 3 %, die Patienten selbst 15 % (OECD, 2023).</li><li><b>Finanzierung aus Steuern und Sozialabgaben:</b> Das Budget für England legt das Finanzministerium fest. Schottland, Wales und Nordirland erhalten Pauschalbeträge (Barnett-Formel) und entscheiden selbst, wie viel davon in die Gesundheit geht.</li><li><b>Vier Systeme:</b> NHS England, NHS Scotland, NHS Wales und Health and Social Care in Nordirland sind getrennt organisiert, mit eigenen Regeln zum Beispiel bei Rezeptgebühren.</li><li><b>Hausärzte als Zugang:</b> Der Hausarzt ist der erste Anlaufpunkt, Krankenhäuser behandeln meist auf Überweisung (Warteliste), Notfälle kommen über die Notaufnahme.</li><li><b>Soziale Pflege</b> (Pflegeheime, Hilfe zu Hause) liegt bei den Kommunen und ist getrennt vom NHS finanziert, nur ein Teil erscheint in diesen Zahlen.</li></ol></div>
+  </details>
+  <details open>
+    <summary>Die Bausteine dieser Seite</summary>
+    <div class="inh">
+      <table class="vgl">
+        <tr><th>Baustein</th><th>Was er beschreibt</th><th>Kennzahlen auf dieser Seite</th></tr>
+        <tr><td>Zahler</td><td>Wer das Geld aufbringt: der Staat (NHS), freiwillige Versicherungen, Patienten selbst.</td><td>Geldfluss, Ausgaben, Zahler</td></tr><tr><td>Anbieter</td><td>Wer das Geld bekommt: Krankenhäuser, Hausärzte, Pflege, Medikamente.</td><td>Geldfluss, Ausgabenkuchen</td></tr><tr><td>Bevölkerung und Personal</td><td>Wie alt die Menschen werden und wie viel Personal und Kapazität es gibt.</td><td>Lebenserwartung, Ärzte, Betten</td></tr><tr><td>Politik</td><td>Gesetze und Regeln, die Zahler und Leistungen verändern.</td><td>Zeitleiste</td></tr>
+      </table>
+      <p style="font-size:12.5px;color:var(--text2);margin:6px 0 0">Quellen: OECD Health Statistics (System of Health Accounts), Weltbank.</p>
+    </div>
+  </details>
+  <details open>
+    <summary>Was das strukturell bedeutet</summary>
+    <div class="inh"><ul style="margin:4px 0 0;padding-left:18px;font-size:14px"><li>Gesundheitspreise sind ein eigener Teil der Inflation (Oberthema 6).</li><li>Die Ausgaben des Staates für den NHS sind einer der größten Posten im Haushalt (Oberthema 2, Finanz).</li><li>Gesundheit ist ein großer Arbeitgeber, Langzeiterkrankte fehlen am Arbeitsmarkt (Oberthema 7).</li><li>Auch die Bevölkerungsentwicklung wirkt auf den Bedarf (Oberthema 8).</li></ul>
+    <p style="font-size:12.5px;color:var(--text2);margin:8px 0 0">Die Wirkung auf Märkte und Währungen wird hier bewusst nicht beschrieben. Sie folgt später in der Ableitung.</p></div>
+  </details>
 </section>
 
-<h2 class="sek">Der Geldfluss im Überblick: vom Steuerzahler zur Behandlung<small>Schaubild als Platzhalter, die Beträge je Pfeil werden später eingetragen (Klick zeigt dann Quelle und Verlauf)</small></h2>
-<div class="struktur"><svg class="fluss" viewBox="0 0 1100 430" role="img" aria-label="Geldfluss im britischen Gesundheitswesen">
-<defs><marker id="pfeil" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#898781"/></marker></defs>
-<rect class="b" x="10" y="170" width="170" height="80" rx="10"/><text class="t1" x="95" y="203" text-anchor="middle">Steuerzahler</text><text class="t2" x="95" y="222" text-anchor="middle">Steuern, National Insurance</text>
-<rect class="b" x="250" y="170" width="170" height="80" rx="10"/><text class="t1" x="335" y="203" text-anchor="middle">Finanzministerium</text><text class="t2" x="335" y="222" text-anchor="middle">Betrag folgt</text>
-<rect class="b" x="500" y="30" width="190" height="70" rx="10"/><text class="t1" x="595" y="62" text-anchor="middle">DHSC (England)</text><text class="t2" x="595" y="82" text-anchor="middle">Betrag folgt</text>
-<rect class="b" x="500" y="150" width="190" height="70" rx="10"/><text class="t1" x="595" y="182" text-anchor="middle">Schottland</text><text class="t2" x="595" y="202" text-anchor="middle">Pauschale, Betrag folgt</text>
-<rect class="b" x="500" y="250" width="190" height="70" rx="10"/><text class="t1" x="595" y="282" text-anchor="middle">Wales</text><text class="t2" x="595" y="302" text-anchor="middle">Pauschale, Betrag folgt</text>
-<rect class="b" x="500" y="350" width="190" height="70" rx="10"/><text class="t1" x="595" y="382" text-anchor="middle">Nordirland</text><text class="t2" x="595" y="402" text-anchor="middle">Pauschale, Betrag folgt</text>
-<rect class="b" x="790" y="30" width="190" height="70" rx="10"/><text class="t1" x="885" y="62" text-anchor="middle">NHS England, Trusts</text><text class="t2" x="885" y="82" text-anchor="middle">Krankenhäuser, Hausärzte</text>
-<rect class="b" x="790" y="150" width="190" height="270" rx="10"/><text class="t1" x="885" y="270" text-anchor="middle">Health Boards / Trusts</text><text class="t2" x="885" y="290" text-anchor="middle">der drei Landesteile</text>
-<path class="pf" d="M180 210 L248 210"/><path class="pf" d="M420 200 C460 200 460 65 498 65"/><path class="pf" d="M420 210 L498 185"/><path class="pf" d="M420 220 C460 220 460 285 498 285"/><path class="pf" d="M420 230 C450 230 450 385 498 385"/>
-<path class="pf" d="M690 65 L788 65"/><path class="pf" d="M690 185 L788 230"/><path class="pf" d="M690 285 L788 285"/><path class="pf" d="M690 385 L788 340"/>
-</svg>
-<p class="quelle">Nicht im Bild: soziale Pflege über die Kommunen, Eigenzahlungen der Patienten, private Versicherung. Sie kommen als eigene Kästen dazu, sobald die Zahlen da sind.</p></div>
+<div class="kpis" id="kpis"></div>
 
-<h2 class="sek">Die Daten dazu<small>Alle Kacheln sind Platzhalter mit der geplanten Quelle</small></h2>
-<div class="band"><div class="bandkopf">Finanzierung</div><div class="bandinhalt"><div class="k offen" style="--c:var(--c1)"><div class="kt"><span class="kn">Gesundheitsausgaben in % vom BIP</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: ONS (Healthcare expenditure, UK), OECD Health Statistics</div></div><div class="k offen" style="--c:var(--c1)"><div class="kt"><span class="kn">Ausgaben je Kopf</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: ONS, OECD</div></div><div class="k offen" style="--c:var(--c1)"><div class="kt"><span class="kn">Anteil öffentlich / privat</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: ONS, OECD</div></div><div class="k offen" style="--c:var(--c1)"><div class="kt"><span class="kn">Budget Gesundheitsministerium (DHSC), England</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: HM Treasury (Spending Review), DHSC Annual Report</div></div><div class="k offen" style="--c:var(--c1)"><div class="kt"><span class="kn">Budget Schottland (Gesundheit)</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: Scottish Government Budget</div></div><div class="k offen" style="--c:var(--c1)"><div class="kt"><span class="kn">Budget Wales (Gesundheit und Soziales)</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: Welsh Government Budget</div></div><div class="k offen" style="--c:var(--c1)"><div class="kt"><span class="kn">Budget Nordirland (Gesundheit)</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: NI Executive Budget</div></div><div class="k offen" style="--c:var(--c1)"><div class="kt"><span class="kn">Defizite der Trusts / Schuldenstand NHS</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: NHS England Financial Reports</div></div></div></div><div class="band"><div class="bandkopf">Leistung: Wartelisten und Notaufnahme</div><div class="bandinhalt"><div class="k offen" style="--c:var(--c2)"><div class="kt"><span class="kn">Warteliste England (geplante Behandlung, RTT)</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: NHS England Statistics (monatlich)</div></div><div class="k offen" style="--c:var(--c2)"><div class="kt"><span class="kn">Wartende über 52 Wochen, England</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: NHS England Statistics</div></div><div class="k offen" style="--c:var(--c2)"><div class="kt"><span class="kn">Notaufnahme: Anteil in 4 Stunden erledigt, England</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: NHS England A&amp;E Statistics (monatlich)</div></div><div class="k offen" style="--c:var(--c2)"><div class="kt"><span class="kn">Krankenwagen: Reaktionszeit bei Notfällen, England</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: NHS England Ambulance Quality Indicators</div></div><div class="k offen" style="--c:var(--c2)"><div class="kt"><span class="kn">Warteliste Schottland</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: Public Health Scotland</div></div><div class="k offen" style="--c:var(--c2)"><div class="kt"><span class="kn">Warteliste Wales</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: StatsWales / NHS Wales Performance</div></div><div class="k offen" style="--c:var(--c2)"><div class="kt"><span class="kn">Warteliste Nordirland</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: Department of Health NI</div></div><div class="k offen" style="--c:var(--c2)"><div class="kt"><span class="kn">Hausarzttermine pro Monat, England</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: NHS England (Appointments in General Practice)</div></div></div></div><div class="band"><div class="bandkopf">Personal</div><div class="bandinhalt"><div class="k offen" style="--c:var(--c3)"><div class="kt"><span class="kn">Beschäftigte im NHS England (Vollzeitstellen)</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: NHS England Workforce Statistics</div></div><div class="k offen" style="--c:var(--c3)"><div class="kt"><span class="kn">Offene Stellen, England</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: NHS England Vacancy Statistics (vierteljährlich)</div></div><div class="k offen" style="--c:var(--c3)"><div class="kt"><span class="kn">Ärzte je 1.000 Einwohner, UK im Vergleich</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: OECD Health Statistics</div></div><div class="k offen" style="--c:var(--c3)"><div class="kt"><span class="kn">Pflegekräfte je 1.000 Einwohner</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: OECD Health Statistics</div></div><div class="k offen" style="--c:var(--c3)"><div class="kt"><span class="kn">Streiktage im Gesundheitswesen</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: ONS Labour Disputes</div></div><div class="k offen" style="--c:var(--c3)"><div class="kt"><span class="kn">Personal je Landesteil</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: Statistikämter der vier Landesteile</div></div></div></div><div class="band"><div class="bandkopf">Bevölkerungsgesundheit und Arbeitsmarkt</div><div class="bandinhalt"><div class="k offen" style="--c:var(--c4)"><div class="kt"><span class="kn">Lebenserwartung bei Geburt (Frauen / Männer)</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: ONS National Life Tables</div></div><div class="k offen" style="--c:var(--c4)"><div class="kt"><span class="kn">Gesunde Lebenserwartung</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: ONS</div></div><div class="k offen" style="--c:var(--c4)"><div class="kt"><span class="kn">Wirtschaftlich Inaktive wegen Langzeiterkrankung</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: ONS Labour Force Survey</div></div><div class="k offen" style="--c:var(--c4)"><div class="kt"><span class="kn">Krankheitsbedingte Fehltage</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: ONS</div></div><div class="k offen" style="--c:var(--c4)"><div class="kt"><span class="kn">Bevölkerung 65 plus (Anteil)</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: ONS Population Estimates</div></div><div class="k offen" style="--c:var(--c4)"><div class="kt"><span class="kn">Fettleibigkeit / Raucherquote</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: NHS Digital, ONS</div></div></div></div><div class="band"><div class="bandkopf">Kosten und Medikamente</div><div class="bandinhalt"><div class="k offen" style="--c:var(--c1)"><div class="kt"><span class="kn">Ausgaben für Medikamente (NHS England)</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: NHS Business Services Authority</div></div><div class="k offen" style="--c:var(--c1)"><div class="kt"><span class="kn">Rezeptgebühr England (andere Landesteile frei)</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: gov.uk (von Hand, Stand prüfen)</div></div><div class="k offen" style="--c:var(--c1)"><div class="kt"><span class="kn">Rückzahlungsquote Pharmaindustrie (VPAG)</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: DHSC / ABPI (von Hand)</div></div><div class="k offen" style="--c:var(--c1)"><div class="kt"><span class="kn">Privat bezahlte Behandlungen und Versicherung</span><span class="kd">Entwurf</span></div><div class="kw">Wert folgt</div><div class="ks">Quelle: ONS, Private Healthcare Information Network</div></div></div></div>
-
-<h2 class="sek">Reformen und Politik<small>Zeitleiste von Hand gepflegt, mit Quelle je Eintrag (hier nur das geplante Gerüst)</small></h2>
-<div class="struktur"><div class="zl">
-<div><b>Platzhalter:</b> Spending Review und Gesundheitsbudget</div>
-<div><b>Platzhalter:</b> Umbau von NHS England und Gesundheitsministerium</div>
-<div><b>Platzhalter:</b> Langfristplan für den NHS (Reformen)</div>
-<div><b>Platzhalter:</b> Tarifrunden und Streiks im Gesundheitswesen</div></div></div>
-
-<div class="hinweis"><b>Fragen an dich:</b> Passt die Reihenfolge (Verstehen, Geldfluss, Daten, Politik)? Fehlt eine Kachel, oder soll eine raus? Soll der Geldfluss zusätzlich die Verteilung nach Verwendung zeigen (Krankenhaus, Hausarzt, Medikamente, Personal) wie bei den USA?</div>
-<div class="fuss">Geplante Quellen: NHS England Statistics, ONS, Public Health Scotland, StatsWales, Department of Health NI, HM Treasury, DHSC, OECD.</div>
+<h2 class="sektion">Der Geldfluss im Überblick: wer zahlt, wer bekommt<small>Gesundheitsausgaben 2023, Beträge in Milliarden GBP (OECD). Klicke ein Stück an, dann siehst du, wie es sich auf die andere Seite verteilt.</small></h2>
+<div class="kasten">
+  <div class="dl">Wer zahlt? (zusammen <span id="gs1"></span>)</div><div class="gbar" id="g1"></div>
+  <div class="dl" style="margin-top:16px">An wen geht das Geld?</div><div class="gbar" id="g2"></div>
+  <div class="ginfo" id="gi">Klicke auf ein Stück.</div>
+  <div class="klein">Alle laufenden Gesundheitsausgaben nach dem System of Health Accounts der OECD, einschließlich Vorsorge und Verwaltung, ohne Investitionen. „Übrige" bei den Zahlern = Arbeitgeber, Stiftungen und andere Organisationen. Die Zahler-Anbieter-Tabelle gibt es bei der OECD nur bis 2023.</div>
 </div>
+
+<h2 class="sektion">Wer zahlt wie viel an wen: das Flussdiagramm<small>Klicke links einen Zahler an. Nur sein Geld ist farbig, die Beträge stehen direkt an den Bändern, jeweils vor dem Empfänger.</small></h2>
+<div class="kasten">
+  <svg class="sk" id="sk" viewBox="0 0 1100 500" role="img" aria-label="Flussdiagramm vom Zahler zu den Leistungserbringern"></svg>
+  <div class="ginfo" id="ski"></div>
+</div>
+
+<h2 class="sektion">Wohin das Geld fließt: der Ausgabenkuchen<small>Alle laufenden Gesundheitsausgaben 2023 nach Anbietergruppe (OECD). Stück anklicken für Verlauf seit 2005.</small></h2>
+<div class="kasten">
+  <div class="kuchenkopf"><h3>Gesundheitsausgaben nach Anbietergruppe, 2023 (<span id="pk-sum"></span>)</h3><span>Anteil an allen Ausgaben in %</span></div>
+  <svg class="pie" id="pk-pie" viewBox="0 0 1100 620" role="img" aria-label="Kuchendiagramm der Gesundheitsausgaben"></svg>
+  <div class="klein">Quelle: OECD Health Statistics (System of Health Accounts). Die Gruppen folgen der OECD-Einteilung der Anbieter (HP1 bis HP9). „Andere ambulante Dienste" ist der Rest der ambulanten Anbieter ohne Ärzte und Zahnärzte.</div>
+</div>
+
+<h2 class="sektion">Die Daten dazu</h2>
+<div class="band"><div class="bandkopf">Ausgaben</div><div class="bandinhalt" id="b1"></div></div>
+<div class="band"><div class="bandkopf">Zahler</div><div class="bandinhalt" id="b2"></div></div>
+<div class="band"><div class="bandkopf">Preise und medizinische Güter</div><div class="bandinhalt" id="b3"></div></div>
+<div class="band"><div class="bandkopf">Arbeitsmarkt Gesundheit</div><div class="bandinhalt" id="b4"></div></div>
+<div class="band"><div class="bandkopf">Bevölkerung</div><div class="bandinhalt" id="b5"></div></div>
+
+<h2 class="sektion">Politik und Regulierung<small>Die Zeitleiste ist von Hand gepflegt (Stand 15.12.2026). Die Einträge sind aus allgemeinem Wissen zusammengestellt und werden vor Freigabe mit Primärquellen belegt, neuere Einträge (2026) folgen.</small></h2>
+<div class="kasten"><div class="dl">Zeitleiste (von Hand)</div><div class="zl" id="zl"></div></div>
+
+<div class="fuss">Quellen: OECD Health Statistics (System of Health Accounts, SDMX-Schnittstelle), Weltbank (World Development Indicators). Alle Angaben ohne Bewertung. Unternehmenstabellen und ein Regelungs-Ticker wie bei den USA gibt es hier noch nicht (keine vergleichbare freie Quelle gefunden).</div>
+</div>
+<div id="schatten"></div>
+<aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="dt" tabindex="-1"></aside>
 <script>
-document.getElementById("theme").onclick=function(){var r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark"};
-</script></body></html>
+try{const g=localStorage.getItem("dashboard-thema");document.documentElement.dataset.theme=g||"dark"}catch(e){document.documentElement.dataset.theme="dark"}
+document.getElementById("theme").addEventListener("click",()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-thema",d.dataset.theme)}catch(e){}});
+const DATA={"__NHE":[["2005-12-31",118612.5],["2006-12-31",127098.1],["2007-12-31",136818.0],["2008-12-31",145037.8],["2009-12-31",153274.9],["2010-12-31",158920.8],["2011-12-31",163686.0],["2012-12-31",171751.0],["2013-12-31",177675.8],["2014-12-31",185813.9],["2015-12-31",190788.7],["2016-12-31",197212.3],["2017-12-31",202955.1],["2018-12-31",211204.3],["2019-12-31",223088.6],["2020-12-31",255892.0],["2021-12-31",277996.1],["2022-12-31",282309.1],["2023-12-31",297027.1]],"__WACHS":[["2006-12-31",7.2],["2007-12-31",7.6],["2008-12-31",6.0],["2009-12-31",5.7],["2010-12-31",3.7],["2011-12-31",3.0],["2012-12-31",4.9],["2013-12-31",3.4],["2014-12-31",4.6],["2015-12-31",2.7],["2016-12-31",3.4],["2017-12-31",2.9],["2018-12-31",4.1],["2019-12-31",5.6],["2020-12-31",14.7],["2021-12-31",8.6],["2022-12-31",1.6],["2023-12-31",5.2]],"__BIPA":[["2000-12-31",7.14559078],["2001-12-31",7.43276882],["2002-12-31",7.85946798],["2003-12-31",8.05214596],["2004-12-31",8.32219028],["2005-12-31",8.38108349],["2006-12-31",8.53970814],["2007-12-31",8.76035309],["2008-12-31",9.03295708],["2009-12-31",9.83944035],["2010-12-31",9.78799534],["2011-12-31",9.79682636],["2012-12-31",9.89332199],["2013-12-31",9.99087143],["2014-12-31",9.97686195],["2015-12-31",9.94044876],["2016-12-31",9.87085724],["2017-12-31",9.70468903],["2018-12-31",9.79496574],["2019-12-31",9.97954082],["2020-12-31",12.10388088],["2021-12-31",12.08347321],["2022-12-31",11.09679794],["2023-12-31",10.99128914],["2024-12-31",11.133358]],"__KOPF":[["2000-12-31",2020.96813965],["2001-12-31",2074.59936523],["2002-12-31",2364.04736328],["2003-12-31",2773.99414063],["2004-12-31",3361.65625],["2005-12-31",3528.16162109],["2006-12-31",3802.56347656],["2007-12-31",4415.51220703],["2008-12-31",4280.36083984],["2009-12-31",3813.02758789],["2010-12-31",3876.33911133],["2011-12-31",4123.70019531],["2012-12-31",4204.08300781],["2013-12-31",4340.16992188],["2014-12-31",4733.37060547],["2015-12-31",4470.09228516],["2016-12-31",4043.35253906],["2017-12-31",3938.65234375],["2018-12-31",4233.62988281],["2019-12-31",4260.03222656],["2020-12-31",4865.97802734],["2021-12-31",5645.40136719],["2022-12-31",5111.81738281],["2023-12-31",5407.17041016],["2024-12-31",5860.23925781]],"__STAATSA":[["2005-12-31",79.7],["2006-12-31",80.8],["2007-12-31",78.9],["2008-12-31",80.0],["2009-12-31",81.6],["2010-12-31",80.6],["2011-12-31",80.7],["2012-12-31",79.3],["2013-12-31",79.0],["2014-12-31",78.9],["2015-12-31",78.7],["2016-12-31",79.0],["2017-12-31",78.4],["2018-12-31",78.4],["2019-12-31",78.9],["2020-12-31",83.0],["2021-12-31",82.6],["2022-12-31",80.9],["2023-12-31",81.0]],"__OOPA":[["2005-12-31",14.7],["2006-12-31",13.5],["2007-12-31",15.6],["2008-12-31",14.4],["2009-12-31",13.2],["2010-12-31",14.2],["2011-12-31",14.0],["2012-12-31",15.4],["2013-12-31",15.7],["2014-12-31",15.8],["2015-12-31",16.1],["2016-12-31",16.1],["2017-12-31",16.3],["2018-12-31",16.4],["2019-12-31",16.2],["2020-12-31",13.0],["2021-12-31",13.5],["2022-12-31",14.8],["2023-12-31",14.5]],"__FREIWA":[["2005-12-31",3.9],["2006-12-31",3.9],["2007-12-31",3.8],["2008-12-31",3.9],["2009-12-31",3.6],["2010-12-31",3.5],["2011-12-31",3.5],["2012-12-31",3.4],["2013-12-31",3.4],["2014-12-31",3.4],["2015-12-31",3.2],["2016-12-31",2.8],["2017-12-31",2.9],["2018-12-31",2.9],["2019-12-31",2.8],["2020-12-31",2.3],["2021-12-31",2.2],["2022-12-31",2.5],["2023-12-31",2.6]],"__STAATSW":[["2000-12-31",75.83666229],["2001-12-31",75.91822052],["2002-12-31",76.83502197],["2003-12-31",78.34863281],["2004-12-31",80.15559387],["2005-12-31",81.27152252],["2006-12-31",82.38786316],["2007-12-31",80.44386292],["2008-12-31",81.2829895],["2009-12-31",82.74412537],["2010-12-31",82.04014587],["2011-12-31",81.80342865],["2012-12-31",81.00857544],["2013-12-31",79.47072601],["2014-12-31",79.5734024],["2015-12-31",79.54771423],["2016-12-31",80.12525177],["2017-12-31",79.68148041],["2018-12-31",79.44651031],["2019-12-31",79.73165131],["2020-12-31",84.10111237],["2021-12-31",83.74863434],["2022-12-31",82.08061218],["2023-12-31",81.77081299]],"__OOPW":[["2000-12-31",18.21689606],["2001-12-31",18.0472641],["2002-12-31",17.38844872],["2003-12-31",16.15265846],["2004-12-31",14.69727612],["2005-12-31",13.43031788],["2006-12-31",12.35013199],["2007-12-31",14.42544079],["2008-12-31",13.48400593],["2009-12-31",12.39581871],["2010-12-31",13.17372036],["2011-12-31",13.34486294],["2012-12-31",14.16525364],["2013-12-31",15.75939178],["2014-12-31",15.74380684],["2015-12-31",15.86555099],["2016-12-31",15.67987061],["2017-12-31",15.82855606],["2018-12-31",16.17838669],["2019-12-31",16.03681946],["2020-12-31",12.40982437],["2021-12-31",13.02287769],["2022-12-31",14.38128662],["2023-12-31",14.6293354],["2024-12-31",14.55540943]],"__RET":[["2013-12-31",19253.5],["2014-12-31",20036.0],["2015-12-31",20954.1],["2016-12-31",20503.4],["2017-12-31",20853.8],["2018-12-31",20914.6],["2019-12-31",22130.6],["2020-12-31",23440.4],["2021-12-31",25704.2],["2022-12-31",26472.7],["2023-12-31",27094.3]],"__LE":[["1995-12-31",76.8365853658537],["1996-12-31",77.0878048780488],["1997-12-31",77.2109756097561],["1998-12-31",77.190243902439],["1999-12-31",77.390243902439],["2000-12-31",77.7414634146342],["2001-12-31",77.9926829268293],["2002-12-31",78.1439024390244],["2003-12-31",78.4463414634146],["2004-12-31",78.7463414634146],["2005-12-31",79.0487804878049],["2006-12-31",79.2487804878049],["2007-12-31",79.4487804878049],["2008-12-31",79.6],["2009-12-31",80.0512195121951],["2010-12-31",80.4024390243902],["2011-12-31",80.9512195121951],["2012-12-31",80.9048780487805],["2013-12-31",81.0048780487805],["2014-12-31",81.3048780487805],["2015-12-31",80.9560975609756],["2016-12-31",81.1560975609756],["2017-12-31",81.2560975609756],["2018-12-31",81.2560975609756],["2019-12-31",81.3691219512195],["2020-12-31",80.331756097561],["2021-12-31",80.6473170731707],["2022-12-31",81.0112195121951],["2023-12-31",81.2380975609756],["2024-12-31",81.3868536585366]],"__LEF":[["1995-12-31",79.5],["1996-12-31",79.7],["1997-12-31",79.9],["1998-12-31",79.7],["1999-12-31",79.9],["2000-12-31",80.2],["2001-12-31",80.4],["2002-12-31",80.5],["2003-12-31",80.7],["2004-12-31",81],["2005-12-31",81.2],["2006-12-31",81.4],["2007-12-31",81.6],["2008-12-31",81.7],["2009-12-31",82.1],["2010-12-31",82.4],["2011-12-31",83],["2012-12-31",82.8],["2013-12-31",82.9],["2014-12-31",83.2],["2015-12-31",82.8],["2016-12-31",83],["2017-12-31",83.1],["2018-12-31",83.1],["2019-12-31",83.275],["2020-12-31",82.4],["2021-12-31",82.671],["2022-12-31",83.018],["2023-12-31",83.208],["2024-12-31",83.325]],"__LEM":[["1995-12-31",74.3],["1996-12-31",74.6],["1997-12-31",74.65],["1998-12-31",74.8],["1999-12-31",75],["2000-12-31",75.4],["2001-12-31",75.7],["2002-12-31",75.9],["2003-12-31",76.3],["2004-12-31",76.6],["2005-12-31",77],["2006-12-31",77.2],["2007-12-31",77.4],["2008-12-31",77.6],["2009-12-31",78.1],["2010-12-31",78.5],["2011-12-31",79],["2012-12-31",79.1],["2013-12-31",79.2],["2014-12-31",79.5],["2015-12-31",79.2],["2016-12-31",79.4],["2017-12-31",79.5],["2018-12-31",79.5],["2019-12-31",79.554],["2020-12-31",78.362],["2021-12-31",78.72],["2022-12-31",79.1],["2023-12-31",79.362],["2024-12-31",79.541]],"__POP":[["1995-12-31",58019030],["1996-12-31",58166950],["1997-12-31",58316954],["1998-12-31",58487141],["1999-12-31",58682466],["2000-12-31",58892514],["2001-12-31",59119673],["2002-12-31",59370479],["2003-12-31",59647577],["2004-12-31",59987905],["2005-12-31",60401206],["2006-12-31",60846820],["2007-12-31",61322463],["2008-12-31",61806995],["2009-12-31",62276270],["2010-12-31",62766365],["2011-12-31",63258810],["2012-12-31",63711000],["2013-12-31",64138000],["2014-12-31",64619000],["2015-12-31",65087000],["2016-12-31",65606000],["2017-12-31",65964000],["2018-12-31",66287000],["2019-12-31",66628000],["2020-12-31",66740000],["2021-12-31",66978000],["2022-12-31",67636000],["2023-12-31",68526000],["2024-12-31",69281000],["2025-12-31",69487000]],"__P65":[["1995-12-31",15.9941182331737],["1996-12-31",15.9936638234577],["1997-12-31",15.9779916498493],["1998-12-31",15.9457379399543],["1999-12-31",15.9046424190137],["2000-12-31",15.8897578485505],["2001-12-31",15.9091370627726],["2002-12-31",15.931456068173],["2003-12-31",15.944049006037],["2004-12-31",15.9607524797213],["2005-12-31",15.9578367640377],["2006-12-31",15.9311877692873],["2007-12-31",15.9485662135398],["2008-12-31",16.0367055435496],["2009-12-31",16.1801963230047],["2010-12-31",16.3383853690104],["2011-12-31",16.5874649936032],["2012-12-31",16.9733440416117],["2013-12-31",17.3279065798855],["2014-12-31",17.5840843935351],["2015-12-31",17.7699801979471],["2016-12-31",17.9162025708266],["2017-12-31",18.0734136212163],["2018-12-31",18.2557500676941],["2019-12-31",18.457958087858],["2020-12-31",18.6057953275723],["2021-12-31",18.7186487679579],["2022-12-31",18.9303147227989],["2023-12-31",19.238129106618],["2024-12-31",19.4997673608515],["2025-12-31",19.7026932546935]],"__KIND":[["1995-12-31",6.1],["1996-12-31",5.9],["1997-12-31",5.8],["1998-12-31",5.7],["1999-12-31",5.6],["2000-12-31",5.5],["2001-12-31",5.5],["2002-12-31",5.4],["2003-12-31",5.3],["2004-12-31",5.2],["2005-12-31",5.1],["2006-12-31",5],["2007-12-31",4.9],["2008-12-31",4.8],["2009-12-31",4.6],["2010-12-31",4.4],["2011-12-31",4.3],["2012-12-31",4.1],["2013-12-31",4],["2014-12-31",3.9],["2015-12-31",3.9],["2016-12-31",3.8],["2017-12-31",3.8],["2018-12-31",3.8],["2019-12-31",3.8],["2020-12-31",3.9],["2021-12-31",3.9],["2022-12-31",4],["2023-12-31",4.1],["2024-12-31",4.1]],"__U5":[["1995-12-31",7.2],["1996-12-31",7],["1997-12-31",6.9],["1998-12-31",6.8],["1999-12-31",6.7],["2000-12-31",6.5],["2001-12-31",6.4],["2002-12-31",6.3],["2003-12-31",6.2],["2004-12-31",6.1],["2005-12-31",6],["2006-12-31",5.9],["2007-12-31",5.8],["2008-12-31",5.6],["2009-12-31",5.4],["2010-12-31",5.2],["2011-12-31",5],["2012-12-31",4.8],["2013-12-31",4.6],["2014-12-31",4.5],["2015-12-31",4.5],["2016-12-31",4.4],["2017-12-31",4.4],["2018-12-31",4.4],["2019-12-31",4.4],["2020-12-31",4.4],["2021-12-31",4.4],["2022-12-31",4.5],["2023-12-31",4.6],["2024-12-31",4.7]],"__ARZT":[["1995-12-31",1.751],["1996-12-31",1.791],["1997-12-31",1.848],["1998-12-31",1.893],["1999-12-31",1.907],["2000-12-31",1.987],["2001-12-31",2.036],["2002-12-31",2.107],["2003-12-31",2.194],["2004-12-31",2.324],["2005-12-31",2.4],["2006-12-31",2.45],["2007-12-31",2.481],["2008-12-31",2.559],["2009-12-31",2.642],["2010-12-31",2.645],["2011-12-31",2.682],["2012-12-31",2.69],["2013-12-31",2.702],["2014-12-31",2.738],["2015-12-31",2.767],["2016-12-31",2.773],["2017-12-31",2.802],["2018-12-31",2.828],["2019-12-31",2.932],["2020-12-31",3.028],["2021-12-31",3.16],["2022-12-31",3.143],["2023-12-31",3.301]],"__PFL":[["2000-12-31",8.577],["2001-12-31",8.789],["2002-12-31",9.093],["2003-12-31",9.334],["2004-12-31",9.484],["2005-12-31",9.6],["2006-12-31",9.443],["2007-12-31",9.105],["2008-12-31",9.123],["2009-12-31",8.957],["2010-12-31",8.859],["2011-12-31",8.652],["2012-12-31",8.395],["2013-12-31",8.396],["2014-12-31",8.394],["2015-12-31",8.36],["2016-12-31",8.326],["2017-12-31",8.271],["2018-12-31",8.497],["2019-12-31",8.645],["2020-12-31",8.923],["2021-12-31",9.115],["2022-12-31",9.061],["2023-12-31",9.549]],"__BETT":[["1995-12-31",4.8000001907],["1996-12-31",4.5999999046],["1997-12-31",4.5999999046],["1998-12-31",4.4000000954],["1999-12-31",4.1999998093],["2000-12-31",4.07],["2001-12-31",4.03],["2002-12-31",3.97],["2003-12-31",3.94],["2004-12-31",3.85],["2005-12-31",3.71],["2006-12-31",3.53],["2007-12-31",3.38],["2008-12-31",3.32],["2009-12-31",3.25],["2010-12-31",2.92],["2011-12-31",2.87],["2012-12-31",2.8],["2013-12-31",2.75],["2014-12-31",2.72],["2015-12-31",2.6],["2016-12-31",2.56],["2017-12-31",2.53],["2018-12-31",2.48],["2019-12-31",2.44],["2020-12-31",2.42],["2021-12-31",2.41],["2022-12-31",2.42]],"__PREV":[["2013-12-31",2816.4],["2014-12-31",3223.1],["2015-12-31",3264.7],["2016-12-31",3242.6],["2017-12-31",3115.8],["2018-12-31",3245.1],["2019-12-31",2915.2],["2020-12-31",6449.8],["2021-12-31",17359.9],["2022-12-31",9222.1],["2023-12-31",5007.8]],"__ADM":[["2013-12-31",4043.8],["2014-12-31",4048.1],["2015-12-31",3840.8],["2016-12-31",3595.1],["2017-12-31",3839.2],["2018-12-31",4038.4],["2019-12-31",4361.8],["2020-12-31",5260.8],["2021-12-31",4903.0],["2022-12-31",5082.9],["2023-12-31",4815.7]],"__HC5":[["2013-12-31",24876.6],["2014-12-31",25979.3],["2015-12-31",26655.2],["2016-12-31",27108.6],["2017-12-31",27717.0],["2018-12-31",27830.4],["2019-12-31",28439.4],["2020-12-31",29918.8],["2021-12-31",30438.1],["2022-12-31",32443.0],["2023-12-31",32672.5]]};
+const NHE={"total":[["2005",118612.5],["2006",127098.1],["2007",136818.0],["2008",145037.8],["2009",153274.9],["2010",158920.8],["2011",163686.0],["2012",171751.0],["2013",177675.8],["2014",185813.9],["2015",190788.7],["2016",197212.3],["2017",202955.1],["2018",211204.3],["2019",223088.6],["2020",255892.0],["2021",277996.1],["2022",282309.1],["2023",297027.1]],"kat":[{"id":"hosp","name":"Krankenhäuser","t":"Behandlung und Aufenthalt in Krankenhäusern (Anbietergruppe HP1: allgemeine, psychiatrische und Spezialkliniken).","reihe":[["2013",70537.7],["2014",74843.8],["2015",77912.1],["2016",80573.3],["2017",83261.3],["2018",86685.3],["2019",89781.5],["2020",107239.8],["2021",112515.4],["2022",120695.0],["2023",129207.0]]},{"id":"phys","name":"Ärzte und Arztpraxen","t":"Praxen niedergelassener Ärzte (HP3.1: ambulante Versorgung durch Ärzte).","reihe":[["2013",12636.6],["2014",12942.3],["2015",13494.5],["2016",14252.6],["2017",14877.1],["2018",15864.5],["2019",16887.6],["2020",19517.0],["2021",23547.5],["2022",21988.4],["2023",22661.2]]},{"id":"dent","name":"Zahnärzte","t":"Zahnärztliche Praxen (HP3.2).","reihe":[["2013",8258.5],["2014",8491.1],["2015",8719.6],["2016",8951.0],["2017",9183.2],["2018",9761.5],["2019",9774.2],["2020",9612.6],["2021",10598.8],["2022",11305.6],["2023",12152.2]]},{"id":"amb","name":"Andere ambulante","t":"Übrige ambulante Anbieter: Ambulante Zentren, Heimpflegedienste, andere Fachberufe (Rest von HP3 ohne Ärzte und Zahnärzte).","reihe":[["2013",22184.2],["2014",23485.5],["2015",24802.2],["2016",25697.3],["2017",25738.1],["2018",27063.4],["2019",28203.7],["2020",32678.8],["2021",33562.6],["2022",34813.1],["2023",37605.4]]},{"id":"ltc","name":"Pflegeeinrichtungen","t":"Pflegeheime und Einrichtungen mit dauerhafter Pflege (HP2).","reihe":[["2013",24031.2],["2014",24622.3],["2015",25482.0],["2016",26538.3],["2017",27704.5],["2018",28753.0],["2019",29521.7],["2020",32629.3],["2021",33770.1],["2022",35568.2],["2023",38561.8]]},{"id":"anc","name":"Labor, Hilfsdienste","t":"Labore, Bildgebung, Krankentransport und andere Hilfsdienste (HP4).","reihe":[["2013",3336.6],["2014",3552.2],["2015",3611.7],["2016",3865.7],["2017",4069.4],["2018",4289.8],["2019",4512.9],["2020",5231.8],["2021",5618.1],["2022",6244.7],["2023",6742.7]]},{"id":"ret","name":"Medikamente, Hilfsmittel","t":"Apotheken und Einzelhandel mit Medikamenten und medizinischen Hilfsmitteln (HP5).","reihe":[["2013",19253.5],["2014",20036.0],["2015",20954.1],["2016",20503.4],["2017",20853.8],["2018",20914.6],["2019",22130.6],["2020",23440.4],["2021",25704.2],["2022",26472.7],["2023",27094.3]]},{"id":"prev","name":"Vorsorge","t":"Anbieter von Vorsorgeprogrammen, Impfungen, Screening und Seuchenschutz (HP6).","reihe":[["2013",2816.4],["2014",3223.1],["2015",3264.7],["2016",3242.6],["2017",3115.8],["2018",3245.1],["2019",2915.2],["2020",6449.8],["2021",17359.9],["2022",9222.1],["2023",5007.8]]},{"id":"adm","name":"Verwaltung","t":"Ministerien, Behörden und Versicherungsverwaltung (HP7).","reihe":[["2013",4043.8],["2014",4048.1],["2015",3840.8],["2016",3595.1],["2017",3839.2],["2018",4038.4],["2019",4361.8],["2020",5260.8],["2021",4903.0],["2022",5082.9],["2023",4815.7]]},{"id":"oth","name":"Übrige Anbieter","t":"Andere Wirtschaftszweige, die Gesundheitsleistungen erbringen (zum Beispiel Arbeitgeber), und Ausland (HP8 und HP9).","reihe":[["2005",118612.5],["2006",127098.1],["2007",136818.0],["2008",145037.8],["2009",153274.9],["2010",158920.8],["2011",163686.0],["2012",171751.0],["2013",10577.3],["2014",10569.5],["2015",8707.0],["2016",9993.0],["2017",10312.7],["2018",10588.7],["2019",14999.4],["2020",13831.7],["2021",10416.5],["2022",10916.4],["2023",13179.0]]}],"zahler":{"Krankenhäuser":{"staat":121426.8,"freiw":3860.7,"selbst":2446.4,"uebr":1473.0},"Ärzte und ambulante Dienste":{"staat":57616.4,"freiw":1178.2,"selbst":13141.7,"uebr":482.5},"Pflegeeinrichtungen":{"staat":21692.9,"freiw":0.0,"selbst":14866.1,"uebr":2002.7},"Medikamente und Hilfsmittel":{"staat":19607.1,"freiw":74.8,"selbst":6990.3,"uebr":422.1},"Labor, Vorsorge, Verwaltung, Übrige":{"staat":20162.0,"freiw":2639.2,"selbst":5671.8,"uebr":1272.3}}};
+const jahr=a=>a.map(x=>[x[0]+"-12-31",x[1]]);
+DATA.__NHE=jahr(NHE.total);NHE.kat.forEach(k=>{DATA["__P_"+k.id]=jahr(k.reihe)});
+const J={div:1000,dec:0,suf:" Mrd. GBP"};
+const K=[{"id":"nhe","sp":1,"b":"b1","gr":"Ausgaben","titel":"Gesundheitsausgaben insgesamt (jährlich)","s":"__NHE","f":{"div":1000,"dec":1,"suf":" Mrd. GBP"},"rhythm":"q","jahr":true,"was":"Alle Ausgaben für Gesundheit des Vereinigten Königreichs in einem Kalenderjahr: Behandlungen, Medikamente, Pflege, Vorsorge und Verwaltung, von allen Zahlern zusammen (Staat, Versicherungen, Patienten). Betrag in Milliarden GBP, laufende Preise.","hin":"Jahreswert der OECD, wird einmal im Jahr aktualisiert. Die Abgrenzung folgt dem internationalen System of Health Accounts und kann von nationalen Zahlen abweichen.","q":"OECD Health Statistics (System of Health Accounts), Abruf Dezember 2026"},{"id":"wachs","sp":1,"b":"b1","gr":"Ausgaben","titel":"Wachstum der Ausgaben (zum Vorjahr)","s":"__WACHS","f":{"div":1,"dec":1,"suf":" %"},"rhythm":"q","jahr":true,"was":"Veränderung der gesamten Gesundheitsausgaben gegenüber dem Vorjahr, in laufenden Preisen (also einschließlich Preissteigerung).","hin":"Aus der OECD-Reihe berechnet.","q":"OECD Health Statistics (System of Health Accounts), Abruf Dezember 2026"},{"id":"bipa","sp":1,"b":"b1","gr":"Ausgaben","titel":"Anteil am BIP","s":"__BIPA","f":{"div":1,"dec":1,"suf":" %"},"rhythm":"q","jahr":true,"was":"Anteil der laufenden Gesundheitsausgaben an der Wirtschaftsleistung.","hin":"Weltbank-Reihe (Datenbank der WHO), kann von der OECD-Abgrenzung leicht abweichen.","q":"Weltbank (World Development Indicators), Abruf Dezember 2026"},{"id":"kopf","sp":1,"b":"b1","gr":"Ausgaben","titel":"Ausgaben je Einwohner (US-Dollar)","s":"__KOPF","f":{"div":1,"dec":0,"suf":" USD"},"rhythm":"q","jahr":true,"was":"Laufende Gesundheitsausgaben geteilt durch die Bevölkerung, in US-Dollar zu laufenden Wechselkursen.","hin":"Umrechnung zum Wechselkurs, kein Kaufkraftvergleich.","q":"Weltbank (World Development Indicators), Abruf Dezember 2026"},{"id":"ret","sp":1,"b":"b1","gr":"Ausgaben","titel":"Ausgaben im Medikamenten- und Hilfsmittel-Einzelhandel","s":"__RET","f":{"div":1000,"dec":1,"suf":" Mrd. GBP"},"rhythm":"q","jahr":true,"was":"Ausgaben, die über Apotheken und den Einzelhandel für Medikamente und medizinische Hilfsmittel laufen (Anbietergruppe HP5).","hin":"Ohne Medikamente, die Krankenhäuser direkt abrechnen.","q":"OECD Health Statistics (System of Health Accounts), Abruf Dezember 2026"},{"id":"stz","sp":2,"b":"b2","gr":"Zahler","titel":"Anteil des Staates an den Ausgaben","s":"__STAATSA","f":{"div":1,"dec":1,"suf":" %"},"rhythm":"q","jahr":true,"was":"Teil der Gesundheitsausgaben, den staatliche Programme beziehungsweise Pflichtversicherungen bezahlen (NHS und andere staatliche Stellen).","hin":"Aus den OECD-Zahlen nach Zahlern berechnet.","q":"OECD Health Statistics (System of Health Accounts), Abruf Dezember 2026"},{"id":"frw","sp":2,"b":"b2","gr":"Zahler","titel":"Anteil der freiwilligen Versicherung","s":"__FREIWA","f":{"div":1,"dec":1,"suf":" %"},"rhythm":"q","jahr":true,"was":"Teil der Ausgaben, den private Zusatz- oder Krankenversicherungen bezahlen.","hin":"Aus den OECD-Zahlen nach Zahlern berechnet.","q":"OECD Health Statistics (System of Health Accounts), Abruf Dezember 2026"},{"id":"oop","sp":2,"b":"b2","gr":"Zahler","titel":"Anteil der Selbstzahler","s":"__OOPA","f":{"div":1,"dec":1,"suf":" %"},"rhythm":"q","jahr":true,"was":"Teil der Ausgaben, den Patienten direkt aus eigener Tasche bezahlen (Zuzahlungen, Selbstbeteiligung, nicht erstattete Leistungen).","hin":"Aus den OECD-Zahlen nach Zahlern berechnet.","q":"OECD Health Statistics (System of Health Accounts), Abruf Dezember 2026"},{"id":"ph","sp":3,"b":"b3","gr":"Preise","titel":"Ausgaben für medizinische Güter","s":"__HC5","f":{"div":1000,"dec":1,"suf":" Mrd. GBP"},"rhythm":"q","jahr":true,"was":"Ausgaben für Medikamente, Hilfsmittel und Geräte (Leistungsart HC5), unabhängig davon, wo sie gekauft werden.","hin":"Preisindizes folgen aus dem Verbraucherpreis-Oberthema (Inflation).","q":"OECD Health Statistics (System of Health Accounts), Abruf Dezember 2026"},{"id":"prev","sp":1,"b":"b1","gr":"Ausgaben","titel":"Ausgaben für Vorsorge und öffentliche Gesundheit","s":"__PREV","f":{"div":1000,"dec":1,"suf":" Mrd. GBP"},"rhythm":"q","jahr":true,"was":"Ausgaben von Anbietern für Vorsorge, Impfungen, Screening und Seuchenschutz (Anbietergruppe HP6).","hin":"","q":"OECD Health Statistics (System of Health Accounts), Abruf Dezember 2026"},{"id":"arzt","sp":4,"b":"b4","gr":"Arbeitsmarkt Gesundheit","titel":"Ärzte je 1.000 Einwohner","s":"__ARZT","f":{"div":1,"dec":2,"suf":""},"rhythm":"q","jahr":true,"was":"Zahl der praktizierenden Ärzte je 1.000 Einwohner.","hin":"Wird mit großem Abstand veröffentlicht, nicht jedes Jahr vorhanden.","q":"Weltbank (World Development Indicators), Abruf Dezember 2026"},{"id":"pfl","sp":4,"b":"b4","gr":"Arbeitsmarkt Gesundheit","titel":"Pflegekräfte und Hebammen je 1.000 Einwohner","s":"__PFL","f":{"div":1,"dec":2,"suf":""},"rhythm":"q","jahr":true,"was":"Zahl der Pflegekräfte und Hebammen je 1.000 Einwohner.","hin":"Wird mit großem Abstand veröffentlicht, nicht jedes Jahr vorhanden.","q":"Weltbank (World Development Indicators), Abruf Dezember 2026"},{"id":"bett","sp":4,"b":"b4","gr":"Arbeitsmarkt Gesundheit","titel":"Krankenhausbetten je 1.000 Einwohner","s":"__BETT","f":{"div":1,"dec":2,"suf":""},"rhythm":"q","jahr":true,"was":"Zahl der Krankenhausbetten je 1.000 Einwohner.","hin":"Die Weltbank-Reihe endet bei beiden Ländern vor einigen Jahren, neuere Werte stehen bei der OECD und den nationalen Ämtern.","q":"Weltbank (World Development Indicators), Abruf Dezember 2026"},{"id":"le","sp":0,"b":"b5","gr":"Bevölkerung","titel":"Lebenserwartung bei Geburt","s":"__LE","f":{"div":1,"dec":1,"suf":" Jahre"},"rhythm":"q","jahr":true,"was":"Durchschnittliche Lebenserwartung eines Neugeborenen. Je älter die Bevölkerung, desto höher der Bedarf an Gesundheitsleistungen.","hin":"Jahreswert, wird mit zeitlichem Abstand veröffentlicht.","q":"Weltbank (World Development Indicators), Abruf Dezember 2026"},{"id":"lef","sp":0,"b":"b5","gr":"Bevölkerung","titel":"Lebenserwartung Frauen","s":"__LEF","f":{"div":1,"dec":1,"suf":" Jahre"},"rhythm":"q","jahr":true,"was":"Lebenserwartung neugeborener Mädchen.","hin":"","q":"Weltbank (World Development Indicators), Abruf Dezember 2026"},{"id":"lem","sp":0,"b":"b5","gr":"Bevölkerung","titel":"Lebenserwartung Männer","s":"__LEM","f":{"div":1,"dec":1,"suf":" Jahre"},"rhythm":"q","jahr":true,"was":"Lebenserwartung neugeborener Jungen.","hin":"","q":"Weltbank (World Development Indicators), Abruf Dezember 2026"},{"id":"p65","sp":0,"b":"b5","gr":"Bevölkerung","titel":"Anteil der Menschen ab 65","s":"__P65","f":{"div":1,"dec":1,"suf":" %"},"rhythm":"q","jahr":true,"was":"Anteil der Bevölkerung ab 65 Jahren. Ältere Menschen verursachen im Schnitt deutlich höhere Gesundheitsausgaben.","hin":"","q":"Weltbank (World Development Indicators), Abruf Dezember 2026"},{"id":"pop","sp":0,"b":"b5","gr":"Bevölkerung","titel":"Bevölkerung","s":"__POP","f":{"div":1000000.0,"dec":1,"suf":" Mio."},"rhythm":"q","jahr":true,"was":"Gesamtbevölkerung.","hin":"","q":"Weltbank (World Development Indicators), Abruf Dezember 2026"},{"id":"kind","sp":0,"b":"b5","gr":"Bevölkerung","titel":"Kindersterblichkeit (je 1.000 Lebendgeburten)","s":"__KIND","f":{"div":1,"dec":1,"suf":""},"rhythm":"q","jahr":true,"was":"Gestorbene Kinder im ersten Lebensjahr je 1.000 Lebendgeburten.","hin":"","q":"Weltbank (World Development Indicators), Abruf Dezember 2026"}];
+const byId={};K.forEach(k=>byId[k.id]=k);
+const $=s=>document.querySelector(s), heute=new Date(); heute.setHours(0,0,0,0);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nf=(v,d)=>new Intl.NumberFormat("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const dts=d=>{const[y,m,t]=d.split("-");return t+"."+m+"."+y};
+const tageBis=d=>Math.round((new Date(d+"T00:00:00")-heute)/86400000);
+const farbe=sp=>sp===0?"cb":"c"+sp;
+function fmtv(k,v){const f=k.f;return nf(v/f.div,f.dec)+f.suf}
+function letzte(k){const p=DATA[k.s];return p[p.length-1]}
+function veraenderung(k){const p=DATA[k.s];const l=p[p.length-1];
+  let ref;
+  if(k.rhythm==="q"||k.rhythm==="m"){ref=p[p.length-2]}
+  else{const lim=new Date(l[0]);lim.setDate(lim.getDate()-30);ref=[...p].reverse().find(x=>new Date(x[0])<=lim)}
+  if(!ref)return null;const dv=l[1]-ref[1];const txt=(dv>0?"▲ ":dv<0?"▼ ":"= ")+nf(Math.abs(dv)/k.f.div,k.f.dec)+(k.f.suf.includes("%")?" Pkt":k.f.suf);
+  return {txt,ref:ref[0],q:k.rhythm==="q",m:k.rhythm==="m"}}
+function spark(p,col){const n=p.slice(-Math.min(p.length,k_n(p)));const w=200,h=30;const xs=n.map(x=>x[1]);const mn=Math.min(...xs),mx=Math.max(...xs),sp=(mx-mn)||1;
+  const pts=n.map((x,i)=>(i/(n.length-1)*w).toFixed(1)+","+(h-2-(x[1]-mn)/sp*(h-4)).toFixed(1)).join(" ");
+  return '<svg class="spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="'+col+'" stroke-width="1.6" vector-effect="non-scaling-stroke" points="'+pts+'"/></svg>'}
+function k_n(p){return p.length>300?130:p.length>100?100:p.length>40?24:p.length}
+let tiles={}, aktiv=null, letzterFokus=null;
+function kachel(k){
+  const b=document.createElement("button");b.type="button";b.className="k "+farbe(k.sp);b.dataset.id=k.id;
+  let h='<div class="kt"><span class="kn">'+esc(k.titel)+'</span>';
+  if(k.s){const l=letzte(k);h+='<span class="kd">'+dts(l[0])+'</span></div><div class="kw">'+esc(fmtv(k,l[1]))+'</div>';
+    const v=veraenderung(k);h+='<div class="ks"><span>'+(v?esc(v.txt)+" ("+(v.q?"Vorquartal":v.m?"Vormonat":"30 Tage")+")":"")+'</span><span><i class="pkt man"></i>manuell</span></div>'+spark(DATA[k.s],"var(--c)")}
+  else{h+='<span class="kd"></span></div><div class="kw" style="font-size:20px">'+esc(k.kpi[0])+'</div><div class="ks"><span>'+esc(k.kpi[1])+'</span><span><i class="pkt '+(k.auto?'auto':'man')+'"></i>'+(k.auto?'auto':'manuell')+'</span></div>'}
+  b.innerHTML=h;b.addEventListener("click",()=>oeffnen(k.id));tiles[k.id]=b;return b}
+const _vo=veraenderung;
+function kachelBauen(k){const b=kachel(k);if(k.jahr){const t=b.querySelector(".ks span");if(t)t.textContent=t.textContent.replace("Vorquartal","Vorjahr")}return b}
+function bauen(){K.forEach(k=>{const c=document.getElementById(k.b);if(c)c.appendChild(kachelBauen(k))})}
+const dr=$("#drawer"), sh=$("#schatten");
+function kopf(gr,titel,farbeCss){dr.style.setProperty("--c",farbeCss||"var(--cb)");return '<div class="dk"><div><div class="gr">'+esc(gr)+'</div><h2 id="dt">'+esc(titel)+'</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div>'}
+function zeigen(h){dr.innerHTML=h;dr.classList.add("offen");sh.classList.add("offen");dr.querySelector(".zu").addEventListener("click",schliessen);dr.focus()}
+function lage(k){const p=DATA[k.s],l=p[p.length-1],mx=p.reduce((a,b)=>b[1]>a[1]?b:a),mn=p.reduce((a,b)=>b[1]<a[1]?b:a);
+  return 'Aktuell '+fmtv(k,l[1])+' ('+dts(l[0])+'). Im gezeigten Zeitraum ab '+dts(p[0][0])+': Höchstwert '+fmtv(k,mx[1])+' ('+dts(mx[0])+'), Tiefstwert '+fmtv(k,mn[1])+' ('+dts(mn[0])+').'}
+function oeffnen(id,extra){const k=byId[id];letzterFokus=document.activeElement;
+  Object.values(tiles).forEach(t=>t.classList.toggle("aktiv",t.dataset.id===id));
+  const fc=k.sp?"var(--c"+k.sp+")":"var(--cb)";let h=kopf(k.gr,k.titel,fc)+'<div class="db">';
+  if(!k.s){h+='<div class="gross" style="font-size:28px">'+esc(k.kpi[0])+'</div><div class="gsub">'+esc(k.kpi[1])+'</div><div class="gsub"><i class="pkt man"></i>manuell gepflegt · '+esc(k.stand||"")+'</div>';
+    h+='<h3>Was ist das?</h3><p>'+esc(k.was)+'</p>';if(k.hin)h+='<h3>Hinweis</h3><div class="hin">'+esc(k.hin)+'</div>';
+    h+='<h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(k.q)+'</p></div>';zeigen(h);return}
+  const l=letzte(k);h+='<div class="gross">'+esc(fmtv(k,l[1]))+'</div><div class="gsub">Stand '+dts(l[0])+' · <i class="pkt '+(k.s.startsWith("__")?"man":"auto")+'"></i>'+(k.s.startsWith("__")?"manuell (OECD und Weltbank, jährlich)":"automatisch")+'</div>';
+  h+='<div class="btns" role="group" aria-label="Zeitraum"></div><div class="tip" id="tip"> </div><svg class="chart" id="chart" viewBox="0 0 560 230" role="img" aria-label="Verlauf '+esc(k.titel)+'"></svg>';
+  h+=(extra||'')+'<h3>Was ist das?</h3><p>'+esc(k.was)+'</p><h3>Aktuelle Lage</h3><p>'+esc(lage(k))+'</p>';
+  if(k.hin)h+='<h3>Hinweis</h3><div class="hin">'+esc(k.hin)+'</div>';
+  h+='<h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(k.q)+'</p></div>';
+  zeigen(h);chartInit(k)}
+function schliessen(){dr.classList.remove("offen");sh.classList.remove("offen");Object.values(tiles).forEach(t=>t.classList.remove("aktiv"));if(letzterFokus&&letzterFokus.focus)letzterFokus.focus()}
+sh.addEventListener("click",schliessen);addEventListener("keydown",e=>{if(e.key==="Escape"&&dr.classList.contains("offen"))schliessen()});
+const ZR=[["3 Mon.",92],["6 Mon.",183],["1 Jahr",365],["Alles",0]];
+function chartInit(k){const box=dr.querySelector(".btns");let sel=(k.rhythm==="q"||k.rhythm==="m")?3:(k.rhythm==="w"?3:2);
+  ZR.forEach((z,i)=>{const b=document.createElement("button");b.type="button";b.className="btn";b.textContent=z[0];b.setAttribute("aria-pressed",i===sel);
+    if((k.rhythm==="q"||k.rhythm==="m")&&i<2){b.disabled=true;b.style.opacity=.4}
+    b.addEventListener("click",()=>{sel=i;[...box.children].forEach((c,j)=>c.setAttribute("aria-pressed",j===i));zeichne(k,ZR[i][1])});box.appendChild(b)});
+  zeichne(k,ZR[sel][1])}
+function zeichne(k,tage){const all=DATA[k.s];let p=all;if(tage){const lim=new Date(all[all.length-1][0]);lim.setDate(lim.getDate()-tage);p=all.filter(x=>new Date(x[0])>=lim)}
+  if(p.length<2)p=all.slice(-2);
+  const svg=$("#chart"),W=560,H=230,L=52,R=12,T=10,B=26;const ys=p.map(x=>x[1]/k.f.div);let mn=Math.min(...ys),mx=Math.max(...ys);const pad=(mx-mn||1)*.08;mn-=pad;mx+=pad;
+  const t0=new Date(p[0][0]).getTime(),t1=new Date(p[p.length-1][0]).getTime(),X=d=>L+(new Date(d).getTime()-t0)/((t1-t0)||1)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+  let s="";for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4,y=Y(v);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--raster)"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="10.5" fill="var(--stumm)">'+nf(v,k.f.dec>1?1:k.f.dec)+'</text>'}
+  s+='<text x="'+L+'" y="'+(H-6)+'" font-size="10.5" fill="var(--stumm)">'+dts(p[0][0])+'</text><text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end" font-size="10.5" fill="var(--stumm)">'+dts(p[p.length-1][0])+'</text>';
+  const pts=p.map(x=>X(x[0]).toFixed(1)+","+Y(x[1]/k.f.div).toFixed(1)).join(" ");
+  s+='<polyline fill="none" stroke="var(--c)" stroke-width="2" stroke-linejoin="round" points="'+pts+'"/>';
+  const lp=p[p.length-1];s+='<circle cx="'+X(lp[0])+'" cy="'+Y(lp[1]/k.f.div)+'" r="3.5" fill="var(--c)"/><line id="cv" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--text)" stroke-width="1" opacity="0"/><circle id="cd" r="4" fill="var(--c)" stroke="var(--flaeche)" stroke-width="2" opacity="0"/>';
+  svg.innerHTML=s;const tip=$("#tip");tip.textContent="Mit Maus oder Finger über den Verlauf fahren, um einzelne Werte zu sehen.";
+  const mv=e=>{const r=svg.getBoundingClientRect();const x=((e.clientX-r.left)/r.width)*W;let b=0,bd=1e9;p.forEach((q,i)=>{const d=Math.abs(X(q[0])-x);if(d<bd){bd=d;b=i}});const q=p[b];
+    const cv=$("#cv"),cd=$("#cd");cv.setAttribute("x1",X(q[0]));cv.setAttribute("x2",X(q[0]));cv.setAttribute("opacity",.4);cd.setAttribute("cx",X(q[0]));cd.setAttribute("cy",Y(q[1]/k.f.div));cd.setAttribute("opacity",1);tip.textContent=dts(q[0])+": "+fmtv(k,q[1])};
+  svg.onpointermove=mv;svg.onpointerdown=mv;svg.onpointerleave=()=>{$("#cv").setAttribute("opacity",0);$("#cd").setAttribute("opacity",0)}}
+const pf=(v,d)=>nf(v,d===undefined?1:d);
+/* Kuchen mit Beschriftung links und rechts */
+function kuchen(svgId,teile,opts){
+ const svg=document.getElementById(svgId),sum=teile.reduce((a,x)=>a+x.w,0);let w0=-Math.PI/2;const R=opts.R||225,cx=550,cy=310,H=620;
+ let pfade="";const lab={r:[],l:[]};
+ teile.forEach(x=>{const dw=x.w/sum*2*Math.PI,w1=w0+dw,wm=(w0+w1)/2;const p=(wk,r)=>[cx+r*Math.cos(wk),cy+r*Math.sin(wk)];const [x0,y0]=p(w0,R),[x1,y1]=p(w1,R);
+  const d=dw>=2*Math.PI-1e-6?"M"+(cx-R)+","+cy+" A"+R+","+R+" 0 1 1 "+(cx+R)+","+cy+" A"+R+","+R+" 0 1 1 "+(cx-R)+","+cy+" Z":"M"+cx+","+cy+" L"+x0.toFixed(2)+","+y0.toFixed(2)+" A"+R+","+R+" 0 "+(dw>Math.PI?1:0)+" 1 "+x1.toFixed(2)+","+y1.toFixed(2)+" Z";
+  pfade+='<path d="'+d+'" fill="'+x.c+'" tabindex="0" role="button" data-id="'+x.id+'" aria-label="'+esc(x.de||x.n)+' '+pf(x.w,2)+' Prozent"><title>'+esc(x.de||x.n)+': '+pf(x.w,2)+' %</title></path>';
+  if(x.w>=opts.min){const rechts=Math.cos(wm)>=0;lab[rechts?"r":"l"].push({x,a0:p(wm,R),a1:p(wm,R+20),y:p(wm,R+20)[1]})}
+  w0=w1});
+ const GAP=19;let linien="",texte="";
+ ["r","l"].forEach(seite=>{const arr=lab[seite].sort((m,n)=>m.y-n.y);
+  for(let i=1;i<arr.length;i++)if(arr[i].y<arr[i-1].y+GAP)arr[i].y=arr[i-1].y+GAP;
+  const ueber=arr.length?arr[arr.length-1].y-(H-12):0;if(ueber>0)arr.forEach(o=>o.y-=ueber);
+  for(let i=1;i<arr.length;i++)if(arr[i].y<arr[i-1].y+GAP)arr[i-1].y=arr[i].y-GAP;
+  const lx=seite==="r"?cx+R+54:cx-R-54;
+  arr.forEach(o=>{const x=o.x,ex=seite==="r"?lx-8:lx+8;
+   linien+='<polyline class="fl" points="'+o.a0[0].toFixed(1)+','+o.a0[1].toFixed(1)+' '+o.a1[0].toFixed(1)+','+o.a1[1].toFixed(1)+' '+ex+','+o.y.toFixed(1)+' '+lx+','+o.y.toFixed(1)+'"/><circle cx="'+o.a0[0].toFixed(1)+'" cy="'+o.a0[1].toFixed(1)+'" r="2" fill="var(--text)"/>';
+   const nm=esc(opts.kurz?opts.kurz(x):(x.de||x.n)),pz=pf(x.w,x.w<10?2:1)+" %";
+   texte+=seite==="r"?'<text class="lbl" data-id="'+x.id+'" x="'+(lx+6)+'" y="'+(o.y+4.5).toFixed(1)+'"><tspan class="pz">'+pz+'</tspan><tspan dx="8">'+nm+'</tspan></text>'
+    :'<text class="lbl" data-id="'+x.id+'" x="'+(lx-6)+'" y="'+(o.y+4.5).toFixed(1)+'" text-anchor="end"><tspan>'+nm+'</tspan><tspan dx="8" class="pz">'+pz+'</tspan></text>'})});
+ svg.innerHTML='<g class="lbl">'+linien+'</g>'+pfade+texte+'<text class="mt" x="'+cx+'" y="'+(cy+H/2-2)*0+'"></text>';
+ svg.querySelectorAll("path,text[data-id]").forEach(e=>{const f=()=>opts.klick(e.dataset.id);e.addEventListener("click",f);if(e.tagName==="path")e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();f()}})});
+}
+function balken(id,teile,klick){const sum=teile.reduce((a,x)=>a+x.w,0);const B=document.getElementById(id);
+ B.innerHTML=teile.map(x=>'<button type="button" data-id="'+x.id+'" style="width:'+(x.w/sum*100).toFixed(3)+'%;background:'+x.c+'" title="'+esc(x.de||x.n)+' '+pf(x.w,1)+' %">'+(((x.de||x.n).length+6)*6.1<x.w/sum*1100?esc(x.de||x.n)+" "+pf(x.w,1)+" %":x.w>=2.5?pf(x.w,1)+" %":"")+'</button>').join("");
+ B.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>klick(b.dataset.id)))}
+function gewBalken(w,max,c){return '<div class="gwb"><i style="width:'+Math.min(100,w/max*100).toFixed(1)+'%;background:'+c+'"></i></div>'}
+
+/* ================== GELDFLUSS ================== */
+const ZN=[["staat", "Staat (NHS)", "Steuern und Sozialabgaben, über das Finanzministerium und die Landesregierungen verteilt", "hsl(150,45%,36%)"],["freiw", "Private Versicherung", "Freiwillige private Krankenversicherungen", "hsl(210,58%,44%)"],["selbst", "Selbstzahler", "Was Patienten direkt aus eigener Tasche bezahlen, zum Beispiel Rezeptgebühren in England, Zahnärzte und Optik", "hsl(30,62%,44%)"],["uebr", "Übrige", "Arbeitgeber, Stiftungen und andere Organisationen", "hsl(265,40%,50%)"]];
+const AN=[["Krankenhäuser", "Krankenhäuser", "hsl(210,50%,42%)"], ["Ärzte und ambulante Dienste", "Ärzte und ambulante Dienste", "hsl(150,40%,34%)"], ["Pflegeeinrichtungen", "Pflegeeinrichtungen", "hsl(265,36%,48%)"], ["Medikamente und Hilfsmittel", "Medikamente und Hilfsmittel", "hsl(30,62%,44%)"], ["Labor, Vorsorge, Verwaltung, Übrige", "Labor, Vorsorge, Verwaltung, Übrige", "hsl(0,0%,46%)"]];
+const D={};AN.forEach(a=>{const r=NHE.zahler[a[0]];D[a[1]]={staat:r.staat,freiw:r.freiw,selbst:r.selbst,uebr:r.uebr}});
+const zs=ZN.map(z=>({k:z[0],n:z[1],t:z[2],c:z[3],v:AN.reduce((s,a)=>s+D[a[1]][z[0]],0)}));
+const as=AN.map(a=>({n:a[1],c:a[2],v:Object.values(D[a[1]]).reduce((s,x)=>s+x,0)}));
+const TOT=zs.reduce((s,z)=>s+z.v,0);
+const mrd=v=>nf(v/1000,0)+" Mrd. GBP";const pz=(v,t)=>nf(100*v/t,0)+" %";
+document.getElementById("gs1").textContent=nf(TOT/1000,0)+" Mrd. GBP";
+(function(){
+ const a=document.getElementById("g1"),b=document.getElementById("g2"),inf=document.getElementById("gi");
+ const mk=(el,arr,cf)=>{el.innerHTML=arr.map((x,i)=>{const w=100*x.v/TOT,nm=w<6?x.n.replace("Pflegeheime","Pflege"):x.n;return '<button type="button" class="seg" data-i="'+i+'" style="width:'+w+'%;background:'+cf(x)+(w<6?';font-size:11px':'')+'" title="'+esc(x.n)+': '+mrd(x.v)+'"><span>'+esc(nm)+'</span><small>'+(w<6?nf(x.v/1000,0)+" Mrd.":mrd(x.v))+'</small></button>'}).join("")};
+ mk(a,zs,x=>x.c);mk(b,as,x=>x.c);
+ function sel(kind,i){a.classList.toggle("sel",kind==="z");b.classList.toggle("sel",kind==="a");
+  [...a.children].forEach((e,j)=>e.classList.toggle("on",kind==="z"&&j==i));[...b.children].forEach((e,j)=>e.classList.toggle("on",kind==="a"&&j==i));
+  let rows,t,tot,h;
+  if(kind==="z"){const z=zs[i];tot=z.v;rows=as.map(x=>({n:x.n,c:x.c,v:D[x.n][z.k]}));
+   h='<b>'+esc(z.n)+'</b>: '+esc(z.t)+'. Zahlt insgesamt <b>'+mrd(z.v)+'</b> ('+pz(z.v,TOT)+' aller Leistungen). Das Geld geht an:'}
+  else{const x=as[i];tot=x.v;rows=zs.map(z=>({n:z.n,c:z.c,v:D[x.n][z.k]}));
+   h='<b>'+esc(x.n)+'</b> erhalten insgesamt <b>'+mrd(x.v)+'</b> ('+pz(x.v,TOT)+' aller Leistungen). Bezahlt von:'}
+  rows.sort((p,q)=>q.v-p.v);
+  h+='<table>'+rows.map(r=>'<tr><td><span class="sw" style="background:'+r.c+'"></span>'+esc(r.n)+'</td><td class="zahl">'+mrd(r.v)+'</td><td class="zahl" style="color:var(--text2);font-weight:400">'+pz(r.v,tot)+'</td><td class="bar"><i style="width:'+(100*r.v/rows[0].v)+'%;background:'+r.c+'"></i></td></tr>').join("")+'</table>';
+  inf.innerHTML=h}
+ a.onclick=e=>{const s=e.target.closest(".seg");if(s)sel("z",+s.dataset.i)};b.onclick=e=>{const s=e.target.closest(".seg");if(s)sel("a",+s.dataset.i)};
+ sel("z",0)})();
+/* Flussdiagramm */
+(function(){
+ const W=1100,H=500,NW=18,LX=240,RX=W-260,GAP=22,TOP=28,sc=(H-TOP-10-GAP*4)/TOT;
+ const svg=document.getElementById("sk"),inf=document.getElementById("ski");
+ let y=TOP;zs.forEach(z=>{z.y=y;z.h=z.v*sc;y+=z.h+GAP;z.o=0});y=TOP;as.forEach(a=>{a.y=y;a.h=a.v*sc;y+=a.h+GAP;a.o=0});
+ const L=[];zs.forEach(z=>as.forEach(a=>{const v=D[a.n][z.k];const h=v*sc;L.push({z,a,v,h,y1:z.y+z.o,y2:a.y+a.o});z.o+=h;a.o+=h}));
+ let sel=0;
+ function draw(){
+  let s='<text class="kop" x="0" y="14">Zahler (anklicken)</text><text class="kop" x="'+(RX+NW+14)+'" y="14">Empfänger</text>';
+  L.forEach(l=>{const on=l.z===zs[sel],m=(LX+NW+RX)/2;
+   s+='<path class="band2" fill="'+l.z.c+'" fill-opacity="'+(on?.7:.07)+'" d="M'+(LX+NW)+' '+l.y1+' C'+m+' '+l.y1+' '+m+' '+l.y2+' '+RX+' '+l.y2+' L'+RX+' '+(l.y2+l.h)+' C'+m+' '+(l.y2+l.h)+' '+m+' '+(l.y1+l.h)+' '+(LX+NW)+' '+(l.y1+l.h)+'Z"/>'});
+  L.forEach(l=>{if(l.z!==zs[sel])return;const cy=l.y2+l.h/2,t=mrd(l.v),w=t.length*7.4+16;
+   s+='<g class="pill"><rect x="'+(RX-w-8)+'" y="'+(cy-11)+'" width="'+w+'" height="22" rx="11"/><text x="'+(RX-8-w/2)+'" y="'+(cy+4.5)+'" text-anchor="middle">'+t+'</text></g>'});
+  zs.forEach((z,i)=>{s+='<g class="nd" data-z="'+i+'"><rect x="'+LX+'" y="'+z.y+'" width="'+NW+'" height="'+z.h+'" rx="4" fill="'+z.c+'" opacity="'+(i===sel?1:.5)+'"/><text x="'+(LX-12)+'" y="'+(z.y+z.h/2-1)+'" text-anchor="end" style="font-weight:'+(i===sel?700:400)+'">'+esc(z.n)+'</text><text class="t2" x="'+(LX-12)+'" y="'+(z.y+z.h/2+14)+'" text-anchor="end">'+mrd(z.v)+'</text></g>'});
+  as.forEach(a=>{s+='<rect x="'+RX+'" y="'+a.y+'" width="'+NW+'" height="'+a.h+'" rx="4" fill="'+a.c+'"/><text x="'+(RX+NW+12)+'" y="'+(a.y+a.h/2-1)+'">'+esc(a.n)+'</text><text class="t2" x="'+(RX+NW+12)+'" y="'+(a.y+a.h/2+14)+'">insgesamt '+mrd(a.v)+'</text>'});
+  svg.innerHTML=s;
+  const z=zs[sel];const top=as.map(a=>({n:a.n,v:D[a.n][z.k],c:a.c})).sort((p,q)=>q.v-p.v);
+  inf.innerHTML='<b>'+esc(z.n)+'</b> zahlt insgesamt <b>'+mrd(z.v)+'</b>. Davon gehen an:<div class="zeile">'+top.map(r=>'<span><span class="sw" style="background:'+r.c+'"></span>'+esc(r.n)+': <b>'+mrd(r.v)+'</b></span>').join("")+'</div>';
+  svg.querySelectorAll("[data-z]").forEach(g=>g.onclick=()=>{sel=+g.dataset.z;draw()})}
+ draw()})();
+/* ================== AUSGABENKUCHEN ================== */
+const KP=[["hosp", "hsl(210,55%,42%)"], ["phys", "hsl(150,42%,34%)"], ["dent", "hsl(48,70%,44%)"], ["amb", "hsl(185,45%,34%)"], ["ltc", "hsl(265,38%,48%)"], ["anc", "hsl(325,42%,48%)"], ["ret", "hsl(30,62%,44%)"], ["prev", "hsl(240,30%,56%)"], ["adm", "hsl(0,50%,44%)"], ["oth", "hsl(0,0%,48%)"]];
+(function(){
+ const tot=DATA.__NHE[DATA.__NHE.length-1][1];
+ document.getElementById("pk-sum").textContent=nf(tot/1000,0)+" Mrd. GBP";
+ const T=NHE.kat.map((k,i)=>{const p=DATA["__P_"+k.id],w=p[p.length-1][1];
+  const kc={id:"p_"+k.id,titel:k.name+" (Ausgaben)",s:"__P_"+k.id,f:J,rhythm:"q",jahr:true,sp:0,gr:"Ausgabenkuchen",was:k.t,hin:"Jährliche OECD-Zahl in Milliarden GBP, rückwirkend angepasst.",q:"OECD Health Statistics (System of Health Accounts), Abruf Dezember 2026"};byId[kc.id]=kc;
+  return {id:"p_"+k.id,de:k.name,w:w/tot*100,abs:w,c:(KP.find(x=>x[0]===k.id)||[0,"hsl(0,0%,50%)"])[1],k:kc,p:p}});
+ const extra=x=>{const v1=x.p.length>1?x.p[x.p.length-2][1]:null;const z=(a,b)=>'<tr><td>'+a+'</td><td class="zahl"><b>'+b+'</b></td></tr>';
+  return '<h3>Einordnung</h3><table>'+z("Anteil an allen Gesundheitsausgaben",nf(x.w,1)+" %")+z("Ausgaben 2023",mrd(x.abs))+(v1?z("Veränderung zum Vorjahr",(x.abs>=v1?"+":"−")+nf(Math.abs(x.abs/v1-1)*100,1)+" %"):"")+'</table>'};
+ kuchen("pk-pie",T.map(x=>({id:x.id,de:x.de,n:x.de,w:x.w,c:x.c})),{min:1.2,klick:id=>{const x=T.find(y=>y.id===id);if(x)oeffnen(x.k.id,extra(x))},R:200,kurz:x=>x.de+" ("+nf(T.find(y=>y.id===x.id).abs/1000,0)+" Mrd.)"})})();
+document.getElementById("kpis").innerHTML=[["297 Mrd. GBP", "Gesundheitsausgaben 2023 (OECD)"], ["11,1 %", "Anteil am BIP (2024)"], ["5.860 USD", "je Einwohner und Jahr (2024)"], ["81 %", "davon vom Staat bezahlt"]].map(x=>'<div class="kpi"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("");
+const ZL=[["05.07.1948", "Der NHS wird gegründet", "Staatlicher Gesundheitsdienst, überwiegend aus Steuern finanziert."], ["27.03.2012", "Health and Social Care Act", "Umbau der Strukturen in England (Wettbewerb, Einkaufsstellen)."], ["07.01.2019", "NHS Long Term Plan veröffentlicht", "Langfristplan für den NHS in England."], ["01.07.2022", "Integrated Care Boards ersetzen die bisherigen Einkaufsstellen", "Folge des Health and Care Act 2022."], ["13.03.2025", "Ankündigung: NHS England soll ins Gesundheitsministerium überführt werden", "Umbau der Aufsichtsstruktur."], ["03.07.2025", "Der 10-Jahres-Gesundheitsplan wird veröffentlicht", "Reformplan der Regierung für den NHS in England."]];
+document.getElementById("zl").innerHTML=ZL.map(e=>'<div class="e"><div class="d">'+esc(e[0])+'</div><div class="t"><b>'+esc(e[1])+'</b><span>'+esc(e[2])+'</span></div></div>').join("");
+bauen();
+</script>
+<script src="seitenhintergrund.js?v=20261023"></script>
+</body>
+</html>
