@@ -159,7 +159,7 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 <script>infokasten("#ik1",{
  titel:"Charakter Australiens",
  satz:"Die Zinsentscheide trifft das Monetary Policy Board der RBA. Australische Hypotheken laufen überwiegend mit variablem Zins, deshalb wirkt eine Änderung der Cash Rate schnell auf die Haushalte.",
- kacheln:[["9","Mitglieder im Monetary Policy Board (3 von Amts wegen, 6 extern)"],["8","Sitzungen im Jahr, Beschluss jeweils 14:30 Uhr Sydney"],["rund 80 %","der ausstehenden Wohnbaukredite mit variablem Zins (Stand Dezember 2023)"]],
+ kacheln:[["9","Mitglieder im Monetary Policy Board (3 von Amts wegen, 6 extern)"],["8","Sitzungen im Jahr, Beschluss jeweils 14:30 Uhr Sydney"]],
  quelle:"Quellen: RBA, Monetary Policy Board (Zusammensetzung, Sitzungen), RBA Q&amp;A-Transkript vom 08.12.2023 (Anteil variabel, rund 20 % fix). Der Anteil wird noch mit einer aktuelleren RBA-Angabe belegt."
 });</script>
 
@@ -172,7 +172,7 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
       <p class="leg"><b style="color:#6cb8f2">Blau</b>: Ziele, Aufsicht, Berichte · <b style="color:#ffd166">Gold</b>: Geld und Staatsanleihen · <b style="color:#b48ae6">Lila</b>: Wirkung auf Haushalte und Firmen</p>
       <div class="dia"><svg id="b" viewBox="0 0 1100 600" role="group" aria-label="Institutionen-Landkarte der Reserve Bank of Australia"></svg></div>
       <div class="info" id="bi">Klicke auf einen Baustein oder einen Pfeil.</div>
-      <div class="fuss">Die Rollen von APRA, ASIC und AOFM sind aus allgemeinem Wissen beschrieben, die Quellenprüfung steht noch aus (Entwurf).</div>
+      <div class="fuss">Rollen laut Selbstdarstellung: APRA (Aufsicht über Banken und Versicherer), ASIC (Marktaufsicht und Verbraucherschutz im Finanzsystem, asic.gov.au), AOFM (Ausgabe der Bundesanleihen, aofm.gov.au).</div>
     </div>
   </details>
   <details open>
@@ -195,7 +195,7 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 
 <button class="gilt" id="giltk" type="button" aria-label="Staatsanleihen öffnen">
   <h2>Staatsanleihen und Staatsfinanzen</h2>
-  <div class="gs">Rendite der zehnjährigen australischen Staatsanleihe und ihr Zusammenhang mit der Cash Rate. Der Kreislauf der Staatsfinanzen folgt bei Oberthema 2 und 4.</div>
+  <div class="gs">Rendite der zehnjährigen australischen Staatsanleihe und ihr Zusammenhang mit der Cash Rate. Die Staatsfinanzen stehen in Oberthema 2 und 4.</div>
   <div class="gz" id="giltz"></div>
   <span class="oeffnen">Öffnen: Rendite und Cash Rate im Vergleich</span>
 </button>
@@ -393,7 +393,7 @@ const UT=[
  {c:"c1",t:"Monetary Policy Board und Personen",f:()=>`<ul><li><b>9 Mitglieder:</b> drei von Amts wegen (Governor als Vorsitzende oder Vorsitzender, Deputy Governor als Stellvertretung, Secretary to the Treasury) und sechs externe Mitglieder, die der Schatzminister (Treasurer) ernennt.</li><li><b>Beschlussfähig</b> ist das Board mit mindestens fünf Mitgliedern.</li><li><b>Rhythmus:</b> acht Sitzungen im Jahr, jeweils nach der Veröffentlichung wichtiger Daten zu Inflation und Wirtschaftsaktivität. Beschluss um 14:30 Uhr Sydney, Minutes zwei Wochen später.</li><li><b>Abstimmung:</b> Seit Juli 2025 steht eine nicht personenbezogene Aufzeichnung der Stimmen im Statement nach der Sitzung (siehe Kachel „Abstimmung im Board“).</li></ul>${mitgliederTab()}<div class="fuss">Die Liste wird automatisch aus der RBA-Seite „Statutory Appointments“ gelesen (nur Mitglieder mit laufender Amtszeit). Ohne Abruf steht eine feste Liste (Stand 28.11.2026). Vollständig: <a href="https://www.rba.gov.au/about-rba/boards/monetary-policy-board/" target="_blank" rel="noopener">Seite des Boards</a>. Quelle: RBA, Statutory Appointments.</div>`},
  {c:"c1",t:"Zins und Erwartungen",f:()=>`<p>Die letzten Beschlüsse der RBA:</p>`+tabelleBeschluesse()+smpBlock()+`<ul><li><b>Cash Rate Target</b> und <b>Hypothekenzins</b> siehe Kennzahlen oben.</li><li><b>Erwartungen:</b> Eine kostenlose, automatisch abrufbare Quelle für Marktpreise künftiger Zinsschritte ist noch nicht gewählt. Der Abschnitt wird ergänzt, sobald eine verlässliche Quelle feststeht.</li></ul>`},
  {c:"c1",t:"Instrumente und Bilanz",f:()=>`<ul><li><b>Cash Rate Target</b> als wichtigstes Instrument. Die Tabelle A2 der RBA führt daneben den <b>Zins auf Guthaben der Banken bei der RBA</b> (Exchange Settlement Rate) und den <b>Zins für Übernachtgeschäfte mit Wertpapieren</b> (Overnight Repo Rate) als weitere Zinssätze der Bank.</li><li><b>Bilanz:</b> Tabelle A1, wöchentlich:</li></ul>`+bilanzTab()+`<div class="leer">Anleihekäufe und andere Programme der RBA (Beschreibung, Umfang) folgen, sobald die Quelle für den Wortlaut gelesen ist.</div>`},
- {c:"c1",t:"Finanzstabilität",f:()=>`<ul><li>Die RBA veröffentlicht zweimal im Jahr den <b>Financial Stability Review</b> (Stand der Veröffentlichungen: April und Oktober).</li><li><b>Haushaltskredit:</b> Kachel „Wohnbaukredit, Wachstum zum Vorjahr“ (RBA) und „Haushaltsschulden in % des BIP“ (BIS) oben.</li><li>Die Aufsicht über Banken liegt bei der APRA (Entwurf, Quellenprüfung offen). Zahlen zu Kapital, Stresstests und Zahlungsrückständen folgen bei Oberthema 2.</li></ul>`},
+ {c:"c1",t:"Finanzstabilität",f:()=>`<ul><li>Die RBA veröffentlicht zweimal im Jahr den <b>Financial Stability Review</b> (Stand der Veröffentlichungen: April und Oktober).</li><li><b>Haushaltskredit:</b> Kachel „Wohnbaukredit, Wachstum zum Vorjahr“ (RBA) und „Haushaltsschulden in % des BIP“ (BIS) oben.</li><li>Die Aufsicht über Banken liegt bei der APRA (Details im Oberthema 2, Finanz).</li></ul>`},
  {c:"c2",t:"Wechselkurs und Verknüpfung",f:()=>`<p>Der Kurs des australischen Dollars wirkt über die Importpreise auf die Inflation. Die Kachel „AUD in US-Dollar“ zeigt den Verlauf. Die Verbindung zu den Rohstoffpreisen und zu China steht bei Handel (5), der Hypothekenkanal (von der Cash Rate zu den Haushalten) bei Immobilien (11).</p><div class="leer">Die Zinsdifferenz zu den USA wird ergänzt, sobald beide Reihen gemeinsam im Abruf stehen.</div>`}
 ];
 function ut(){$("#ut").innerHTML=UT.map((u,i)=>'<section class="'+u.c+'"><h3><span>'+(i+1)+'</span>'+esc(u.t)+'</h3>'+u.f()+'</section>').join("")}
@@ -410,11 +410,11 @@ const GK="#6cb8f2",GG="#ffd166",GL="#b48ae6";
 const BN={
  tre:{t:"Treasurer",s:"Finanzministerium",c:"#9aa7b5",p:[450,90],was:"Der Schatzminister (Treasurer) ernennt die sechs externen Mitglieder des Monetary Policy Board. Der Secretary to the Treasury sitzt von Amts wegen im Board. Die Regierung schließt mit dem Board das Rahmenwerk (Statement on the Conduct of Monetary Policy) ab."},
  rba:{t:"RBA",s:"Zentralbank, seit 1960",c:"#5aa9e6",p:[850,90],was:"Die Zentralbank Australiens. Sie gibt Banknoten aus, setzt die Geldpolitik um und führt die Bilanz. Zwei Gremien: Monetary Policy Board (Geldpolitik) und Payments System Board (Zahlungsverkehr)."},
- aof:{t:"AOFM",s:"Bundesschulden",c:"#ffd166",p:[150,90],was:"Australian Office of Financial Management. Gibt im Auftrag der Regierung Staatsanleihen aus und verwaltet die Bundesschulden (aus allgemeinem Wissen, Quellenprüfung steht aus)."},
+ aof:{t:"AOFM",s:"Bundesschulden",c:"#ffd166",p:[150,90],was:"Australian Office of Financial Management. Gibt im Auftrag der Regierung Staatsanleihen aus und verwaltet die Bundesschulden (Quelle: aofm.gov.au)."},
  mpb:{t:"Policy Board",s:"Geldpolitik, 9 Mitglieder",c:"#5aa9e6",p:[500,290],was:"Beschließt das Cash Rate Target. Neun Mitglieder: Governor (Vorsitz), Deputy Governor, Secretary to the Treasury und sechs externe Mitglieder. Acht Sitzungen im Jahr, beschlussfähig ab fünf Mitgliedern."},
  psb:{t:"Payments Board",s:"Zahlungsverkehr",c:"#5aa9e6",p:[760,290],was:"Entscheidet über die Zahlungsverkehrspolitik der RBA."},
- apr:{t:"APRA",s:"Aufsicht Banken, Versicherer",c:"#9aa7b5",p:[150,290],was:"Australian Prudential Regulation Authority. Beaufsichtigt Banken, Versicherer und Pensionskassen (aus allgemeinem Wissen, Quellenprüfung steht aus). Eigenständig, nicht Teil der RBA."},
- asc:{t:"ASIC",s:"Verhaltensaufsicht",c:"#9aa7b5",p:[940,470],was:"Australian Securities and Investments Commission. Beaufsichtigt das Verhalten von Finanzunternehmen und die Marktintegrität (aus allgemeinem Wissen, Quellenprüfung steht aus)."},
+ apr:{t:"APRA",s:"Aufsicht Banken, Versicherer",c:"#9aa7b5",p:[150,290],was:"Australian Prudential Regulation Authority. Beaufsichtigt Banken, Versicherer und Pensionskassen (Quelle: apra.gov.au). Eigenständig, nicht Teil der RBA."},
+ asc:{t:"ASIC",s:"Verhaltensaufsicht",c:"#9aa7b5",p:[940,470],was:"Australian Securities and Investments Commission. Beaufsichtigt das Verhalten von Finanzunternehmen und die Marktintegrität (Quelle: asic.gov.au)."},
  mkt:{t:"Märkte",s:"Anleihen, Cash Rate, AUD",c:"#ffd166",p:[300,490],was:"Hier treffen sich Staat und Zentralbank mit den Anlegern. Der Markt bildet Renditen, den Tageszins zwischen den Banken (Cash Rate) und den Wechselkurs des australischen Dollars."},
  hh:{t:"Haushalte, Firmen",s:"Kredite, Hypotheken",c:"#b48ae6",p:[620,490],was:"Bei ihnen kommt die Politik an: über Kredit- und Hypothekenzinsen (überwiegend variabel), Sparzinsen, Löhne und Preise."}
 };
@@ -516,7 +516,7 @@ function giltZeilen(){
 }
 function giltPanel(){
  const gp=$("#gp");const y=Z&&reihePts(Z.rendite);
- gp.innerHTML='<div class="dk" style="--c:var(--c4)"><div><div class="gr">Staatsfinanzen</div><h2>Staatsanleihen und Cash Rate</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div><div class="db"><p>Die Rendite der zehnjährigen Staatsanleihe zeigt, was Anleger für langfristige Kredite an den Staat verlangen. Sie folgt den Erwartungen zur Cash Rate, hängt aber auch von Inflation, Angebot an Anleihen und Auslandsnachfrage ab. Der Kreislauf der Staatsfinanzen (Haushalt, Schuldenagentur, Käufer) folgt bei Oberthema 2 und 4.</p><div class="btns" id="gp-b"></div><div class="tip" id="gp-t"></div><div id="gp-c"></div><div class="fuss">Quelle: RBA, Tabellen F2 und A2.</div></div>';
+ gp.innerHTML='<div class="dk" style="--c:var(--c4)"><div><div class="gr">Staatsfinanzen</div><h2>Staatsanleihen und Cash Rate</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div><div class="db"><p>Die Rendite der zehnjährigen Staatsanleihe zeigt, was Anleger für langfristige Kredite an den Staat verlangen. Sie folgt den Erwartungen zur Cash Rate, hängt aber auch von Inflation, Angebot an Anleihen und Auslandsnachfrage ab. Die Staatsfinanzen (Haushalt, Schuldenagentur, Käufer) stehen in Oberthema 2 und 4.</p><div class="btns" id="gp-b"></div><div class="tip" id="gp-t"></div><div id="gp-c"></div><div class="fuss">Quelle: RBA, Tabellen F2 und A2.</div></div>';
  gp.classList.add("offen");$("#schatten").classList.add("offen");gp.querySelector(".zu").onclick=schliessen;
  if(!y||!Z.beschluesse){$("#gp-c").innerHTML='<div class="leer">wartet auf den Datenabruf</div>';return}
  bereich($("#gp-b"),von=>chart($("#gp-c"),[{n:"Cash Rate Target",farbe:"var(--c1)",pts:Z.beschluesse.map(b=>[b[0],b[1]]),step:true,dez:2,einh:" %"},{n:"Rendite 10 Jahre",farbe:"var(--c4)",pts:y,dez:2,einh:" %"}],{von:von,tip:$("#gp-t"),h:300,label:"Cash Rate und 10-Jahres-Rendite"}),[["5 Jahre",5],["10 Jahre",10],["Max",0]]);
