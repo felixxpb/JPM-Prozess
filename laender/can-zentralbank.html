@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Kanada · Zentralbank (Bank of Canada)</title>
+<script src="infokasten.js?v=1"></script>
+<style>
+:root{
+  --flaeche:#fcfcfb; --ebene:#f9f9f7; --text:#0b0b0b; --text2:#52514e; --stumm:#898781;
+  --raster:#e1e0d9; --achse:#c3c2b7; --rand:rgba(11,11,11,.10);
+  --c1:#2f6f9f; --c2:#6b4f8a; --c3:#3d7a56; --c4:#8a5a2b; --cb:#52514e;
+  --h1:#e6f0f7; --hb:#efeee9;
+  --gut:#006300; --warn:#b97a00; --schatten:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --flaeche:#1a1a19; --ebene:#0d0d0d; --text:#fff; --text2:#c3c2b7; --stumm:#898781;
+  --raster:#2c2c2a; --achse:#383835; --rand:rgba(255,255,255,.12);
+  --c1:#5fa0d3; --c2:#ab8fd0; --c3:#56b27d; --c4:#d39a5a; --cb:#c3c2b7;
+  --h1:#16222c; --hb:#232321;
+  --gut:#0ca30c; --warn:#fab219; --schatten:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 20px 56px;background:var(--ebene);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto}
+header{padding:20px 0 6px;display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:650}
+.unter{color:var(--text2);font-size:13px}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.tool{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 12px;cursor:pointer}
+.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}
+.zurueck-knopf:hover{border-color:var(--text)}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:6px 0 12px}
+.pkt{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.pkt.auto{background:var(--gut)}.pkt.man{background:var(--stumm)}
+/* Wichtig-Kasten */
+.wichtig{display:flex;gap:12px;background:var(--flaeche);border:1px solid var(--rand);border-left:6px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0 14px;box-shadow:var(--schatten)}
+.wichtig .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+:root[data-theme="dark"] .wichtig .wi{color:#111}
+.wichtig b.wt{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
+.wichtig p{margin:0;font-size:14px}
+.wichtig .qq{font-size:11.5px;color:var(--stumm);margin-top:3px}
+/* Kacheln */
+.k{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-radius:9px;padding:9px 11px 8px;box-shadow:var(--schatten);transition:transform .15s,border-color .15s}
+.k:hover{transform:translateY(-1px);border-color:var(--c)}.k:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.kt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kn{font-size:12.5px;color:var(--text2);font-weight:600}
+.kd{font-size:11px;color:var(--stumm);white-space:nowrap}
+.kw{font-size:23px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.ks{font-size:11.8px;color:var(--text2);margin-top:1px}
+.spark{display:block;width:100%;height:30px;margin-top:3px}
+.k.offen{opacity:.8;border-style:dashed;cursor:default}.k.offen .kw{font-size:15px;color:var(--stumm)}
+.c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.cb{--c:var(--cb)}
+.band{background:var(--hb);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bandinhalt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* Verstaendnis */
+.versteh{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:6px 18px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.versteh>h2{margin:12px 0 2px;font-size:17px}
+.versteh .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px}
+.versteh details{border-top:1px solid var(--raster);padding:6px 0}
+.versteh details:first-of-type{border-top:0}
+.versteh summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:4px 0;list-style:none}
+.versteh summary::-webkit-details-marker{display:none}
+.versteh summary:before{content:"▸";display:inline-block;width:18px;color:var(--text2);transition:transform .15s}
+.versteh details[open]>summary:before{transform:rotate(90deg)}
+.versteh summary:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+.versteh .inh{padding:2px 0 6px 18px;font-size:14px}
+.versteh ul{margin:4px 0;padding-left:20px}.versteh li{margin:3px 0}
+.dia{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.dia svg{width:100%;height:auto;display:block}
+.dia text{font-family:inherit}
+.dia .nt{font-size:13px;font-weight:700;fill:#0b1620}.dia .ns{font-size:11px;fill:#16303f}
+.dia .lab{font-size:15px;font-weight:600;fill:#fff;paint-order:stroke;stroke:#0c1220;stroke-width:7px;stroke-linejoin:round}
+.dia .zt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.dia .nd,.dia .fl{cursor:pointer;outline:none}
+.dia .nd:hover rect,.dia .nd:hover polygon,.dia .nd:focus-visible rect,.dia .nd.on rect,.dia .nd.on polygon{stroke:#fff;stroke-width:3.5}
+.dia .fl:hover .l,.dia .fl.on .l{stroke-width:3.4}
+.leg{font-size:12.5px;color:var(--text2);margin:2px 0 4px}
+.info{background:var(--ebene);border:1px solid var(--rand);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;font-size:13.5px;min-height:44px;margin-top:6px}
+/* Unterthemen */
+.ut{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.ut section{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.ut h3{margin:0 0 4px;font-size:15px}.ut h3 span{color:var(--c);margin-right:6px}
+.ut p,.ut li{font-size:13.5px;margin:3px 0}.ut ul{margin:4px 0;padding-left:18px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:3px 6px 3px 0}.tb td{padding:4px 6px 4px 0;border-bottom:1px solid var(--raster)}.tb td.hk{font-weight:700;color:var(--warn)}
+.ut .offenhin{font-size:12.5px;color:var(--warn);border-left:3px solid var(--warn);padding:2px 8px;margin-top:6px}
+.ut .wichtig{margin:8px 0 2px;padding:7px 10px}.ut .wichtig p{font-size:13px}
+/* Gilt-Kachel */
+.gilt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-left:8px solid var(--c4);border-radius:12px;padding:16px 20px;box-shadow:var(--schatten);margin-bottom:14px;transition:transform .15s,border-color .15s}
+.gilt:hover{transform:translateY(-1px);border-color:var(--c4)}.gilt:focus-visible{outline:2px solid var(--c4);outline-offset:2px}
+.gilt h2{margin:0 0 2px;font-size:19px}.gilt .gs{color:var(--text2);font-size:13.5px}
+.gilt .gz{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 6px}
+.gilt .gz div b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gilt .gz div span{font-size:12px;color:var(--text2)}
+.gilt .oeffnen{display:inline-block;background:var(--text);color:var(--flaeche);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:650}
+/* Zeitstrahl */
+.panel{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 16px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.panel h2{margin:4px 0 2px;font-size:17px}
+.ev{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
+.ev:first-of-type{border-top:0}.ev .d{width:92px;font-weight:650;flex:none}
+.termine{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
+/* Drawer + Overlay */
+#schatten{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#schatten.offen{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto}
+#drawer.offen{transform:none}
+#gp{position:fixed;inset:3vh 3vw;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:22;overflow-y:auto;display:none}
+#gp.offen{display:block}
+.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c,var(--c1));padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
+.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c,var(--c1));text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.zu{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 10px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
+.db{padding:14px 18px 40px}
+.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
+.btns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+svg.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
+.db p{margin:0 0 8px;font-size:14px}
+.db table{width:100%;border-collapse:collapse;font-size:13px}
+.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
+.db a{color:inherit}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tab{font:inherit;font-size:13.5px;font-weight:600;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--text);color:var(--flaeche)}
+.schritt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c4);border-radius:9px;padding:8px 12px;margin:8px 0}
+.schritt:hover,.schritt[aria-expanded="true"]{border-color:var(--c4)}
+.schritt b{display:block;font-size:14px}.schritt .sd{font-size:12px;color:var(--c4);font-weight:700}
+.schritt .st{display:none;font-size:13.5px;margin-top:4px;color:var(--text2)}.schritt[aria-expanded="true"] .st{display:block}
+@media (max-width:980px){.bandinhalt{grid-template-columns:repeat(2,1fr)}.ut{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.leer{color:var(--stumm);font-size:12.5px;border-left:3px solid var(--warn);padding:2px 8px;margin:6px 0}
+.zit{font-size:12.5px;color:var(--text2);border-left:3px solid var(--rand);padding:2px 10px;margin:6px 0;font-style:italic}
+</style>
+</head>
+<body data-flagge="../bilder/flaggen/kanada.jpg">
+<div class="wrap">
+<header>
+  <div>
+    <a href="index.html" class="zurueck-knopf">← Länderübersicht</a>
+    <h1>Kanada – Zentralbank (Bank of Canada)</h1>
+    <div class="unter" id="unter">Länderanalyse, Oberthema 3 · Daten und Fakten, keine Bewertung · Daten werden automatisch abgerufen (Bank of Canada, Statistics Canada), Stand in jeder Kachel</div>
+  </div>
+  <button class="tool" id="theme" type="button">Dunkel / Hell</button>
+</header>
+<div class="legende">
+  <span><i class="pkt auto"></i>aus Abruf (Bank of Canada Valet-API, Statistics Canada), Datum in jeder Kachel</span>
+  <span><i class="pkt man"></i>fester Erklärtext oder Terminliste mit Quelle</span>
+  <span>Bausteine, Pfeile und Kacheln anklicken: Erklärung, Chart mit Historie, Quellen</span>
+</div>
+
+<div id="ik1"></div>
+<script>infokasten("#ik1",{
+ titel:"Charakter Kanadas",
+ satz:"Die Bank of Canada setzt das Inflationsziel gemeinsam mit der Regierung fest. Die Vereinbarung wird alle fünf Jahre erneuert, zuletzt am 5. November 2026 für die Jahre 2027 bis 2031.",
+ kacheln:[["2 %","Inflationsziel, Mitte der Spanne von 1 bis 3 %"],["8","feste Zinstermine im Jahr (2027: 27.01., 03.03., 28.04., 02.06., 21.07., 08.09., 27.10., 08.12.)"]],
+ quelle:"Quellen: Joint Statement of the Government of Canada and the Bank of Canada (05.11.2026), Pressemitteilung der Bank of Canada zum Terminplan 2027 (27.07.2026)."
+});</script>
+
+<section class="versteh" aria-labelledby="vt">
+  <h2 id="vt">Zuerst verstehen: Wie die Bank of Canada aufgebaut ist und wirkt</h2>
+  <p class="lead">Zwei Schaubilder: die Institutionen mit ihren Beziehungen und der Weg vom Datenbild zum Zinsentscheid. Alles ist anklickbar.</p>
+  <details open>
+    <summary>1 · Die Institutionen: wer setzt was, wer prüft wen</summary>
+    <div class="inh">
+      <p class="leg"><b style="color:#6cb8f2">Blau</b>: Ziele, Aufsicht, Berichte · <b style="color:#ffd166">Gold</b>: Geld und Staatsanleihen · <b style="color:#b48ae6">Lila</b>: Wirkung auf Haushalte und Firmen</p>
+      <div class="dia"><svg id="b" viewBox="0 0 1100 600" role="group" aria-label="Institutionen-Landkarte der Bank of Canada"></svg></div>
+      <div class="info" id="bi">Klicke auf einen Baustein oder einen Pfeil.</div>
+      <div class="fuss">Rollen laut Selbstdarstellung der Stellen: OSFI (osfi-bsif.gc.ca, Aufsicht über Finanzinstitute und Pensionspläne), CDIC (cdic.ca, Einlagensicherung).</div>
+    </div>
+  </details>
+  <details open>
+    <summary>2 · Der Weg eines Zinsentscheids (Prozessdiagramm)</summary>
+    <div class="inh">
+      <p class="leg">Rechtecke sind Schritte, Kapseln sind Ergebnisse. <b style="color:#5aa9e6">Blau</b>: Bank of Canada · <b style="color:#9aa7b5">Grau</b>: Märkte · <b style="color:#4cc38a">Grün</b>: Haushalte, Firmen, Preise</p>
+      <div class="dia"><svg id="a" viewBox="0 0 1100 800" role="group" aria-label="Prozessdiagramm: Weg eines Zinsentscheids der Bank of Canada"></svg></div>
+      <div class="info" id="ai">Klicke auf einen Schritt.</div>
+    </div>
+  </details>
+  <details>
+    <summary>3 · Rahmenwerk 2027 bis 2031 im Wortlaut</summary>
+    <div class="inh" id="rahmen"></div>
+  </details>
+</section>
+
+<div class="band"><div class="bandkopf">Kennzahlen (Klick öffnet Chart und Quelle)</div><div class="bandinhalt" id="kachel"></div></div>
+
+<div class="ut" id="ut"></div>
+
+<button class="gilt" id="giltk" type="button" aria-label="Staatsanleihen öffnen">
+  <h2>Staatsanleihen und Zinsstruktur</h2>
+  <div class="gs">Rendite der zehnjährigen kanadischen Staatsanleihe, Hypothekenzins (fünf Jahre Laufzeit) und Leitzins im Vergleich. Die Staatsfinanzen stehen in Oberthema 2 und 4.</div>
+  <div class="gz" id="giltz"></div>
+  <span class="oeffnen">Öffnen: Rendite und Leitzins im Vergleich</span>
+</button>
+
+<div class="panel" id="zs">
+  <h2>Zeitstrahl seit 1995: Leitzins und Inflation</h2>
+  <p class="leg">Ziel für den Tagesgeldsatz (Target for the overnight rate) in Prozent und Inflation (CPI) zum Vorjahr in Prozent, monatlich (Statistics Canada, Tabelle 18-10-0004, ab 1996). Gestrichelt: 1 und 3 Prozent (Spanne). Senkrechte Linien: Rahmenwerk-Vereinbarungen.</p>
+  <div class="btns" id="zsb"></div>
+  <div class="tip" id="zst"></div>
+  <div id="zsc"></div>
+  <div id="zse"></div>
+</div>
+
+<div class="termine"><h2>Termine: Zinsentscheide der Bank of Canada (Beschluss jeweils 9:45 Uhr Eastern Time)</h2><div id="trm"></div><div class="fuss">Quelle: Bank of Canada, Pressemitteilung vom 27.07.2026 (Terminplan 2027) und Terminplan 2026. Der Monetary Policy Report erscheint zusammen mit den Entscheiden im Januar, April, Juli und Oktober. Weitere Veröffentlichungen 2027 laut gleicher Quelle: Business Outlook Survey und Survey of Consumer Expectations (18.01., 19.04., 12.07., 18.10., jeweils 11:30 Uhr ET), Financial Stability Report (18.05., 10:00 Uhr ET).</div></div>
+
+<div class="fuss">Provinzen werden bei Politik (1) und Immobilien (11) sowie in der Provinz-Vergleichstabelle gezeigt, nicht bei der Zentralbank. Quellen: Bank of Canada Valet-API, Statistics Canada (Tabellen 18-10-0004, 14-10-0287). Alle Angaben ohne Bewertung.</div>
+</div>
+
+<div id="schatten"></div>
+<aside id="drawer" aria-hidden="true"></aside>
+<div id="gp" role="dialog" aria-modal="true" aria-label="Staatsanleihen"></div>
+
+<script src="daten/can.js?v=1"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const nf=(v,d)=>v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const dts=iso=>{const p=iso.slice(0,10).split("-");return p[2]+"."+p[1]+"."+p[0]};
+const mon=iso=>{const M=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];return M[+iso.slice(5,7)-1]+" "+iso.slice(0,4)};
+const last=a=>a[a.length-1];
+const stufe=(a,iso)=>{let v=null;for(const p of a){if(p[0]<=iso)v=p[1];else break}return v};
+
+/* ---------- Chart ---------- */
+function chart(host,serien,opt){
+ opt=opt||{};const W=640,H=opt.h||280,L=46,R=10,T=10,B=24;
+ const svg=el("svg",{class:"chart",viewBox:"0 0 "+W+" "+H,role:"img","aria-label":opt.label||"Chart"});host.innerHTML="";host.appendChild(svg);
+ let von=opt.von?Date.parse(opt.von):Math.min(...serien.map(s=>Date.parse(s.pts[0][0])));
+ const bis=Math.max(...serien.map(s=>Date.parse(last(s.pts)[0])));
+ let vals=[];serien.forEach(s=>s.pts.forEach(p=>{if(Date.parse(p[0])>=von)vals.push(p[1])}));
+ if(!vals.length)return;
+ let mn=Math.min(...vals),mx=Math.max(...vals);if(opt.nullAn&&mn>0)mn=0;if(mn===mx){mn-=1;mx+=1}
+ const span=mx-mn,roh=span/5,pot=Math.pow(10,Math.floor(Math.log10(roh))),f=roh/pot,stp=(f<=1?1:f<=2?2:f<=5?5:10)*pot;
+ mn=Math.floor(mn/stp)*stp;mx=Math.ceil(mx/stp)*stp;
+ const X=t=>L+(t-von)/(bis-von||1)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+ for(let v=mn;v<=mx+stp/2;v+=stp){el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--raster)"},svg);const t=el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=nf(v,stp<1?1:0)}
+ const j0=new Date(von).getUTCFullYear(),j1=new Date(bis).getUTCFullYear(),sj=Math.max(1,Math.ceil((j1-j0)/8));
+ for(let j=j0+1;j<=j1;j+=sj){const x=X(Date.UTC(j,0,1));if(x<L||x>W-R)continue;const t=el("text",{x:x,y:H-7,"text-anchor":"middle","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=j}
+ (opt.ziele||[]).forEach(z=>{if(z>=mn&&z<=mx)el("line",{x1:L,x2:W-R,y1:Y(z),y2:Y(z),stroke:"var(--stumm)","stroke-dasharray":"5 4"},svg)});
+ if(opt.ziel!==undefined&&opt.ziel>=mn&&opt.ziel<=mx){el("line",{x1:L,x2:W-R,y1:Y(opt.ziel),y2:Y(opt.ziel),stroke:"var(--stumm)","stroke-dasharray":"5 4"},svg);const t=el("text",{x:W-R,y:Y(opt.ziel)-4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=opt.zielName||"Ziel"}
+ serien.forEach(s=>{let d="",p0=null;s.pts.forEach(p=>{const t=Date.parse(p[0]);if(t<von)return;const x=X(t),y=Y(p[1]);
+   if(d==="")d="M"+x+","+y;else if(s.step)d+=" L"+x+","+Y(p0[1])+" L"+x+","+y;else d+=" L"+x+","+y;p0=p});
+  if(d&&s.step&&p0)d+=" L"+X(bis)+","+Y(p0[1]);
+  el("path",{d:d,fill:"none",stroke:s.farbe,"stroke-width":2.2,"stroke-linejoin":"round"},svg)});
+ (opt.marken||[]).forEach(m=>{const t=Date.parse(m);if(t<von||t>bis)return;el("line",{x1:X(t),x2:X(t),y1:T,y2:H-B,stroke:"var(--warn)","stroke-dasharray":"2 3",opacity:.7},svg)});
+ const cur=el("line",{y1:T,y2:H-B,stroke:"var(--text)","stroke-width":1,opacity:0},svg);
+ const ov=el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent"},svg);
+ const tip=opt.tip;
+ function zeig(ev){const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;let t=von+(x-L)/(W-L-R)*(bis-von);t=Math.max(von,Math.min(bis,t));
+   const iso=new Date(t).toISOString().slice(0,10);cur.setAttribute("x1",X(t));cur.setAttribute("x2",X(t));cur.setAttribute("opacity",.6);
+   if(tip)tip.textContent=dts(iso)+" · "+serien.map(s=>{const v=stufe(s.pts,iso);return s.n+": "+(v===null?"–":nf(v,s.dez===undefined?2:s.dez)+(s.einh||""))}).join(" · ")}
+ ov.addEventListener("pointermove",zeig);ov.addEventListener("pointerdown",zeig);
+ ov.addEventListener("pointerleave",()=>{cur.setAttribute("opacity",0)});
+}
+function bereich(btnHost,haupt,opts){ // opts: [[label,jahre|0]]
+ btnHost.innerHTML="";let aktiv=opts.length-1;
+ const bs=opts.map((o,i)=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=o[0];b.setAttribute("aria-pressed",i===aktiv);b.onclick=()=>{aktiv=i;bs.forEach((x,j)=>x.setAttribute("aria-pressed",j===i));draw()};btnHost.appendChild(b);return b});
+ function draw(){const j=opts[aktiv][1];let von=null;if(j){const e=new Date();e.setUTCFullYear(e.getUTCFullYear()-j);von=e.toISOString().slice(0,10)}haupt(von)}
+ draw();
+}
+const Z=(window.CAN_DATEN&&window.CAN_DATEN.zentralbank)||null;
+const ABRUF=(window.CAN_DATEN&&window.CAN_DATEN.stand)||"";
+const FEHL={};
+const pl=a=>a&&a.length?a:null;
+
+/* ---------- Kacheln (Kennzahlen) ---------- */
+const KACH=[
+ {id:"cash",n:"Leitzins (Ziel für den Tagesgeldsatz)",c:"c1",pts:()=>pl(Z.beschluesse&&Z.beschluesse.map(b=>[b[0],b[1]])),e:" %",d:2,step:true,gr:"Zins",fmt:"d",
+  was:"Der Leitzins der Bank of Canada: Die Bank legt ein Ziel für den Tagesgeldsatz (target for the overnight rate) fest und ändert es an acht festen Terminen im Jahr. Die Kachel zeigt die Änderungspunkte seit 1995 (Tage, an denen sich der Wert ändert, Datum = Wirksamkeit laut Datenreihe).",
+  q:"Bank of Canada, Valet-API, Reihe V39079 (Target for the overnight rate)",u:"https://www.bankofcanada.ca/valet/series/V39079",art:"Änderungspunkte, seit 1995"},
+ {id:"cpi",n:"Inflation (CPI, zum Vorjahr)",c:"c4",pts:()=>pl(Z.cpi),e:" %",d:1,gr:"Mandat",fmt:"m",band:[1,3],
+  was:"Verbraucherpreisindex (CPI, alle Positionen), Veränderung zum Vorjahresmonat, aus dem Index berechnet. Das Ziel der Bank ist 2 % in der Mitte einer Spanne von 1 bis 3 % (gemessen als 12-Monats-Veränderung des CPI).",
+  q:"Statistics Canada, Tabelle 18-10-0004 (CPI, monatlich), Kanada, All-items; Ziel: Joint Statement vom 05.11.2026",u:"https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401",art:"Monatswert"},
+ {id:"trim",n:"Kerninflation CPI-trim",c:"c4",pts:()=>pl(Z.trim),e:" %",d:1,gr:"Mandat",fmt:"m",band:[1,3],
+  was:"CPI-trim schließt Komponenten aus, deren Preisänderung in einem Monat an den Rändern der Verteilung liegt. Im Rahmenwerk 2027 bis 2031 sind „CPI-trim and CPIX“ die wichtigsten Kernmaße (Governing Council's Statement).",
+  q:"Bank of Canada, Valet-API, Reihe CPI_TRIM",u:"https://www.bankofcanada.ca/valet/series/CPI_TRIM",art:"Monatswert"},
+ {id:"median",n:"Kerninflation CPI-median",c:"c4",pts:()=>pl(Z.median),e:" %",d:1,gr:"Mandat",fmt:"m",band:[1,3],
+  was:"CPI-median zeigt die mittlere Preisveränderung über alle Komponenten. Er wird von der Bank weiter veröffentlicht, wird im Rahmenwerk 2027 bis 2031 aber nicht als primäres Kernmaß genannt (dort: CPI-trim und CPIX).",
+  q:"Bank of Canada, Valet-API, Reihe CPI_MEDIAN",u:"https://www.bankofcanada.ca/valet/series/CPI_MEDIAN",art:"Monatswert"},
+ {id:"alq",n:"Arbeitslosenquote",c:"c3",pts:()=>pl(Z.alq),e:" %",d:1,gr:"Arbeitsmarkt",fmt:"m",
+  was:"Anteil der Arbeitslosen an den Erwerbspersonen (Labour Force Survey), Kanada, saisonbereinigt, 15 Jahre und älter, monatlich.",
+  q:"Statistics Canada, Tabelle 14-10-0287 (Labour force characteristics, monthly, seasonally adjusted)",u:"https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410028701",art:"Monatswert"},
+ {id:"cad",n:"Wechselkurs: CAD je 1 US-Dollar",c:"c2",pts:()=>pl(Z.usdcad),e:" CAD",d:4,gr:"Wechselkurs",fmt:"m",
+  was:"Tagesdurchschnitt des US-Dollars in kanadischen Dollar (Monatsende). Ein höherer Wert heißt: Der kanadische Dollar ist schwächer. Der Zusammenhang mit dem Ölpreis steht bei Wirtschaft (4) und Handel (5).",
+  q:"Bank of Canada, Valet-API, Reihe FXUSDCAD",u:"https://www.bankofcanada.ca/valet/series/FXUSDCAD",art:"Monatsende"},
+ {id:"y10",n:"Staatsanleihe-Rendite, 10 Jahre",c:"c4",pts:()=>pl(Z.rendite10),e:" %",d:2,gr:"Staatsanleihen",fmt:"m",
+  was:"Rendite der zehnjährigen Benchmark-Anleihe der kanadischen Regierung (Monatsende).",
+  q:"Bank of Canada, Valet-API, Reihe BD.CDN.10YR.DQ.YLD",u:"https://www.bankofcanada.ca/valet/series/BD.CDN.10YR.DQ.YLD",art:"Monatsende"},
+ {id:"hyp",n:"Hypothekenzins, 5 Jahre Laufzeit",c:"c1",pts:()=>pl(Z.hyp5),e:" %",d:2,gr:"Zins",fmt:"m",
+  was:"Zins für eine konventionelle Hypothek mit fünf Jahren Laufzeit bei den Banken (Reihe der Bank of Canada). Der Aufbau des Hypothekenmarkts steht bei Finanz (2) und Immobilien (11).",
+  q:"Bank of Canada, Valet-API, Reihe V80691335 (Conventional mortgage, 5-year)",u:"https://www.bankofcanada.ca/valet/series/V80691335",art:"Monatsende"}
+];
+const byId={};
+const lab=(k,iso)=>k.fmt==="m"?mon(iso):dts(iso);
+function spark(a,farbe,step){const n=a.slice(-48);const sv=el("svg",{class:"spark",viewBox:"0 0 100 30",preserveAspectRatio:"none"});
+ const v=n.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;
+ let d="";n.forEach((p,i)=>{const x=i/(n.length-1||1)*100,y=28-(p[1]-mn)/sp*26;d+=(i?" L":"M")+x.toFixed(1)+","+y.toFixed(1)});
+ el("path",{d:d,fill:"none",stroke:farbe,"stroke-width":1.6,"vector-effect":"non-scaling-stroke"},sv);return sv}
+
+function kacheln(){
+ const host=$("#kachel");
+ KACH.forEach(k=>{byId[k.id]=k;const a=Z?k.pts():null;
+  const b=document.createElement("button");b.className="k "+k.c+(a?"":" offen");b.type="button";
+  if(!a){b.innerHTML='<div class="kt"><span class="kn">'+esc(k.n)+'</span></div><div class="kw">noch kein Abruf</div><div class="ks">'+esc(FEHL[k.id]||"wartet auf den nächsten Datenabruf")+'</div>';host.appendChild(b);return}
+  k.a=a;const l=last(a),vor=a.length>1?a[a.length-2]:null;
+  b.innerHTML='<div class="kt"><span class="kn">'+esc(k.n)+'</span><span class="kd">'+lab(k,l[0])+'</span></div><div class="kw">'+nf(l[1],k.d)+esc(k.e)+'</div><div class="ks"></div>';
+  const ks=b.querySelector(".ks");
+  if(k.id==="cash"){ks.textContent="seit "+dts(l[0])+(vor?" (davor "+nf(vor[1],2)+" %)":"")}
+  else if(k.band)ks.textContent="Zielspanne "+k.band[0]+" bis "+k.band[1]+" %, Vormonat "+nf(vor[1],1)+" %";
+  else if(vor)ks.textContent="Vorwert "+nf(vor[1],k.d)+esc(k.e);
+  b.appendChild(spark(a,"var(--c)"));b.onclick=()=>oeffnen(k.id);host.appendChild(b)});
+ infoKarten().forEach(o=>{byId[o.id]=o;const b=document.createElement("button");b.type="button";b.className="k "+o.c;b.innerHTML='<div class="kt"><span class="kn">'+esc(o.n)+'</span><span class="kd">'+esc(o.datum)+'</span></div><div class="kw">'+esc(o.wert)+'</div><div class="ks">'+esc(o.sub)+'</div>';b.onclick=()=>oeffnenInfo(o.id);host.appendChild(b)});
+}
+function oeffnen(id){const k=byId[id],a=k.a,l=last(a);const dr=$("#drawer");
+ dr.style.setProperty("--c","var(--"+k.c+")");
+ dr.innerHTML='<div class="dk"><div><div class="gr">'+esc(k.gr)+'</div><h2>'+esc(k.n)+'</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div><div class="db"><div class="gross">'+nf(l[1],k.d)+esc(k.e)+'</div><div class="gsub">Stand '+lab(k,l[0])+' · '+esc(k.art)+'</div><div class="btns" id="db-b"></div><div class="tip" id="db-t"></div><div id="db-c"></div><h3>Was ist das?</h3><p>'+esc(k.was)+'</p><h3>Quelle</h3><table><tr><td>Reihe</td><td>'+esc(k.q)+'</td></tr><tr><td>Link</td><td><a href="'+esc(k.u)+'" target="_blank" rel="noopener">'+esc(k.u)+'</a></td></tr><tr><td>Datenabruf</td><td>'+dts(ABRUF)+'</td></tr></table></div>';
+ dr.classList.add("offen");$("#schatten").classList.add("offen");dr.setAttribute("aria-hidden","false");
+ dr.querySelector(".zu").onclick=schliessen;dr.querySelector(".zu").focus();
+ bereich($("#db-b"),von=>chart($("#db-c"),[{n:k.n,farbe:"var(--c)",pts:a,step:k.step,dez:k.d,einh:k.e}],{von:von,tip:$("#db-t"),ziele:k.band,label:k.n}),[["2 Jahre",2],["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+}
+function oeffnenInfo(id){const k=byId[id];const dr=$("#drawer");dr.style.setProperty("--c","var(--"+k.c+")");
+ dr.innerHTML='<div class="dk"><div><div class="gr">'+esc(k.gr)+'</div><h2>'+esc(k.n)+'</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div><div class="db"><div class="gross">'+esc(k.wert)+'</div><div class="gsub">'+esc(k.sub)+'</div><h3>Was ist das?</h3><p>'+esc(k.was)+'</p><h3>Einzelheiten</h3><table>'+k.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join("")+'</table>'+(k.hin?'<h3>Hinweis</h3><div class="hin">'+esc(k.hin)+'</div>':'')+'<h3>Quelle</h3><table><tr><td>Dokument</td><td>'+esc(k.q)+'</td></tr><tr><td>Link</td><td><a href="'+esc(k.u)+'" target="_blank" rel="noopener">'+esc(k.u)+'</a></td></tr></table></div>';
+ dr.classList.add("offen");$("#schatten").classList.add("offen");dr.setAttribute("aria-hidden","false");dr.querySelector(".zu").onclick=schliessen;dr.querySelector(".zu").focus()}
+function schliessen(){$("#drawer").classList.remove("offen");$("#gp").classList.remove("offen");$("#schatten").classList.remove("offen");$("#drawer").setAttribute("aria-hidden","true")}
+$("#schatten").onclick=schliessen;document.addEventListener("keydown",e=>{if(e.key==="Escape")schliessen()});
+
+
+/* ---------- Info-Karten: Bilanz, nächster Termin ---------- */
+const TERMINE=[
+ ["2026-10-28","Zinsentscheid mit Monetary Policy Report"],["2026-12-09","Zinsentscheid"],
+ ["2027-01-27","Zinsentscheid mit Monetary Policy Report"],["2027-03-03","Zinsentscheid"],["2027-04-28","Zinsentscheid mit Monetary Policy Report"],
+ ["2027-06-02","Zinsentscheid"],["2027-07-21","Zinsentscheid mit Monetary Policy Report"],["2027-09-08","Zinsentscheid"],
+ ["2027-10-27","Zinsentscheid mit Monetary Policy Report"],["2027-12-08","Zinsentscheid"]
+];
+function naechster(){const heute=new Date().toISOString().slice(0,10);return TERMINE.find(x=>x[0]>=heute)||null}
+function infoKarten(){
+ const out=[];
+ const bl=Z&&Z.bilanz&&Z.bilanz.aktiva&&Z.bilanz.aktiva.length?Z.bilanz:null;
+ if(bl){const l=last(bl.aktiva);const fm=v=>nf(v/1000,1)+" Mrd. CAD";
+  const rows=[["Aktiva insgesamt",fm(l[1])]];
+  [["anleihen","Anleihen der Regierung von Kanada"],["noten","Banknoten im Umlauf"],["zahlungsmitglieder","Einlagen der Mitglieder von Payments Canada"],["regierung","Einlagen der Regierung von Kanada"]].forEach(p=>{if(bl[p[0]]&&bl[p[0]].length)rows.push([p[1],fm(last(bl[p[0]])[1])])});
+  out.push({id:"bil",n:"Bilanz der Bank of Canada",c:"c1",gr:"Bilanz",wert:fm(l[1]),sub:"Aktiva insgesamt, Stand "+dts(l[0]),datum:dts(l[0]),
+   was:"Die Bilanz der Zentralbank (wöchentlich, Stand Mittwoch, Quelle: „Bank of Canada Assets and Liabilities: Weekly“). Sie zeigt, wie viele Staatsanleihen die Bank hält, wie viele Banknoten im Umlauf sind und wie viel Guthaben Banken und Regierung bei ihr haben.",
+   rows:rows,hin:"Beträge in Mrd. kanadischen Dollar, Reihen V36610, V36613, V36625, V36636, V36628 der Bank of Canada.",q:"Bank of Canada, Assets and Liabilities: Weekly (formerly B2), Valet-API",u:"https://www.bankofcanada.ca/rates/banking-and-financial-statistics/bank-of-canada-assets-and-liabilities-weekly-formerly-b2/"})}
+ else out.push({id:"bil",n:"Bilanz der Bank of Canada",c:"c1",gr:"Bilanz",wert:"–",sub:"wartet auf den nächsten Datenabruf",datum:"offen",was:"Die Bilanz der Zentralbank (wöchentlich).",rows:[["Stand","noch kein Abruf"]],q:"Bank of Canada, Valet-API",u:"https://www.bankofcanada.ca/valet/docs"});
+ const n=naechster();
+ out.push({id:"next",n:"Nächster Zinsentscheid",c:"c4",gr:"Termine",wert:n?dts(n[0]):"–",sub:n?n[1]+", 9:45 Uhr Eastern Time":"keine Termine hinterlegt",datum:n?"geplant":"offen",
+  was:"Die Bank ändert das Ziel für den Tagesgeldsatz an acht festen Terminen im Jahr. Der Monetary Policy Report erscheint zusammen mit den Entscheiden im Januar, April, Juli und Oktober.",
+  rows:n?[["Datum",dts(n[0])],["Uhrzeit","9:45 Uhr Eastern Time"],["Mit Monetary Policy Report",/Report/.test(n[1])?"ja":"nein"]]:[["Stand","Terminliste nur bis Dezember 2027"]],
+  q:"Bank of Canada, Pressemitteilungen zu den Terminplänen 2026 und 2027",u:"https://www.bankofcanada.ca/2026/07/bank-canada-publishes-2027-schedule-policy-interest-rate-announcements-other-major-publications/"});
+ return out;
+}
+
+/* ---------- Unterthemen ---------- */
+function tabelleBeschluesse(){
+ const L=Z&&Z.beschluesse;if(!L||!L.length)return '<div class="leer">Beschlussliste noch nicht gelesen (wartet auf den Datenabruf).</div>';
+ return '<table class="tb"><tr><th>Wirksam ab</th><th>Änderung</th><th>Ziel für den Tagesgeldsatz</th></tr>'+L.slice(-8).reverse().map(b=>'<tr><td>'+dts(b[0])+'</td><td class="'+(b[2]>0?"hk":"")+'">'+(b[2]>0?"+":"")+nf(b[2],2)+'</td><td>'+nf(b[1],2)+' %</td></tr>').join("")+'</table><div class="fuss">Quelle: Bank of Canada, Valet-API, Reihe V39079. Die Tabelle zeigt die Tage, an denen sich der Wert in der Reihe ändert.</div>';
+}
+function bilanzTab(){
+ const bl=Z&&Z.bilanz;if(!bl||!bl.aktiva||!bl.aktiva.length)return '<div class="leer">Bilanzzeilen noch nicht gelesen (wartet auf den Datenabruf).</div>';
+ const fm=v=>nf(v/1000,1)+" Mrd. CAD",l=last(bl.aktiva);
+ const rows=[["Aktiva insgesamt",l[1]]];[["anleihen","Anleihen der Regierung von Kanada"],["noten","Banknoten im Umlauf"],["zahlungsmitglieder","Einlagen der Mitglieder von Payments Canada"],["regierung","Einlagen der Regierung von Kanada"]].forEach(p=>{if(bl[p[0]]&&bl[p[0]].length)rows.push([p[1],last(bl[p[0]])[1]])});
+ return '<table class="tb"><tr><th>Position (Stand '+dts(l[0])+')</th><th>Betrag</th></tr>'+rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+fm(r[1])+'</td></tr>').join("")+'</table><div class="fuss">Quelle: Bank of Canada, Valet-API (wöchentlich).</div>';
+}
+function mitgliederTab(){
+ const rows=[["Governor","Vorsitz des Governing Council"],["Senior Deputy Governor","Stellvertretung"],["Deputy Governors","mehrere, darunter ein externer Deputy Governor"]];
+ return '<table class="tb"><tr><th>Rolle</th><th>Funktion</th></tr>'+rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join("")+'</table><div class="fuss">Laut der Seite „Governing Council and Senior Management“ der Bank (Vermerk „True to October 12, 2026“) besteht der Governing Council aus dem Governor, dem Senior Deputy Governor und den Deputy Governors; als „External Deputy Governor“ ist dort eine Person gekennzeichnet. Namen werden hier nicht fest eingetragen, die Besetzung wechselt: <a href="https://www.bankofcanada.ca/about/corporate-governance/governing-council/" target="_blank" rel="noopener">Seite der Bank</a>.</div>';
+}
+const UT=[
+ {c:"c1",t:"Mandat und Aufbau",f:()=>`<p>Die Bank of Canada ist die Zentralbank Kanadas. Sie ist laut ihrer Selbstdarstellung seit 1935 in Betrieb, war zunächst in Privatbesitz und wurde 1938 eine „special federal Crown corporation“. Sie bezeichnet sich als unabhängig von der Regierung. Rechtsgrundlage ist der Bank of Canada Act, dessen Präambel unverändert geblieben ist: „to regulate credit and currency in the best interests of the economic life of the nation“ (Quelle: bankofcanada.ca/about).</p><ul><li><b>Governing Council:</b> das Gremium für Geldpolitik und für ein sicheres und effizientes Finanzsystem.</li><li><b>Vereinbarung mit der Regierung:</b> Ziel und Rahmen der Geldpolitik werden gemeinsam von der Regierung und der Bank festgelegt und alle fünf Jahre erneuert (aktuell 2027 bis 2031).</li></ul>`},
+ {c:"c1",t:"Governing Council und Personen",f:()=>`<p>Wer im Governing Council sitzt:</p>`+mitgliederTab()},
+ {c:"c1",t:"Zins und Erwartungen",f:()=>`<p>Die letzten Zinsänderungen der Bank of Canada:</p>`+tabelleBeschluesse()+`<ul><li><b>Ziel für den Tagesgeldsatz</b> und <b>Hypothekenzins</b> siehe Kennzahlen oben.</li><li><b>Prognosehorizont:</b> Zinsentscheide beruhen typischerweise darauf, „where inflation is likely to be over a horizon of six to eight quarters, not what it is today“ (Quelle: bankofcanada.ca/core-functions/monetary-policy). Das ist der Horizont der Einschätzung, nicht die Wirkungsdauer des Zinses.</li><li><b>Erwartungen:</b> Eine kostenlose, automatisch abrufbare Quelle für Marktpreise künftiger Zinsschritte ist noch nicht gewählt. Die Bank veröffentlicht das Business Outlook Survey und das Survey of Consumer Expectations (Termine unten). In der Valet-API gibt es Reihen zu den Inflationserwartungen der Firmen (BOS_INFNA_…).</li></ul>`},
+ {c:"c1",t:"Instrumente und Bilanz",f:()=>`<ul><li><b>Wichtigstes Instrument:</b> Die Bank führt die Geldpolitik „normally“ über Änderungen des Ziels für den Tagesgeldsatz durch, auch Leitzins genannt (Quelle: bankofcanada.ca/core-functions/monetary-policy).</li><li><b>Transmission:</b> Laut Bank wirken die Werkzeuge auf die Nachfrage über Marktzinsen, Preise inländischer Vermögenswerte und den Wechselkurs. Die Maßnahmen brauchen Zeit, bis sie ihre volle Wirkung auf die Inflation entfalten (gleiche Quelle).</li><li><b>Korridor:</b> Die Bank veröffentlicht neben dem Ziel die Reihen „Operating band, low“, „Operating band, high“ und „Bank Rate“ (Valet-API, V39076, V39077, V39078).</li></ul>`+bilanzTab()},
+ {c:"c1",t:"Finanzstabilität",f:()=>`<ul><li>Die Bank veröffentlicht den <b>Financial Stability Report</b> (2027 laut Terminplan am 18.05., 10:00 Uhr ET).</li><li><b>OSFI</b> ist eine unabhängige Bundesbehörde, deren Auftrag es ist, „more than 350 financial institutions and 1200 pension plans“ zu regulieren und zu beaufsichtigen (Quelle: osfi-bsif.gc.ca/en/about-osfi).</li><li><b>CDIC</b> wurde von der Regierung gegründet, um Einlagen bei einem Bankenzusammenbruch zu schützen (Quelle: cdic.ca). Die Einlagensicherung gilt laut Seite für berechtigte Einlagen bis 100.000 pro Kategorie (Währungsangabe auf der Seite fehlt).</li><li><b>Haushaltskredit und Hypothekenstruktur:</b> siehe Finanz (2) und Immobilien (11).</li></ul>`},
+ {c:"c2",t:"Wechselkurs und Verknüpfung",f:()=>`<p>Der Kurs des kanadischen Dollars wirkt über die Importpreise auf die Inflation. Die Kachel „Wechselkurs: CAD je 1 US-Dollar“ zeigt den Verlauf. Die Verbindung zum Ölpreis (WCS und WTI) steht bei Wirtschaft (4) und Handel (5), der Hypothekenkanal bei Finanz (2) und Immobilien (11).</p>`}
+];
+
+function ut(){$("#ut").innerHTML=UT.map((u,i)=>'<section class="'+u.c+'"><h3><span>'+(i+1)+'</span>'+esc(u.t)+'</h3>'+u.f()+'</section>').join("")}
+
+/* ---------- Rahmenwerk im Wortlaut ---------- */
+function rahmenBlock(){
+ const S=[
+  ["Joint Statement, 05.11.2026","The agreement will run for another five-year period, ending December 31, 2031."],
+  ["Joint Statement, 05.11.2026","The inflation target will continue to be 2%, the midpoint of the 1% to 3% inflation-control range, with inflation measured as the 12-month rate of change in the consumer price index."],
+  ["Joint Statement, 05.11.2026","Monetary policy will continue to be conducted in a symmetric manner."],
+  ["Governing Council's Statement","CPI-trim and CPIX will be the primary measures of core inflation."],
+  ["Governing Council's Statement","Communications will maintain a clear focus on total CPI inflation."],
+  ["Governing Council's Statement","The Bank will publish an inflation dashboard that includes a range of indicators."],
+  ["Governing Council's Statement","Monetary policy can temporarily influence housing demand but cannot address supply constraints."]
+ ];
+ $("#rahmen").innerHTML='<p>Auszüge (englischer Originaltext, gekürzt) aus der gemeinsamen Erklärung der Regierung und der Bank vom 5. November 2026 und aus dem Statement des Governing Council zum Rahmenwerk 2027 bis 2031:</p>'+S.map(s=>'<div class="zit">'+esc(s[1])+' <span style="font-style:normal">('+esc(s[0])+')</span></div>').join("")+'<div class="fuss">Quellen: <a href="https://bankofcanada.ca/2026/11/joint-statement-of-the-government-of-canada-and-the-bank-of-canada-on-the-renewal-of-the-monetary-policy-framework-2026" target="_blank" rel="noopener">Joint Statement</a>, <a href="https://www.bankofcanada.ca/2026/11/2027-2031-monetary-policy-framework-governing-councils-statement/" target="_blank" rel="noopener">Governing Council\'s Statement</a>.</div>';
+}
+
+/* ---------- Diagramm B: Institutionen ---------- */
+const GK="#6cb8f2",GG="#ffd166",GL="#b48ae6";
+const BN={
+ reg:{t:"Regierung",s:"Finanzministerium",c:"#9aa7b5",p:[450,90],was:"Die Regierung von Kanada und die Bank of Canada legen das Rahmenwerk der Geldpolitik gemeinsam fest (Joint Statement vom 05.11.2026, Laufzeit bis 31.12.2031)."},
+ boc:{t:"Bank of Canada",s:"Zentralbank, seit 1935",c:"#5aa9e6",p:[850,90],was:"Die Zentralbank Kanadas. Seit 1938 eine „special federal Crown corporation“, nach eigener Aussage unabhängig von der Regierung (Quelle: bankofcanada.ca/about)."},
+ cdi:{t:"CDIC",s:"Einlagensicherung",c:"#9aa7b5",p:[900,290],was:"Gegründet von der Regierung von Kanada, um Einlagen bei einem Bankenzusammenbruch zu schützen (Quelle: cdic.ca). „Federal Crown corporation“ laut cdic.ca. Die Beziehung zur Bank wird nach Quellenprüfung ergänzt, deshalb noch ohne Pfeil."},
+ gc:{t:"Governing Council",s:"Geldpolitik",c:"#5aa9e6",p:[540,290],was:"Besteht aus dem Governor, dem Senior Deputy Governor und den Deputy Governors (darunter ein externer Deputy Governor). Zuständig für Geldpolitik und für ein sicheres und effizientes Finanzsystem (Quelle: Seite Governing Council der Bank, Stand 12.10.2026)."},
+ osf:{t:"OSFI",s:"Aufsicht Finanzinstitute",c:"#9aa7b5",p:[150,290],was:"Unabhängige Bundesbehörde. Auftrag: mehr als 350 Finanzinstitute und 1.200 Pensionspläne zu regulieren und zu beaufsichtigen (Quelle: osfi-bsif.gc.ca). Eigenständig, nicht Teil der Bank of Canada. Die Beziehung zur Bank wird nach Quellenprüfung ergänzt, deshalb noch ohne Pfeil."},
+ mkt:{t:"Märkte",s:"Anleihen, Tagesgeld, CAD",c:"#ffd166",p:[300,490],was:"Hier treffen sich Staat und Zentralbank mit den Anlegern. Der Markt bildet Renditen, den Tagesgeldsatz und den Wechselkurs des kanadischen Dollars."},
+ hh:{t:"Haushalte, Firmen",s:"Kredite, Hypotheken",c:"#b48ae6",p:[620,490],was:"Bei ihnen kommt die Politik an: über Kredit- und Hypothekenzinsen, Sparzinsen, Löhne und Preise. Der Aufbau des Hypothekenmarkts steht bei Finanz (2) und Immobilien (11)."}
+};
+const BF=[
+ ["reg","boc","Rahmenwerk","Regierung und Bank erneuern die Vereinbarung alle fünf Jahre, zuletzt am 05.11.2026 für 2027 bis 2031 (Ziel 2 %, Spanne 1 bis 3 %).","k"],
+ ["boc","reg","Berichte, Termine","Die Bank veröffentlicht feste Termine für Zinsentscheide (acht im Jahr) und den Monetary Policy Report (Januar, April, Juli, Oktober).","k"],
+ ["boc","gc","Geldpolitik","Der Governing Council ist das Gremium für die Zinsentscheide.","k"],
+ ["reg","mkt","Staatsanleihen","Die Bank veröffentlicht die Rendite der Benchmark-Anleihen der Regierung von Kanada (Valet-API, BD.CDN.10YR.DQ.YLD). Die Details der Staatsfinanzen stehen bei Finanz (2) und Wirtschaft (4).","g"],
+ ["gc","mkt","Leitzins","Das Ziel für den Tagesgeldsatz bestimmt den kurzen Zins und beeinflusst die Renditen.","g"],
+ ["gc","hh","Zinskanal","Laut Bank wirkt die Geldpolitik über Marktzinsen, Vermögenspreise und den Wechselkurs auf die Nachfrage.","l"]
+];
+function farbeK(a){return a==="g"?GG:a==="l"?GL:GK}
+
+function bBauen(){
+ const svg=$("#b"),info=$("#bi"),W=150,H=54;
+ const defs=el("defs",{},svg);
+ [["k",GK],["g",GG],["l",GL]].forEach(k=>{const m=el("marker",{id:"bm"+k[0],viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:5,markerHeight:5,orient:"auto"},defs);el("path",{d:"M0 0L10 5L0 10z",fill:k[1]},m)});
+ BF.forEach(f=>{const a=BN[f[0]].p,b=BN[f[1]].p,dx=b[0]-a[0],dy=b[1]-a[1],Lg=Math.hypot(dx,dy),ux=dx/Lg,uy=dy/Lg;
+  const paar=BF.some(q=>q[0]===f[1]&&q[1]===f[0]),off=paar?18:0,px=-uy*off,py=ux*off;
+  const t=Math.min(Math.abs(ux)<1e-6?1e9:(W/2+5)/Math.abs(ux),Math.abs(uy)<1e-6?1e9:(H/2+5)/Math.abs(uy));
+  const x1=a[0]+px+ux*t,y1=a[1]+py+uy*t,x2=b[0]+px-ux*t,y2=b[1]+py-uy*t;
+  const g=el("g",{class:"fl",tabindex:0,role:"button","aria-label":f[2]},svg);
+  el("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:"transparent","stroke-width":16},g);
+  el("line",{class:"l",x1:x1,y1:y1,x2:x2,y2:y2,stroke:farbeK(f[4]),"stroke-width":1.8,"marker-end":"url(#bm"+f[4]+")"},g);
+  let ang=0;
+  const tx=el("text",{class:"lab",x:0,y:-7,"text-anchor":"middle",transform:"translate("+((x1+x2)/2)+","+((y1+y2)/2)+") rotate("+ang+")"},g);tx.textContent=f[2];
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");info.innerHTML="<b>"+esc(f[2])+"</b> ("+esc(BN[f[0]].t)+" → "+esc(BN[f[1]].t)+"): "+esc(f[3])};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})});
+ Object.keys(BN).forEach(k=>{const n=BN[k],g=el("g",{class:"nd",tabindex:0,role:"button","aria-label":n.t},svg);
+  el("rect",{x:n.p[0]-W/2,y:n.p[1]-H/2,width:W,height:H,rx:H/2,fill:n.c,stroke:"#0c1220","stroke-width":2},g);
+  const a=el("text",{class:"nt",x:n.p[0],y:n.p[1]-3,"text-anchor":"middle"},g);a.textContent=n.t;
+  const b=el("text",{class:"ns",x:n.p[0],y:n.p[1]+14,"text-anchor":"middle"},g);b.textContent=n.s;
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");
+   info.innerHTML="<b>"+esc(n.t)+":</b> "+esc(n.was)+"<br>Gibt ab: "+(BF.filter(f=>f[0]===k).map(f=>esc(f[2])).join(", ")||"nichts")+".<br>Bekommt: "+(BF.filter(f=>f[1]===k).map(f=>esc(f[2])).join(", ")||"nichts")+"."};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})})
+}
+
+/* ---------- Diagramm A: Zinsentscheid ---------- */
+function aBauen(){
+ const svg=$("#a"),info=$("#ai");
+ const defs=el("defs",{},svg);
+ const m=el("marker",{id:"am",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},defs);el("path",{d:"M0 0L10 5L0 10z",fill:"#9fb0c8"},m);
+ const COL={b:"#5aa9e6",m:"#9aa7b5",h:"#4cc38a"};
+
+ const K=[
+ {id:"a1",a:"s",x:420,y:50,c:"b",l:["Datenlage: Inflation,","Arbeitsmarkt, Wirtschaft"],e:"Zinsentscheide beruhen auf der Einschätzung der Inflation in sechs bis acht Quartalen (Quelle: bankofcanada.ca/core-functions/monetary-policy). Die Daten stammen unter anderem von Statistics Canada."},
+ {id:"a2",a:"s",x:420,y:150,c:"b",l:["Prognosen und Szenarien","(Monetary Policy Report)"],e:"Der Monetary Policy Report erscheint viermal im Jahr zusammen mit den Entscheiden im Januar, April, Juli und Oktober. Laut Rahmenwerk 2027 bis 2031 sollen Entscheidungen auf „richer evidence and scenario analysis“ beruhen."},
+ {id:"a3",a:"s",x:420,y:250,c:"b",l:["Beratung im","Governing Council"],e:"Der Governing Council ist das Gremium für die Geldpolitik. Die Bank ändert das Ziel für den Tagesgeldsatz an acht festen Terminen im Jahr."},
+ {id:"a4",a:"s",x:420,y:350,c:"b",l:["Entscheidung über das Ziel für","den Tagesgeldsatz"],e:"Die Bank führt die Geldpolitik normalerweise über Änderungen dieses Ziels durch (Quelle: bankofcanada.ca/core-functions/monetary-policy)."},
+ {id:"a5",a:"t",x:420,y:450,c:"b",l:["Bekanntgabe 9:45 Uhr","Eastern Time"],e:"Alle acht Zinsentscheide werden laut Terminplan um 9:45 Uhr (Eastern Time) bekanntgegeben (Pressemitteilung vom 27.07.2026)."},
+ {id:"a6",a:"s",x:420,y:550,c:"m",l:["Marktzinsen, Vermögenspreise","und Wechselkurs reagieren"],e:"Laut Bank wirken die Werkzeuge auf die Nachfrage über Marktzinsen, Preise inländischer Vermögenswerte und den Wechselkurs."},
+ {id:"a7",a:"s",x:420,y:650,c:"h",l:["Kredit- und Hypothekenzinsen","ändern sich"],e:"Laut Bank wirkt die Geldpolitik über die Marktzinsen auf die Nachfrage. Wie schnell Kredit- und Hypothekenzinsen reagieren, hängt vom Hypothekenmarkt ab (Struktur bei Finanz (2) und Immobilien (11))."},
+ {id:"a8",a:"t",x:420,y:750,c:"h",l:["Nachfrage, Löhne, Preise","(Wirkung mit Verzögerung)"],e:"Die Maßnahmen brauchen laut Bank Zeit, bis sie ihre volle Wirkung auf die Inflation haben (Quelle: bankofcanada.ca/core-functions/monetary-policy). Eine Zahl in Monaten nennt die Seite nicht."}
+ ];
+ const P=[["a1","a2","",[[420,76],[420,122]]],["a2","a3","",[[420,176],[420,222]]],["a3","a4","",[[420,276],[420,322]]],
+ ["a4","a5","",[[420,376],[420,422]]],["a5","a6","",[[420,476],[420,522]]],["a6","a7","",[[420,576],[420,622]]],["a7","a8","",[[420,676],[420,722]]]];
+
+ P.forEach(p=>{const d="M"+p[3].map(q=>q.join(",")).join(" L");el("path",{d:d,fill:"none",stroke:"#9fb0c8","stroke-width":2.6,"marker-end":"url(#am)"},svg);
+  if(p[2]){const q=p[3][0];const t=el("text",{class:"lab",x:q[0]+(p[3][0][0]===p[3][1][0]?12:60),y:q[1]+(p[3][0][0]===p[3][1][0]?26:-8),"text-anchor":p[3][0][0]===p[3][1][0]?"start":"middle"},svg);t.textContent=p[2]}});
+ K.forEach(k=>{const g=el("g",{class:"nd",tabindex:0,role:"button","aria-label":k.l.join(" ")},svg),c=COL[k.c];
+  if(k.a==="d"){const w=130,h=46;el("polygon",{points:[[k.x,k.y-h],[k.x+w/2+30,k.y],[k.x,k.y+h],[k.x-w/2-30,k.y]].map(q=>q.join(",")).join(" "),fill:"#18233a",stroke:c,"stroke-width":2.6},g)}
+  else if(k.a==="s")el("rect",{x:k.x-155,y:k.y-26,width:310,height:52,rx:8,fill:"#18233a",stroke:c,"stroke-width":2.6},g);
+  else el("rect",{x:k.x-155,y:k.y-26,width:310,height:52,rx:26,fill:c,stroke:"#0c1220","stroke-width":2},g);
+  const dunkel=k.a==="t";k.l.forEach((s,i)=>{const t=el("text",{x:k.x,y:k.y+4+(i-(k.l.length-1)/2)*16,"text-anchor":"middle","font-weight":700},g);t.textContent=s;t.style.fill=dunkel?"#0b1620":"#eaf0fb";t.style.fontSize="12.5px"});
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");info.innerHTML="<b>"+esc(k.l.join(" "))+":</b> "+esc(k.e)};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})});
+}
+
+/* ---------- Zeitstrahl ---------- */
+const EV0=[
+ ["2026-11-05","Rahmenwerk 2027 bis 2031","Regierung und Bank erneuern die Vereinbarung für fünf Jahre bis 31.12.2031. Ziel bleibt 2 % in der Mitte der Spanne von 1 bis 3 %; CPI-trim und CPIX werden die primären Kernmaße (Quelle: Joint Statement und Governing Council's Statement)."]
+];
+function evBeschl(){
+ const b=(Z&&Z.beschluesse)||[];
+ return b.filter(x=>x[0]>="2008-01-01"&&x[2]!==null&&x[2]!==0).map(x=>[x[0],(x[2]>0?"Erhöhung":"Senkung")+" auf "+nf(x[1],2)+" %","Wirksam ab diesem Tag ändert sich das Ziel für den Tagesgeldsatz um "+(x[2]>0?"+":"")+nf(x[2],2)+" Prozentpunkte auf "+nf(x[1],2)+" % (Quelle: Bank of Canada, Valet V39079)."]);
+}
+function evAll(){return EV0.concat(evBeschl()).sort((a,b)=>a[0]<b[0]?-1:1)}
+function zeitstrahl(){
+ const host=$("#zsc");
+ if(!Z||!Z.beschluesse||!Z.cpi){host.innerHTML='<div class="leer">Zeitstrahl wartet auf den Datenabruf (Leitzins und Inflation).</div>';return}
+ bereich($("#zsb"),von=>chart(host,[
+   {n:"Leitzins",farbe:"var(--c1)",pts:Z.beschluesse.map(b=>[b[0],b[1]]),step:true,dez:2,einh:" %"},
+   {n:"CPI",farbe:"var(--c4)",pts:Z.cpi,dez:1,einh:" %"}],
+   {von:von,tip:$("#zst"),h:300,marken:EV0.map(e=>e[0]),ziele:[1,3],label:"Leitzins und CPI seit 1996"}),
+   [["10 Jahre",10],["20 Jahre",20],["Max (ab 1996)",0]]);
+ $("#zse").innerHTML=evAll().slice().reverse().map(e=>'<div class="ev"><span class="d">'+dts(e[0])+'</span><span><b>'+esc(e[1])+'</b>: '+esc(e[2])+'</span></div>').join("");
+}
+
+/* ---------- Staatsanleihen ---------- */
+function giltZeilen(){
+ const y=Z&&pl(Z.rendite10),c=Z&&Z.beschluesse,h=Z&&pl(Z.hyp5);
+ $("#giltz").innerHTML=y&&c?'<div><b>'+nf(last(y)[1],2)+' %</b><span>Rendite 10 Jahre ('+mon(last(y)[0])+')</span></div>'+(h?'<div><b>'+nf(last(h)[1],2)+' %</b><span>Hypothek 5 Jahre Laufzeit ('+mon(last(h)[0])+')</span></div>':'')+'<div><b>'+nf(last(c)[1],2)+' %</b><span>Leitzins</span></div>':'<div><span>wartet auf den Datenabruf</span></div>';
+}
+function giltPanel(){
+ const gp=$("#gp");const y=Z&&pl(Z.rendite10),h=Z&&pl(Z.hyp5);
+ gp.innerHTML='<div class="dk" style="--c:var(--c4)"><div><div class="gr">Zinsstruktur</div><h2>Staatsanleihen, Hypothekenzins und Leitzins</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div><div class="db"><p>Die Rendite der zehnjährigen Staatsanleihe zeigt, was Anleger für langfristige Kredite an den Staat verlangen. Der Hypothekenzins ist der Zins für eine konventionelle Hypothek mit fünf Jahren Laufzeit bei den Banken. Die Staatsfinanzen stehen in Oberthema 2 und 4.</p><div class="btns" id="gp-b"></div><div class="tip" id="gp-t"></div><div id="gp-c"></div><div class="fuss">Quelle: Bank of Canada, Valet-API (BD.CDN.10YR.DQ.YLD, V80691335, V39079).</div></div>';
+ gp.classList.add("offen");$("#schatten").classList.add("offen");gp.querySelector(".zu").onclick=schliessen;
+ if(!y||!Z.beschluesse){$("#gp-c").innerHTML='<div class="leer">wartet auf den Datenabruf</div>';return}
+ bereich($("#gp-b"),von=>chart($("#gp-c"),[{n:"Leitzins",farbe:"var(--c1)",pts:Z.beschluesse.map(b=>[b[0],b[1]]),step:true,dez:2,einh:" %"},{n:"Rendite 10 Jahre",farbe:"var(--c4)",pts:y,dez:2,einh:" %"}].concat(h?[{n:"Hypothek 5 Jahre",farbe:"var(--c3)",pts:h,dez:2,einh:" %"}]:[]),{von:von,tip:$("#gp-t"),h:300,label:"Leitzins, 10-Jahres-Rendite und Hypothekenzins"}),[["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+}
+$("#giltk").onclick=()=>giltPanel();
+
+function termine(){
+ const heute=new Date().toISOString().slice(0,10);
+ const alle=TERMINE.filter(t=>t[0]>=heute);
+ $("#trm").innerHTML=alle.length?alle.map((t,i)=>'<div class="ev"><span class="d">'+dts(t[0])+'</span><span>'+(i===0?'<b>Nächster Zinsentscheid</b>':'Zinsentscheid')+(/Report/.test(t[1])?' mit Monetary Policy Report':'')+', 9:45 Uhr Eastern Time</span></div>').join(""):'<div class="leer">Die hinterlegte Terminliste endet im Dezember 2027.</div>';
+}
+/* ---------- Start ---------- */
+$("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-thema",r.dataset.theme)}catch(e){}});
+try{const t=localStorage.getItem("dashboard-thema");if(t)document.documentElement.dataset.theme=t}catch(e){}
+if(ABRUF)$("#unter").innerHTML+=" · Datenabruf: "+dts(ABRUF);
+kacheln();ut();bBauen();aBauen();rahmenBlock();zeitstrahl();giltZeilen();termine();
+</script>
+<script src="seitenhintergrund.js?v=20261023"></script>
+</body>
+</html>
