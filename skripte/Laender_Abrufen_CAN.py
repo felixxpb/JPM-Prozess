@@ -231,6 +231,154 @@ def inflation():
             "quelle": "Statistics Canada, Tabellen 18-10-0004 (CPI) und 18-10-0007 (Gewichte, Korb %s, Preise des Verknuepfungsmonats)" % jahr}
 
 
+def sc_zeilen(pid, pruef, felder=()):
+    """Liest eine StatCan-Tabelle in einem Durchgang; pruef(r) entscheidet (r = CSV-Zeile). Rueckgabe Liste von Dicts."""
+    z = zipfile.ZipFile(io.BytesIO(get_bytes(SC % pid, timeout=600)))
+    name = [n for n in z.namelist() if n.endswith(".csv") and "MetaData" not in n][0]
+    out = []
+    for r in csv.DictReader(io.TextIOWrapper(z.open(name), encoding="utf-8-sig")):
+        if r["VALUE"] in ("", None) or not pruef(r):
+            continue
+        try:
+            o = {"d": r["REF_DATE"], "geo": r["GEO"], "v": float(r["VALUE"])}
+        except ValueError:
+            continue
+        for f in felder:
+            o[f] = r[f]
+        out.append(o)
+    return out
+
+
+def reihe_aus(rows, **bed):
+    s = sorted([[r["d"], r["v"]] for r in rows if all(r.get(k) == v for k, v in bed.items())])
+    return s
+
+
+SEKTOREN = [  # (NAICS-Name in Tabelle 14-10-0023, deutscher Name, Block)
+    ("Agriculture [111-112, 1100, 1151-1152]", "Landwirtschaft", "w"),
+    ("Forestry, fishing, mining, quarrying, oil and gas [21, 113-114, 1153, 2100]", "Forst, Fischerei, Bergbau, Öl und Gas", "w"),
+    ("Utilities [22]", "Versorger (Strom, Gas, Wasser)", "w"),
+    ("Construction [23]", "Bau", "w"),
+    ("Manufacturing [31-33]", "Verarbeitendes Gewerbe", "w"),
+    ("Wholesale trade [41]", "Großhandel", "d"),
+    ("Retail trade [44-45]", "Einzelhandel", "d"),
+    ("Transportation and warehousing [48-49]", "Verkehr und Lagerei", "d"),
+    ("Finance and insurance [52]", "Finanzen und Versicherung", "d"),
+    ("Real estate and rental and leasing [53]", "Immobilien und Vermietung", "d"),
+    ("Professional, scientific and technical services [54]", "Freiberufliche, wissenschaftliche, technische Dienste", "d"),
+    ("Business, building and other support services [55, 56]", "Unternehmens- und Gebäudedienste", "d"),
+    ("Information, culture and recreation [51, 71]", "Information, Kultur, Freizeit", "d"),
+    ("Accommodation and food services [72]", "Gastgewerbe", "d"),
+    ("Other services (except public administration) [81]", "Sonstige Dienste", "d"),
+    ("Educational services [61]", "Bildung", "o"),
+    ("Health care and social assistance [62]", "Gesundheit und Soziales", "o"),
+    ("Public administration [91]", "Öffentliche Verwaltung", "o"),
+]
+
+
+def arbeitsmarkt():
+    out = {}
+    PROVN = set(PROV)
+    # 1) Labour Force Survey (14-10-0287): Kanada und Provinzen, saisonbereinigt und unbereinigt
+    rows = sc_zeilen(14100287, lambda r: r["REF_DATE"] >= "1995-01" and r["Statistics"] == "Estimate" and r["Gender"] == "Total - Gender"
+                     and r["Data type"] in ("Seasonally adjusted", "Unadjusted") and (r["GEO"] == "Canada" or r["GEO"] in PROVN),
+                     felder=("Labour force characteristics", "Age group", "Data type"))
+    def lf(merkmal, alter="15 years and over", geo="Canada", typ="Seasonally adjusted"):
+        return sorted([[r["d"], r["v"]] for r in rows if r["Labour force characteristics"] == merkmal and r["Age group"] == alter and r["geo"] == geo and r["Data type"] == typ])
+    reihen = {
+        "besch": ("Beschäftigung (Personen)", "Tsd.", lf("Employment")),
+        "alq": ("Arbeitslosenquote", "%", lf("Unemployment rate")),
+        "alq_jung": ("Arbeitslosenquote, 15 bis 24 Jahre", "%", lf("Unemployment rate", "15 to 24 years")),
+        "alq_kern": ("Arbeitslosenquote, 25 bis 54 Jahre", "%", lf("Unemployment rate", "25 to 54 years")),
+        "alq_unbereinigt": ("Arbeitslosenquote, unbereinigt", "%", lf("Unemployment rate", typ="Unadjusted")),
+        "erwq": ("Erwerbsquote", "%", lf("Participation rate")),
+        "bq": ("Beschäftigungsquote", "%", lf("Employment rate")),
+        "bq_kern": ("Beschäftigungsquote, 25 bis 54 Jahre", "%", lf("Employment rate", "25 to 54 years")),
+        "vollzeit": ("Vollzeitbeschäftigung", "Tsd.", lf("Full-time employment")),
+        "teilzeit": ("Teilzeitbeschäftigung", "Tsd.", lf("Part-time employment")),
+        "arbeitslose": ("Arbeitslose (Personen)", "Tsd.", lf("Unemployment")),
+        "besch_unbereinigt": ("Beschäftigung, unbereinigt", "Tsd.", lf("Employment", typ="Unadjusted")),
+    }
+    out["reihen"] = {k: {"n": v[0], "einh": v[1], "r": v[2]} for k, v in reihen.items()}
+    prov = []
+    for g in PROV:
+        a = lf("Unemployment rate", geo=g); b = lf("Employment rate", geo=g); c = lf("Participation rate", geo=g); e = lf("Employment", geo=g)
+        if not a:
+            continue
+        prov.append({"geo": g, "kurz": KURZ[g], "alq": a[-24:], "bq": b[-24:], "erwq": c[-24:], "besch": e[-24:]})
+    out["provinzen"] = prov
+    del rows
+    # 2) Branchen (14-10-0023, jaehrlich): Beschaeftigung nach Geschlecht und Alter, Arbeitslosenquote
+    namen = {s[0] for s in SEKTOREN} | {"Total, all industries"}
+    rows = sc_zeilen(14100023, lambda r: r["GEO"] == "Canada" and r["REF_DATE"] >= "2019" and r["North American Industry Classification System (NAICS)"] in namen,
+                     felder=("Labour force characteristics", "North American Industry Classification System (NAICS)", "Gender", "Age group"))
+    jahre = sorted({r["d"] for r in rows})
+    jahr = jahre[-1]
+    def bv(naics, merk, geschl="Total - Gender", alter="15 years and over", j=None):
+        for r in rows:
+            if r["d"] == (j or jahr) and r["North American Industry Classification System (NAICS)"] == naics and r["Labour force characteristics"] == merk and r["Gender"] == geschl and r["Age group"] == alter:
+                return r["v"]
+        return None
+    br = []
+    for n, de, blk in SEKTOREN:
+        b = bv(n, "Employment")
+        if b is None:
+            continue
+        br.append({"naics": n, "n": de, "block": blk, "w": b, "vorjahr": bv(n, "Employment", j=jahre[-2]),
+                   "m": bv(n, "Employment", "Men+"), "f": bv(n, "Employment", "Women+"),
+                   "a15": bv(n, "Employment", alter="15 to 24 years"), "a25": bv(n, "Employment", alter="25 to 54 years"), "a55": bv(n, "Employment", alter="55 years and over"),
+                   "alq": bv(n, "Unemployment rate"), "vollzeit": bv(n, "Full-time employment"), "teilzeit": bv(n, "Part-time employment"),
+                   "verlauf": sorted([[r["d"], r["v"]] for r in rows if r["North American Industry Classification System (NAICS)"] == n and r["Labour force characteristics"] == "Employment" and r["Gender"] == "Total - Gender" and r["Age group"] == "15 years and over"])})
+    out["branchen"] = {"jahr": jahr, "gesamt": bv("Total, all industries", "Employment"), "liste": br}
+    del rows
+    # 3) Loehne (SEPH 14-10-0223): durchschnittlicher Wochenverdienst, Kanada gesamt und je Branche
+    rows = sc_zeilen(14100223, lambda r: r["GEO"] == "Canada" and r["REF_DATE"] >= "2019-01" and r["Estimate"].startswith("Average weekly earnings"),
+                     felder=("North American Industry Classification System (NAICS)",))
+    ind = sorted({r["North American Industry Classification System (NAICS)"] for r in rows})
+    gesamt = [n for n in ind if n.startswith("Industrial aggregate")]
+    out["lohn_namen"] = ind
+    if gesamt:
+        s = sorted([[r["d"], r["v"]] for r in rows if r["North American Industry Classification System (NAICS)"] == gesamt[0]])
+        out["reihen"]["lohn_woche"] = {"n": "Durchschnittlicher Wochenverdienst, alle Branchen (CAD)", "einh": "CAD", "r": s}
+        out["reihen"]["lohn_woche_yoy"] = {"n": "Wochenverdienst zum Vorjahr", "einh": "%", "r": yoy(s)}
+    del rows
+    # 4) Offene Stellen (14-10-0432, saisonbereinigt)
+    rows = sc_zeilen(14100432, lambda r: r["GEO"] == "Canada")
+    rows2 = sc_zeilen(14100432, lambda r: r["GEO"] == "Canada", felder=("Statistics",))
+    out["reihen"]["stellen_quote"] = {"n": "Quote offener Stellen", "einh": "%", "r": reihe_aus(rows2, Statistics="Job vacancy rate")}
+    out["reihen"]["stellen"] = {"n": "Offene Stellen (Anzahl)", "einh": "Anz.", "r": reihe_aus(rows2, Statistics="Job vacancies")}
+    # 5) Produktivitaet (36-10-0206)
+    rows = sc_zeilen(36100206, lambda r: r["GEO"] == "Canada", felder=("Labour productivity measures and related measures",))
+    pm = "Labour productivity measures and related measures"
+    lp = reihe_aus(rows, **{pm: "Labour productivity"})
+    ulc = reihe_aus(rows, **{pm: "Unit labour cost"})
+    out["reihen"]["produktivitaet"] = {"n": "Arbeitsproduktivität zum Vorjahresquartal", "einh": "%", "r": yoy(lp, 4)}
+    out["reihen"]["lohnstueckkosten"] = {"n": "Lohnstückkosten zum Vorjahresquartal", "einh": "%", "r": yoy(ulc, 4)}
+    # 6) Nicht-permanente Einwohner (17-10-0121)
+    rows = sc_zeilen(17100121, lambda r: r["GEO"] == "Canada" and r["REF_DATE"] >= "2015", felder=("Non-permanent resident types",))
+    npr = "Non-permanent resident types"
+    for k, nm, key in (("npr", "Nicht-permanente Einwohner insgesamt", "Total, non-permanent residents"), ("npr_arbeit", "Inhaber von Arbeitserlaubnis", "Work permit holders only"),
+                       ("npr_studium", "Inhaber von Studienerlaubnis", "Study permit holders only")):
+        out["reihen"][k] = {"n": nm, "einh": "Pers.", "r": reihe_aus(rows, **{npr: key})}
+    # 7) Art der Beschaeftigung (14-10-0288, saisonbereinigt)
+    rows = sc_zeilen(14100288, lambda r: r["GEO"] == "Canada" and r["REF_DATE"] >= "2000-01" and r["Gender"] == "Total - Gender" and r["Statistics"] == "Estimate" and r["Data type"] == "Seasonally adjusted",
+                     felder=("Class of worker",))
+    for k, nm, key in (("oeffentlich", "Beschäftigte im öffentlichen Sektor", "Public sector employees"), ("privat", "Beschäftigte im privaten Sektor", "Private sector employees"),
+                       ("selbst", "Selbstständige", "Self-employed")):
+        out["reihen"][k] = {"n": nm, "einh": "Tsd.", "r": reihe_aus(rows, **{"Class of worker": key})}
+    # 8) Gewerkschaften (14-10-0132, jaehrlich)
+    rows = sc_zeilen(14100132, lambda r: r["GEO"] == "Canada" and r["Gender"] == "Total - Gender" and r["Union status"] in ("Unionization rate", "Union coverage rate (by a collective agreement)"),
+                     felder=("Union status", "North American Industry Classification System (NAICS)"))
+    nn = "North American Industry Classification System (NAICS)"
+    out["gewerkschaft"] = {"gesamt": reihe_aus(rows, **{"Union status": "Unionization rate", nn: "Total employees, all industries"}),
+                           "oeffentlich": reihe_aus(rows, **{"Union status": "Unionization rate", nn: "Public sector"}),
+                           "privat": reihe_aus(rows, **{"Union status": "Unionization rate", nn: "Private sector"})}
+    for k, nm in (("gesamt", "Gewerkschaftsmitglieder, Anteil aller Arbeitnehmer"), ("oeffentlich", "Gewerkschaftsmitglieder, öffentlicher Sektor"), ("privat", "Gewerkschaftsmitglieder, privater Sektor")):
+        out["reihen"]["union_" + k] = {"n": nm, "einh": "%", "r": out["gewerkschaft"][k]}
+    out["quelle"] = "Statistics Canada, Tabellen 14-10-0287, 14-10-0023, 14-10-0223, 14-10-0432, 36-10-0206, 17-10-0121, 14-10-0288, 14-10-0132"
+    return out
+
+
 def oel():
     d = get_json("https://api.economicdata.alberta.ca/data?table=OilPrices&Type=WCS;WTI")
     wcs, wti = {}, {}
@@ -244,7 +392,7 @@ def oel():
             "quelle": "Alberta Economic Dashboard API (api.economicdata.alberta.ca, table=OilPrices)"}
 
 
-TEILE = {"zentralbank": zentralbank, "inflation": inflation, "oel": oel}
+TEILE = {"zentralbank": zentralbank, "inflation": inflation, "arbeitsmarkt": arbeitsmarkt, "oel": oel}
 
 
 def laden():
