@@ -379,6 +379,124 @@ def arbeitsmarkt():
     return out
 
 
+WSEKT = [  # (englischer Name in 36-10-0434, deutscher Name)
+    ("Agriculture, forestry, fishing and hunting", "Land- und Forstwirtschaft, Fischerei"),
+    ("Mining, quarrying, and oil and gas extraction", "Bergbau, Öl und Gas"),
+    ("Utilities", "Versorger"), ("Construction", "Bau"), ("Manufacturing", "Verarbeitendes Gewerbe"),
+    ("Wholesale trade", "Großhandel"), ("Retail trade", "Einzelhandel"), ("Transportation and warehousing", "Verkehr und Lagerei"),
+    ("Information and cultural industries", "Information und Kultur"), ("Finance and insurance", "Finanzen und Versicherung"),
+    ("Real estate and rental and leasing", "Immobilien und Vermietung"), ("Professional, scientific and technical services", "Freiberufliche, wissenschaftliche, technische Dienste"),
+    ("Management of companies and enterprises", "Unternehmensführung"), ("Administrative and support, waste management and remediation services", "Verwaltungs-, Unterstützungs- und Entsorgungsdienste"),
+    ("Educational services", "Bildung"), ("Health care and social assistance", "Gesundheit und Soziales"), ("Arts, entertainment and recreation", "Kunst, Unterhaltung, Erholung"),
+    ("Accommodation and food services", "Gastgewerbe"), ("Other services (except public administration)", "Sonstige Dienste"), ("Public administration", "Öffentliche Verwaltung")]
+
+
+def ohne_code(n):
+    return re.sub(r"\s*\[[^\]]*\]\s*$", "", n).strip()
+
+
+def wirtschaft():
+    out = {}
+    # 1) BIP nach Branchen (36-10-0434, monatlich, saisonbereinigt): Anteile aus Preisen von 2017 (additiv), Wachstum aus verketteten Dollar
+    meta = sc_meta(36100434)
+    dim = [d for d in meta["dimension"] if d["dimensionNameEn"].startswith("North")][0]["member"]
+    kinder = {}
+    idn = {m["memberId"]: m["memberNameEn"] for m in dim}
+    for m in dim:
+        kinder.setdefault(m.get("parentMemberId"), []).append(m["memberNameEn"])
+    sek = {n for n, _ in WSEKT}
+    alle = set(sek)
+    for n in sek:
+        mid = next(i for i, x in idn.items() if x == n)
+        alle |= set(kinder.get(mid, []))
+    alle |= {"All industries", "Goods-producing industries", "Services-producing industries", "Energy sector", "Public sector"}
+    NA = "North American Industry Classification System (NAICS)"
+    rows = sc_zeilen(36100434, lambda r: r["GEO"] == "Canada" and r["REF_DATE"] >= "2015-01" and ((r["Prices"] == "Chained (2017) dollars" and r["Seasonal adjustment"] == "Seasonally adjusted at annual rates")
+                     or r["Prices"] == "2017 constant prices") and ohne_code(r[NA]) in alle, felder=(NA, "Prices"))
+    ser = {}
+    for r in rows:
+        ser.setdefault((ohne_code(r[NA]), r["Prices"]), {})[r["d"]] = r["v"]
+    letzt = max(ser[("All industries", "2017 constant prices")])
+    tot = ser[("All industries", "2017 constant prices")][letzt]
+    def jahresrate(n):
+        s = ser.get((n, "Chained (2017) dollars"), {})
+        o = []
+        for d in sorted(s):
+            y, m = d.split("-")
+            v0 = s.get("%d-%s" % (int(y) - 1, m))
+            if v0 and d >= "2018-01":
+                o.append([d, round((s[d] / v0 - 1) * 100, 2)])
+        return o
+    def eintrag(n, de=None):
+        k = ser.get((n, "2017 constant prices"), {})
+        return {"n": de or n, "en": n, "w": round(k.get(letzt, 0) / tot * 100, 3), "r": jahresrate(n),
+                "niveau": sorted([[d, v] for d, v in ser.get((n, "Chained (2017) dollars"), {}).items()])[-60:]}
+    bran = []
+    for n, de in WSEKT:
+        e = eintrag(n, de)
+        mid = next(i for i, x in idn.items() if x == n)
+        e["teile"] = [eintrag(c) for c in kinder.get(mid, []) if ser.get((c, "2017 constant prices"))]
+        bran.append(e)
+    out["branchen"] = {"stand": letzt, "liste": bran,
+                       "block": {k: eintrag(k) for k in ("All industries", "Goods-producing industries", "Services-producing industries", "Energy sector", "Public sector")},
+                       "hinweis": "Anteile aus Preisen von 2017 (additiv, Monat %s), Wachstum aus verketteten Dollar" % letzt}
+    del rows, ser
+    # 2) BIP nach Verwendung (36-10-0104, quartalsweise)
+    E = "Estimates"
+    rows = sc_zeilen(36100104, lambda r: r["GEO"] == "Canada" and r["REF_DATE"] >= "2000-01" and r["Seasonal adjustment"] == "Seasonally adjusted at annual rates"
+                     and r["Prices"] in ("Chained (2017) dollars", "Current prices", "Contributions to percent change", "Chained (2017) dollars percentage change"), felder=(E, "Prices"))
+    def q(est, preis):
+        return sorted([[r["d"], r["v"]] for r in rows if r[E] == est and r["Prices"] == preis])
+    bip = q("Gross domestic product at market prices", "Chained (2017) dollars")
+    out["bip"] = {"niveau": bip, "yoy": yoy(bip, 4), "qoq": q("Gross domestic product at market prices", "Chained (2017) dollars percentage change"),
+                  "nominal": q("Gross domestic product at market prices", "Current prices")}
+    komp = [("Household final consumption expenditure", "Konsum der Haushalte"), ("General governments final consumption expenditure", "Konsum des Staates"),
+            ("Business gross fixed capital formation", "Investitionen der Unternehmen"), ("General governments gross fixed capital formation", "Investitionen des Staates"),
+            ("Investment in inventories", "Lagerveränderung"), ("Exports of goods and services", "Exporte"), ("Less: imports of goods and services", "Importe (abgezogen)")]
+    out["verwendung"] = [{"n": de, "en": en, "nominal": q(en, "Current prices")[-24:], "beitrag": q(en, "Contributions to percent change")[-24:]} for en, de in komp]
+    del rows
+    # 3) Provinzen (36-10-0222 jaehrlich, 17-10-0009 Bevoelkerung)
+    rows = sc_zeilen(36100222, lambda r: r["REF_DATE"] >= "2015" and r["Estimates"] == "Gross domestic product at market prices" and r["Prices"] in ("Current prices", "Chained (2017) dollars"),
+                     felder=("Prices",))
+    pop = sc_zeilen(17100009, lambda r: r["REF_DATE"] >= "2024-01")
+    pj = {}
+    for r in pop:
+        pj.setdefault(r["geo"], {})[r["d"]] = r["v"]
+    pv = []
+    for g in ["Canada"] + PROV + ["Yukon", "Northwest Territories", "Nunavut"]:
+        if g in [x["geo"] for x in pv]:
+            continue
+        nom = sorted([[r["d"], r["v"]] for r in rows if r["geo"] == g and r["Prices"] == "Current prices"])
+        ver = sorted([[r["d"], r["v"]] for r in rows if r["geo"] == g and r["Prices"] == "Chained (2017) dollars"])
+        if not nom:
+            continue
+        pp = pj.get(g, {})
+        pd = sorted(pp)
+        pv.append({"geo": g, "kurz": KURZ.get(g, "CA"), "nominal": nom, "real_yoy": yoy(ver, 1), "pop": [pd[-1], pp[pd[-1]]] if pd else None,
+                   "pop_vj": [pd[-5], pp[pd[-5]]] if len(pd) >= 5 else None})
+    out["provinzen"] = pv
+    del rows, pop
+    # 4) Staat (36-10-0477, quartalsweise, saisonbereinigt, Jahresraten)
+    LV = "Levels of government"
+    rows = sc_zeilen(36100477, lambda r: r["GEO"] == "Canada" and r["REF_DATE"] >= "2010-01" and r["Seasonal adjustment"] == "Seasonally adjusted at annual rates"
+                     and r["Estimates"] in ("General governments revenue", "General governments expenditure", "Interest on debt", "Equals: net lending or net borrowing"),
+                     felder=(LV, "Estimates"))
+    st = {}
+    for lv in ("General governments", "Federal general government", "Provincial and territorial general governments"):
+        st[lv] = {e: sorted([[r["d"], r["v"]] for r in rows if r[LV] == lv and r["Estimates"] == e]) for e in
+                  ("General governments revenue", "General governments expenditure", "Interest on debt", "Equals: net lending or net borrowing")}
+    out["staat"] = st
+    del rows
+    # 5) Energie: Rohoel (25-10-0063, monatlich)
+    SD = "Supply and disposition"
+    rows = sc_zeilen(25100063, lambda r: r["GEO"] == "Canada" and r["REF_DATE"] >= "2010-01" and r["Units of measure"] == "Cubic metres"
+                     and r[SD] in ("Crude oil production", "Exports", "Export to the United States", "Imports", "Input to Canadian refineries"), felder=(SD, "SCALAR_FACTOR", "UOM"))
+    out["rohoel"] = {k: sorted([[r["d"], r["v"]] for r in rows if r[SD] == k]) for k in ("Crude oil production", "Exports", "Export to the United States", "Imports", "Input to Canadian refineries")}
+    out["rohoel_einheit"] = (rows[0]["UOM"] + ", Faktor " + rows[0]["SCALAR_FACTOR"]) if rows else ""
+    out["quelle"] = "Statistics Canada, Tabellen 36-10-0434, 36-10-0104, 36-10-0222, 17-10-0009, 36-10-0477, 25-10-0063"
+    return out
+
+
 def oel():
     d = get_json("https://api.economicdata.alberta.ca/data?table=OilPrices&Type=WCS;WTI")
     wcs, wti = {}, {}
@@ -392,7 +510,7 @@ def oel():
             "quelle": "Alberta Economic Dashboard API (api.economicdata.alberta.ca, table=OilPrices)"}
 
 
-TEILE = {"zentralbank": zentralbank, "inflation": inflation, "arbeitsmarkt": arbeitsmarkt, "oel": oel}
+TEILE = {"zentralbank": zentralbank, "inflation": inflation, "arbeitsmarkt": arbeitsmarkt, "wirtschaft": wirtschaft, "oel": oel}
 
 
 def laden():

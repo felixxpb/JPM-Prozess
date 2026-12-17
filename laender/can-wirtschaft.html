@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Kanada · Wirtschaft und Infrastruktur</title>
+<script src="infokasten.js?v=1"></script>
+<style>
+:root{
+  --flaeche:#fcfcfb; --ebene:#f9f9f7; --text:#0b0b0b; --text2:#52514e; --stumm:#898781;
+  --raster:#e1e0d9; --achse:#c3c2b7; --rand:rgba(11,11,11,.10);
+  --c1:#2f6f9f; --c2:#6b4f8a; --c3:#3d7a56; --c4:#8a5a2b; --cb:#52514e;
+  --h1:#e6f0f7; --hb:#efeee9;
+  --gut:#006300; --warn:#b97a00; --schatten:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --flaeche:#1a1a19; --ebene:#0d0d0d; --text:#fff; --text2:#c3c2b7; --stumm:#898781;
+  --raster:#2c2c2a; --achse:#383835; --rand:rgba(255,255,255,.12);
+  --c1:#5fa0d3; --c2:#ab8fd0; --c3:#56b27d; --c4:#d39a5a; --cb:#c3c2b7;
+  --h1:#16222c; --hb:#232321;
+  --gut:#0ca30c; --warn:#fab219; --schatten:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 20px 56px;background:var(--ebene);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto}
+header{padding:20px 0 6px;display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:650}
+.unter{color:var(--text2);font-size:13px}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.tool{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 12px;cursor:pointer}
+.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}
+.zurueck-knopf:hover{border-color:var(--text)}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:6px 0 12px}
+.pkt{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.pkt.auto{background:var(--gut)}.pkt.man{background:var(--stumm)}
+/* Wichtig-Kasten */
+.wichtig{display:flex;gap:12px;background:var(--flaeche);border:1px solid var(--rand);border-left:6px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0 14px;box-shadow:var(--schatten)}
+.wichtig .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+:root[data-theme="dark"] .wichtig .wi{color:#111}
+.wichtig b.wt{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
+.wichtig p{margin:0;font-size:14px}
+.wichtig .qq{font-size:11.5px;color:var(--stumm);margin-top:3px}
+/* Kacheln */
+.k{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-radius:9px;padding:9px 11px 8px;box-shadow:var(--schatten);transition:transform .15s,border-color .15s}
+.k:hover{transform:translateY(-1px);border-color:var(--c)}.k:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.kt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kn{font-size:12.5px;color:var(--text2);font-weight:600}
+.kd{font-size:11px;color:var(--stumm);white-space:nowrap}
+.kw{font-size:23px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.ks{font-size:11.8px;color:var(--text2);margin-top:1px}
+.spark{display:block;width:100%;height:30px;margin-top:3px}
+.k.offen{opacity:.8;border-style:dashed;cursor:default}.k.offen .kw{font-size:15px;color:var(--stumm)}
+.c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.cb{--c:var(--cb)}
+.band{background:var(--hb);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bandinhalt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* Verstaendnis */
+.versteh{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:6px 18px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.versteh>h2{margin:12px 0 2px;font-size:17px}
+.versteh .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px}
+.versteh details{border-top:1px solid var(--raster);padding:6px 0}
+.versteh details:first-of-type{border-top:0}
+.versteh summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:4px 0;list-style:none}
+.versteh summary::-webkit-details-marker{display:none}
+.versteh summary:before{content:"▸";display:inline-block;width:18px;color:var(--text2);transition:transform .15s}
+.versteh details[open]>summary:before{transform:rotate(90deg)}
+.versteh summary:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+.versteh .inh{padding:2px 0 6px 18px;font-size:14px}
+.versteh ul{margin:4px 0;padding-left:20px}.versteh li{margin:3px 0}
+.dia{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.dia svg{width:100%;height:auto;display:block}
+.dia text{font-family:inherit}
+.dia .nt{font-size:13px;font-weight:700;fill:#0b1620}.dia .ns{font-size:11px;fill:#16303f}
+.dia .lab{font-size:11.5px;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:5px;stroke-linejoin:round}
+.dia .zt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.dia .nd,.dia .fl{cursor:pointer;outline:none}
+.dia .nd:hover rect,.dia .nd:hover polygon,.dia .nd:focus-visible rect,.dia .nd.on rect,.dia .nd.on polygon{stroke:#fff;stroke-width:3.5}
+.dia .fl:hover .l,.dia .fl.on .l{stroke-width:6}
+.leg{font-size:12.5px;color:var(--text2);margin:2px 0 4px}
+.info{background:var(--ebene);border:1px solid var(--rand);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;font-size:13.5px;min-height:44px;margin-top:6px}
+/* Unterthemen */
+.ut{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.ut section{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.ut h3{margin:0 0 4px;font-size:15px}.ut h3 span{color:var(--c);margin-right:6px}
+.ut p,.ut li{font-size:13.5px;margin:3px 0}.ut ul{margin:4px 0;padding-left:18px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:3px 6px 3px 0}.tb td{padding:4px 6px 4px 0;border-bottom:1px solid var(--raster)}.tb td.hk{font-weight:700;color:var(--warn)}
+.ut .offenhin{font-size:12.5px;color:var(--warn);border-left:3px solid var(--warn);padding:2px 8px;margin-top:6px}
+.ut .wichtig{margin:8px 0 2px;padding:7px 10px}.ut .wichtig p{font-size:13px}
+/* Gilt-Kachel */
+.gilt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-left:8px solid var(--c4);border-radius:12px;padding:16px 20px;box-shadow:var(--schatten);margin-bottom:14px;transition:transform .15s,border-color .15s}
+.gilt:hover{transform:translateY(-1px);border-color:var(--c4)}.gilt:focus-visible{outline:2px solid var(--c4);outline-offset:2px}
+.gilt h2{margin:0 0 2px;font-size:19px}.gilt .gs{color:var(--text2);font-size:13.5px}
+.gilt .gz{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 6px}
+.gilt .gz div b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gilt .gz div span{font-size:12px;color:var(--text2)}
+.gilt .oeffnen{display:inline-block;background:var(--text);color:var(--flaeche);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:650}
+/* Zeitstrahl */
+.panel{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 16px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.panel h2{margin:4px 0 2px;font-size:17px}
+.ev{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
+.ev:first-of-type{border-top:0}.ev .d{width:92px;font-weight:650;flex:none}
+.termine{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
+/* Drawer + Overlay */
+#schatten{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#schatten.offen{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto}
+#drawer.offen{transform:none}
+#gp{position:fixed;inset:3vh 3vw;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:22;overflow-y:auto;display:none}
+#gp.offen{display:block}
+.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c,var(--c1));padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
+.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c,var(--c1));text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.zu{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 10px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
+.db{padding:14px 18px 40px}
+.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
+.btns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+svg.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
+.db p{margin:0 0 8px;font-size:14px}
+.db table{width:100%;border-collapse:collapse;font-size:13px}
+.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
+.db a{color:inherit}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tab{font:inherit;font-size:13.5px;font-weight:600;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--text);color:var(--flaeche)}
+.schritt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c4);border-radius:9px;padding:8px 12px;margin:8px 0}
+.schritt:hover,.schritt[aria-expanded="true"]{border-color:var(--c4)}
+.schritt b{display:block;font-size:14px}.schritt .sd{font-size:12px;color:var(--c4);font-weight:700}
+.schritt .st{display:none;font-size:13.5px;margin-top:4px;color:var(--text2)}.schritt[aria-expanded="true"] .st{display:block}
+@media (max-width:980px){.bandinhalt{grid-template-columns:repeat(2,1fr)}.ut{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+
+.pieb{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:18px;align-items:center}
+@media(max-width:820px){.pieb{grid-template-columns:1fr}}
+.pie path{cursor:pointer;stroke:var(--flaeche);stroke-width:2;transition:opacity .15s}.pie path:hover{opacity:.8}
+
+.pie{width:100%;max-width:1100px;height:auto;display:block;margin:0 auto}
+.pie path{cursor:pointer;stroke:var(--flaeche);stroke-width:1.5;transition:opacity .15s}
+.pie path:hover,.pie path:focus{opacity:.75;outline:none}
+.pie text{font-size:16px;fill:var(--text);cursor:pointer;pointer-events:auto}
+.pie text:hover{text-decoration:underline}
+.pie .pz{font-weight:700;font-variant-numeric:tabular-nums}
+.pie .fl{stroke:var(--achse,var(--text2));stroke-width:1;fill:none}
+@media (max-width:760px){.pie .lbl{display:none}.pie{max-width:360px}}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:14px 2px 6px}
+.balken2{display:flex;height:40px;border-radius:9px;overflow:hidden;margin-top:6px;border:1px solid var(--rand)}
+.balken2 button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;padding:0 4px;box-sizing:border-box}
+.balken2 button:hover,.balken2 button:focus-visible{filter:brightness(1.12);outline:none}
+.brow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(150px,230px) 1fr 64px;gap:10px;align-items:center;width:100%;padding:5px 6px;border-radius:8px;cursor:pointer}
+.brow:hover{background:var(--hb)}.brow:focus-visible{outline:2px solid var(--c1)}
+.brow .bn{font-size:13.5px}.brow .bw{font-weight:650;font-size:13.5px;text-align:right}
+.brow .bs{height:16px;background:var(--hb);border-radius:4px;overflow:hidden}.brow .bs i{display:block;height:100%;border-radius:4px}
+.struktur{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:12px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.kuchenkopf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}.kuchenkopf h3{margin:0;font-size:15px}.kuchenkopf span{font-size:12.5px;color:var(--text2)}
+.zt{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}.zt td,.zt th{padding:5px 6px;border-bottom:1px solid var(--rand);text-align:left}.zt th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text2)}
+.zt td.z,.zt th.z{text-align:right;white-space:nowrap}.zt tr.klick{cursor:pointer}.zt tr.klick:hover td{background:var(--hb)}.zt tr.akt td{background:var(--h1)}
+.pos{color:var(--warn)}.neg{color:var(--c3)}
+.beit{display:grid;grid-template-columns:minmax(150px,230px) 1fr 70px;gap:8px;align-items:center;font-size:13.5px;padding:3px 6px}
+.beit .ax{position:relative;height:16px;background:var(--hb);border-radius:4px}.beit .ax i{position:absolute;top:0;height:100%;border-radius:3px}.beit .ax b{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--achse)}
+.kdia svg{width:100%;height:auto;display:block}.kdia{--rot:#b4412f;--blau:#2f6f9f;--gruen:#3d7a56;--gold:#b97a00}
+:root[data-theme="dark"] .kdia{--rot:#e8826f;--blau:#6cb8f2;--gruen:#56b27d;--gold:#ffd166}
+.nd rect{cursor:pointer;stroke-width:1.6;fill:var(--flaeche)}.nd:hover rect{stroke-width:3}
+.nd text{pointer-events:none;font-size:13px;fill:var(--text);font-weight:600}.nd text.s{font-size:11px;font-weight:400;fill:var(--text2)}
+.kpf{fill:none;stroke-width:2;marker-end:url(#pf)}.kl{font-size:11px;fill:var(--text2);paint-order:stroke;stroke:var(--flaeche);stroke-width:4px;stroke-linejoin:round}
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
+
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bhin{font-size:11.5px;color:var(--stumm);margin-top:6px}
+.balken2{display:flex;height:40px;border-radius:9px;overflow:hidden;margin-top:6px;border:1px solid var(--rand)}
+.balken2 button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;padding:0 3px}
+.balken2 button:hover,.balken2 button:focus-visible{filter:brightness(1.12);outline:none}
+.liste summary{cursor:pointer;font-size:13px;font-weight:650;padding:6px 0}
+.liste input{font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--rand);border-radius:7px;background:var(--ebene);color:var(--text);width:min(360px,100%);margin:4px 0 8px}
+.liste .tab{max-height:420px;overflow:auto;border:1px solid var(--rand);border-radius:8px}
+.liste table{width:100%;border-collapse:collapse;font-size:12.5px}
+.liste th{position:sticky;top:0;background:var(--flaeche);text-align:left;font-size:11.5px;color:var(--text2);padding:5px 8px;border-bottom:1px solid var(--rand)}
+.liste td{padding:3px 8px;border-bottom:1px solid var(--raster)}
+.liste tr[data-id]{cursor:pointer}.liste tr[data-id]:hover{background:var(--ebene)}
+.liste td.zahl,.db td.zahl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vgl{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0}
+.vgl th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:4px 8px 4px 0}
+.vgl td{padding:6px 8px 6px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.vgl td:first-child{font-weight:650;white-space:nowrap}
+.dem3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+.dem3 .dp{background:var(--ebene);border:1px solid var(--rand);border-radius:10px;padding:8px 8px 4px}
+.dem3 h4{margin:0 0 2px;font-size:13.5px}.dem3 .ds{font-size:11.5px;color:var(--text2);margin-bottom:2px}
+.dem3 svg,.dpyr{width:100%;height:auto;display:block}
+.dpyr text{font-size:11px;fill:var(--text2)}.dpyr .pz{font-weight:700;fill:var(--text);font-variant-numeric:tabular-nums}
+.dpyr .am{fill:hsl(210,55%,45%)}.dpyr .af{fill:hsl(335,55%,52%)}
+.dleg{display:flex;gap:14px;font-size:11.5px;color:var(--text2);margin-top:4px;justify-content:center}
+.dleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:baseline}
+.achart{width:100%;height:auto;display:block}.achart text{font-size:11px;fill:var(--text2)}.achart .pz{font-weight:700;fill:var(--text);font-variant-numeric:tabular-nums}.achart .ab{fill:hsl(175,45%,40%)}
+.dem-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px;font-size:12.5px;color:var(--text2)}
+.dem-kpi b{color:var(--text);font-variant-numeric:tabular-nums}
+#dem-tab tr[data-i]{cursor:pointer}#dem-tab tr[data-i]:hover{background:var(--ebene)}
+#dem-tab td.zahl,#dem-tab th.zahl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mbar{display:inline-block;height:8px;border-radius:4px;vertical-align:middle;margin-left:6px}
+.bandinhalt{grid-template-columns:repeat(3,1fr)!important}@media (max-width:980px){.bandinhalt{grid-template-columns:1fr!important}}.kl{font-size:13.5px!important}.nd text{font-size:14px!important}.nd text.s{font-size:12px!important}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;border-radius:10px;padding:8px 8px 7px;min-height:74px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;border:2px solid transparent;transition:transform .12s}
+.tile:hover,.tile:focus-visible{transform:translateY(-2px);border-color:var(--text);outline:none}
+.nbar{display:flex;height:26px;border-radius:7px;overflow:hidden;margin:6px 0;border:1px solid var(--rand)}
+.nbar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap}
+.dem4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){.dem4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.dem4{grid-template-columns:1fr}}
+.dem4 .dp{border:1px solid var(--rand);border-radius:10px;padding:8px 10px;background:var(--flaeche)}
+.dem4 h4{margin:0 0 2px;font-size:14px}.dem4 .ds{font-size:12px;color:var(--text2);margin-bottom:4px}
+.kreis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:stretch;margin:8px 0 4px}
+@media(max-width:1000px){.kreis{grid-template-columns:1fr}}
+.kn5{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid var(--rand);border-radius:10px;padding:9px 10px;background:var(--flaeche);position:relative}
+.kn5:hover,.kn5:focus-visible{border-color:var(--text);outline:none}
+.kn5 h4{margin:0 0 4px;font-size:13.5px}.kn5 .zl{font-size:12.5px;color:var(--text2);line-height:1.45}.kn5 b{color:var(--text);font-variant-numeric:tabular-nums}
+.kn5 .nr{position:absolute;top:-9px;left:10px;background:var(--text);color:var(--flaeche);border-radius:99px;font-size:11px;font-weight:700;padding:0 7px}
+.kn5.c1{border-color:var(--c1)}.kn5.c2{border-color:var(--c2)}.kn5.c3{border-color:var(--c3)}.kn5.c4{border-color:var(--c4)}
+.kr{font-size:12.5px;color:var(--text2);margin:2px 2px 0;text-align:center}
+.zielblock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.zielblock{grid-template-columns:1fr}}
+.visat td.z{font-variant-numeric:tabular-nums}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
+.glist{margin:4px 0 2px}
+.glist .gz{display:grid;grid-template-columns:minmax(150px,300px) 1fr 100px 90px;gap:12px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer;outline:none}
+.glist .gz:hover,.glist .gz:focus-visible{background:var(--hb,rgba(128,128,128,.12))}
+.glist .gz b{font-size:14px}
+.glist .gb{height:13px;border-radius:7px;background:hsl(210,55%,45%);overflow:hidden}
+.glist .gb i{display:block;height:100%;background:hsl(335,55%,52%)}
+.glist .gp{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}.glist .gn{text-align:right;color:var(--text2);font-variant-numeric:tabular-nums;font-size:14px}
+@media(max-width:700px){.glist .gz{grid-template-columns:1fr 90px;grid-template-areas:"a a" "b c"}.glist .gz b{grid-area:a}.glist .gn{display:none}}
+</style>
+</head>
+<body data-flagge="../bilder/flaggen/kanada.jpg">
+<div class="wrap">
+<header>
+  <div>
+    <a href="canada.html" class="zurueck-knopf">← Kanada</a>
+    <h1>Kanada – Wirtschaft und Infrastruktur</h1>
+    <div class="unter" id="unter">Länderanalyse, Oberthema 4 · Daten und Fakten, keine Bewertung · BIP, Branchen, Staat, Energie, Öl und Wechselkurs automatisch aus Statistics Canada, Bank of Canada und Alberta</div>
+  </div>
+  <button class="tool" id="theme" type="button">Dunkel / Hell</button>
+</header>
+<div class="legende">
+  <span><i class="pkt auto"></i>aus Abruf (Statistics Canada, Bank of Canada, Alberta), Datum in jeder Kachel</span>
+  <span><i class="pkt man"></i>fester Erklärtext</span>
+  <span>Kuchenstücke, Balken, Tabellenzeilen und Kacheln anklicken: Einordnung, Chart, Quelle</span>
+</div>
+
+<div id="ik1"></div>
+
+<section class="versteh" aria-labelledby="vt">
+  <h2 id="vt">Zuerst verstehen: Woraus das kanadische BIP besteht und wie Öl, Handel und Wechselkurs zusammenhängen</h2>
+  <p class="lead">Das Schaubild zeigt die Bausteine der Volkswirtschaft mit Zahlen aus den Daten von Statistics Canada. Alles ist anklickbar.</p>
+  <details open>
+    <summary>1 · Der Kreislauf (Bausteine und Pfeile anklicken)</summary>
+    <div class="inh">
+      <p class="leg"><b style="color:var(--rot)">Rot</b>: Energie und Rohstoffe · <b style="color:var(--blau)">Blau</b>: Unternehmen und Ausland · <b style="color:var(--gruen)">Grün</b>: Haushalte, Arbeit · <b style="color:var(--gold)">Gold</b>: Staat, Geld</p>
+      <div class="kdia"><svg id="kreis" viewBox="0 0 1320 730" role="group" aria-label="Schaubild Wirtschaftskreislauf"></svg></div>
+      <div class="info" id="ikreis">Klicke auf einen Baustein.</div>
+      <div class="fuss">Die Prozentzahlen in den Bausteinen werden beim Laden aus den Daten berechnet (Statistics Canada, Tabelle 36-10-0104, laufende Preise, saisonbereinigt, Jahresraten).</div>
+    </div>
+  </details>
+  <details>
+    <summary>2 · Welche Zahl misst was</summary>
+    <div class="inh"><ul>
+      <li><b>BIP nach Verwendung</b> (Tabelle 36-10-0104, vierteljährlich): Konsum, Investitionen, Exporte und Importe. Die Beiträge zum Wachstum sind in Prozentpunkten angegeben („Contributions to percent change“).</li>
+      <li><b>BIP nach Branchen</b> (Tabelle 36-10-0434, monatlich): Wertschöpfung zu Herstellungspreisen. Die Anteile sind aus Preisen von 2017 berechnet (die verketteten Dollar sind nicht additiv), das Wachstum aus verketteten Dollar.</li>
+      <li><b>BIP nach Provinz</b> (Tabelle 36-10-0222, jährlich), <b>Staatsfinanzen</b> (Tabelle 36-10-0477, vierteljährlich) und <b>Rohöl</b> (Tabelle 25-10-0063, monatlich).</li>
+      <li><b>Öl und Wechselkurs:</b> Das Alberta Economic Dashboard liefert die Preise für WCS und WTI, die Bank of Canada den Kurs des US-Dollars in kanadischen Dollar.</li>
+    </ul><div class="fuss">Quellen: Statistics Canada, Alberta Economic Dashboard, Bank of Canada.</div></div>
+  </details>
+</section>
+
+<div class="band"><div class="bandkopf">Die wichtigsten Kennzahlen (Klick öffnet Chart und Quelle)</div><div class="bandinhalt" id="b1"></div></div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">1 · BIP nach Branchen</h2>
+<div class="struktur" id="bes-box">
+  <div class="kuchenkopf"><h3>Wertschöpfung nach Branche, <span id="bes-meta"></span></h3><span>Anteil an der gesamten Wertschöpfung in %, Klick für Wachstum und Untergruppen</span></div>
+  <svg class="pie" id="bes-pie" viewBox="-110 0 1320 700" role="img" aria-label="Kuchendiagramm der Wertschöpfung nach Branche"></svg>
+  <div class="bandkopf" style="margin-top:12px">Zusammengefasst: Güterproduktion und Dienstleistungen</div>
+  <div class="balken2" id="bes-bal2" role="group" aria-label="Güter und Dienste"></div>
+  <div class="bhin" id="bes-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">2 · BIP nach Verwendung</h2>
+<div class="struktur" id="verw-box">
+  <div class="kuchenkopf"><h3>Verwendung des BIP, <span id="verw-meta"></span></h3><span>Statistics Canada, Tabelle 36-10-0104</span></div>
+  <div class="tab" style="overflow:auto"><table class="vgl" id="verw-tab"></table></div>
+  <div class="bhin" id="verw-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">3 · Die Provinzen im Vergleich</h2>
+<div class="struktur" id="prov-box">
+  <div class="kuchenkopf"><h3>BIP nach Provinz, <span id="prov-meta"></span></h3><span>Statistics Canada, Tabellen 36-10-0222 und 17-10-0009</span></div>
+  <div class="tab" style="overflow:auto"><table class="vgl" id="prov-tab"></table></div>
+  <div class="bhin" id="prov-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">4 · Öl und kanadischer Dollar</h2>
+<div class="struktur" id="oel-box">
+  <div class="kuchenkopf"><h3>WCS, WTI und der Kurs des kanadischen Dollars</h3><span>Alberta Economic Dashboard, Bank of Canada Valet-API</span></div>
+  <div class="bandinhalt" id="oel-k"></div>
+  <div class="bandkopf" style="margin-top:12px">Ölpreise (US-Dollar je Barrel, monatlich): <span style="color:var(--c4)">■ WTI</span> &nbsp; <span style="color:var(--c2)">■ WCS</span></div>
+  <div class="btns" id="oel-b1"></div><div class="tip" id="oel-t1"></div><div id="oel-c1"></div>
+  <div class="bandkopf" style="margin-top:12px">Kanadischer Dollar (in US-Dollar) und Ölpreis WTI, beides als Index (Beginn des gewählten Zeitraums = 100): <span style="color:var(--c3)">■ Kanadischer Dollar</span> &nbsp; <span style="color:var(--c4)">■ WTI</span></div>
+  <div class="btns" id="oel-b2"></div><div class="tip" id="oel-t2"></div><div id="oel-c2"></div>
+  <div class="bhin" id="oel-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">5 · Staat</h2>
+<div class="struktur" id="staat-box">
+  <div class="kuchenkopf"><h3>Einnahmen und Ausgaben des Staates</h3><span>Statistics Canada, Tabelle 36-10-0477, Jahresraten, saisonbereinigt</span></div>
+  <div class="btns" id="staat-bn"></div>
+  <div class="tab" style="overflow:auto"><table class="vgl" id="staat-tab"></table></div>
+  <div class="btns" id="staat-b"></div><div class="tip" id="staat-t"></div><div id="staat-c"></div>
+  <div class="bhin" id="staat-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">6 · Energie: Rohöl</h2>
+<div class="struktur" id="en-box">
+  <div class="kuchenkopf"><h3>Rohöl: Produktion, Exporte, Importe</h3><span>Statistics Canada, Tabelle 25-10-0063, monatlich</span></div>
+  <div class="bandinhalt" id="en-k"></div>
+  <div class="btns" id="en-b"></div><div class="tip" id="en-t"></div><div id="en-c"></div>
+  <div class="bhin" id="en-hin"></div>
+</div>
+
+<div class="fuss">Quellen: Statistics Canada (Tabellen 36-10-0434, 36-10-0104, 36-10-0222, 17-10-0009, 36-10-0477, 25-10-0063), Alberta Economic Dashboard (WCS, WTI), Bank of Canada (Valet-API, USD/CAD). Infrastruktur (Verkehr, Netze) ist noch nicht als eigener Abschnitt umgesetzt. Alle Angaben ohne Bewertung.</div>
+<div id="schatten"></div>
+<aside id="drawer" aria-hidden="true"></aside>
+
+<script src="daten/can.js?v=1"></script>
+<script>
+"use strict";
+const DATA=window.CAN_DATEN||{};
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const nf=(v,d)=>v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const dts=iso=>{const p=iso.slice(0,10).split("-");return p[2]+"."+p[1]+"."+p[0]};
+const mon=iso=>{const M=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];return M[+iso.slice(5,7)-1]+" "+iso.slice(0,4)};
+const last=a=>a[a.length-1];
+const stufe=(a,iso)=>{let v=null;for(const p of a){if(p[0]<=iso)v=p[1];else break}return v};
+
+/* ---------- Chart ---------- */
+function chart(host,serien,opt){
+ opt=opt||{};const W=640,H=opt.h||280,L=46,R=10,T=10,B=24;
+ const svg=el("svg",{class:"chart",viewBox:"0 0 "+W+" "+H,role:"img","aria-label":opt.label||"Chart"});host.innerHTML="";host.appendChild(svg);
+ let von=opt.von?Date.parse(opt.von):Math.min(...serien.map(s=>Date.parse(s.pts[0][0])));
+ const bis=Math.max(...serien.map(s=>Date.parse(last(s.pts)[0])));
+ let vals=[];serien.forEach(s=>s.pts.forEach(p=>{if(Date.parse(p[0])>=von)vals.push(p[1])}));
+ if(!vals.length)return;
+ let mn=Math.min(...vals),mx=Math.max(...vals);if(opt.nullAn&&mn>0)mn=0;if(mn===mx){mn-=1;mx+=1}
+ const span=mx-mn,roh=span/5,pot=Math.pow(10,Math.floor(Math.log10(roh))),f=roh/pot,stp=(f<=1?1:f<=2?2:f<=5?5:10)*pot;
+ mn=Math.floor(mn/stp)*stp;mx=Math.ceil(mx/stp)*stp;
+ const X=t=>L+(t-von)/(bis-von||1)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+ for(let v=mn;v<=mx+stp/2;v+=stp){el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--raster)"},svg);const t=el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=nf(v,stp<1?1:0)}
+ const j0=new Date(von).getUTCFullYear(),j1=new Date(bis).getUTCFullYear(),sj=Math.max(1,Math.ceil((j1-j0)/8));
+ for(let j=j0+1;j<=j1;j+=sj){const x=X(Date.UTC(j,0,1));if(x<L||x>W-R)continue;const t=el("text",{x:x,y:H-7,"text-anchor":"middle","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=j}
+ if(opt.ziel!==undefined&&opt.ziel>=mn&&opt.ziel<=mx){el("line",{x1:L,x2:W-R,y1:Y(opt.ziel),y2:Y(opt.ziel),stroke:"var(--stumm)","stroke-dasharray":"5 4"},svg);const t=el("text",{x:W-R,y:Y(opt.ziel)-4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=opt.zielName||"Ziel"}
+ serien.forEach(s=>{let d="",p0=null;s.pts.forEach(p=>{const t=Date.parse(p[0]);if(t<von)return;const x=X(t),y=Y(p[1]);
+   if(d==="")d="M"+x+","+y;else if(s.step)d+=" L"+x+","+Y(p0[1])+" L"+x+","+y;else d+=" L"+x+","+y;p0=p});
+  if(d&&s.step&&p0)d+=" L"+X(bis)+","+Y(p0[1]);
+  el("path",{d:d,fill:"none",stroke:s.farbe,"stroke-width":1.4,"stroke-linejoin":"round"},svg)});
+ (opt.marken||[]).forEach(m=>{const t=Date.parse(m);if(t<von||t>bis)return;el("line",{x1:X(t),x2:X(t),y1:T,y2:H-B,stroke:"var(--warn)","stroke-dasharray":"2 3",opacity:.7},svg)});
+ const cur=el("line",{y1:T,y2:H-B,stroke:"var(--text)","stroke-width":1,opacity:0},svg);
+ const ov=el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent"},svg);
+ const tip=opt.tip;
+ function zeig(ev){const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;let t=von+(x-L)/(W-L-R)*(bis-von);t=Math.max(von,Math.min(bis,t));
+   const iso=new Date(t).toISOString().slice(0,10);cur.setAttribute("x1",X(t));cur.setAttribute("x2",X(t));cur.setAttribute("opacity",.6);
+   if(tip)tip.textContent=dts(iso)+" · "+serien.map(s=>{const v=stufe(s.pts,iso);return s.n+": "+(v===null?"–":nf(v,s.dez===undefined?2:s.dez)+(s.einh||""))}).join(" · ")}
+ ov.addEventListener("pointermove",zeig);ov.addEventListener("pointerdown",zeig);
+ ov.addEventListener("pointerleave",()=>{cur.setAttribute("opacity",0)});
+}
+function bereich(btnHost,haupt,opts){ // opts: [[label,jahre|0]]
+ btnHost.innerHTML="";let aktiv=opts.length-1;
+ const bs=opts.map((o,i)=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=o[0];b.setAttribute("aria-pressed",i===aktiv);b.onclick=()=>{aktiv=i;bs.forEach((x,j)=>x.setAttribute("aria-pressed",j===i));draw()};btnHost.appendChild(b);return b});
+ function draw(){const j=opts[aktiv][1];let von=null;if(j){const e=new Date();e.setUTCFullYear(e.getUTCFullYear()-j);von=e.toISOString().slice(0,10)}haupt(von)}
+ draw();
+}
+
+const WI=DATA.wirtschaft,OEL=DATA.oel,ZB=DATA.zentralbank;
+const pf=(v,d)=>nf(v,d===undefined?1:d);
+const letzte=a=>a&&a.length?a[a.length-1]:null;
+const byId={};
+const plus=(v,d)=>(v>0?"+":"")+pf(v,d);
+const qlab=iso=>"Q"+(Math.floor((+iso.slice(5,7)-1)/3)+1)+" "+iso.slice(0,4);
+const datumOK=iso=>iso.length===4?iso+"-01-01":iso.length===7?iso+"-01":iso;
+const monL=iso=>mon(datumOK(iso));
+const mrd=a=>a.map(p=>[p[0],p[1]/1000]);
+function spark2(a){const n=a.slice(-48);const sv=el("svg",{class:"spark",viewBox:"0 0 100 30",preserveAspectRatio:"none"});
+ const v=n.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;let d="";
+ n.forEach((p,i)=>{const x=i/(n.length-1||1)*100,y=28-(p[1]-mn)/sp*26;d+=(i?" L":"M")+x.toFixed(1)+","+y.toFixed(1)});
+ el("path",{d:d,fill:"none",stroke:"var(--c)","stroke-width":1.6,"vector-effect":"non-scaling-stroke"},sv);return sv}
+function kopf(gr,titel,farbe){const dr=$("#drawer");dr.style.setProperty("--c",farbe||"var(--c1)");return '<div class="dk"><div><div class="gr">'+esc(gr)+'</div><h2>'+esc(titel)+'</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div>'}
+function zeigen(h){const dr=$("#drawer");dr.innerHTML=h;dr.classList.add("offen");$("#schatten").classList.add("offen");dr.setAttribute("aria-hidden","false");dr.querySelector(".zu").onclick=schliessen;dr.querySelector(".zu").focus()}
+function schliessen(){$("#drawer").classList.remove("offen");$("#schatten").classList.remove("offen");$("#drawer").setAttribute("aria-hidden","true")}
+$("#schatten").onclick=schliessen;document.addEventListener("keydown",e=>{if(e.key==="Escape")schliessen()});
+function vorjahr(r){const l=letzte(r),ziel=Date.parse(datumOK(l[0]))-365*864e5;let best=null,bd=1e18;r.forEach(p=>{const dd=Math.abs(Date.parse(datumOK(p[0]))-ziel);if(dd<bd){bd=dd;best=p}});return bd<60*864e5?best:null}
+function perL(iso,q){return q?qlab(iso):monL(iso)}
+
+/* ---------- Kennzahlen ---------- */
+const KACH=[];
+function kachelnDef(){
+ const pts=(a)=>a&&a.length?a:null;
+ KACH.push({id:"bip_yoy",n:"BIP real, zum Vorjahresquartal",c:"c1",e:" %",d:1,q:1,pts:pts(WI.bip.yoy),was:"Veränderung des realen BIP zu Marktpreisen (verkettete Dollar von 2017, saisonbereinigt, Jahresraten) zum Vorjahresquartal, aus dem Niveau berechnet.",quelle:["Statistics Canada, Tabelle 36-10-0104","3610010401"]});
+ KACH.push({id:"bip_qoq",n:"BIP real, zum Vorquartal",c:"c3",e:" %",d:1,q:1,pts:pts(WI.bip.qoq),was:"Veränderung des realen BIP zum Vorquartal in Prozent, wie von Statistics Canada ausgewiesen („Chained (2017) dollars percentage change“).",quelle:["Statistics Canada, Tabelle 36-10-0104","3610010401"]});
+ KACH.push({id:"bip_nom",n:"BIP nominal (Mrd. CAD, Jahresrate)",c:"c2",e:" Mrd.",d:0,q:1,pts:pts(mrd(WI.bip.nominal)),was:"BIP zu Marktpreisen in laufenden Preisen, saisonbereinigt, Jahresrate, in Milliarden kanadischen Dollar.",quelle:["Statistics Canada, Tabelle 36-10-0104","3610010401"]});
+ const B=WI.branchen.block;
+ [["All industries","Wertschöpfung aller Branchen, zum Vorjahr","c4"],["Goods-producing industries","Güterproduzierende Branchen, zum Vorjahr","c1"],["Services-producing industries","Dienstleistende Branchen, zum Vorjahr","c3"],["Energy sector","Energiesektor, zum Vorjahr","c2"],["Public sector","Öffentlicher Sektor, zum Vorjahr","c4"]].forEach(x=>{
+  KACH.push({id:"br_"+x[0],n:x[1],c:x[2],e:" %",d:1,q:0,pts:pts(B[x[0]].r),was:"Veränderung der realen Wertschöpfung zum Vorjahresmonat (verkettete Dollar von 2017, saisonbereinigt, Jahresraten), aus der Reihe „"+x[0]+"“ berechnet. Monatlich.",quelle:["Statistics Canada, Tabelle 36-10-0434","3610043401"]});
+ });
+ if(OEL){KACH.push({id:"wcs",n:"Ölpreis WCS (US$ je Barrel)",c:"c2",e:" US$",d:1,q:0,pts:pts(OEL.wcs),was:"Western Canadian Select, monatlicher Preis in US-Dollar je Barrel (Alberta Economic Dashboard).",quelle:["Alberta Economic Dashboard (OilPrices)","https://api.economicdata.alberta.ca/data?table=OilPrices&Type=WCS;WTI"],ext:1});
+  KACH.push({id:"wti",n:"Ölpreis WTI (US$ je Barrel)",c:"c4",e:" US$",d:1,q:0,pts:pts(OEL.wti),was:"West Texas Intermediate, monatlicher Preis in US-Dollar je Barrel (Alberta Economic Dashboard).",quelle:["Alberta Economic Dashboard (OilPrices)","https://api.economicdata.alberta.ca/data?table=OilPrices&Type=WCS;WTI"],ext:1});
+  KACH.push({id:"diff",n:"Differenz WTI minus WCS (US$)",c:"c1",e:" US$",d:1,q:0,pts:pts(OEL.diff),was:"WTI-Preis minus WCS-Preis, aus den beiden Reihen berechnet. Die Differenz zeigt den Preisabschlag von WCS.",quelle:["Alberta Economic Dashboard (OilPrices)","https://api.economicdata.alberta.ca/data?table=OilPrices&Type=WCS;WTI"],ext:1});}
+ if(ZB&&ZB.usdcad)KACH.push({id:"usdcad",n:"Wechselkurs: CAD je 1 US-Dollar",c:"c3",e:" CAD",d:4,q:0,pts:pts(ZB.usdcad),was:"Tagesdurchschnitt des US-Dollars in kanadischen Dollar (Monatsende). Ein höherer Wert heißt: Der kanadische Dollar ist schwächer.",quelle:["Bank of Canada, Valet-API (FXUSDCAD)","https://www.bankofcanada.ca/valet/series/FXUSDCAD"],ext:1});
+}
+function kachelBauen(host,k){const a=k.pts;if(!a||a.length<2)return;byId[k.id]=k;const l=letzte(a),vor=a[a.length-2];
+ const b=document.createElement("button");b.className="k "+k.c;b.type="button";
+ b.innerHTML='<div class="kt"><span class="kn">'+esc(k.n)+'</span><span class="kd">'+perL(l[0],k.q)+'</span></div><div class="kw">'+pf(l[1],k.d)+esc(k.e)+'</div><div class="ks">Vorwert '+pf(vor[1],k.d)+esc(k.e)+'</div>';
+ b.appendChild(spark2(a));b.onclick=()=>oeffneReihe(k.id);host.appendChild(b)}
+function oeffneReihe(id){const k=byId[id],a=k.pts,l=letzte(a),vj=vorjahr(a),dif=vj?l[1]-vj[1]:null;
+ const q=k.quelle,link=k.ext?q[1]:"https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid="+q[1];
+ zeigen(kopf("Wirtschaft",k.n,"var(--"+k.c+")")+'<div class="db"><div class="gross">'+pf(l[1],k.d)+esc(k.e)+'</div><div class="gsub">Stand '+perL(l[0],k.q)+(dif!==null?' · zum Vorjahr '+plus(dif,k.d)+esc(k.e):'')+'</div><div class="btns" id="db-b"></div><div class="tip" id="db-t"></div><div id="db-c"></div><h3>Was ist das?</h3><p>'+esc(k.was)+'</p><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)"><a href="'+esc(link)+'" target="_blank" rel="noopener">'+esc(q[0])+'</a></p></div>');
+ bereich($("#db-b"),von=>chart($("#db-c"),[{n:k.n,farbe:"var(--c)",pts:a.map(p=>[datumOK(p[0]),p[1]]),dez:k.d,einh:k.e}],{von:von,tip:$("#db-t"),label:k.n}),[["2 Jahre",2],["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+}
+
+/* ---------- Kuchen mit Beschriftung links und rechts ---------- */
+function kuchen(svgId,teile,opts){
+ const svg=document.getElementById(svgId),sum=teile.reduce((a,x)=>a+x.w,0);let w0=-Math.PI/2;const R=opts.R||235,cx=550,cy=opts.cy||350,H=opts.H||700;
+ let pfade="";const lab={r:[],l:[]};
+ teile.forEach(x=>{const dw=x.w/sum*2*Math.PI,w1=w0+dw,wm=(w0+w1)/2;const p=(wk,rr)=>[cx+rr*Math.cos(wk),cy+rr*Math.sin(wk)];const [x0,y0]=p(w0,R),[x1,y1]=p(w1,R);
+  pfade+='<path d="M'+cx+','+cy+' L'+x0.toFixed(2)+','+y0.toFixed(2)+' A'+R+','+R+' 0 '+(dw>Math.PI?1:0)+' 1 '+x1.toFixed(2)+','+y1.toFixed(2)+' Z" fill="'+x.c+'" tabindex="0" role="button" data-id="'+x.id+'" aria-label="'+esc(x.n)+' '+pf(x.w,1)+' Prozent"><title>'+esc(x.n)+': '+pf(x.w,2)+' %</title></path>';
+  const rechts=Math.cos(wm)>=0;lab[rechts?"r":"l"].push({x:x,a0:p(wm,R),a1:p(wm,R+20),y:p(wm,R+20)[1]});
+  w0=w1});
+ const GAP=19;let linien="",texte="";
+ ["r","l"].forEach(seite=>{const arr=lab[seite].sort((m,n)=>m.y-n.y);
+  for(let i=1;i<arr.length;i++)if(arr[i].y<arr[i-1].y+GAP)arr[i].y=arr[i-1].y+GAP;
+  const ueber=arr.length?arr[arr.length-1].y-(H-12):0;if(ueber>0)arr.forEach(o=>o.y-=ueber);
+  for(let i=1;i<arr.length;i++)if(arr[i].y<arr[i-1].y+GAP)arr[i-1].y=arr[i].y-GAP;
+  const lx=seite==="r"?cx+R+54:cx-R-54;
+  arr.forEach(o=>{const x=o.x,ex=seite==="r"?lx-8:lx+8;
+   linien+='<polyline class="fl" points="'+o.a0[0].toFixed(1)+','+o.a0[1].toFixed(1)+' '+o.a1[0].toFixed(1)+','+o.a1[1].toFixed(1)+' '+ex+','+o.y.toFixed(1)+' '+lx+','+o.y.toFixed(1)+'"/><circle cx="'+o.a0[0].toFixed(1)+'" cy="'+o.a0[1].toFixed(1)+'" r="2" fill="var(--text)"/>';
+   const nm=esc(x.n),pz=pf(x.w,x.w<10?2:1)+" %";
+   texte+=seite==="r"?'<text class="lbl" data-id="'+x.id+'" x="'+(lx+6)+'" y="'+(o.y+4.5).toFixed(1)+'"><tspan class="pz">'+pz+'</tspan><tspan dx="8">'+nm+'</tspan></text>'
+    :'<text class="lbl" data-id="'+x.id+'" x="'+(lx-6)+'" y="'+(o.y+4.5).toFixed(1)+'" text-anchor="end"><tspan>'+nm+'</tspan><tspan dx="8" class="pz">'+pz+'</tspan></text>'})});
+ svg.innerHTML='<g class="lbl">'+linien+'</g>'+pfade+texte;
+ svg.querySelectorAll("path,text[data-id]").forEach(e=>{const f=()=>opts.klick(e.dataset.id);e.addEventListener("click",f);if(e.tagName==="path")e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();f()}})});
+}
+function balken(id,teile,klick){const sum=teile.reduce((a,x)=>a+x.w,0);const B=$("#"+id);B.innerHTML="";
+ teile.forEach(x=>{const b=document.createElement("button");b.type="button";b.style.width=(x.w/sum*100).toFixed(3)+"%";b.style.background=x.c;b.title=x.n+" "+pf(x.w,1)+" %";
+  b.textContent=((x.n.length+6)*6.1<x.w/sum*1000)?x.n+" "+pf(x.w,1)+" %":(x.w>=3?pf(x.w,1)+" %":"");b.onclick=()=>klick(x.id);B.appendChild(b)})}
+
+
+/* ---------- Branchen ---------- */
+const FARBEN=["hsl(95,48%,34%)","hsl(28,72%,46%)","hsl(48,66%,42%)","hsl(8,62%,48%)","hsl(18,70%,48%)","hsl(205,60%,42%)","hsl(215,55%,48%)","hsl(195,58%,40%)","hsl(235,45%,54%)","hsl(225,50%,52%)","hsl(185,52%,38%)","hsl(245,42%,56%)","hsl(172,48%,36%)","hsl(260,40%,56%)","hsl(150,45%,34%)","hsl(165,50%,32%)","hsl(275,38%,52%)","hsl(135,42%,36%)","hsl(300,35%,48%)","hsl(120,38%,30%)"];
+let BR=[];
+function oeffneBranche(id){const x=BR.find(y=>y.id===id);if(!x)return;
+ const rows=x.teile.slice().sort((a,b)=>b.w-a.w).map(t=>{const l=letzte(t.r);return '<tr><td>'+esc(t.n)+'</td><td class="z">'+pf(t.w,2)+' %</td><td class="z">'+(l?plus(l[1],1)+" %":"–")+'</td></tr>'}).join("");
+ zeigen(kopf("Branche",x.n,x.c)+'<div class="db"><div class="gross">'+pf(x.w,1)+' %</div><div class="gsub">Anteil an der Wertschöpfung, Monat '+monL(WI.branchen.stand)+(letzte(x.r)?' · Wachstum zum Vorjahresmonat '+plus(letzte(x.r)[1],1)+' %':'')+'</div>'+
+  '<h3>Wachstum zum Vorjahresmonat</h3><div class="btns" id="bb-b"></div><div class="tip" id="bb-t"></div><div id="bb-c"></div>'+
+  (rows?'<h3>Untergruppen</h3><table class="zt"><tr><th>Untergruppe</th><th class="z">Anteil</th><th class="z">Wachstum zum Vorjahr</th></tr>'+rows+'</table>':'')+
+  '<h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">Statistics Canada, Tabelle 36-10-0434 (Branche „'+esc(x.en)+'“). Anteile aus Preisen von 2017, Wachstum aus verketteten Dollar.</p></div>');
+ if(x.r.length)bereich($("#bb-b"),von=>chart($("#bb-c"),[{n:x.n,farbe:x.c,pts:x.r.map(p=>[datumOK(p[0]),p[1]]),dez:1,einh:" %"}],{von:von,tip:$("#bb-t"),label:x.n}),[["2 Jahre",2],["5 Jahre",5],["Max",0]]);
+}
+function oeffneBlock(k){const b=WI.branchen.block[k==="g"?"Goods-producing industries":"Services-producing industries"],liste=k==="g"?BR.filter(x=>GUETER.indexOf(x.en)>=0):BR.filter(x=>GUETER.indexOf(x.en)<0),
+ name=k==="g"?"Güterproduktion":"Dienstleistungen";
+ zeigen(kopf("Hauptbereich",name,k==="g"?"hsl(28,72%,46%)":"hsl(205,60%,42%)")+'<div class="db"><div class="gross">'+pf(b.w,1)+' %</div><div class="gsub">Anteil an der Wertschöpfung, Monat '+monL(WI.branchen.stand)+(letzte(b.r)?' · Wachstum zum Vorjahresmonat '+plus(letzte(b.r)[1],1)+' %':'')+'</div><h3>Was ist enthalten?</h3><p>'+(k==="g"?"Statistics Canada: „Goods-producing industries“ (Land- und Forstwirtschaft, Bergbau, Öl und Gas, Versorger, Bau, Verarbeitendes Gewerbe).":"Statistics Canada: „Services-producing industries“ (alle übrigen Branchen).")+'</p><table class="zt"><tr><th>Branche</th><th class="z">Anteil</th></tr>'+liste.slice().sort((a,b)=>b.w-a.w).map(x=>'<tr class="klick" data-id="'+x.id+'"><td>'+esc(x.n)+'</td><td class="z">'+pf(x.w,1)+' %</td></tr>').join("")+'</table></div>');
+ $("#drawer").querySelectorAll("tr.klick").forEach(tr=>tr.onclick=()=>oeffneBranche(tr.dataset.id));}
+const GUETER=["Agriculture, forestry, fishing and hunting","Mining, quarrying, and oil and gas extraction","Utilities","Construction","Manufacturing"];
+function branchenBauen(){
+ BR=WI.branchen.liste.map((x,i)=>Object.assign({id:"b"+i,c:FARBEN[i%FARBEN.length]},x));
+ $("#bes-meta").textContent="Monat "+monL(WI.branchen.stand);
+ kuchen("bes-pie",BR.map(x=>({id:x.id,n:x.n,w:x.w,c:x.c})),{klick:oeffneBranche});
+ const bl=WI.branchen.block;
+ balken("bes-bal2",[{id:"g",n:"Güterproduktion",w:bl["Goods-producing industries"].w,c:"hsl(28,72%,46%)"},{id:"d",n:"Dienstleistungen",w:bl["Services-producing industries"].w,c:"hsl(205,60%,42%)"}],oeffneBlock);
+ $("#bes-hin").textContent=WI.branchen.hinweis+". Der Energiesektor ("+pf(bl["Energy sector"].w,1)+" %) und der öffentliche Sektor ("+pf(bl["Public sector"].w,1)+" %) sind Querschnitte durch mehrere Branchen und im Kuchen nicht eigens ausgewiesen.";
+}
+/* ---------- Verwendung ---------- */
+function verwendungBauen(){
+ const V=WI.verwendung,bn=WI.bip.nominal,lq=letzte(bn)[0];
+ $("#verw-meta").textContent=qlab(lq);
+ const nom=bn.find(p=>p[0]===lq)[1];
+ $("#verw-tab").innerHTML='<tr><th>Komponente</th><th class="z">laufende Preise (Mrd. CAD, Jahresrate)</th><th class="z">Anteil am BIP</th><th class="z">Beitrag zum BIP-Wachstum (Pp., Vorquartal)</th></tr>'+V.map(v=>{const n=v.nominal.find(p=>p[0]===lq),b=v.beitrag.find(p=>p[0]===lq),sgn=v.en==="Less: imports of goods and services"?-1:1;
+  return '<tr><td>'+esc(v.n)+'</td><td class="z">'+(n?nf(sgn*n[1]/1000,0):"–")+'</td><td class="z">'+(n?pf(sgn*n[1]/nom*100,1)+" %":"–")+'</td><td class="z">'+(b?plus(b[1],2):"–")+'</td></tr>'}).join("")+'<tr><td><b>BIP zu Marktpreisen</b></td><td class="z"><b>'+nf(nom/1000,0)+'</b></td><td class="z"><b>100 %</b></td><td class="z"><b>'+(letzte(WI.bip.qoq)?plus(letzte(WI.bip.qoq)[1],1)+" % (real)":"–")+'</b></td></tr>';
+ $("#verw-hin").textContent="Importe sind als Abzug dargestellt. Anteile ergeben zusammen nicht genau 100 %, weil die statistische Abweichung und weitere Posten nicht gezeigt sind. Quelle: Statistics Canada, Tabelle 36-10-0104.";
+}
+/* ---------- Provinzen ---------- */
+function provinzenBauen(){
+ const P=WI.provinzen,ca=P.find(p=>p.geo==="Canada");if(!ca)return;
+ const jahr=letzte(ca.nominal)[0];$("#prov-meta").textContent="Jahr "+jahr;
+ const nomCa=letzte(ca.nominal)[1];
+ const zeilen=P.filter(p=>p.geo!=="Canada").sort((a,b)=>letzte(b.nominal)[1]-letzte(a.nominal)[1]);
+ const pro=p=>p.pop&&letzte(p.nominal)?letzte(p.nominal)[1]*1e6/p.pop[1]:null;
+ $("#prov-tab").innerHTML='<tr><th>Provinz</th><th class="z">BIP (Mrd. CAD, laufende Preise)</th><th class="z">Anteil an Kanada</th><th class="z">reales Wachstum '+jahr+'</th><th class="z">Einwohner (Mio.)</th><th class="z">BIP je Einwohner (CAD)</th></tr>'+zeilen.concat([ca]).map(p=>{const n=letzte(p.nominal)[1],r=letzte(p.real_yoy);
+  return '<tr'+(p.geo==="Canada"?' style="font-weight:700"':'')+'><td>'+esc(p.geo)+'</td><td class="z">'+nf(n/1000,1)+'</td><td class="z">'+pf(n/nomCa*100,1)+' %</td><td class="z">'+(r?plus(r[1],1)+" %":"–")+'</td><td class="z">'+(p.pop?nf(p.pop[1]/1e6,2):"–")+'</td><td class="z">'+(pro(p)?nf(pro(p),0):"–")+'</td></tr>'}).join("");
+ $("#prov-hin").textContent="Einwohner: Quartalsschätzung "+(ca.pop?qlab(ca.pop[0]):"")+". BIP je Einwohner = nominales Jahres-BIP geteilt durch Einwohner des letzten Quartals (eigene Berechnung). Die Zusammenfassung aller Provinzthemen in einer Tabelle folgt.";
+}
+/* ---------- Öl und CAD ---------- */
+function korrelation(a,b,ab){const m={};b.forEach(p=>m[p[0]]=p[1]);const X=[],Y=[];a.forEach(p=>{if(p[0]>=ab&&m[p[0]]!==undefined){X.push(p[1]);Y.push(m[p[0]])}});
+ const n=X.length;if(n<24)return null;const mx=X.reduce((s,v)=>s+v,0)/n,my=Y.reduce((s,v)=>s+v,0)/n;let sxy=0,sxx=0,syy=0;for(let i=0;i<n;i++){sxy+=(X[i]-mx)*(Y[i]-my);sxx+=(X[i]-mx)**2;syy+=(Y[i]-my)**2}return {r:sxy/Math.sqrt(sxx*syy),n:n,ab:ab}}
+function oelBauen(){
+ if(!OEL){$("#oel-box").innerHTML+='<div class="leer">wartet auf den Datenabruf</div>';return}
+ ["wcs","wti","diff","usdcad"].forEach(id=>{if(byId[id])kachelBauen($("#oel-k"),byId[id])});
+ const ab=a=>a.map(p=>[datumOK(p[0]),p[1]]);
+ bereich($("#oel-b1"),von=>chart($("#oel-c1"),[{n:"WTI",farbe:"var(--c4)",pts:ab(OEL.wti),dez:1,einh:" US$"},{n:"WCS",farbe:"var(--c2)",pts:ab(OEL.wcs),dez:1,einh:" US$"}],{von:von,tip:$("#oel-t1"),h:260,label:"WTI und WCS"}),[["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+ if(ZB&&ZB.usdcad)bereich($("#oel-b2"),von=>{const cad=ab(ZB.usdcad).map(p=>[p[0],1/p[1]]),wti=ab(OEL.wti).filter(p=>p[0]>=cad[0][0]);const z=von||cad[0][0];const idx=a=>{const b=a.filter(p=>p[0]>=z);const b0=b[0]?b[0][1]:1;return b.map(p=>[p[0],p[1]/b0*100])};
+  chart($("#oel-c2"),[{n:"Kanadischer Dollar in US-Dollar (Index)",farbe:"var(--c3)",pts:idx(cad),dez:1,einh:""},{n:"WTI (Index)",farbe:"var(--c4)",pts:idx(wti),dez:1,einh:""}],{von:von,tip:$("#oel-t2"),h:260,label:"Kanadischer Dollar und WTI als Index"})},[["3 Jahre",3],["5 Jahre",5],["Max",0]]);
+ let txt="Die Differenz zwischen WTI und WCS (Preisabschlag von WCS) steht in der Kachel oben. ";
+ if(ZB&&ZB.usdcad){const u=ZB.usdcad.map(p=>[p[0].slice(0,7),1/p[1]]),w=OEL.wti.map(p=>[p[0].slice(0,7),p[1]]);
+  const k5=korrelation(u,w,(new Date().getFullYear()-5)+"-01"),k10=korrelation(u,w,"2017-01");
+  if(k10)txt+="Rechnerischer Zusammenhang (Korrelation der Monatswerte, eigene Berechnung aus den beiden gezeigten Reihen, Niveaus): Kanadischer Dollar in US-Dollar gegenüber dem WTI-Preis "+pf(k10.r,2)+" seit "+k10.ab+(k5?" und "+pf(k5.r,2)+" über die letzten 5 Jahre":"")+". Werte nahe 0 heißen: Im Durchschnitt kein klarer gemeinsamer Verlauf; positive Werte: Der kanadische Dollar ist bei höherem Ölpreis tendenziell stärker. Die Reihe des Wechselkurses (Valet FXUSDCAD) beginnt 2017. Eine Korrelation sagt nichts über Ursache und Wirkung.";}
+ $("#oel-hin").textContent=txt;
+}
+/* ---------- Staat ---------- */
+let STAATSEBENE="General governments";
+function staatBauen(){
+ const S=WI.staat,EB={"General governments":"Alle Ebenen (General governments)","Federal general government":"Bund","Provincial and territorial general governments":"Provinzen und Territorien"};
+ const bn=$("#staat-bn");bn.innerHTML="";
+ Object.keys(EB).forEach(k=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=EB[k];b.setAttribute("aria-pressed",k===STAATSEBENE);b.onclick=()=>{STAATSEBENE=k;staatBauen()};bn.appendChild(b)});
+ const s=S[STAATSEBENE],E=[["General governments revenue","Einnahmen","var(--c1)"],["General governments expenditure","Ausgaben","var(--c2)"],["Interest on debt","Zinsen auf Schulden","var(--c4)"],["Equals: net lending or net borrowing","Nettokreditaufnahme (−) bzw. -vergabe (+)","var(--c3)"]];
+ const lq=letzte(s["General governments revenue"])[0];
+ $("#staat-tab").innerHTML='<tr><th>Größe ('+qlab(lq)+', Jahresrate)</th><th class="z">Mrd. CAD</th></tr>'+E.map(e=>{const l=letzte(s[e[0]]);return '<tr><td>'+esc(e[1])+'</td><td class="z">'+(l?nf(l[1]/1000,1):"–")+'</td></tr>'}).join("");
+ bereich($("#staat-b"),von=>chart($("#staat-c"),E.slice(0,3).map(e=>({n:e[1],farbe:e[2],pts:mrd(s[e[0]]).map(p=>[p[0],p[1]]),dez:0,einh:" Mrd."})),{von:von,tip:$("#staat-t"),h:260,label:"Einnahmen, Ausgaben, Zinsen"}),[["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+ $("#staat-hin").textContent="Werte in Milliarden kanadischen Dollar, saisonbereinigt, auf Jahresrate umgerechnet. Die Staatsverschuldung (Bestandsgrößen) und die Haushaltspläne der Regierungen sind noch nicht angebunden (Finanzministerium nicht abrufbar, siehe Festlegungen).";
+}
+/* ---------- Energie ---------- */
+function energieBauen(){
+ const R=WI.rohoel;if(!R)return;const m3=a=>a.map(p=>[p[0]+"-01",p[1]/1e6]);
+ const D=[["Crude oil production","Rohölproduktion","c1"],["Exports","Exporte","c2"],["Export to the United States","Exporte in die USA","c3"],["Imports","Importe","c4"],["Input to Canadian refineries","Einsatz in kanadischen Raffinerien","c1"]];
+ const host=$("#en-k");
+ D.forEach(d=>{const a=R[d[0]];if(!a||a.length<2)return;const id="oel_"+d[0];const k={id:id,n:d[1]+" (Mio. m³ im Monat)",c:d[2],e:" Mio. m³",d:2,q:0,pts:a.map(p=>[p[0],p[1]/1e6]),was:"Statistics Canada, Tabelle 25-10-0063: "+d[0]+", Kanada, Kubikmeter im Monat (hier in Millionen).",quelle:["Statistics Canada, Tabelle 25-10-0063","2510006301"]};byId[id]=k;kachelBauen(host,k)});
+ bereich($("#en-b"),von=>chart($("#en-c"),D.slice(0,4).map((d,i)=>({n:d[1],farbe:"var(--"+d[2]+")",pts:m3(R[d[0]]),dez:1,einh:" Mio. m³"})),{von:von,tip:$("#en-t"),h:260,label:"Rohöl"}),[["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+ $("#en-hin").textContent="Kubikmeter im Monat (1 Kubikmeter entspricht etwa 6,29 Barrel; die Tabelle weist beide Einheiten aus). Quelle: Statistics Canada, Tabelle 25-10-0063. Gas und Strom folgen bei Umwelt und Klima (9).";
+}
+/* ---------- Kreislauf ---------- */
+function kreislauf(){
+ const C={rot:"var(--rot)",blau:"var(--blau)",gruen:"var(--gruen)",gold:"var(--gold)"};
+ const lq=letzte(WI.bip.nominal)[0],nom=letzte(WI.bip.nominal)[1],V={};WI.verwendung.forEach(v=>{const n=v.nominal.find(p=>p[0]===lq);V[v.en]=n?n[1]:null});
+ const an=k=>V[k]===null||V[k]===undefined?"–":pf(Math.abs(V[k])/nom*100,1)+" % des BIP";
+ const N={
+  energie:{t:"Energie und Rohstoffe",s:"Öl, Gas, Metalle",c:"rot",x:"Der Sektor „Mining, quarrying, and oil and gas extraction“ trägt "+pf(WI.branchen.liste.find(x=>x.en.startsWith("Mining")).w,1)+" % zur Wertschöpfung bei, der Energiesektor insgesamt "+pf(WI.branchen.block["Energy sector"].w,1)+" % (Statistics Canada, Tabelle 36-10-0434, Monat "+monL(WI.branchen.stand)+"). Die Ölpreise WCS und WTI stehen unten im Abschnitt „Öl und kanadischer Dollar“."},
+  ausland:{t:"Ausland",s:"Exporte und Importe",c:"blau",x:"Exporte von Waren und Dienstleistungen: "+an("Exports of goods and services")+", Importe: "+an("Less: imports of goods and services")+" (Tabelle 36-10-0104, "+qlab(lq)+"). Die Handelspartner und Abkommen stehen bei Handel (5)."},
+  unternehmen:{t:"Unternehmen",s:"Produktion, Investitionen",c:"blau",x:"Investitionen der Unternehmen: "+an("Business gross fixed capital formation")+" (Tabelle 36-10-0104, "+qlab(lq)+"). Die Wertschöpfung nach Branchen steht oben im Kuchen."},
+  haushalte:{t:"Haushalte",s:"Konsum",c:"gruen",x:"Konsum der Haushalte: "+an("Household final consumption expenditure")+" (Tabelle 36-10-0104, "+qlab(lq)+"). Einkommen, Stimmung und Sparen stehen bei Verbraucher (8)."},
+  arbeit:{t:"Arbeit",s:"Beschäftigung, Löhne",c:"gruen",x:"Beschäftigung, Arbeitslosigkeit und Löhne stehen im Oberthema 7 (Arbeitsmarkt)."},
+  staat:{t:"Staat",s:"Konsum, Investitionen",c:"gold",x:"Konsum des Staates: "+an("General governments final consumption expenditure")+", Investitionen des Staates: "+an("General governments gross fixed capital formation")+" (Tabelle 36-10-0104, "+qlab(lq)+"). Einnahmen und Ausgaben stehen im Abschnitt „Staat“."},
+  geld:{t:"Banken, Bank of Canada",s:"Kredit, Leitzins",c:"gold",x:"Die Bank of Canada legt das Ziel für den Tagesgeldsatz fest (Zentralbank, Oberthema 3). Kredit und Finanzsystem stehen bei Finanz (2)."},
+  bip:{t:"BIP",s:"Summe der Verwendung",c:"blau",x:"Das BIP zu Marktpreisen betrug im "+qlab(lq)+" "+nf(nom/1000,0)+" Mrd. CAD (laufende Preise, Jahresrate). Real lag es "+(letzte(WI.bip.yoy)?plus(letzte(WI.bip.yoy)[1],1)+" % über dem Vorjahresquartal":"")+"."}
+ };
+ /* ---------- Zeichnen: rechtwinklige Pfeile von Kante zu Kante ---------- */
+const W=168,H=48;
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function defs(svg){const d=el("defs",{},svg),m=el("marker",{id:"pf",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},d);el("path",{d:"M0,0 L10,5 L0,10 z",fill:"var(--text2)"},m)}
+function anker(p,seite){return seite==="r"?[p[0]+W/2,p[1]]:seite==="l"?[p[0]-W/2,p[1]]:seite==="t"?[p[0],p[1]-H/2]:[p[0],p[1]+H/2]}
+function weg(A,sa,B,sb,via){
+ if(via)return [A].concat(via).concat([B]);
+ const ha=sa==="l"||sa==="r",hb=sb==="l"||sb==="r";
+ if(ha&&hb){const m=(A[0]+B[0])/2;return [A,[m,A[1]],[m,B[1]],B]}
+ if(!ha&&!hb){const m=(A[1]+B[1])/2;return [A,[A[0],m],[B[0],m],B]}
+ if(ha&&!hb)return [A,[B[0],A[1]],B];
+ return [A,[A[0],B[1]],B];
+}
+function mitte(P){let L=0,seg=[];for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);seg.push(l);L+=l}
+ let best=0;seg.forEach((l,i)=>{if(l>seg[best])best=i});return [(P[best][0]+P[best+1][0])/2,(P[best][1]+P[best+1][1])/2]}
+const SX=1.2;
+function bau(id,info,pos0,kanten){
+ const pos={};for(const k in pos0)pos[k]=[pos0[k][0]*SX,pos0[k][1]];
+ const svg=document.getElementById(id),box=document.getElementById(info);defs(svg);
+ kanten.forEach(k=>{const [a,sa,b,sb,txt,o0]=k,op=Object.assign({},o0||{});if(op.via)op.via=op.via.map(q=>[q[0]*SX,q[1]]);if(op.lab)op.lab=[op.lab[0]*SX,op.lab[1]];const P=weg(anker(pos[a],sa),sa,anker(pos[b],sb),sb,op.via);
+  // Endstueck kuerzen, damit die Pfeilspitze an der Kante endet
+  const d=P.map((q,i)=>(i?"L":"M")+q[0]+","+q[1]).join(" ");
+  el("path",{d:d,class:"kpf",stroke:op.gold?"var(--gold)":"var(--text2)","stroke-dasharray":op.dash?"6 4":"none"},svg);
+  if(txt){const m=op.lab||mitte(P),t=el("text",{x:m[0],y:m[1]-5,"text-anchor":"middle",class:"kl"},svg);t.textContent=txt}});
+ Object.keys(pos).forEach(k=>{const n=N[k],p=pos[k],g=el("g",{class:"nd",tabindex:0,role:"button","aria-label":n.t},svg);
+  el("rect",{x:p[0]-W/2,y:p[1]-H/2,width:W,height:H,rx:10,stroke:C[n.c]},g);
+  const a=el("text",{x:p[0],y:p[1]-1,"text-anchor":"middle"},g);a.textContent=n.t;
+  const b=el("text",{x:p[0],y:p[1]+15,"text-anchor":"middle",class:"s"},g);b.textContent=n.s;
+  const f=()=>{box.innerHTML="<b>"+n.t+":</b> "+n.x};g.addEventListener("click",f);g.addEventListener("keydown",e=>{if(e.key==="Enter")f()})});
+}
+
+ bau("kreis","ikreis",{energie:[200,60],ausland:[550,60],unternehmen:[550,260],haushalte:[200,260],staat:[900,260],arbeit:[200,460],bip:[550,460],geld:[550,640]},
+  [["energie","r","ausland","l","Öl, Gas, Exporte"],["ausland","b","unternehmen","t","Handel"],["staat","l","unternehmen","r","Nachfrage, Aufträge"],["unternehmen","l","haushalte","r","Löhne, Gewinne"],["haushalte","b","arbeit","t","Arbeit"],["haushalte","t","energie","b","Konsum, Energie",{dash:1}],["unternehmen","b","bip","t","Produktion"],["arbeit","r","bip","l","Einkommen"],["geld","l","haushalte","l","Kredit, Zinsen",{gold:1,via:[[60,640],[60,260]],lab:[330,640]}],["geld","r","staat","b","Anleihen, Zinsen",{gold:1,via:[[900,640]],lab:[900,560]}]]);
+}
+/* ---------- Infokasten ---------- */
+function infokasten0(){
+ const B=WI.branchen.block,g=(a,d)=>a&&a.length?plus(letzte(a)[1],d===undefined?1:d)+" %":"–";
+ const d=OEL&&OEL.diff&&OEL.diff.length?letzte(OEL.diff):null;
+ infokasten("#ik1",{titel:"Besonderheiten Kanadas",
+  satz:"Öl und Gas gehören zu den größeren Branchen, und der Preis der kanadischen Ölsorte WCS liegt unter dem WTI-Preis. Die Provinzen unterscheiden sich stark in Größe und Branchenstruktur.",
+  kacheln:[[g(WI.bip.yoy),"reales BIP zum Vorjahresquartal ("+qlab(letzte(WI.bip.yoy)[0])+")"],[pf(B["Energy sector"].w,1)+" %","Anteil des Energiesektors an der Wertschöpfung ("+monL(WI.branchen.stand)+")"],[d?pf(d[1],1)+" US$":"–","WTI minus WCS "+(d?"("+monL(d[0])+")":"")]],
+  quelle:"Quellen: Statistics Canada (Tabellen 36-10-0104, 36-10-0434), Alberta Economic Dashboard."});
+}
+/* ---------- Start ---------- */
+$("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-thema",r.dataset.theme)}catch(e){}});
+try{const t=localStorage.getItem("dashboard-thema");if(t)document.documentElement.dataset.theme=t}catch(e){}
+function sicher(f,name){try{f()}catch(e){console.error(name,e);const d=document.createElement("div");d.className="leer";d.textContent="Dieser Abschnitt konnte nicht gebaut werden ("+name+").";document.body.insertBefore(d,$("#schatten"))}}
+if(WI){
+ $("#unter").innerHTML+=" · Stand der Daten: BIP "+qlab(letzte(WI.bip.nominal)[0])+(DATA.stand?", Datenabruf "+dts(DATA.stand):"");
+ sicher(kachelnDef,"Kennzahlen");sicher(()=>{["bip_yoy","bip_qoq","bip_nom","br_All industries","br_Goods-producing industries","br_Services-producing industries","br_Energy sector","br_Public sector"].forEach(i=>byId[i]||0);KACH.forEach(k=>{if(["wcs","wti","diff","usdcad"].indexOf(k.id)<0)kachelBauen($("#b1"),k);else byId[k.id]=k})},"Kacheln");
+ sicher(infokasten0,"Infokasten");sicher(branchenBauen,"Branchen");sicher(verwendungBauen,"Verwendung");sicher(provinzenBauen,"Provinzen");sicher(oelBauen,"Öl");sicher(staatBauen,"Staat");sicher(energieBauen,"Energie");sicher(kreislauf,"Kreislauf");
+}else{
+ document.body.insertAdjacentHTML("afterbegin","<p style='padding:20px'>Noch keine Wirtschaftsdaten (wartet auf den Datenabruf).</p>");
+}
+</script>
+<script src="seitenhintergrund.js?v=20261023"></script>
+</body>
+</html>
