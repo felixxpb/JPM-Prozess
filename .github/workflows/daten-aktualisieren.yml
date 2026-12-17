@@ -6,6 +6,7 @@
 #   1. Holt den aktuellen Stand des Repositories
 #   2. Fuehrt skripte/Laender_Abrufen_USA.py aus (FRED, Wikipedia, Fed, EIA)
 #      und skripte/Laender_Abrufen_UK.py (Bank of England, ONS, Parlament)
+#      sowie AUS (RBA, ABS) und CAN (Bank of Canada, Statistics Canada)
 #   3. Schreibt laender/daten/usa.js und uk.js zurueck ins Repository
 #   4. GitHub Pages veroeffentlicht die neue Version automatisch
 #
@@ -50,6 +51,10 @@ jobs:
       - name: Laenderanalyse Australien
         continue-on-error: true
         run: python3 -X utf8 skripte/Laender_Abrufen_AUS.py
+
+      - name: Laenderanalyse Kanada
+        continue-on-error: true
+        run: python3 -X utf8 skripte/Laender_Abrufen_CAN.py
 
       - name: Aktualisierte Daten zurueckschreiben
         run: |
