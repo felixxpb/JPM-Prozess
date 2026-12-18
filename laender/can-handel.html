@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Kanada · Handel und Beziehungen</title>
+<script src="infokasten.js?v=1"></script>
+<style>
+:root{
+  --flaeche:#fcfcfb; --ebene:#f9f9f7; --text:#0b0b0b; --text2:#52514e; --stumm:#898781;
+  --raster:#e1e0d9; --achse:#c3c2b7; --rand:rgba(11,11,11,.10);
+  --c1:#2f6f9f; --c2:#6b4f8a; --c3:#3d7a56; --c4:#8a5a2b; --cb:#52514e;
+  --h1:#e6f0f7; --hb:#efeee9;
+  --gut:#006300; --warn:#b97a00; --schatten:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --flaeche:#1a1a19; --ebene:#0d0d0d; --text:#fff; --text2:#c3c2b7; --stumm:#898781;
+  --raster:#2c2c2a; --achse:#383835; --rand:rgba(255,255,255,.12);
+  --c1:#5fa0d3; --c2:#ab8fd0; --c3:#56b27d; --c4:#d39a5a; --cb:#c3c2b7;
+  --h1:#16222c; --hb:#232321;
+  --gut:#0ca30c; --warn:#fab219; --schatten:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 20px 56px;background:var(--ebene);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto}
+header{padding:20px 0 6px;display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:650}
+.unter{color:var(--text2);font-size:13px}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.tool{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 12px;cursor:pointer}
+.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}
+.zurueck-knopf:hover{border-color:var(--text)}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:6px 0 12px}
+.pkt{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.pkt.auto{background:var(--gut)}.pkt.man{background:var(--stumm)}
+/* Wichtig-Kasten */
+.wichtig{display:flex;gap:12px;background:var(--flaeche);border:1px solid var(--rand);border-left:6px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0 14px;box-shadow:var(--schatten)}
+.wichtig .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+:root[data-theme="dark"] .wichtig .wi{color:#111}
+.wichtig b.wt{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
+.wichtig p{margin:0;font-size:14px}
+.wichtig .qq{font-size:11.5px;color:var(--stumm);margin-top:3px}
+/* Kacheln */
+.k{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-radius:9px;padding:9px 11px 8px;box-shadow:var(--schatten);transition:transform .15s,border-color .15s}
+.k:hover{transform:translateY(-1px);border-color:var(--c)}.k:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.kt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kn{font-size:12.5px;color:var(--text2);font-weight:600}
+.kd{font-size:11px;color:var(--stumm);white-space:nowrap}
+.kw{font-size:23px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.ks{font-size:11.8px;color:var(--text2);margin-top:1px}
+.spark{display:block;width:100%;height:30px;margin-top:3px}
+.k.offen{opacity:.8;border-style:dashed;cursor:default}.k.offen .kw{font-size:15px;color:var(--stumm)}
+.c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.cb{--c:var(--cb)}
+.band{background:var(--hb);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bandinhalt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* Verstaendnis */
+.versteh{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:6px 18px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.versteh>h2{margin:12px 0 2px;font-size:17px}
+.versteh .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px}
+.versteh details{border-top:1px solid var(--raster);padding:6px 0}
+.versteh details:first-of-type{border-top:0}
+.versteh summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:4px 0;list-style:none}
+.versteh summary::-webkit-details-marker{display:none}
+.versteh summary:before{content:"▸";display:inline-block;width:18px;color:var(--text2);transition:transform .15s}
+.versteh details[open]>summary:before{transform:rotate(90deg)}
+.versteh summary:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+.versteh .inh{padding:2px 0 6px 18px;font-size:14px}
+.versteh ul{margin:4px 0;padding-left:20px}.versteh li{margin:3px 0}
+.dia{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.dia svg{width:100%;height:auto;display:block}
+.dia text{font-family:inherit}
+.dia .nt{font-size:13px;font-weight:700;fill:#0b1620}.dia .ns{font-size:11px;fill:#16303f}
+.dia .lab{font-size:11.5px;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:5px;stroke-linejoin:round}
+.dia .zt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.dia .nd,.dia .fl{cursor:pointer;outline:none}
+.dia .nd:hover rect,.dia .nd:hover polygon,.dia .nd:focus-visible rect,.dia .nd.on rect,.dia .nd.on polygon{stroke:#fff;stroke-width:3.5}
+.dia .fl:hover .l,.dia .fl.on .l{stroke-width:6}
+.leg{font-size:12.5px;color:var(--text2);margin:2px 0 4px}
+.info{background:var(--ebene);border:1px solid var(--rand);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;font-size:13.5px;min-height:44px;margin-top:6px}
+/* Unterthemen */
+.ut{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.ut section{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.ut h3{margin:0 0 4px;font-size:15px}.ut h3 span{color:var(--c);margin-right:6px}
+.ut p,.ut li{font-size:13.5px;margin:3px 0}.ut ul{margin:4px 0;padding-left:18px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:3px 6px 3px 0}.tb td{padding:4px 6px 4px 0;border-bottom:1px solid var(--raster)}.tb td.hk{font-weight:700;color:var(--warn)}
+.ut .offenhin{font-size:12.5px;color:var(--warn);border-left:3px solid var(--warn);padding:2px 8px;margin-top:6px}
+.ut .wichtig{margin:8px 0 2px;padding:7px 10px}.ut .wichtig p{font-size:13px}
+/* Gilt-Kachel */
+.gilt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-left:8px solid var(--c4);border-radius:12px;padding:16px 20px;box-shadow:var(--schatten);margin-bottom:14px;transition:transform .15s,border-color .15s}
+.gilt:hover{transform:translateY(-1px);border-color:var(--c4)}.gilt:focus-visible{outline:2px solid var(--c4);outline-offset:2px}
+.gilt h2{margin:0 0 2px;font-size:19px}.gilt .gs{color:var(--text2);font-size:13.5px}
+.gilt .gz{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 6px}
+.gilt .gz div b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gilt .gz div span{font-size:12px;color:var(--text2)}
+.gilt .oeffnen{display:inline-block;background:var(--text);color:var(--flaeche);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:650}
+/* Zeitstrahl */
+.panel{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 16px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.panel h2{margin:4px 0 2px;font-size:17px}
+.ev{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
+.ev:first-of-type{border-top:0}.ev .d{width:92px;font-weight:650;flex:none}
+.termine{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
+/* Drawer + Overlay */
+#schatten{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#schatten.offen{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto}
+#drawer.offen{transform:none}
+#gp{position:fixed;inset:3vh 3vw;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:22;overflow-y:auto;display:none}
+#gp.offen{display:block}
+.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c,var(--c1));padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
+.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c,var(--c1));text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.zu{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 10px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
+.db{padding:14px 18px 40px}
+.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
+.btns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+svg.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
+.db p{margin:0 0 8px;font-size:14px}
+.db table{width:100%;border-collapse:collapse;font-size:13px}
+.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
+.db a{color:inherit}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tab{font:inherit;font-size:13.5px;font-weight:600;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--text);color:var(--flaeche)}
+.schritt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c4);border-radius:9px;padding:8px 12px;margin:8px 0}
+.schritt:hover,.schritt[aria-expanded="true"]{border-color:var(--c4)}
+.schritt b{display:block;font-size:14px}.schritt .sd{font-size:12px;color:var(--c4);font-weight:700}
+.schritt .st{display:none;font-size:13.5px;margin-top:4px;color:var(--text2)}.schritt[aria-expanded="true"] .st{display:block}
+@media (max-width:980px){.bandinhalt{grid-template-columns:repeat(2,1fr)}.ut{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+
+.pieb{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:18px;align-items:center}
+@media(max-width:820px){.pieb{grid-template-columns:1fr}}
+.pie path{cursor:pointer;stroke:var(--flaeche);stroke-width:2;transition:opacity .15s}.pie path:hover{opacity:.8}
+
+.pie{width:100%;max-width:1100px;height:auto;display:block;margin:0 auto}
+.pie path{cursor:pointer;stroke:var(--flaeche);stroke-width:1.5;transition:opacity .15s}
+.pie path:hover,.pie path:focus{opacity:.75;outline:none}
+.pie text{font-size:16px;fill:var(--text);cursor:pointer;pointer-events:auto}
+.pie text:hover{text-decoration:underline}
+.pie .pz{font-weight:700;font-variant-numeric:tabular-nums}
+.pie .fl{stroke:var(--achse,var(--text2));stroke-width:1;fill:none}
+@media (max-width:760px){.pie .lbl{display:none}.pie{max-width:360px}}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:14px 2px 6px}
+.balken2{display:flex;height:40px;border-radius:9px;overflow:hidden;margin-top:6px;border:1px solid var(--rand)}
+.balken2 button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;padding:0 4px;box-sizing:border-box}
+.balken2 button:hover,.balken2 button:focus-visible{filter:brightness(1.12);outline:none}
+.brow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(150px,230px) 1fr 64px;gap:10px;align-items:center;width:100%;padding:5px 6px;border-radius:8px;cursor:pointer}
+.brow:hover{background:var(--hb)}.brow:focus-visible{outline:2px solid var(--c1)}
+.brow .bn{font-size:13.5px}.brow .bw{font-weight:650;font-size:13.5px;text-align:right}
+.brow .bs{height:16px;background:var(--hb);border-radius:4px;overflow:hidden}.brow .bs i{display:block;height:100%;border-radius:4px}
+.struktur{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:12px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.kuchenkopf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}.kuchenkopf h3{margin:0;font-size:15px}.kuchenkopf span{font-size:12.5px;color:var(--text2)}
+.zt{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}.zt td,.zt th{padding:5px 6px;border-bottom:1px solid var(--rand);text-align:left}.zt th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text2)}
+.zt td.z,.zt th.z{text-align:right;white-space:nowrap}.zt tr.klick{cursor:pointer}.zt tr.klick:hover td{background:var(--hb)}.zt tr.akt td{background:var(--h1)}
+.pos{color:var(--warn)}.neg{color:var(--c3)}
+.beit{display:grid;grid-template-columns:minmax(150px,230px) 1fr 70px;gap:8px;align-items:center;font-size:13.5px;padding:3px 6px}
+.beit .ax{position:relative;height:16px;background:var(--hb);border-radius:4px}.beit .ax i{position:absolute;top:0;height:100%;border-radius:3px}.beit .ax b{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--achse)}
+.kdia svg{width:100%;height:auto;display:block}.kdia{--rot:#b4412f;--blau:#2f6f9f;--gruen:#3d7a56;--gold:#b97a00}
+:root[data-theme="dark"] .kdia{--rot:#e8826f;--blau:#6cb8f2;--gruen:#56b27d;--gold:#ffd166}
+.nd rect{cursor:pointer;stroke-width:1.6;fill:var(--flaeche)}.nd:hover rect{stroke-width:3}
+.nd text{pointer-events:none;font-size:13px;fill:var(--text);font-weight:600}.nd text.s{font-size:11px;font-weight:400;fill:var(--text2)}
+.kpf{fill:none;stroke-width:2;marker-end:url(#pf)}.kl{font-size:11px;fill:var(--text2);paint-order:stroke;stroke:var(--flaeche);stroke-width:4px;stroke-linejoin:round}
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
+
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bhin{font-size:11.5px;color:var(--stumm);margin-top:6px}
+.balken2{display:flex;height:40px;border-radius:9px;overflow:hidden;margin-top:6px;border:1px solid var(--rand)}
+.balken2 button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;padding:0 3px}
+.balken2 button:hover,.balken2 button:focus-visible{filter:brightness(1.12);outline:none}
+.liste summary{cursor:pointer;font-size:13px;font-weight:650;padding:6px 0}
+.liste input{font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--rand);border-radius:7px;background:var(--ebene);color:var(--text);width:min(360px,100%);margin:4px 0 8px}
+.liste .tab{max-height:420px;overflow:auto;border:1px solid var(--rand);border-radius:8px}
+.liste table{width:100%;border-collapse:collapse;font-size:12.5px}
+.liste th{position:sticky;top:0;background:var(--flaeche);text-align:left;font-size:11.5px;color:var(--text2);padding:5px 8px;border-bottom:1px solid var(--rand)}
+.liste td{padding:3px 8px;border-bottom:1px solid var(--raster)}
+.liste tr[data-id]{cursor:pointer}.liste tr[data-id]:hover{background:var(--ebene)}
+.liste td.zahl,.db td.zahl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mwahl{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.mwahl button{all:unset;cursor:pointer;padding:5px 12px;border-radius:99px;border:1px solid var(--rand);font-size:13px;background:var(--flaeche)}
+.mwahl button.an{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+.mwahl button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.bandinhalt{grid-template-columns:repeat(3,1fr)!important}@media (max-width:980px){.bandinhalt{grid-template-columns:1fr!important}}
+.karte svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.karte .land{fill:var(--raster);stroke:var(--flaeche);stroke-width:.5}
+.karte .land.pt{fill:var(--achse)}
+.karte .land.aus{fill:var(--c1);opacity:.7}
+.karte .bg{fill:none;stroke-linecap:round;pointer-events:none}
+.karte .bg.imp{stroke:#2e9e5b}.karte .bg.exp{stroke:#d63b3b}
+.karte .hit{fill:none;stroke:transparent;stroke-width:10;cursor:pointer;pointer-events:stroke}
+.karte g.bogen{opacity:.85}.karte g.bogen:hover{opacity:1}.karte g.bogen:hover .bg{stroke-width:var(--bw2)}
+.karte .pn{font-size:11px;fill:var(--text);paint-order:stroke;stroke:var(--flaeche);stroke-width:3px;pointer-events:none}
+.kleg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--text2);margin:6px 2px}
+.kleg i{display:inline-block;width:22px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.rang2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}@media (max-width:980px){.rang2{grid-template-columns:1fr}}
+.rang2 table{width:100%;border-collapse:collapse;font-size:13px}.rang2 th{text-align:left;font-size:12px;color:var(--text2);border-bottom:1px solid var(--rand);padding:4px 6px}.rang2 td{padding:4px 6px;border-bottom:1px solid var(--rand)}.rang2 td+td,.rang2 th+th{text-align:right;font-variant-numeric:tabular-nums}
+.sbar{display:grid;grid-template-columns:230px 1fr 190px;gap:8px;align-items:center;margin:3px 0;cursor:pointer;font-size:13px;border-radius:6px;padding:2px 4px}.sbar:hover,.sbar:focus-visible{background:var(--raster);outline:none}
+.sbar .bar{height:16px;border-radius:4px;background:var(--c1)}.sbar b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){.sbar{grid-template-columns:120px 1fr 130px;font-size:12px}}
+.zst{display:grid;gap:10px;margin:8px 0}
+.zel{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:10px 12px;border:1px solid var(--rand);border-radius:10px;background:var(--flaeche);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.zel:hover,.zel:focus-visible{border-color:var(--text);outline:none}.zel .zd{font-weight:700;font-variant-numeric:tabular-nums}.zel .zs{font-size:11.5px;color:var(--text2)}
+.gk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media (max-width:980px){.gk{grid-template-columns:1fr}}
+.gk button{all:unset;cursor:pointer;box-sizing:border-box;border:1px solid var(--rand);border-radius:10px;padding:10px 12px;background:var(--flaeche)}.gk button:hover,.gk button:focus-visible{border-color:var(--text)}
+.gk b{display:block;font-size:13.5px}.gk span{font-size:12.5px;color:var(--text2)}.gk .lk{color:var(--warn,#b45309);font-weight:600}
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
+.kdia svg{width:100%;height:auto;display:block}
+.kdia .info{margin-top:8px;padding:10px 12px;background:var(--raster);border-radius:8px;font-size:14px;min-height:44px}
+.nd rect{cursor:pointer;stroke-width:1.6}.nd:hover rect,.nd:focus-visible rect{stroke:var(--text);stroke-width:3}
+.nd text{pointer-events:none;font-size:13px;fill:#fff;font-weight:700}.nd text.s{font-size:11px;font-weight:400;fill:rgba(255,255,255,.9)}
+.kt{fill:none;stroke-width:2;marker-end:url(#pf)}.kl{font-size:11px;fill:var(--text2);paint-order:stroke;stroke:var(--flaeche);stroke-width:4px;stroke-linejoin:round}
+.kdia .leg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px 0 10px;vertical-align:middle}
+.kdia .leg{font-size:12.5px;color:var(--text2);margin:4px 2px 8px}
+.karte .land.aus{fill:var(--c1);opacity:.7}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}.tbl th{text-align:left;font-size:12px;color:var(--text2);border-bottom:1px solid var(--rand);padding:5px 6px}.tbl td{padding:5px 6px;border-bottom:1px solid var(--rand)}.tbl td.z,.tbl th.z{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pos{color:var(--warn)}.neg{color:var(--c3)}
+.quelltyp{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;border:1px solid var(--rand);font-size:11px;color:var(--text2)}
+.quelltyp.p{border-color:var(--c3)}.quelltyp.s{border-color:var(--warn)}
+</style>
+</head>
+<body data-flagge="../bilder/flaggen/kanada.jpg">
+<div class="wrap">
+<header>
+  <div>
+    <a href="canada.html" class="zurueck-knopf">← Kanada</a>
+    <h1>Kanada – Handel und Beziehungen</h1>
+    <div class="unter" id="unter">Länderanalyse, Oberthema 5 · Daten und Fakten, keine Bewertung · Handelswerte automatisch von Statistics Canada</div>
+  </div>
+  <button class="tool" id="theme" type="button">Dunkel / Hell</button>
+</header>
+<div class="legende">
+  <span><i class="pkt auto"></i>aus Abruf (Statistics Canada), Datum in jeder Kachel</span>
+  <span><i class="pkt man"></i>von Hand eingetragen (mit Quelle, Typ und Stand)</span>
+  <span>Linien, Kuchenstücke, Balken, Zeilen und Kacheln anklicken: Einordnung, Chart, Quelle</span>
+</div>
+
+<div id="ik1"></div>
+
+<section class="versteh" aria-labelledby="vt">
+  <h2 id="vt">Zuerst verstehen: Wie der kanadische Handel gemessen wird</h2>
+  <p class="lead">Die Zahlen kommen von Statistics Canada. Die Aussagen zur Handelspolitik stehen weiter unten von Hand eingetragen, jeweils mit Quelle, Quellentyp und Stand.</p>
+  <details open>
+    <summary>Welche Zahl misst was</summary>
+    <div class="inh"><ul>
+      <li><b>Warenhandel (Statistics Canada, Tabellen 12-10-0011, 12-10-0163, 12-10-0172, 12-10-0173):</b> Zollbasis, Werte in kanadischen Dollar. Monatswerte sind saisonbereinigt, die Jahreswerte nach Partner und Produktabschnitt sind Kalenderjahre.</li>
+      <li><b>Produktabschnitte:</b> die Systematik NAPCS von Statistics Canada (12 Abschnitte, darunter Energieprodukte und Kraftfahrzeuge und -teile).</li>
+      <li><b>Dienstleistungen</b> (Tabellen 12-10-0144 und 12-10-0157) und <b>Leistungsbilanz</b> (Tabelle 36-10-0018) fassen Waren, Dienste, Einkommen und Übertragungen zusammen.</li>
+      <li><b>Handelsabkommen</b> (Tabelle 12-10-0174): Statistics Canada weist die Warenwerte je Abkommen aus. Der Status steht im Namen des Abkommens in der Tabelle („in force from … to present“, „negotiations“, „inactive“).</li>
+    </ul><div class="fuss">Quellen: Statistics Canada. Aussagen zu Zöllen, Verhandlungen und Binnenhandel stehen im Abschnitt „Handelspolitik“ mit eigener Quelle.</div></div>
+  </details>
+</section>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Handelspartner auf der Weltkarte</h2>
+<div class="struktur karte" id="karte">
+  <div class="kuchenkopf"><h3>Warenhandel mit den wichtigsten Partnern, <span id="k-meta"></span></h3><span>Liniendicke = Warenwert. Klick auf eine Linie für Details.</span></div>
+  <div class="mwahl" id="ktabs" role="group" aria-label="Warengruppe"></div>
+  <svg id="welt" viewBox="0 30 1000 380" role="img" aria-label="Weltkarte mit den Handelsbeziehungen Kanadas"></svg>
+  <div class="kleg"><span><i style="background:#2e9e5b"></i>Importe nach Kanada</span><span><i style="background:#d63b3b"></i>Exporte aus Kanada</span><span id="kstand"></span></div>
+  <div class="rang2" id="rang"></div>
+  <div class="bhin" id="khin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Die Handelspartner im Überblick</h2>
+<div class="struktur" id="pk-box">
+  <div class="kuchenkopf"><h3>Anteile am Warenhandel nach Partnerland, <span id="pk-meta"></span></h3><span>Anteil an den gesamten Waren in %, Klick für Details</span></div>
+  <div class="mwahl" id="pk-wahl" role="group" aria-label="Richtung"></div>
+  <svg class="pie" id="pk-pie" viewBox="-110 0 1320 700" role="img" aria-label="Kuchendiagramm der Handelspartner"></svg>
+  <div class="bandkopf" style="margin-top:12px">Zusammengefasst: Regionen</div>
+  <div class="balken2" id="pk-bal" role="group" aria-label="Regionen"></div>
+  <div class="bhin" id="pk-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Was Kanada handelt (Waren)</h2>
+<div class="struktur" id="pr-box">
+  <div class="kuchenkopf"><h3>Waren nach Produktabschnitt, <span id="pr-meta"></span></h3><span>Anteil an den gesamten Waren in %, Klick für Untergruppen und Partner</span></div>
+  <div class="mwahl" id="pr-wahl" role="group" aria-label="Richtung"></div>
+  <svg class="pie" id="pr-pie" viewBox="-110 0 1320 700" role="img" aria-label="Kuchendiagramm der Warengruppen"></svg>
+  <div class="bhin" id="pr-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Energie und Rohstoffe im Einzelnen (monatlich)</h2>
+<div class="struktur" id="roh-box">
+  <div class="kuchenkopf"><h3>Ausgewählte Produkte, Exporte und Importe</h3><span>Statistics Canada, Tabelle 12-10-0163, saisonbereinigt, Zollbasis</span></div>
+  <div class="mwahl" id="roh-wahl" role="group" aria-label="Richtung"></div>
+  <div class="bandinhalt" id="roh-k"></div>
+  <div class="bhin" id="roh-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Exporte nach Herkunftsprovinz</h2>
+<div class="struktur" id="st-box">
+  <div class="kuchenkopf"><h3>Warenexporte der Provinzen, <span id="st-meta"></span></h3><span>Statistics Canada, Tabelle 12-10-0173, Kalenderjahr</span></div>
+  <div class="tab" style="overflow:auto"><table class="tbl" id="st-tab"></table></div>
+  <div class="bhin" id="st-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Dienstleistungshandel</h2>
+<div class="struktur" id="ds-box">
+  <div class="kuchenkopf"><h3>Dienstleistungen: Exporte, Importe, Saldo</h3><span>Statistics Canada, Tabelle 12-10-0144, saisonbereinigt, Mio. CAD pro Monat</span></div>
+  <div class="bandinhalt" id="ds-k"></div>
+  <div class="bandkopf" style="margin-top:12px">Nach Partner (vier Quartale bis <span id="dp-meta"></span>, nicht saisonbereinigt)</div>
+  <div class="tab" style="overflow:auto"><table class="tbl" id="dp-tab"></table></div>
+  <div class="bhin" id="ds-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Zahlungsbilanz (Leistungsbilanz)</h2>
+<div class="band"><div class="bandkopf">Leistungsbilanz und ihre Bestandteile (pro Quartal, saisonbereinigt, Mio. CAD)</div><div class="bandinhalt" id="z1"></div></div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Handelsabkommen: Warenwerte und Status</h2>
+<div class="struktur" id="ab-box">
+  <div class="kuchenkopf"><h3>Warenhandel je Abkommen, zwölf Monate bis <span id="ab-meta"></span></h3><span>Statistics Canada, Tabelle 12-10-0174, Zollbasis, nicht saisonbereinigt</span></div>
+  <div class="tab" style="overflow:auto"><table class="tbl" id="ab-tab"></table></div>
+  <div class="bhin" id="ab-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Handelspolitik und aktuelle Lage (von Hand, mit Quelle)</h2>
+<div class="struktur">
+  <div class="zst" id="zeit"></div>
+  <div class="bhin" id="zeit-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Binnenhandel, Grenzübergänge, Häfen (von Hand, mit Quelle)</h2>
+<div class="struktur">
+  <div class="gk" id="geo"></div>
+  <div class="bhin" id="geo-hin"></div>
+</div>
+
+<div class="fuss">Quellen: Statistics Canada (Tabellen 12-10-0011, 12-10-0163, 12-10-0172, 12-10-0173, 12-10-0144, 12-10-0157, 36-10-0018, 12-10-0174) und die im Abschnitt Handelspolitik genannten Quellen. Offen: Handel nach Verkehrsträger (Tabelle 12-10-0177, sehr groß), Hafenmengen (Port of Vancouver nicht abrufbar), Primärquellen der US-Zölle (Congressional Research Service, USTR, Finanzministerium nicht abrufbar). Alle Angaben ohne Bewertung.</div>
+<div id="schatten"></div>
+<aside id="drawer" aria-hidden="true"></aside>
+
+<script src="welt-karte.js?v=1"></script>
+<script src="daten/can.js?v=1"></script>
+<script>
+"use strict";
+const DATA=window.CAN_DATEN||{};
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const nf=(v,d)=>v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const dts=iso=>{const p=iso.slice(0,10).split("-");return p[2]+"."+p[1]+"."+p[0]};
+const mon=iso=>{const M=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];return M[+iso.slice(5,7)-1]+" "+iso.slice(0,4)};
+const last=a=>a[a.length-1];
+const stufe=(a,iso)=>{let v=null;for(const p of a){if(p[0]<=iso)v=p[1];else break}return v};
+
+/* ---------- Chart ---------- */
+function chart(host,serien,opt){
+ opt=opt||{};const W=640,H=opt.h||280,L=46,R=10,T=10,B=24;
+ const svg=el("svg",{class:"chart",viewBox:"0 0 "+W+" "+H,role:"img","aria-label":opt.label||"Chart"});host.innerHTML="";host.appendChild(svg);
+ let von=opt.von?Date.parse(opt.von):Math.min(...serien.map(s=>Date.parse(s.pts[0][0])));
+ const bis=Math.max(...serien.map(s=>Date.parse(last(s.pts)[0])));
+ let vals=[];serien.forEach(s=>s.pts.forEach(p=>{if(Date.parse(p[0])>=von)vals.push(p[1])}));
+ if(!vals.length)return;
+ let mn=Math.min(...vals),mx=Math.max(...vals);if(opt.nullAn&&mn>0)mn=0;if(mn===mx){mn-=1;mx+=1}
+ const span=mx-mn,roh=span/5,pot=Math.pow(10,Math.floor(Math.log10(roh))),f=roh/pot,stp=(f<=1?1:f<=2?2:f<=5?5:10)*pot;
+ mn=Math.floor(mn/stp)*stp;mx=Math.ceil(mx/stp)*stp;
+ const X=t=>L+(t-von)/(bis-von||1)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+ for(let v=mn;v<=mx+stp/2;v+=stp){el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--raster)"},svg);const t=el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=nf(v,stp<1?1:0)}
+ const j0=new Date(von).getUTCFullYear(),j1=new Date(bis).getUTCFullYear(),sj=Math.max(1,Math.ceil((j1-j0)/8));
+ for(let j=j0+1;j<=j1;j+=sj){const x=X(Date.UTC(j,0,1));if(x<L||x>W-R)continue;const t=el("text",{x:x,y:H-7,"text-anchor":"middle","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=j}
+ if(opt.ziel!==undefined&&opt.ziel>=mn&&opt.ziel<=mx){el("line",{x1:L,x2:W-R,y1:Y(opt.ziel),y2:Y(opt.ziel),stroke:"var(--stumm)","stroke-dasharray":"5 4"},svg);const t=el("text",{x:W-R,y:Y(opt.ziel)-4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=opt.zielName||"Ziel"}
+ serien.forEach(s=>{let d="",p0=null;s.pts.forEach(p=>{const t=Date.parse(p[0]);if(t<von)return;const x=X(t),y=Y(p[1]);
+   if(d==="")d="M"+x+","+y;else if(s.step)d+=" L"+x+","+Y(p0[1])+" L"+x+","+y;else d+=" L"+x+","+y;p0=p});
+  if(d&&s.step&&p0)d+=" L"+X(bis)+","+Y(p0[1]);
+  el("path",{d:d,fill:"none",stroke:s.farbe,"stroke-width":1.4,"stroke-linejoin":"round"},svg)});
+ (opt.marken||[]).forEach(m=>{const t=Date.parse(m);if(t<von||t>bis)return;el("line",{x1:X(t),x2:X(t),y1:T,y2:H-B,stroke:"var(--warn)","stroke-dasharray":"2 3",opacity:.7},svg)});
+ const cur=el("line",{y1:T,y2:H-B,stroke:"var(--text)","stroke-width":1,opacity:0},svg);
+ const ov=el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent"},svg);
+ const tip=opt.tip;
+ function zeig(ev){const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;let t=von+(x-L)/(W-L-R)*(bis-von);t=Math.max(von,Math.min(bis,t));
+   const iso=new Date(t).toISOString().slice(0,10);cur.setAttribute("x1",X(t));cur.setAttribute("x2",X(t));cur.setAttribute("opacity",.6);
+   if(tip)tip.textContent=dts(iso)+" · "+serien.map(s=>{const v=stufe(s.pts,iso);return s.n+": "+(v===null?"–":nf(v,s.dez===undefined?2:s.dez)+(s.einh||""))}).join(" · ")}
+ ov.addEventListener("pointermove",zeig);ov.addEventListener("pointerdown",zeig);
+ ov.addEventListener("pointerleave",()=>{cur.setAttribute("opacity",0)});
+}
+function bereich(btnHost,haupt,opts){ // opts: [[label,jahre|0]]
+ btnHost.innerHTML="";let aktiv=opts.length-1;
+ const bs=opts.map((o,i)=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=o[0];b.setAttribute("aria-pressed",i===aktiv);b.onclick=()=>{aktiv=i;bs.forEach((x,j)=>x.setAttribute("aria-pressed",j===i));draw()};btnHost.appendChild(b);return b});
+ function draw(){const j=opts[aktiv][1];let von=null;if(j){const e=new Date();e.setUTCFullYear(e.getUTCFullYear()-j);von=e.toISOString().slice(0,10)}haupt(von)}
+ draw();
+}
+
+const HD=DATA.handel;
+const pf=(v,d)=>nf(v,d===undefined?1:d);
+const letzte=a=>a&&a.length?a[a.length-1]:null;
+const plus=(v,d)=>(v>0?"+":"")+pf(v,d);
+const datumOK=iso=>iso.length===4?iso+"-01-01":iso.length===7?iso+"-01":iso;
+const monL=iso=>mon(datumOK(iso));
+const qlab=iso=>"Q"+(Math.floor((+iso.slice(5,7)-1)/3)+1)+" "+iso.slice(0,4);
+const mrd=v=>nf(v/1e6,1)+" Mrd. CAD";          /* Jahreswerte in Tausend CAD */
+const mrdM=v=>nf(v/1e3,1)+" Mrd. CAD";         /* Monatswerte in Mio. CAD */
+function kopf(gr,titel,farbe){const dr=$("#drawer");dr.style.setProperty("--c",farbe||"var(--c1)");return '<div class="dk"><div><div class="gr">'+esc(gr)+'</div><h2>'+esc(titel)+'</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div>'}
+function zeigen(h){const dr=$("#drawer");dr.innerHTML=h;dr.classList.add("offen");$("#schatten").classList.add("offen");dr.setAttribute("aria-hidden","false");dr.querySelector(".zu").onclick=schliessen;dr.querySelector(".zu").focus()}
+function schliessen(){$("#drawer").classList.remove("offen");$("#schatten").classList.remove("offen");$("#drawer").setAttribute("aria-hidden","true")}
+$("#schatten").onclick=schliessen;document.addEventListener("keydown",e=>{if(e.key==="Escape")schliessen()});
+function spark2(a){const n=a.slice(-48);const sv=el("svg",{class:"spark",viewBox:"0 0 100 30",preserveAspectRatio:"none"});
+ const v=n.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;let d="";
+ n.forEach((p,i)=>{const x=i/(n.length-1||1)*100,y=28-(p[1]-mn)/sp*26;d+=(i?" L":"M")+x.toFixed(1)+","+y.toFixed(1)});
+ el("path",{d:d,fill:"none",stroke:"var(--c)","stroke-width":1.6,"vector-effect":"non-scaling-stroke"},sv);return sv}
+function ohneCode(n){return n.replace(/\s*\[[^\]]*\]\s*$/,"")}
+const RICH={imp:"Importe",exp:"Exporte"},TR={imp:"Import",exp:"Export"};
+const DEN={"United States":"USA","China":"China","Mexico":"Mexiko","United Kingdom":"Vereinigtes Königreich","Japan":"Japan","Germany":"Deutschland","South Korea":"Südkorea","Italy":"Italien","France":"Frankreich","Netherlands":"Niederlande","Belgium":"Belgien","Spain":"Spanien","Hong Kong":"Hongkong","Brazil":"Brasilien","Algeria":"Algerien","Norway":"Norwegen","India":"Indien","Switzerland":"Schweiz","Saudi Arabia":"Saudi-Arabien","Türkiye":"Türkei","Taiwan":"Taiwan","Peru":"Peru","Australia":"Australien","Iraq":"Irak","Indonesia":"Indonesien","Singapore":"Singapur","Russian Federation":"Russland","Other countries":"Übrige Länder","European Union":"Europäische Union"};
+const dn=n=>DEN[n]||n;
+const SEK={"Farm, fishing and intermediate food products":"Landwirtschaft, Fischerei, Nahrungsvorprodukte","Energy products":"Energieprodukte","Metal ores and non-metallic minerals":"Erze und Mineralien","Metal and non-metallic mineral products":"Metall- und Mineralerzeugnisse","Basic and industrial chemical, plastic and rubber products":"Chemie, Kunststoff, Gummi","Forestry products and building and packaging materials":"Forstprodukte, Bau- und Verpackungsmaterial","Industrial machinery, equipment and parts":"Maschinen und Teile","Electronic and electrical equipment and parts":"Elektronik, Elektrotechnik","Motor vehicles and parts":"Kraftfahrzeuge und Teile","Aircraft and other transportation equipment and parts":"Flugzeuge, sonstige Verkehrsmittel","Consumer goods":"Konsumgüter","Special transactions trade":"Sondergeschäfte"};
+const SEKN=Object.keys(SEK);
+const sek=n=>SEK[ohneCode(n)]||ohneCode(n);
+/* ---------- Partnerdaten ---------- */
+const PJ=HD&&HD.partner_jahr||{};
+function jahrMax(){const a=PJ["United States"]&&PJ["United States"].Export&&PJ["United States"].Export["All sections"];return a?letzte(a)[0]:""}
+const JAHR=HD?jahrMax():"";
+function wertJ(p,r,sk,j){const a=PJ[p]&&PJ[p][TR[r]]&&PJ[p][TR[r]][sk];if(!a)return 0;const x=a.find(q=>q[0]===j);return x?x[1]:0}
+function partnerListe(r){const L=Object.keys(PJ).map(p=>({n:p,c:p,v:wertJ(p,r,"All sections",JAHR),vj:wertJ(p,r,"All sections",String(+JAHR-1))}));return L.filter(x=>x.v>0).sort((a,b)=>(a.n==="Other countries")-(b.n==="Other countries")||b.v-a.v)}
+const PART=HD?{imp:partnerListe("imp"),exp:partnerListe("exp")}:{imp:[],exp:[]};
+const SUM=r=>PART[r].reduce((a,x)=>a+x.v,0),SUMV=r=>PART[r].reduce((a,x)=>a+x.vj,0);
+function skey(p,sekname){/* Schluessel mit Code im Datensatz finden */const o=PJ[p]&&PJ[p].Export||{};return Object.keys(o).find(k=>ohneCode(k)===sekname)||sekname}
+/* ---------- Karte ---------- */
+const NAMEALIAS={"Türkiye":"Turkey","Russian Federation":"Russia","South Korea":"South Korea","United States":"United States of America","Hong Kong":"Hong Kong","Singapore":"Singapore"};
+let KG="alle";
+function landId(n){const W=window.WELT;const nm=NAMEALIAS[n]||n;let l=W.laender.find(x=>x.n===nm);if(!l){l=W.laender.find(x=>x.n.indexOf(nm)===0)}return l?l.id:null}
+function gruppenWert(p,r){return KG==="alle"?wertJ(p,r,"All sections",JAHR):wertJ(p,r,skey(p,KG),JAHR)}
+function gruppenSumme(r){return PART[r].reduce((a,x)=>a+gruppenWert(x.n,r),0)}
+function karteDaten(){const out=[];
+ ["imp","exp"].forEach(r=>{let L=[];PART[r].filter(x=>x.n!=="Other countries").forEach(x=>{const id=landId(x.n),w=gruppenWert(x.n,r);if(id&&id!=="124"&&w>0)L.push({r:r,n:x.n,id:id,w:w,p:x})});
+  L.sort((a,b)=>b.w-a.w);const ges=gruppenSumme(r);L=L.filter((a,i)=>i<3||a.w>=ges*0.02).slice(0,14);out.push(...L)});return out}
+function karteBauen(){
+ const W=window.WELT,box=$("#karte");if(!W||!W.punkte||!W.punkte["124"]){box.style.display="none";return}
+ const tabs=$("#ktabs");
+ ["alle"].concat(SEKN).forEach(k=>{const b=document.createElement("button");b.type="button";b.textContent=k==="alle"?"Alle Waren":SEK[k];b.dataset.k=k;b.className=k===KG?"an":"";b.onclick=()=>{KG=k;[...tabs.children].forEach(c=>c.className=c.dataset.k===KG?"an":"");karteZeichnen()};tabs.appendChild(b)});
+ const svg=$("#welt");
+ let h='<defs><marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2e9e5b"/></marker><marker id="ae" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d63b3b"/></marker></defs>';
+ W.laender.forEach(l=>{h+='<path class="land'+(l.id==="124"?" aus":"")+'" data-id="'+l.id+'" d="'+l.d+'"><title>'+esc(l.id==="124"?"Kanada":l.n)+'</title></path>'});
+ h+='<g id="bogen"></g><g id="pn"></g>';svg.innerHTML=h;karteZeichnen();
+}
+function karteZeichnen(){
+ const W=window.WELT,svg=$("#welt"),U=W.punkte["124"],daten=karteDaten();
+ svg.querySelectorAll(".land").forEach(p=>p.classList.toggle("pt",daten.some(d=>d.id===p.dataset.id)));
+ let s="",ns="";const seen={},plac=[];const mx0=Math.max(...daten.map(d=>d.w),1);
+ daten.forEach((d,idx)=>{const P=W.punkte[d.id];if(!P)return;
+  const imp=d.r==="imp",A=imp?P:U,Bp=imp?U:P;
+  const mx=(A[0]+Bp[0])/2,my=(A[1]+Bp[1])/2,dx=Bp[0]-A[0],dy=Bp[1]-A[1],len=Math.hypot(dx,dy)||1;
+  let nx=-dy/len,ny=dx/len;const bul=Math.min(len*.28,110);
+  if(imp&&ny>0){nx=-nx;ny=-ny}if(!imp&&ny<0){nx=-nx;ny=-ny}
+  const cx=mx+nx*bul,cy=my+ny*bul,br=0.8+Math.sqrt(d.w/mx0)*3.2;
+  const dp="M"+A[0]+","+A[1]+" Q"+cx.toFixed(1)+","+cy.toFixed(1)+" "+Bp[0]+","+Bp[1];
+  s+='<g class="bogen" data-i="'+idx+'" style="--bw2:'+(br+1.8).toFixed(1)+'"><path class="bg '+d.r+'" d="'+dp+'" stroke-width="'+br.toFixed(1)+'" marker-end="url(#'+(imp?"ai":"ae")+')"/><path class="hit" d="'+dp+'"/><title>'+esc((imp?dn(d.n)+" → Kanada (Import)":"Kanada → "+dn(d.n)+" (Export)")+": "+mrd(d.w))+'</title></g>';
+  if(!seen[d.id]){seen[d.id]=1;let lx=P[0]+5,ly=P[1]+14;while(plac.some(q=>Math.abs(q[0]-lx)<60&&Math.abs(q[1]-ly)<12))ly+=12;plac.push([lx,ly]);ns+='<text class="pn" x="'+lx+'" y="'+ly+'">'+esc(dn(d.n))+'</text>'}
+ });
+ $("#bogen").innerHTML=s;$("#pn").innerHTML=ns;
+ svg.querySelectorAll("g.bogen").forEach(g=>{const d=daten[+g.dataset.i];g.addEventListener("click",()=>partnerDetail(d.n,d.r))});
+ $("#k-meta").textContent="Kalenderjahr "+JAHR;
+ $("#kstand").textContent="Stand: "+JAHR+", "+(KG==="alle"?"alle Waren":SEK[KG]);
+ rangBauen();
+ $("#khin").textContent="Gezeigt sind bis zu 14 Partner je Richtung. Die Linien verbinden die Länder schematisch, sie zeigen keine Transportwege. Hongkong und Singapur erscheinen in den Ranglisten, haben aber keine eigene Fläche auf der Karte; „Übrige Länder“ stehen nur in den Tabellen. Quelle: Statistics Canada, Tabelle 12-10-0172.";
+}
+function rangBauen(){
+ const sp=(r,titel)=>{const ges=gruppenSumme(r);const L=PART[r].map(x=>({n:x.n,w:gruppenWert(x.n,r)})).filter(a=>a.w>0).sort((a,b)=>(a.n==="Other countries")-(b.n==="Other countries")||b.w-a.w).slice(0,8);
+  return '<div><table><tr><th>'+titel+'</th><th>Mrd. CAD</th><th>Anteil</th></tr>'+L.map(a=>'<tr><td>'+esc(dn(a.n))+'</td><td>'+nf(a.w/1e6,1)+'</td><td>'+(ges?nf(a.w/ges*100,1)+" %":"")+'</td></tr>').join("")+'</table></div>'};
+ $("#rang").innerHTML=sp("imp","Größte Lieferländer (Import)")+sp("exp","Größte Abnehmerländer (Export)")}
+/* ---------- Partner-Detail ---------- */
+function partnerDetail(n,r){
+ const ser=(rr)=>PJ[n]&&PJ[n][TR[rr]]&&PJ[n][TR[rr]]["All sections"]||[];
+ const ex=ser("exp"),im=ser("imp"),ges=SUM(r),x=PART[r].find(p=>p.n===n)||{v:0,vj:0},aend=x.vj?(x.v/x.vj-1)*100:null;
+ const top=SEKN.map(s=>({n:s,v:wertJ(n,r,skey(n,s),JAHR),vj:wertJ(n,r,skey(n,s),String(+JAHR-1))})).filter(a=>a.v>0).sort((a,b)=>b.v-a.v);
+ const mon=HD.partner[n];
+ zeigen(kopf("Warenhandel · "+RICH[r],(r==="imp"?dn(n)+" → Kanada (Import)":"Kanada → "+dn(n)+" (Export)"),r==="imp"?"#2e9e5b":"#d63b3b")+'<div class="db"><div class="gross">'+mrd(x.v)+'</div><div class="gsub">Kalenderjahr '+JAHR+(aend!==null?' · zum Vorjahr '+plus(aend,1)+' %':'')+'</div>'+
+  '<table class="zt"><tr><td>Anteil an den '+RICH[r]+' insgesamt</td><td class="z">'+pf(x.v/ges*100,1)+' %</td></tr></table>'+
+  '<h3>Exporte und Importe '+esc(dn(n))+' (Jahreswerte, Mrd. CAD)</h3><div class="btns" id="pd-b"></div><div class="tip" id="pd-t"></div><div id="pd-c"></div>'+
+  (mon?'<h3>Monatswerte (saisonbereinigt, Mio. CAD)</h3><div class="btns" id="pm-b"></div><div class="tip" id="pm-t"></div><div id="pm-c"></div>':'')+
+  '<h3>Nach Produktabschnitt ('+JAHR+')</h3><table class="zt"><tr><th>Abschnitt</th><th class="z">Mrd. CAD</th><th class="z">Anteil</th></tr>'+top.map(a=>'<tr><td>'+esc(SEK[a.n])+'</td><td class="z">'+nf(a.v/1e6,1)+'</td><td class="z">'+pf(a.v/x.v*100,1)+' %</td></tr>').join("")+'</table>'+
+  '<h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">Statistics Canada, Tabellen 12-10-0172 (Jahreswerte, Tausend CAD) und 12-10-0011 (Monatswerte).</p></div>');
+ const J=a=>a.map(p=>[p[0]+"-01-01",p[1]/1e6]);
+ bereich($("#pd-b"),von=>chart($("#pd-c"),[{n:"Exporte",farbe:"#d63b3b",pts:J(ex),dez:1,einh:" Mrd."},{n:"Importe",farbe:"#2e9e5b",pts:J(im),dez:1,einh:" Mrd."}],{von:von,tip:$("#pd-t"),h:220,label:"Jahreswerte"}),[["Max",0]]);
+ if(mon)bereich($("#pm-b"),von=>chart($("#pm-c"),[{n:"Exporte",farbe:"#d63b3b",pts:(mon.Export||[]).map(p=>[p[0]+"-01",p[1]]),dez:0,einh:" Mio."},{n:"Importe",farbe:"#2e9e5b",pts:(mon.Import||[]).map(p=>[p[0]+"-01",p[1]]),dez:0,einh:" Mio."}],{von:von,tip:$("#pm-t"),h:220,label:"Monatswerte"}),[["3 Jahre",3],["10 Jahre",10]]);
+}
+/* ---------- Kuchen mit Beschriftung links und rechts ---------- */
+function kuchen(svgId,teile,opts){
+ const svg=document.getElementById(svgId),sum=teile.reduce((a,x)=>a+x.w,0);let w0=-Math.PI/2;const R=opts.R||235,cx=550,cy=opts.cy||350,H=opts.H||700;
+ let pfade="";const lab={r:[],l:[]};
+ teile.forEach(x=>{const dw=x.w/sum*2*Math.PI,w1=w0+dw,wm=(w0+w1)/2;const p=(wk,rr)=>[cx+rr*Math.cos(wk),cy+rr*Math.sin(wk)];const [x0,y0]=p(w0,R),[x1,y1]=p(w1,R);
+  pfade+='<path d="M'+cx+','+cy+' L'+x0.toFixed(2)+','+y0.toFixed(2)+' A'+R+','+R+' 0 '+(dw>Math.PI?1:0)+' 1 '+x1.toFixed(2)+','+y1.toFixed(2)+' Z" fill="'+x.c+'" tabindex="0" role="button" data-id="'+x.id+'" aria-label="'+esc(x.n)+' '+pf(x.w,1)+' Prozent"><title>'+esc(x.n)+': '+pf(x.w,2)+' %</title></path>';
+  const rechts=Math.cos(wm)>=0;lab[rechts?"r":"l"].push({x:x,a0:p(wm,R),a1:p(wm,R+20),y:p(wm,R+20)[1]});
+  w0=w1});
+ const GAP=19;let linien="",texte="";
+ ["r","l"].forEach(seite=>{const arr=lab[seite].sort((m,n)=>m.y-n.y);
+  for(let i=1;i<arr.length;i++)if(arr[i].y<arr[i-1].y+GAP)arr[i].y=arr[i-1].y+GAP;
+  const ueber=arr.length?arr[arr.length-1].y-(H-12):0;if(ueber>0)arr.forEach(o=>o.y-=ueber);
+  for(let i=1;i<arr.length;i++)if(arr[i].y<arr[i-1].y+GAP)arr[i-1].y=arr[i].y-GAP;
+  const lx=seite==="r"?cx+R+54:cx-R-54;
+  arr.forEach(o=>{const x=o.x,ex=seite==="r"?lx-8:lx+8;
+   linien+='<polyline class="fl" points="'+o.a0[0].toFixed(1)+','+o.a0[1].toFixed(1)+' '+o.a1[0].toFixed(1)+','+o.a1[1].toFixed(1)+' '+ex+','+o.y.toFixed(1)+' '+lx+','+o.y.toFixed(1)+'"/><circle cx="'+o.a0[0].toFixed(1)+'" cy="'+o.a0[1].toFixed(1)+'" r="2" fill="var(--text)"/>';
+   const nm=esc(x.n),pz=pf(x.w,x.w<10?2:1)+" %";
+   texte+=seite==="r"?'<text class="lbl" data-id="'+x.id+'" x="'+(lx+6)+'" y="'+(o.y+4.5).toFixed(1)+'"><tspan class="pz">'+pz+'</tspan><tspan dx="8">'+nm+'</tspan></text>'
+    :'<text class="lbl" data-id="'+x.id+'" x="'+(lx-6)+'" y="'+(o.y+4.5).toFixed(1)+'" text-anchor="end"><tspan>'+nm+'</tspan><tspan dx="8" class="pz">'+pz+'</tspan></text>'})});
+ svg.innerHTML='<g class="lbl">'+linien+'</g>'+pfade+texte;
+ svg.querySelectorAll("path,text[data-id]").forEach(e=>{const f=()=>opts.klick(e.dataset.id);e.addEventListener("click",f);if(e.tagName==="path")e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();f()}})});
+}
+function balken(id,teile,klick){const sum=teile.reduce((a,x)=>a+x.w,0);const B=$("#"+id);B.innerHTML="";
+ teile.forEach(x=>{const b=document.createElement("button");b.type="button";b.style.width=(x.w/sum*100).toFixed(3)+"%";b.style.background=x.c;b.title=x.n+" "+pf(x.w,1)+" %";
+  b.textContent=((x.n.length+6)*6.1<x.w/sum*1000)?x.n+" "+pf(x.w,1)+" %":(x.w>=3?pf(x.w,1)+" %":"");b.onclick=()=>klick(x.id);B.appendChild(b)})}
+
+function wahl(id,optionen,start,fn){const h=$("#"+id);h.innerHTML="";optionen.forEach(([k,n])=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.dataset.k=k;b.className=k===start?"an":"";b.onclick=()=>{[...h.children].forEach(c=>c.className=c.dataset.k===k?"an":"");fn(k)};h.appendChild(b)})}
+/* ---------- Partner-Kuchen ---------- */
+const OAS=["Japan","South Korea","Taiwan","Hong Kong","Singapore","Indonesia","Australia"],SAS=["India"],EUR=["Germany","Netherlands","France","Italy","Belgium","Spain","Norway","Switzerland","United Kingdom","Russian Federation","Türkiye"],NAM=["United States","Mexico"];
+function reg(n){if(n==="China")return "cn";if(NAM.indexOf(n)>=0)return "na";if(OAS.indexOf(n)>=0||SAS.indexOf(n)>=0)return "as";if(EUR.indexOf(n)>=0)return "eu";if(n==="Other countries")return "ue";return "sonst"}
+const REGN={na:["Nordamerika (USA, Mexiko)","hsl(205,60%,42%)"],cn:["China","hsl(0,66%,46%)"],as:["Asien-Pazifik ohne China","hsl(28,70%,46%)"],eu:["Europa","hsl(150,45%,34%)"],sonst:["Übrige benannte Länder (Südamerika, Naher Osten, Afrika)","hsl(270,40%,50%)"],ue:["Übrige Länder (nicht einzeln aufgeführt)","hsl(210,10%,50%)"]};
+const PFARBE=["hsl(205,60%,42%)","hsl(0,66%,46%)","hsl(28,70%,46%)","hsl(150,45%,34%)","hsl(270,40%,50%)","hsl(48,66%,42%)","hsl(185,52%,38%)","hsl(330,50%,48%)","hsl(235,45%,54%)","hsl(95,48%,34%)","hsl(18,70%,48%)","hsl(165,50%,32%)","hsl(300,35%,48%)","hsl(60,60%,40%)"];
+let PR="exp";
+function partnerBauen(r){PR=r;const L=PART[r],ges=SUM(r);
+ $("#pk-meta").textContent="Kalenderjahr "+JAHR+", gesamt "+mrd(ges);
+ const T=L.map((x,i)=>({id:x.n,n:dn(x.n),w:x.v/ges*100,c:x.n==="Other countries"?"hsl(210,10%,50%)":PFARBE[i%PFARBE.length]}));
+ kuchen("pk-pie",T,{klick:id=>partnerDetail(id,r)});
+ const R={};L.forEach(x=>{const k=reg(x.n);R[k]=(R[k]||0)+x.v});
+ balken("pk-bal",Object.keys(R).map(k=>({id:k,n:REGN[k][0],w:R[k]/ges*100,c:REGN[k][1]})),k=>{const lst=L.filter(x=>reg(x.n)===k).sort((a,b)=>b.v-a.v);
+  zeigen(kopf("Region",REGN[k][0],REGN[k][1])+'<div class="db"><div class="gross">'+pf(R[k]/ges*100,1)+' %</div><div class="gsub">der '+RICH[r]+', '+JAHR+'</div><table class="zt"><tr><th>Land</th><th class="z">Mrd. CAD</th><th class="z">Anteil</th></tr>'+lst.map(x=>'<tr class="klick" data-n="'+esc(x.n)+'"><td>'+esc(dn(x.n))+'</td><td class="z">'+nf(x.v/1e6,1)+'</td><td class="z">'+pf(x.v/ges*100,1)+' %</td></tr>').join("")+'</table></div>');
+  $("#drawer").querySelectorAll("tr.klick").forEach(tr=>tr.onclick=()=>partnerDetail(tr.dataset.n,r))});
+ $("#pk-hin").textContent="Zollbasis, Kalenderjahr. Die Zusammenfassung in Regionen ist eine Näherung nach Ländern. Statistics Canada weist 27 Länder einzeln aus, alle anderen stehen unter „Übrige Länder“. Quelle: Statistics Canada, Tabelle 12-10-0172.";
+}
+/* ---------- Produkt-Kuchen ---------- */
+const PRFARBE=["hsl(95,48%,34%)","hsl(0,62%,48%)","hsl(28,72%,46%)","hsl(48,66%,42%)","hsl(205,60%,42%)","hsl(270,40%,50%)","hsl(150,45%,34%)","hsl(235,45%,54%)","hsl(185,52%,38%)","hsl(330,50%,48%)","hsl(60,60%,40%)","hsl(210,10%,50%)"];
+function sekWert(r,s,j){let t=0;Object.keys(PJ).forEach(p=>{t+=wertJ(p,r,skey(p,s),j)});return t}
+function produktBauen(r){const ges=SEKN.reduce((a,s)=>a+sekWert(r,s,JAHR),0);
+ $("#pr-meta").textContent="Kalenderjahr "+JAHR+", gesamt "+mrd(ges);
+ kuchen("pr-pie",SEKN.map((s,i)=>({id:s,n:SEK[s],w:sekWert(r,s,JAHR)/ges*100,c:PRFARBE[i]})).filter(x=>x.w>0).sort((a,b)=>b.w-a.w),{klick:id=>produktDetail(id,r,ges)});
+ $("#pr-hin").textContent="Zwölf Produktabschnitte der Systematik NAPCS, Zollbasis. Die Summe aller Länder (einschließlich „Übrige Länder“) ergibt die Gesamtwerte. Quelle: Statistics Canada, Tabelle 12-10-0172.";
+}
+function untergruppen(sekname,r){const keys=Object.keys(PJ["United States"].Export);const i=keys.findIndex(k=>ohneCode(k)===sekname);if(i<0)return [];const out=[];for(let j=i+1;j<keys.length;j++){if(/\[C\d+\]$/.test(keys[j]))break;out.push(keys[j])}return out}
+function produktDetail(s,r,ges){const w=sekWert(r,s,JAHR),wv=sekWert(r,s,String(+JAHR-1)),aend=wv?(w/wv-1)*100:null;
+ const subs=untergruppen(s,r).map(k=>{let t=0,tv=0;Object.keys(PJ).forEach(p=>{t+=wertJ(p,r,k,JAHR);tv+=wertJ(p,r,k,String(+JAHR-1))});return {n:ohneCode(k),v:t,vj:tv}}).filter(a=>a.v>0).sort((a,b)=>b.v-a.v);
+ const part=Object.keys(PJ).map(p=>({n:p,v:wertJ(p,r,skey(p,s),JAHR)})).filter(a=>a.v>0).sort((a,b)=>(a.n==="Other countries")-(b.n==="Other countries")||b.v-a.v).slice(0,8);
+ zeigen(kopf("Warengruppe · "+RICH[r],SEK[s],"var(--c1)")+'<div class="db"><div class="gross">'+mrd(w)+'</div><div class="gsub">Kalenderjahr '+JAHR+' · '+pf(w/ges*100,1)+' % der '+RICH[r]+(aend!==null?' · zum Vorjahr '+plus(aend,1)+' %':'')+'</div>'+
+  '<h3>Untergruppen</h3><table class="zt"><tr><th>Untergruppe</th><th class="z">Mrd. CAD</th><th class="z">zum Vorjahr</th></tr>'+subs.map(a=>'<tr><td>'+esc(a.n)+'</td><td class="z">'+nf(a.v/1e6,2)+'</td><td class="z">'+(a.vj?plus((a.v/a.vj-1)*100,1)+" %":"–")+'</td></tr>').join("")+'</table>'+
+  '<h3>Größte Partner</h3><table class="zt"><tr><th>Land</th><th class="z">Mrd. CAD</th><th class="z">Anteil</th></tr>'+part.map(a=>'<tr><td>'+esc(dn(a.n))+'</td><td class="z">'+nf(a.v/1e6,1)+'</td><td class="z">'+pf(a.v/w*100,1)+' %</td></tr>').join("")+'</table>'+
+  '<h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">Statistics Canada, Tabelle 12-10-0172 (Tausend CAD). Untergruppennamen im Original (englisch).</p></div>')}
+/* ---------- Rohstoffe monatlich ---------- */
+const ROH=["Crude oil and bitumen","Natural gas","Natural gas liquids (including condensate) and related products","Coal","Electricity","Refined petroleum energy products (including liquid biofuels)","Iron ores and concentrates","Copper ores and concentrates","Nickel ores and concentrates","Wheat","Canola (including rapeseed)","Motor vehicles and parts"];
+const ROHDE={"Crude oil and bitumen":"Rohöl und Bitumen","Natural gas":"Erdgas","Natural gas liquids (including condensate) and related products":"Flüssiggas, Kondensat","Coal":"Kohle","Electricity":"Strom","Refined petroleum energy products (including liquid biofuels)":"Raffinerieprodukte","Iron ores and concentrates":"Eisenerz","Copper ores and concentrates":"Kupfererz","Nickel ores and concentrates":"Nickelerz","Wheat":"Weizen","Canola (including rapeseed)":"Raps (Canola)","Motor vehicles and parts":"Kraftfahrzeuge und Teile"};
+function prodKey(n){return Object.keys(HD.produkte).find(k=>ohneCode(k)===n)}
+function rohBauen(r){
+ const host=$("#roh-k");host.innerHTML="";
+ ROH.forEach((n,i)=>{const k=prodKey(n);if(!k)return;const a=(HD.produkte[k]||{})[TR[r]];if(!a||a.length<14)return;
+  const l=letzte(a),j12=a.slice(-12).reduce((s,p)=>s+p[1],0),v12=a.slice(-24,-12).reduce((s,p)=>s+p[1],0);
+  const b=document.createElement("button");b.type="button";b.className="k c"+(i%4+1);
+  b.innerHTML='<div class="kt"><span class="kn">'+esc(ROHDE[n])+'</span><span class="kd">'+monL(l[0])+'</span></div><div class="kw">'+nf(l[1],0)+' Mio. CAD</div><div class="ks">12 Monate: '+nf(j12/1e3,1)+' Mrd.'+(v12?' ('+plus((j12/v12-1)*100,1)+' % zum Vorjahr)':'')+'</div>';
+  b.appendChild(spark2(a));b.onclick=()=>rohDetail(n,k,r);host.appendChild(b)});
+ $("#roh-hin").textContent="Monatswerte in Mio. CAD, saisonbereinigt, Zollbasis. Quelle: Statistics Canada, Tabelle 12-10-0163. Die Handelsmengen (Rohöl in Kubikmetern) stehen bei Wirtschaft (4).";
+}
+function rohDetail(n,k,r){const a=HD.produkte[k][TR[r]],gegen=HD.produkte[k][r==="exp"?"Import":"Export"];
+ zeigen(kopf("Warenhandel · "+RICH[r],ROHDE[n],"var(--c1)")+'<div class="db"><div class="gross">'+nf(letzte(a)[1],0)+' Mio. CAD</div><div class="gsub">Monat '+monL(letzte(a)[0])+' · saisonbereinigt</div><div class="btns" id="rd-b"></div><div class="tip" id="rd-t"></div><div id="rd-c"></div><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">Statistics Canada, Tabelle 12-10-0163, Produkt „'+esc(ohneCode(k))+'“.</p></div>');
+ bereich($("#rd-b"),von=>chart($("#rd-c"),[{n:RICH[r],farbe:r==="exp"?"#d63b3b":"#2e9e5b",pts:a.map(p=>[p[0]+"-01",p[1]]),dez:0,einh:" Mio."}].concat(gegen?[{n:RICH[r==="exp"?"imp":"exp"],farbe:r==="exp"?"#2e9e5b":"#d63b3b",pts:gegen.map(p=>[p[0]+"-01",p[1]]),dez:0,einh:" Mio."}]:[]),{von:von,tip:$("#rd-t"),h:240,label:ROHDE[n]}),[["3 Jahre",3],["10 Jahre",10],["Max",0]]);
+}
+/* ---------- Provinzen ---------- */
+function provBauen(){
+ const P=HD.provinzen,keys=Object.keys(P).filter(g=>g!=="Canada");
+ const wert=(g,pt,tr,sk)=>{const a=P[g]&&P[g][pt]&&P[g][pt][tr]&&P[g][pt][tr][sk];if(!a)return null;const l=letzte(a);return l?l:null};
+ const ca=wert("Canada","All countries","Export","All sections");const j=ca[0];$("#st-meta").textContent="Kalenderjahr "+j;
+ const sekExp=g=>{const o=P[g]["All countries"].Export;let best=null;Object.keys(o).forEach(s=>{if(s==="All sections"||ohneCode(s)==="Special transactions trade")return;const l=letzte(o[s]);if(l&&(!best||l[1]>best.v))best={n:s,v:l[1]}});return best};
+ const rows=keys.map(g=>({g:g,ex:wert(g,"All countries","Export","All sections"),us:wert(g,"United States","Export","All sections"),im:wert(g,"All countries","Import","All sections"),top:sekExp(g)})).filter(x=>x.ex).sort((a,b)=>b.ex[1]-a.ex[1]);
+ $("#st-tab").innerHTML='<tr><th>Provinz</th><th class="z">Exporte (Mrd. CAD)</th><th class="z">Anteil an Kanada</th><th class="z">davon in die USA</th><th class="z">Importe (Mrd. CAD)</th><th>größter Produktabschnitt</th></tr>'+rows.map(x=>'<tr><td>'+esc(x.g)+'</td><td class="z">'+nf(x.ex[1]/1e6,1)+'</td><td class="z">'+pf(x.ex[1]/ca[1]*100,1)+' %</td><td class="z">'+(x.us?pf(x.us[1]/x.ex[1]*100,0)+" %":"–")+'</td><td class="z">'+(x.im?nf(x.im[1]/1e6,1):"–")+'</td><td>'+(x.top?esc(SEK[ohneCode(x.top.n)]||ohneCode(x.top.n))+" ("+pf(x.top.v/x.ex[1]*100,0)+" %)":"–")+'</td></tr>').join("")+'<tr style="font-weight:700"><td>Kanada</td><td class="z">'+nf(ca[1]/1e6,1)+'</td><td class="z">100 %</td><td class="z">'+(wert("Canada","United States","Export","All sections")?pf(wert("Canada","United States","Export","All sections")[1]/ca[1]*100,0)+" %":"–")+'</td><td class="z">'+nf(wert("Canada","All countries","Import","All sections")[1]/1e6,1)+'</td><td></td></tr>';
+ $("#st-hin").textContent="Exporte nach Herkunftsprovinz der Ware, Zollbasis, in Mrd. CAD. Die Summe der Provinzen weicht von „Kanada“ ab (Territorien, Waren ohne Provinzangabe). Quelle: Statistics Canada, Tabelle 12-10-0173.";
+}
+/* ---------- Dienste, Zahlungsbilanz ---------- */
+function kachelSimple(host,id,n,a,einh,farbe,was,quelle,dez){if(!a||a.length<2)return;const l=letzte(a),vor=a[a.length-2];
+ const b=document.createElement("button");b.className="k "+farbe;b.type="button";
+ const qd=a[0][0].length===7&&+a[1][0].slice(5,7)-+a[0][0].slice(5,7)===3||(a.length>2&&Math.abs((+a[2][0].slice(5,7)-+a[1][0].slice(5,7)+12)%12)===3);
+ b.innerHTML='<div class="kt"><span class="kn">'+esc(n)+'</span><span class="kd">'+monL(l[0])+'</span></div><div class="kw">'+nf(l[1],dez||0)+' '+einh+'</div><div class="ks">Vorwert '+nf(vor[1],dez||0)+'</div>';
+ b.appendChild(spark2(a));
+ b.onclick=()=>{zeigen(kopf("Außenwirtschaft",n,"var(--"+farbe+")")+'<div class="db"><div class="gross">'+nf(l[1],dez||0)+' '+einh+'</div><div class="gsub">Stand '+monL(l[0])+'</div><div class="btns" id="ks-b"></div><div class="tip" id="ks-t"></div><div id="ks-c"></div><h3>Was ist das?</h3><p>'+esc(was)+'</p><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(quelle)+'</p></div>');
+  bereich($("#ks-b"),von=>chart($("#ks-c"),[{n:n,farbe:"var(--"+farbe+")",pts:a.map(p=>[datumOK(p[0]),p[1]]),dez:dez||0,einh:" "+einh}]),[["3 Jahre",3],["10 Jahre",10],["Max",0]]);};
+ host.appendChild(b)}
+function dienstBauen(){
+ const D=HD.dienste,h=$("#ds-k");
+ const T=D["Total services"];if(T){kachelSimple(h,"d1","Dienstleistungen: Exporte",T["Exports (receipts)"],"Mio. CAD","c2","Einnahmen aus Dienstleistungen, die Kanada ans Ausland liefert (Exports, receipts).","Statistics Canada, Tabelle 12-10-0144");
+  kachelSimple(h,"d2","Dienstleistungen: Importe",T["Imports (payments)"],"Mio. CAD","c4","Zahlungen für Dienstleistungen aus dem Ausland (Imports, payments).","Statistics Canada, Tabelle 12-10-0144");
+  kachelSimple(h,"d3","Dienstleistungen: Saldo",T.Balances,"Mio. CAD","c1","Saldo: Exporte minus Importe von Dienstleistungen.","Statistics Canada, Tabelle 12-10-0144")}
+ [["Travel services","Reisen"],["Transportation services","Transportdienste"],["Commercial services","Gewerbliche Dienste"]].forEach((c,i)=>{const x=D[c[0]];if(x)kachelSimple(h,"dc"+i,c[1]+": Saldo",x.Balances,"Mio. CAD","c"+(i%4+1),"Saldo der Kategorie „"+c[0]+"“ (Exporte minus Importe).","Statistics Canada, Tabelle 12-10-0144")});
+ const P=HD.dienste_partner,names=Object.keys(P).filter(n=>n!=="Total of all countries");
+ const s4=(n,t)=>{const a=(P[n]||{})[t]||[];return a.slice(-4).reduce((s,p)=>s+p[1],0)};
+ const tot=P["Total of all countries"];const lq=tot&&tot.Receipts?letzte(tot.Receipts)[0]:"";$("#dp-meta").textContent=lq?qlab(lq):"";
+ const rows=names.map(n=>({n:n,e:s4(n,"Receipts"),i:s4(n,"Payments")})).filter(x=>x.e||x.i).sort((a,b)=>b.e-a.e).slice(0,12);
+ $("#dp-tab").innerHTML='<tr><th>Partner</th><th class="z">Exporte (Mrd. CAD)</th><th class="z">Importe (Mrd. CAD)</th><th class="z">Saldo</th></tr>'+(tot?'<tr style="font-weight:700"><td>Alle Länder</td><td class="z">'+nf(s4("Total of all countries","Receipts")/1e3,1)+'</td><td class="z">'+nf(s4("Total of all countries","Payments")/1e3,1)+'</td><td class="z">'+nf((s4("Total of all countries","Receipts")-s4("Total of all countries","Payments"))/1e3,1)+'</td></tr>':'')+rows.map(x=>'<tr><td>'+esc(dn(x.n))+'</td><td class="z">'+nf(x.e/1e3,1)+'</td><td class="z">'+nf(x.i/1e3,1)+'</td><td class="z">'+nf((x.e-x.i)/1e3,1)+'</td></tr>').join("");
+ $("#ds-hin").textContent="Quellen: Statistics Canada, Tabellen 12-10-0144 (monatlich) und 12-10-0157 (nach Partner, vierteljährlich, Mio. CAD). Namen der Partner teils zusammengefasst („Europäische Union ohne Vereinigtes Königreich“).";
+}
+function bilanzBauen(){
+ const L=HD.leistungsbilanz,h=$("#z1");
+ [["Total current account","Leistungsbilanz insgesamt","c1"],["Goods","Waren","c2"],["Services","Dienstleistungen","c3"],["Primary income","Primäreinkommen (Löhne, Kapitalerträge)","c4"],["Secondary income","Sekundäreinkommen (Übertragungen)","c1"]].forEach(c=>{const x=L[c[0]];if(!x)return;
+  kachelSimple(h,"lb"+c[0],c[1]+": Saldo",x["Balances, seasonally adjusted"],"Mio. CAD",c[2],"Saldo der Position „"+c[0]+"“ in der Leistungsbilanz (Einnahmen minus Ausgaben), saisonbereinigt, pro Quartal.","Statistics Canada, Tabelle 36-10-0018")});
+}
+/* ---------- Abkommen ---------- */
+function abkommenBauen(){
+ const A=HD.abkommen;if(!A)return;
+ const gesamt=A["Total of all countries"];const lm=gesamt&&gesamt.Export?letzte(gesamt.Export)[0]:"";$("#ab-meta").textContent=lm?monL(lm):"";
+ const s12=(a,ende)=>{if(!a)return 0;const i=a.findIndex(p=>p[0]===ende);if(i<11)return 0;return a.slice(i-11,i+1).reduce((s,p)=>s+p[1],0)};
+ const ex=gesamt?s12(gesamt.Export,lm):0,im=gesamt?s12(gesamt.Import,lm):0;
+ const status=n=>{const m=n.match(/,\s*([^,]*)$/);return m?m[1]:""};
+ const rows=Object.keys(A).filter(n=>n!=="Total of all countries").map(n=>({n:n,e:s12(A[n].Export,lm),i:s12(A[n].Import,lm)})).filter(x=>x.e||x.i).sort((a,b)=>b.e-a.e);
+ $("#ab-tab").innerHTML='<tr><th>Abkommen (Bezeichnung und Status laut Statistics Canada)</th><th class="z">Exporte (Mrd. CAD)</th><th class="z">Anteil</th><th class="z">Importe (Mrd. CAD)</th><th class="z">Anteil</th></tr><tr style="font-weight:700"><td>Alle Länder</td><td class="z">'+nf(ex/1e6,1)+'</td><td class="z">100 %</td><td class="z">'+nf(im/1e6,1)+'</td><td class="z">100 %</td></tr>'+rows.map(x=>'<tr><td>'+esc(x.n)+'</td><td class="z">'+nf(x.e/1e6,1)+'</td><td class="z">'+(ex?pf(x.e/ex*100,1)+" %":"")+'</td><td class="z">'+nf(x.i/1e6,1)+'</td><td class="z">'+(im?pf(x.i/im*100,1)+" %":"")+'</td></tr>').join("");
+ $("#ab-hin").textContent="Die Anteile sind nicht additiv: Ein Land kann unter mehreren Abkommen erscheinen (zum Beispiel Mexiko unter CUSMA und CPTPP). Statistics Canada weist auch für Abkommen mit dem Status „inactive“, „negotiations“ oder „signed“ Werte aus; die genaue Abgrenzung dieser Zeilen erklärt die Tabelle nicht und wurde nicht geprüft. NAFTA und CUSMA zeigen identische Werte. Werte in Tausend CAD aus der Tabelle, hier in Mrd. CAD. Quelle: Statistics Canada, Tabelle 12-10-0174.";
+}
+/* ---------- Handelspolitik (von Hand) ---------- */
+const QT={p:'<span class="quelltyp p">Primärquelle</span>',s:'<span class="quelltyp s">Sekundärquelle</span>'};
+const ZEIT=[
+ {a:"1. Juli 2026",s:"Überprüfung ohne Verlängerung, Abkommen gilt weiter",t:"CUSMA: Die Vereinigten Staaten verlängern nicht",x:"Am 1. Juli 2026 fand die vorgeschriebene gemeinsame Überprüfung von CUSMA durch Kanada, die Vereinigten Staaten und Mexiko statt. Die USA stimmten laut Carson International einer Verlängerung in der jetzigen Form nicht zu („is not renewed“, zitiert USTR Greer). Das Abkommen geht in jährliche Überprüfungen über und läuft am 1. Juli 2036 aus, wenn die drei Regierungen keine Verlängerung vereinbaren. Die Nichtverlängerung beendet das Abkommen nicht, und aus der Überprüfung entstehen laut Quelle keine neuen Zölle.",q:"Carson International, „CUSMA Not Extended, But Agreement Remains in Force“ (07.07.2026)",u:"https://www.carson.ca/2026/07/cusma-not-extended-but-agreement-remains-in-force/",t_:"s"},
+ {a:"seit 2025 bis Dez. 2026",s:"Zölle der USA auf kanadische Waren (laut Nachrichtenseite, nicht gegen Primärquellen geprüft)",t:"US-Zölle: Autos, Stahl und Aluminium, Holz, Section 338",x:"Laut einer Zusammenstellung von QuantoSei News (17.12.2026, stützt sich auf Blakes, USTR, CBC und AP): 25 % auf Fahrzeuge seit 3. April 2025 und auf Teile seit 3. Mai 2025, 50 % nach Section 232 auf Stahl und Aluminium seit 4. Juni 2025, 10 % auf Weichholz seit 14. Oktober 2025 zusätzlich zu Antidumping- und Ausgleichszöllen, 50 % nach Section 338 seit 22. August 2026 („whether or not a good qualifies under CUSMA“). Präsident Trump habe erklärt, die Zölle auf kanadische Fahrzeuge und Autoteile stiegen am 1. Januar 2027 auf 50 %. Die Primärquellen (Congressional Research Service, USTR, US-Zoll) waren nicht abrufbar. Andere Suchtreffer nennen für Stahl und Aluminium abweichende Sätze, deshalb vor Verwendung gegen Primärquellen prüfen.",q:"QuantoSei News (17.12.2026)",u:"https://news.quantosei.com/2026/12/17/canada-us-trade-deal-stalls-over-autos-steel-and-aluminum/",t_:"s"},
+ {a:"seit 2025 bis Dez. 2026",s:"Gegenzölle Kanadas (laut Nachrichtenseite)",t:"Kanadas Gegenzölle",x:"Laut QuantoSei News (17.12.2026) erhebt Kanada Gegenzölle von 15 %, 25 % und 50 % auf Einfuhren aus den USA im Wert von etwa 27,6 Mrd. kanadischen Dollar. Andere Suchtreffer nennen 15,6 Mrd. kanadische Dollar für einen früheren Stand. Die Zahlen sind nicht abgeglichen. Das Finanzministerium (canada.ca) war nicht abrufbar.",q:"QuantoSei News (17.12.2026)",u:"https://news.quantosei.com/2026/12/17/canada-us-trade-deal-stalls-over-autos-steel-and-aluminum/",t_:"s"},
+ {a:"21./22. Aug. 2026 bis 15. Dez. 2026",s:"Gespräche offen, kein Ergebnis veröffentlicht (laut Nachrichtenseite)",t:"Verhandlungen Kanada und USA",x:"Laut QuantoSei News (17.12.2026) brachen die Gespräche am 21. und 22. August 2026 ab. Sie seien weiter offen, ein Endtext oder eine Zwischenvereinbarung sei nicht bestätigt. Carney habe laut AP (15.12.2026) beim G20-Gipfel in Doral, Florida, keinen Fortschritt gesehen.",q:"QuantoSei News (17.12.2026)",u:"https://news.quantosei.com/2026/12/17/canada-us-trade-deal-stalls-over-autos-steel-and-aluminum/",t_:"s"},
+ {a:"in Kraft seit Juli 2020",s:"Status laut Statistics Canada",t:"CUSMA (Kanada, USA, Mexiko)",x:"Statistics Canada führt das Abkommen in der Tabelle 12-10-0174 als „in force from 2020/07 to present“. Es löste NAFTA ab („superseded by CUSMA“, NAFTA in Kraft von 1994/01 bis 2020/06). Die Warenwerte je Abkommen stehen im Abschnitt „Handelsabkommen“ oben.",q:"Statistics Canada, Tabelle 12-10-0174 (Bezeichnungen der Abkommen)",u:"https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1210017401",t_:"p"},
+ {a:"in Kraft seit Sept. 2017 und Jan. 2019",s:"Status laut Statistics Canada",t:"CETA (EU) und CPTPP (Transpazifische Partnerschaft)",x:"Statistics Canada führt CETA („Canada-European Union: Comprehensive Economic and Trade Agreement“) als „in force from 2017/09 to present“ und das CPTPP als „in force from 2019/01“. Das Abkommen mit dem Vereinigten Königreich („Trade Continuity Agreement“) steht als „in force from 2021/04 to present“, die Verhandlungen mit Indien (CEPA) als „negotiations“.",q:"Statistics Canada, Tabelle 12-10-0174 (Bezeichnungen der Abkommen)",u:"https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1210017401",t_:"p"}
+];
+const GEO=[
+ {t:"Binnenhandel: Bund",k:"Ausnahmen im Freihandelsabkommen abgebaut",x:"Die Regierung von Kanada entfernte am 30. Juni 2025 alle verbleibenden bundesweiten Ausnahmen aus dem Canadian Free Trade Agreement (CFTA). Im Juni 2025 wurde Bill C-5 beschlossen (Seite nennt „One Canadian Economy Act“); nach der Regierungsseite akzeptiert der Bund vergleichbare Vorschriften der Provinzen und Territorien. Das CFTA wurde von den Ministern des Bundes und aller 13 Provinzen und Territorien unterzeichnet. Stand der Seiten: Juli 2025.",q:"canada.ca, Internal trade (Addressing trade barriers; Canadian Free Trade Agreement)",u:"https://www.canada.ca/en/intergovernmental-affairs/services/internal-trade/addressing-trade-barriers-within-canada.html",s:"Primärquelle, Stand 07/2025",p:1},
+ {t:"Binnenhandel: Praxis",k:"Zeugnis der Unternehmer, CFIB 2026",x:"Der Unternehmerverband CFIB bewertete in seiner Zeugniskarte vom 15. Juli 2026 den Bund mit A+ und zehn Gerichtsbarkeiten mit A. 69 % der Befragten berichteten jedoch, im Geschäftsalltag keine spürbaren Änderungen zu sehen, 57 % kennten die jüngsten Reformen nicht. Für 2027 erwartet CFIB deutlich schlechtere Noten. Interessenverband, daher Sekundärquelle.",q:"CFIB, „Internal trade improving on paper, but not yet in practice“ (15.07.2026)",u:"https://www.cfib-fcei.ca/en/media/internal-trade-improving-on-paper-but-not-yet-in-practice",s:"Sekundärquelle, 15.07.2026"},
+ {t:"Grenzübergänge",k:"Ambassador Bridge etwa ein Viertel des Warenwerts",x:"Laut BMO Economics trägt die Ambassador Bridge etwa ein Viertel des Werts des Warenhandels zwischen den USA und Kanada (Jahr der Angabe in der Quelle nicht geprüft). Eine Meldung von Al Jazeera vom 24.07.2026 berichtet über die Eröffnung der Gordie Howe International Bridge. Die Seiten dazu (unter anderem Michigan Advance, 14.12.2026) waren nicht abrufbar, deshalb keine Zahlen zur Entlastung der Ambassador Bridge.",q:"BMO Economics, „U.S.-Canada Trade Tallies and Tussles“; Al Jazeera (24.07.2026)",u:"https://economics.bmo.com/en/publications/detail/885a971f-5ebe-4d7c-9571-08514b7e7636/",s:"Sekundärquellen, Jahr der Zahl offen",l:1},
+ {t:"Häfen",k:"Prince Rupert: Container, Vancouver: offen",x:"Die Prince Rupert Port Authority nennt auf ihrer Seite im Dezember-Feed (Beitrag vom 10. Dezember, Jahr im Text nicht genannt) für das Terminal Fairview: beladene Export-Container +16 % seit Jahresbeginn, beladene Import-Container −11 %. Die Seite des Port of Vancouver war nicht abrufbar, Mengen für Vancouver sind noch nicht eingetragen.",q:"Prince Rupert Port Authority, rupertport.com",u:"https://www.rupertport.com/",s:"Primärquelle, Jahr der Angabe offen",l:1},
+ {t:"Handel nach Verkehrsträger",k:"noch nicht angebunden",x:"Statistics Canada führt die Tabelle 12-10-0177 (Handel nach Verkehrsträger: Straße, Schiene, Wasser, Luft, Sonstige, monatlich). Sie ist mit rund 195 MB für den automatischen Abruf sehr groß und noch nicht angebunden.",q:"Statistics Canada, Tabelle 12-10-0177",u:"https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1210017701",s:"Primärquelle, offen",l:1}
+];
+function zeitBauen(){
+ $("#zeit").innerHTML=ZEIT.map((z,i)=>'<button type="button" class="zel" data-i="'+i+'"><span><span class="zd">'+esc(z.a)+'</span><br><span class="zs">'+esc(z.s)+'</span></span><span><b>'+esc(z.t)+'</b>'+QT[z.t_]+'</span></button>').join("");
+ $("#zeit").querySelectorAll(".zel").forEach(e=>e.addEventListener("click",()=>{const z=ZEIT[+e.dataset.i];
+  zeigen(kopf("Handelspolitik · "+z.a,z.t,"var(--c1)")+'<div class="db"><div class="gsub">Status: '+esc(z.s)+' '+QT[z.t_]+'</div><h3>Einordnung</h3><p>'+esc(z.x)+'</p><h3>Quelle</h3><p style="font-size:13px"><a href="'+z.u+'" target="_blank" rel="noopener">'+esc(z.q)+'</a></p></div>')}));
+ $("#zeit-hin").textContent="Von Hand eingetragen, Stand 18.12.2026. Nur Aussagen mit Quelle; Nachrichtenseiten sind als Sekundärquelle gekennzeichnet. Die Primärquellen der US-Zölle waren nicht abrufbar.";
+}
+function geoBauen(){
+ $("#geo").innerHTML=GEO.map((g,i)=>'<button type="button" data-i="'+i+'"><b>'+esc(g.t)+'</b><span>'+esc(g.k)+'</span><br><span'+(g.l?' class="lk"':'')+'>'+esc(g.s)+'</span></button>').join("");
+ $("#geo").querySelectorAll("button").forEach(e=>e.addEventListener("click",()=>{const g=GEO[+e.dataset.i];
+  zeigen(kopf("Beziehungen",g.t,"var(--c3)")+'<div class="db"><div class="gsub">'+esc(g.s)+'</div><h3>Einordnung</h3><p>'+esc(g.x)+'</p><h3>Quelle</h3><p style="font-size:13px"><a href="'+g.u+'" target="_blank" rel="noopener">'+esc(g.q)+'</a></p></div>')}));
+ $("#geo-hin").textContent="Von Hand eingetragen, ohne Bewertung. Gelb markierte Einträge sind unvollständig oder nur sekundär belegt.";
+}
+/* ---------- Infokasten ---------- */
+function infokasten0(){
+ const us=PART.exp.find(x=>x.n==="United States"),usI=PART.imp.find(x=>x.n==="United States");
+ infokasten("#ik1",{titel:"Besonderheiten Kanadas",
+  satz:"Der Handel ist stark auf die Vereinigten Staaten ausgerichtet, und die Handelsbeziehung zu den USA steht politisch unter Druck (Zölle, Überprüfung von CUSMA, siehe unten).",
+  kacheln:[[us?pf(us.v/SUM("exp")*100,0)+" %":"–","der Warenexporte gingen "+JAHR+" in die USA"],[usI?pf(usI.v/SUM("imp")*100,0)+" %":"–","der Wareneinfuhren kamen "+JAHR+" aus den USA"],[nf((SUM("exp")-SUM("imp"))/1e6,1)+" Mrd.","Handelsbilanz Waren "+JAHR+" (CAD, Zollbasis, Summe der gezeigten Länder)"]],
+  quelle:"Quelle: Statistics Canada, Tabelle 12-10-0172."});
+}
+/* ---------- Start ---------- */
+$("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-thema",r.dataset.theme)}catch(e){}});
+try{const t=localStorage.getItem("dashboard-thema");if(t)document.documentElement.dataset.theme=t}catch(e){}
+function sicher(f,name){try{f()}catch(e){console.error(name,e);const d=document.createElement("div");d.className="leer";d.textContent="Dieser Abschnitt konnte nicht gebaut werden ("+name+").";document.body.insertBefore(d,$("#schatten"))}}
+if(HD){
+ $("#unter").innerHTML+=" · Stand der Daten: Jahreswerte "+JAHR+(DATA.stand?", Datenabruf "+dts(DATA.stand):"");
+ sicher(infokasten0,"Infokasten");sicher(karteBauen,"Karte");
+ sicher(()=>{wahl("pk-wahl",[["exp","Exporte"],["imp","Importe"]],"exp",partnerBauen);partnerBauen("exp")},"Partner");
+ sicher(()=>{wahl("pr-wahl",[["exp","Exporte"],["imp","Importe"]],"exp",produktBauen);produktBauen("exp")},"Produkte");
+ sicher(()=>{wahl("roh-wahl",[["exp","Exporte"],["imp","Importe"]],"exp",rohBauen);rohBauen("exp")},"Rohstoffe");
+ sicher(provBauen,"Provinzen");sicher(dienstBauen,"Dienste");sicher(bilanzBauen,"Zahlungsbilanz");sicher(abkommenBauen,"Abkommen");sicher(zeitBauen,"Handelspolitik");sicher(geoBauen,"Beziehungen");
+}else{
+ document.body.insertAdjacentHTML("afterbegin","<p style='padding:20px'>Noch keine Handelsdaten (wartet auf den Datenabruf).</p>");
+}
+</script>
+<script src="seitenhintergrund.js?v=20261023"></script>
+</body>
+</html>

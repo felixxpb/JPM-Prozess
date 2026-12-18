@@ -497,6 +497,109 @@ def wirtschaft():
     return out
 
 
+def sc_post(pfad, body, wiederholen=4):
+    letzte = None
+    for i in range(wiederholen):
+        try:
+            req = urllib.request.Request("https://www150.statcan.gc.ca/t1/wds/rest/" + pfad, data=json.dumps(body).encode(),
+                                         headers={"User-Agent": UA["User-Agent"], "Content-Type": "application/json"})
+            return json.loads(urllib.request.urlopen(req, timeout=90).read().decode("utf-8"))
+        except Exception as e:
+            letzte = e
+            time.sleep(3 + i * 3)
+    raise letzte
+
+
+NAP = "North American Product Classification System (NAPCS)"
+
+
+def sa(r):
+    return next((v for k, v in r.items() if k.startswith("Seasonal adjustment")), "")
+
+
+def handel():
+    out = {}
+    # 1) Handelspartner monatlich (12-10-0011), Zollbasis, saisonbereinigt, in Tausend CAD
+    PT = "Principal trading partners"
+    rows = sc_zeilen(12100011, lambda r: r["REF_DATE"] >= "2015-01" and r["Basis"] == "Customs" and sa(r) == "Seasonally adjusted",
+                     felder=("Trade", PT))
+    partner = {}
+    for r in rows:
+        partner.setdefault(r[PT], {}).setdefault(r["Trade"], {})[r["d"]] = r["v"]
+    out["partner"] = {p: {k: sorted([[d, v] for d, v in s.items()]) for k, s in d.items()} for p, d in partner.items()}
+    out["partner_einheit"] = "Tausend CAD je Monat, Zollbasis, saisonbereinigt"
+    del rows
+    # 2) Partner mal Produktabschnitt (12-10-0172, jaehrlich)
+    rows = sc_zeilen(12100172, lambda r: r["REF_DATE"] >= "2020", felder=("Principal trading partner", NAP, "Trade", "SCALAR_FACTOR"))
+    pa = {}
+    for r in rows:
+        pa.setdefault(r["Principal trading partner"], {}).setdefault(r["Trade"], {}).setdefault(r[NAP], []).append([r["d"], r["v"]])
+    out["partner_jahr"] = {p: {tr: {n: sorted(v) for n, v in x.items()} for tr, x in d.items()} for p, d in pa.items()}
+    out["partner_jahr_einheit"] = rows[0]["SCALAR_FACTOR"] if rows else ""
+    del rows
+    # 3) Waren nach Produktabschnitt (12-10-0163, monatlich), Zollbasis, saisonbereinigt
+    rows = sc_zeilen(12100163, lambda r: r["REF_DATE"] >= "2015-01" and r["Basis"] == "Customs" and sa(r) == "Seasonally adjusted",
+                     felder=("Trade", NAP))
+    pr = {}
+    for r in rows:
+        pr.setdefault(r[NAP], {}).setdefault(r["Trade"], {})[r["d"]] = r["v"]
+    out["produkte"] = {n: {k: sorted([[d, v] for d, v in s.items()]) for k, s in d.items()} for n, d in pr.items()}
+    del rows
+    # 4) Provinzen (12-10-0173, jaehrlich): Exporte und Importe je Provinz, alle Laender und USA, nach Abschnitt
+    rows = sc_zeilen(12100173, lambda r: r["REF_DATE"] >= "2022" and r["Trading partner"] in ("All countries", "United States"), felder=("Trading partner", NAP, "Trade"))
+    pv = {}
+    for r in rows:
+        pv.setdefault(r["geo"], {}).setdefault(r["Trading partner"], {}).setdefault(r["Trade"], {}).setdefault(r[NAP], []).append([r["d"], r["v"]])
+    out["provinzen"] = {g: {pt: {tr: {n: sorted(v) for n, v in x.items()} for tr, x in d.items()} for pt, d in dd.items()} for g, dd in pv.items()}
+    del rows
+    # 5) Dienstleistungen monatlich (12-10-0144) und Partner (12-10-0157)
+    rows = sc_zeilen(12100144, lambda r: r["REF_DATE"] >= "2015-01" and sa(r).startswith("Seasonally"), felder=("Trade", "Service categories"))
+    ds = {}
+    for r in rows:
+        ds.setdefault(r["Service categories"], {}).setdefault(r["Trade"], {})[r["d"]] = r["v"]
+    out["dienste"] = {n: {k: sorted([[d, v] for d, v in s.items()]) for k, s in d.items()} for n, d in ds.items()}
+    rows = sc_zeilen(12100157, lambda r: r["REF_DATE"] >= "2019-01" and sa(r).startswith("Not"), felder=("Trade", "Principal trading partners"))
+    dp = {}
+    for r in rows:
+        dp.setdefault(r["Principal trading partners"], {}).setdefault(r["Trade"], {})[r["d"]] = r["v"]
+    out["dienste_partner"] = {n: {k: sorted([[d, v] for d, v in s.items()]) for k, s in d.items()} for n, d in dp.items()}
+    del rows
+    # 6) Leistungsbilanz (36-10-0018, quartalsweise, saisonbereinigt)
+    rows = sc_zeilen(36100018, lambda r: r["REF_DATE"] >= "2005-01", felder=("Receipts, payments and balances", "Current account"))
+    lb = {}
+    for r in rows:
+        lb.setdefault(r["Current account"], {}).setdefault(r["Receipts, payments and balances"], {})[r["d"]] = r["v"]
+    out["leistungsbilanz"] = {n: {k: sorted([[d, v] for d, v in s.items()]) for k, s in d.items()} for n, d in lb.items()
+                              if n in ("Total current account", "Goods and services", "Goods", "Services", "Primary income", "Secondary income", "Investment income")}
+    del rows
+    # 7) Freihandelsabkommen (12-10-0174) ueber Koordinaten-Abruf: Gesamtwaren je Abkommen, Export und Import, letzte 26 Monate
+    meta = sc_meta(12100174)
+    dims = {d["dimensionNameEn"]: d for d in meta["dimension"]}
+    fta = [(m["memberId"], m["memberNameEn"]) for m in dims["Free Trade Agreement"]["member"]]
+    tr = {m["memberNameEn"]: m["memberId"] for m in dims["Trade"]["member"]}
+    body = []
+    for mid, n in fta:
+        for k in ("Export", "Import"):
+            body.append({"productId": 12100174, "coordinate": "1.%d.%d.1.0.0.0.0.0.0" % (tr[k], mid), "latestN": 26})
+    res = sc_post("getDataFromCubePidCoordAndLatestNPeriods", body)
+    ft = {}
+    nach = {}
+    for r in res:
+        if r.get("status") == "SUCCESS":
+            nach[r["object"]["coordinate"]] = [[x["refPer"][:7], x["value"]] for x in r["object"]["vectorDataPoint"] if x.get("value") is not None]
+    for mid, n in fta:
+        e = {}
+        for k in ("Export", "Import"):
+            c = "1.%d.%d.1.0.0.0.0.0.0" % (tr[k], mid)
+            if c in nach:
+                e[k] = nach[c]
+        ft[n] = e
+    out["abkommen"] = ft
+    out["abkommen_einheit"] = "Tausend CAD je Monat, Zollbasis, Gesamtwaren, nicht saisonbereinigt"
+    out["quelle"] = "Statistics Canada, Tabellen 12-10-0011, 12-10-0172, 12-10-0163, 12-10-0173, 12-10-0144, 12-10-0157, 36-10-0018, 12-10-0174"
+    return out
+
+
 def oel():
     d = get_json("https://api.economicdata.alberta.ca/data?table=OilPrices&Type=WCS;WTI")
     wcs, wti = {}, {}
@@ -510,7 +613,7 @@ def oel():
             "quelle": "Alberta Economic Dashboard API (api.economicdata.alberta.ca, table=OilPrices)"}
 
 
-TEILE = {"zentralbank": zentralbank, "inflation": inflation, "arbeitsmarkt": arbeitsmarkt, "wirtschaft": wirtschaft, "oel": oel}
+TEILE = {"zentralbank": zentralbank, "inflation": inflation, "arbeitsmarkt": arbeitsmarkt, "wirtschaft": wirtschaft, "handel": handel, "oel": oel}
 
 
 def laden():
