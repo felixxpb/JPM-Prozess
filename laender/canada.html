@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Kanada</title>
+<link rel="stylesheet" href="../stil.css?v=20261130c">
+<style>
+.themen-raster{max-width:1180px;margin:34px auto 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.thema-kachel{min-height:150px}
+.thema-nr{font-size:12px;font-weight:700;color:var(--text-stumm);font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.thema-kachel .bereich-kachel-titel{font-size:18px}
+.la-stand{max-width:1180px;margin:18px auto 0;font-size:12.5px;color:var(--text-sekundaer)}
+.la-stand b{color:var(--text)}
+</style>
+</head>
+<body data-laender="land" data-flagge="../bilder/flaggen/kanada.jpg">
+
+<header class="kopf">
+  <div class="kopf-zeile">
+    <div>
+      <a class="kopf-zurueck" href="index.html">← Länderanalyse</a>
+      <div class="kopf-pfad">JPM Prozess · Länderanalyse</div>
+      <h1>Kanada</h1>
+    </div>
+    <button id="themaSchalter" class="thema-schalter" type="button" aria-label="Hell- oder Dunkelmodus umschalten">
+      <span class="thema-hell">Hell</span><span class="thema-dunkel">Dunkel</span>
+    </button>
+  </div>
+  <p class="kopf-frage">Die elf Oberthemen Kanadas, unterschiedlich tief ausgebaut (Schwerpunkt: Handel mit den USA). Ein Oberthema wählen. Daten und Fakten, keine Bewertung.</p>
+</header>
+
+<main class="themen-raster">
+  <a class="bereich-kachel thema-kachel" href="can-politik.html"><span class="thema-nr">1</span><div class="bereich-kachel-titel">Politik und Verfassung</div><p class="bereich-kachel-text">Bundesstaat, Unterhaus, Senat, Generalgouverneur, Québec, Charta.</p><span class="bereich-kachel-status status-fertig">Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="can-finanz.html"><span class="thema-nr">2</span><div class="bereich-kachel-titel">Finanzsystem und Kreditsystem</div><p class="bereich-kachel-text">Sechs große Banken, Aufsicht, Einlagensicherung, Haushaltsschulden, Pensionsfonds.</p><span class="bereich-kachel-status status-fertig">Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="can-zentralbank.html"><span class="thema-nr">3</span><div class="bereich-kachel-titel">Zentralbank (Bank of Canada)</div><p class="bereich-kachel-text">Aufbau, Leitzins, Beschlüsse, Rahmenwerk, Bilanz, Termine.</p><span class="bereich-kachel-status status-fertig">Tiefe: Hoch</span></a>
+  <a class="bereich-kachel thema-kachel" href="can-wirtschaft.html"><span class="thema-nr">4</span><div class="bereich-kachel-titel">Wirtschaft und Infrastruktur</div><p class="bereich-kachel-text">Kreislauf, Branchen, Provinzen, Öl und kanadischer Dollar, Staat.</p><span class="bereich-kachel-status status-fertig">Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="can-handel.html"><span class="thema-nr">5</span><div class="bereich-kachel-titel">Handelsbeziehungen und internationale Beziehungen</div><p class="bereich-kachel-text">USA, Partner, Abkommen, Zölle, Provinzen, Dienste, Leistungsbilanz.</p><span class="bereich-kachel-status status-fertig">Tiefe: Sehr hoch</span></a>
+  <a class="bereich-kachel thema-kachel" href="can-inflation.html"><span class="thema-nr">6</span><div class="bereich-kachel-titel">Inflation</div><p class="bereich-kachel-text">Warenkorb, Kernmaße, Preiskreislauf, Erwartungen.</p><span class="bereich-kachel-status status-fertig">Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="can-arbeitsmarkt.html"><span class="thema-nr">7</span><div class="bereich-kachel-titel">Arbeitsmarkt</div><p class="bereich-kachel-text">Beschäftigung nach Provinz und Branche, Löhne, offene Stellen, befristete Aufenthaltserlaubnisse.</p><span class="bereich-kachel-status status-fertig">Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="can-verbraucher.html"><span class="thema-nr">8</span><div class="bereich-kachel-titel">Sentiment und Verbraucherverhalten</div><p class="bereich-kachel-text">Einkommen, Konsum, Sparen, Stimmung, Einzelhandel, Grenzübertritte.</p><span class="bereich-kachel-status status-fertig">Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="can-umwelt.html"><span class="thema-nr">9</span><div class="bereich-kachel-titel">Umwelt und Klima</div><p class="bereich-kachel-text">Strommix je Provinz, Treibhausgase, Klimapolitik, Waldbrände.</p><span class="bereich-kachel-status status-fertig">Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="can-gesundheit.html"><span class="thema-nr">10</span><div class="bereich-kachel-titel">Gesundheitswesen</div><p class="bereich-kachel-text">Medicare der Provinzen, Canada Health Act, Zahler und Anbieter, Pharmacare.</p><span class="bereich-kachel-status status-fertig">Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="can-immobilien.html"><span class="thema-nr">11</span><div class="bereich-kachel-titel">Immobilien</div><p class="bereich-kachel-text">Neubaupreise, Mieten, Leerstand, Hypotheken, Bau, Regeln für Ausländerkäufe.</p><span class="bereich-kachel-status status-fertig">Tiefe: Mittel</span></a>
+</main>
+
+<div class="la-stand" id="stand"></div>
+
+<section style="max-width:1180px;margin:26px auto 0">
+  <h2 style="font-size:16px;margin:0 0 6px">Die Provinzen und Territorien im Vergleich</h2>
+  <div style="overflow:auto"><table id="pv" style="width:100%;border-collapse:collapse;font-size:13px"></table></div>
+  <div class="la-stand" id="pv-hin"></div>
+</section>
+<script src="daten/can.js?v=1"></script>
+<script>
+(function(){
+ const D=window.CAN_DATEN||{};const nf=(v,d)=>v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+ const N={NL:"Neufundland und Labrador",PE:"Prince Edward Island",NS:"Nova Scotia",NB:"New Brunswick",QC:"Québec",ON:"Ontario",MB:"Manitoba",SK:"Saskatchewan",AB:"Alberta",BC:"British Columbia",YT:"Yukon",NT:"Nordwest-Territorien",NU:"Nunavut"};
+ const W={};(D.wirtschaft&&D.wirtschaft.provinzen||[]).forEach(x=>W[x.kurz]=x);
+ const A={};(D.arbeitsmarkt&&D.arbeitsmarkt.provinzen||[]).forEach(x=>A[x.kurz]=x);
+ const I=D.immobilien||{};const P=(I.preise||{}).prov||{},S=(I.bau||{}).starts||{};
+ const last=a=>a&&a.length?a[a.length-1]:null;
+ const yoy=r=>{if(!r||r.length<13)return null;const l=r[r.length-1],v=r[r.length-13];return v[1]?(l[1]/v[1]-1)*100:null};
+ const f=(v,d,e)=>v==null?"–":nf(v,d)+(e||"");
+ const fp=v=>v==null?"–":(Math.abs(v)<0.05?"":(v>0?"+":""))+nf(Math.abs(v)<0.05?0:v,1)+" %";
+ const th=t=>'<th style="text-align:right;font-size:12px;color:var(--text-sekundaer);border-bottom:1px solid var(--rand);padding:5px 8px;font-weight:600">'+t+'</th>';
+ const td=(t,l)=>'<td style="padding:6px 8px;border-bottom:1px solid var(--rand);text-align:'+(l?"left":"right")+';font-variant-numeric:tabular-nums'+(l?";font-weight:700":"")+'">'+t+'</td>';
+ let h="<tr>"+th("Provinz").replace("right","left")+th("Einwohner")+th("zum Vorjahr")+th("Arbeitslosenquote")+th("BIP real (Jahr)")+th("Neubaupreise zum Vorjahr")+th("Baubeginne (Jahresrate)")+"</tr>";
+ Object.keys(N).forEach(k=>{
+  const w=W[k]||{},a=A[k]||{};const pop=w.pop,pv=w.pop_vj;const g=pop&&pv&&pv[1]?(pop[1]/pv[1]-1)*100:null;
+  const al=last(a.alq),bi=last(w.real_yoy),st=last(S[k]);
+  h+="<tr>"+td(N[k],1)+td(pop?f(pop[1]/1e6,2," Mio."):"–")+td(fp(g))+td(al?f(al[1],1," %"):"–")+td(bi?fp(bi[1])+" ("+bi[0]+")":"–")+td(fp(yoy(P[k])))+td(st?f(st[1],1," Tsd."):"–")+"</tr>";
+ });
+ document.getElementById("pv").innerHTML=h;
+ const al=last((A.ON||{}).alq),pp=(W.ON||{}).pop;
+ document.getElementById("pv-hin").textContent="Quellen: Statistics Canada (Tabellen 17-10-0009, 14-10-0287, 36-10-0222, 18-10-0205, 34-10-0158). Stand: Arbeitslosenquote "+(al?al[0]:"–")+", Bevölkerung "+(pp?pp[0]:"–")+". Die Territorien fehlen in einzelnen Spalten, wenn die Tabelle sie nicht enthält. Daten und Fakten, keine Bewertung.";
+})();
+</script>
+
+
+<footer class="fuss">
+  <span>JPM Prozess · Länderanalyse Kanada. Struktur wird halbjährlich geprüft, Kennzahlen aktualisieren sich automatisch.</span>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var schalter = document.getElementById("themaSchalter"), g = null;
+  try { g = localStorage.getItem("dashboard-thema"); } catch (e) { }
+  if (g) { document.documentElement.setAttribute("data-theme", g); }
+  schalter.addEventListener("click", function () {
+    var neu = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", neu);
+    try { localStorage.setItem("dashboard-thema", neu); } catch (e) { }
+  });
+  document.getElementById("stand").innerHTML="Stand: alle 11 Oberthemen sind gebaut. Die Provinzen stehen in der Vergleichstabelle unten und in den einzelnen Oberthemen (Gesundheit: ein Wert für ganz Kanada).";
+})();
+</script>
+<script src="../einstellungen.js?v=20261130"></script>
+<script src="../hintergrund.js?v=20261021"></script>
+</body>
+</html>

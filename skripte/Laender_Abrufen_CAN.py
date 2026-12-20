@@ -613,7 +613,548 @@ def oel():
             "quelle": "Alberta Economic Dashboard API (api.economicdata.alberta.ca, table=OilPrices)"}
 
 
-TEILE = {"zentralbank": zentralbank, "inflation": inflation, "arbeitsmarkt": arbeitsmarkt, "wirtschaft": wirtschaft, "handel": handel, "oel": oel}
+# ---------------- Oberthema 2: Finanz und Kredit ----------------
+FIN_HH = {"Debt to disposable income": "schuld_ek", "Credit market debt to disposable income": "kredit_ek", "Debt to gross domestic product (GDP)": "schuld_bip",
+          "Debt to total assets": "schuld_verm", "Net worth per capita": "vermoegen_kopf", "Net worth as a percentage of disposable income": "vermoegen_ek",
+          "Real estate as a percentage of disposable income": "immo_ek", "Owner's equity as a percentage of real estate": "eigenkapital_immo",
+          "Effective interest cost, mortgage loans (unadjusted at quarterly rates)": "zins_hyp", "Effective interest cost, non-mortgage loans (unadjusted at quarterly rates)": "zins_konsum",
+          "Effective interest cost, total loans (unadjusted at quarterly rates)": "zins_gesamt"}
+FIN_SEK = {"Households": "haushalte", "Non-financial private corporations": "unternehmen", "Federal general government": "bund", "Other levels of general government": "provinzen_gemeinden",
+           "Non-financial government enterprises": "staatsunternehmen", "Total debt outstanding of domestic non-financial sectors": "gesamt"}
+
+
+def finanz():
+    out = {}
+    rows = sc_tabelle(38100235, ab="1990-01", filter_={"Sectors": ["Households"], "Categories": list(FIN_HH)}, felder=("Categories",))
+    out["haushalt"] = {FIN_HH[k]: sorted([[x["d"], x["v"]] for x in rows if x["Categories"] == k]) for k in FIN_HH}
+    rows = sc_tabelle(38100234, ab="1990-01", filter_={"Categories": list(FIN_SEK)}, felder=("Categories",))
+    out["sektoren"] = {FIN_SEK[k]: sorted([[x["d"], x["v"]] for x in rows if x["Categories"] == k]) for k in FIN_SEK}
+    rows = sc_tabelle(38100238, ab="1990-01", felder=("Categories",))
+    out["haushalt_kredit"] = {}
+    for k in sorted({x["Categories"] for x in rows}):
+        out["haushalt_kredit"][k] = sorted([[x["d"], x["v"]] for x in rows if x["Categories"] == k])
+    if not out["haushalt"].get("schuld_ek"): raise ValueError("Finanz: Haushaltsschulden leer")
+    return out
+
+
+# ---------------- Oberthema 8: Verbraucher ----------------
+VB_HH = {"Household saving rate": "sparquote", "Household disposable income": "verfuegbar", "Household final consumption expenditure": "konsum",
+         "Household net saving": "ersparnis", "Compensation of employees": "arbeitnehmerentgelt", "Personal income tax": "einkommensteuer"}
+
+
+def vb_konto():
+    rows = sc_zeilen(36100112, lambda r: r["Seasonal adjustment"].startswith("Seasonally") and r["Estimates"] in VB_HH and r["REF_DATE"] >= "1990",
+                     felder=("Estimates",))
+    return {VB_HH[k]: sorted([[x["d"], x["v"]] for x in rows if x["Estimates"] == k]) for k in VB_HH}
+
+
+def vb_kategorien():
+    z = zipfile.ZipFile(io.BytesIO(get_bytes(SC % 36100124, timeout=600)))
+    name = [n for n in z.namelist() if n.endswith(".csv") and "MetaData" not in n][0]
+    rows, namen = [], set()
+    for r in csv.DictReader(io.TextIOWrapper(z.open(name), encoding="utf-8-sig")):
+        namen.add(r["Estimates"])
+        if r["Prices"] == "Current prices" and r["Seasonal adjustment"].startswith("Seasonally") and r["REF_DATE"] >= "1990" and r["VALUE"] not in ("", None):
+            try: rows.append((r["Estimates"], r["REF_DATE"], float(r["VALUE"])))
+            except ValueError: pass
+    oben = sorted(n for n in namen if n + ", adjusting entry" in namen)
+    out = {"summe": sorted([[d, v] for e, d, v in rows if e == "Household final consumption expenditure"]), "kategorien": {}}
+    for n in oben:
+        out["kategorien"][n] = sorted([[d, v] for e, d, v in rows if e == n])
+    if not out["kategorien"]: raise ValueError("Konsumkategorien leer")
+    return out
+
+
+def vb_einzelhandel():
+    rows = sc_zeilen(20100056, lambda r: r["Sales"] == "Total retail sales" and r["Adjustments"] == "Seasonally adjusted" and r["REF_DATE"] >= "2010-01",
+                     felder=("North American Industry Classification System (NAICS)",))
+    k = "North American Industry Classification System (NAICS)"
+    out = {"prov": {}, "branchen": {}}
+    for x in rows:
+        x[k] = re.sub(r"\s*\[[^\]]*\]\s*$", "", x[k])
+        if x[k] == "Retail trade" and (x["geo"] == "Canada" or x["geo"] in KURZ):
+            out["prov"].setdefault("CA" if x["geo"] == "Canada" else KURZ[x["geo"]], []).append([x["d"], x["v"]])
+        elif x["geo"] == "Canada":
+            out["branchen"].setdefault(x[k], []).append([x["d"], x["v"]])
+    for g in (out["prov"], out["branchen"]):
+        for key in g: g[key].sort()
+    if not out["prov"].get("CA"): raise ValueError("Einzelhandel leer")
+    ec = sc_zeilen(20100056, lambda r: r["Sales"] == "Retail e-commerce sales" and r["GEO"] == "Canada" and r["Adjustments"] == "Seasonally adjusted"
+                   and r["REF_DATE"] >= "2015-01", felder=("North American Industry Classification System (NAICS)",))
+    out["ecommerce"] = sorted([[x["d"], x["v"]] for x in ec if re.sub(r"\s*\[[^\]]*\]\s*$", "", x[k]) == "Retail trade"])
+    return out
+
+
+def vb_stimmung():
+    gl = get_json(VALET + "/lists/groups/json")["groups"]
+    cand = sorted([(int(m.group(1)), int(m.group(2)), n) for n in gl for m in [re.fullmatch(r"CSCE_(\d{4})Q(\d)_C(\d+)", n)] if m and "indicator" in gl[n]["label"].lower()], reverse=True)
+    out = {}
+    if cand:
+        gname = cand[0][2]
+        d = get_json(VALET + "/groups/%s/json" % gname)["groupDetail"]["groupSeries"]
+        ids = {v["label"]: k for k, v in d.items()}
+        o = get_json(VALET + "/observations/group/%s/json?recent=200" % gname)["observations"]
+        for lab, key in (("CSCE indicator", "csce"), ("Labour market index", "arbeit"), ("Financial health index", "finanzen"), ("Consumer spending index", "ausgaben")):
+            if lab in ids:
+                out[key] = sorted([[x["d"], float(x[ids[lab]]["v"])] for x in o if ids[lab] in x and x[ids[lab]].get("v") not in (None, "")])
+        out["csce_gruppe"] = gname
+    ob = get_json(VALET + "/observations/group/CES_C1/json?recent=200")["observations"]
+    for key, sid in (("erw1", "CES_C1_SHORT_TERM"), ("erw2", "CES_C1_MID_TERM"), ("erw5", "CES_C1_LONG_TERM"), ("wahrn", "CES_C1_PERCEPTIONS")):
+        out[key] = sorted([[x["d"], float(x[sid]["v"])] for x in ob if sid in x and x[sid].get("v") not in (None, "")])
+    if not out.get("erw1"): raise ValueError("Stimmung leer")
+    return out
+
+
+def vb_grenze():
+    """Reisende ueber die Grenze, monatlich, saisonbereinigt (24-10-0054), Kanada, Typ 'Travellers'."""
+    k = "Traveller characteristics"
+    wahl = {"Canadian residents returning from the United States of America": "kan_aus_usa", "Canadian residents returning from the United States of America, land, automobile": "kan_usa_auto",
+            "Canadian residents returning from the United States of America, air": "kan_usa_flug", "United States of America residents entering Canada": "us_nach_kan",
+            "Canadian residents returning from countries other than the United States of America": "kan_aus_uebrige"}
+    rows = sc_tabelle(24100054, ab="2015-01", filter_={k: list(wahl), "Traveller type": ["Travellers"]}, felder=(k,))
+    out = {wahl[n]: sorted([[x["d"], x["v"]] for x in rows if x["geo"] == "Canada" and x[k] == n]) for n in wahl}
+    if not out["kan_aus_usa"]: raise ValueError("Grenzreisen leer")
+    return out
+
+
+def vb_einkommen():
+    """Woher das Einkommen der Haushalte kommt (36-10-0112, saisonbereinigt, Jahresrate, Mio. CAD). Namen wiederholen sich (Transfers), daher Block je Reihenfolge der CSV."""
+    z = zipfile.ZipFile(io.BytesIO(get_bytes(SC % 36100112, timeout=600)))
+    name = [n for n in z.namelist() if n.endswith(".csv") and "MetaData" not in n][0]
+    gew = {"Compensation of employees": "arbeit", "Plus: net mixed income": "selbst", "Rental income of households": "miete", "Property income received": "vermoegen",
+           "Employment insurance benefits": "ei", "Social security benefits": "sozial", "Other benefits": "sonst_leist", "Equals: household disposable income": "verfuegbar"}
+    ser, blk = {}, None
+    for r in csv.DictReader(io.TextIOWrapper(z.open(name), encoding="utf-8-sig")):
+        if not r["Seasonal adjustment"].startswith("Seasonally") or r["REF_DATE"] < "1990" or r["VALUE"] in ("", None): continue
+        e = r["Estimates"]
+        if e == "Compensation of employees": blk = None
+        elif e == "Plus: current transfers received": blk = "recv"
+        elif e == "Less: current transfers paid": blk = "paid"
+        elif e == "Plus: net capital transfers received": blk = "cap"
+        key = gew.get(e)
+        if key is None and blk == "recv":
+            key = {"From non-profit institutions serving households": "t_npish", "From corporations": "t_firmen", "From non-residents": "t_ausland"}.get(e)
+        if key is None: continue
+        try: ser.setdefault(key, []).append([r["REF_DATE"], float(r["VALUE"])])
+        except ValueError: pass
+    for k in ser: ser[k].sort()
+    if not ser.get("arbeit"): raise ValueError("Einkommen leer")
+    return {"serien": ser}
+
+
+def vb_vermoegen():
+    """Woraus das Vermoegen der Haushalte besteht (36-10-0580, Sektor Haushalte, Marktwerte, Mio. CAD, quartalsweise)."""
+    z = zipfile.ZipFile(io.BytesIO(get_bytes(SC % 36100580, timeout=600)))
+    name = [n for n in z.namelist() if n.endswith(".csv") and "MetaData" not in n][0]
+    roh, sektion = {}, {}
+    for r in csv.DictReader(io.TextIOWrapper(z.open(name), encoding="utf-8-sig")):
+        if r["Sectors"] != "Households" or r["Valuation"] != "Market value" or r["REF_DATE"] < "2010": continue
+        d, c = r["REF_DATE"], r["Categories"]
+        if c == "Total assets": sektion[d] = "a"
+        elif c == "Liabilities and net worth": sektion[d] = "p"
+        try: v = float(r["VALUE"])
+        except ValueError: continue
+        roh[(d, sektion.get(d, "a"), c)] = v
+    daten = sorted({k[0] for k in roh})
+    if not daten: raise ValueError("Vermoegen leer")
+    def s_(sec, c): return {d: roh[(d, sec, c)] for d in daten if (d, sec, c) in roh}
+    A = lambda c: s_("a", c)
+    Pp = lambda c: s_("p", c)
+    wohn = {d: A("Dwellings").get(d, 0) + A("Land underlying dwellings").get(d, 0) for d in daten}
+    out = {"aktiva": {}, "passiva": {}}
+    def put(grp, key, dct): out[grp][key] = [[d, round(dct[d], 0)] for d in daten if d in dct]
+    put("aktiva", "wohnimmobilien", wohn)
+    put("aktiva", "konsumgueter", A("Consumer durables"))
+    put("aktiva", "sonst_sach", {d: A("Non-financial assets").get(d, 0) - wohn[d] - A("Consumer durables").get(d, 0) for d in daten})
+    put("aktiva", "einlagen", A("Total currency and deposits"))
+    put("aktiva", "aktien_fonds", A("Equity and investment fund shares"))
+    put("aktiva", "renten", A("Life insurance and pensions"))
+    put("aktiva", "anleihen", A("Debt securities"))
+    put("aktiva", "sonst_fin", {d: A("Total financial assets").get(d, 0) - A("Total currency and deposits").get(d, 0) - A("Equity and investment fund shares").get(d, 0)
+                                 - A("Life insurance and pensions").get(d, 0) - A("Debt securities").get(d, 0) for d in daten})
+    put("aktiva", "gesamt", A("Total assets"))
+    put("aktiva", "finanz_gesamt", A("Total financial assets"))
+    put("passiva", "hypotheken", Pp("Mortgages"))
+    put("passiva", "konsumkredit", Pp("Consumer credit"))
+    put("passiva", "sonst_kredite", Pp("Non-mortgage loans"))
+    put("passiva", "sonst_verb", {d: Pp("Total financial liabilities").get(d, 0) - Pp("Mortgages").get(d, 0) - Pp("Consumer credit").get(d, 0) - Pp("Non-mortgage loans").get(d, 0) for d in daten})
+    put("passiva", "verb_gesamt", Pp("Total financial liabilities"))
+    put("passiva", "netto", Pp("Net worth"))
+    if not out["aktiva"]["gesamt"] or not out["passiva"]["netto"]: raise ValueError("Vermoegen unvollstaendig")
+    out["stand"] = daten[-1]
+    return out
+
+
+def verbraucher(alt=None):
+    alt = alt or {}
+    out, fehler = {}, {}
+    for n, f in (("konto", vb_konto), ("konsum", vb_kategorien), ("einzelhandel", vb_einzelhandel), ("stimmung", vb_stimmung), ("grenze", vb_grenze),
+                 ("einkommen", vb_einkommen), ("vermoegen", vb_vermoegen)):
+        try: out[n] = f()
+        except Exception as e:
+            fehler[n] = str(e)[:140]; print("FEHLER Verbraucher", n, e, flush=True)
+            if n in ("einkommen", "vermoegen") and alt.get(n) is not None: out[n] = alt[n]
+    out["_fehler"] = fehler
+    if not out.get("konto"): raise ValueError("Verbraucher: keine Kontodaten")
+    return out
+
+
+# ---------------- Oberthema 9: Umwelt und Klima ----------------
+UM_TYP = {"Total all types of electricity generation": "gesamt", "Hydraulic turbine": "wasser", "Nuclear steam turbine": "kern", "Wind power turbine": "wind", "Solar": "solar",
+          "Total electricity production from combustible fuels": "brennstoffe", "Tidal power turbine": "gezeiten", "Other types of electricity generation": "sonstige"}
+
+
+def um_strom():
+    k = "Type of electricity generation"
+    rows = sc_zeilen(25100015, lambda r: r["Class of electricity producer"].startswith("Total all classes") and r[k] in UM_TYP and r["REF_DATE"] >= "2008-01", felder=(k,))
+    out = {"canada": {}, "mix12": {}}
+    for n, kz in UM_TYP.items():
+        out["canada"][kz] = sorted([[x["d"], x["v"]] for x in rows if x["geo"] == "Canada" and x[k] == n])
+    letzter = max(r["d"] for r in rows if r["geo"] == "Canada")
+    mon12 = sorted({r["d"] for r in rows if r["geo"] == "Canada"})[-12:]
+    for geo in ["Canada"] + PROV:
+        sub = {}
+        for n, kz in UM_TYP.items():
+            sub[kz] = round(sum(x["v"] for x in rows if x["geo"] == geo and x[k] == n and x["d"] in mon12), 1)
+        if sub.get("gesamt"): out["mix12"]["CA" if geo == "Canada" else KURZ[geo]] = sub
+    out["von"], out["bis"] = mon12[0], mon12[-1]
+    if not out["canada"]["gesamt"]: raise ValueError("Strom leer")
+    return out
+
+
+def um_thg():
+    z = zipfile.ZipFile(io.BytesIO(get_bytes(SC % 38100097, timeout=600)))
+    name = [n for n in z.namelist() if n.endswith(".csv") and "MetaData" not in n][0]
+    rows = []
+    for r in csv.DictReader(io.TextIOWrapper(z.open(name), encoding="utf-8-sig")):
+        if r["VALUE"] in ("", None): continue
+        try: rows.append((r["REF_DATE"], r["GEO"], r["Sector"].strip(), float(r["VALUE"]), r["UOM"], r["SCALAR_FACTOR"]))
+        except ValueError: pass
+    jahr = max(x[0] for x in rows)
+    out = {"jahr": jahr, "einheit": rows[0][4] + " " + rows[0][5], "prov": {}, "sektoren": []}
+    for geo in ["Canada"] + PROV:
+        out["prov"]["CA" if geo == "Canada" else KURZ[geo]] = sorted([[x[0], x[3]] for x in rows if x[1] == geo and x[2] == "Total, industries and households"])
+    ca = [x for x in rows if x[0] == jahr and x[1] == "Canada" and not x[2].startswith("Total")]
+    out["sektoren"] = sorted([[x[2], x[3]] for x in ca], key=lambda t: -t[1])[:25]
+    # Summe aller Branchen- und Haushaltszeilen entspricht dem Gesamtwert der UNFCCC-Meldung (Gesamt "Branchen und Haushalte" ist davor, ohne Abgleich)
+    un = [x for x in rows if x[0] == jahr and x[1] == "Canada" and x[2].startswith("Total, United Nations")]
+    out["unfccc"] = un[0][3] if un else None
+    if not out["prov"].get("CA"): raise ValueError("THG leer")
+    return out
+
+
+OWID_ENERGIE = "https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv"
+OWID_CO2 = "https://raw.githubusercontent.com/owid/co2-data/master/owid-co2-data.csv"
+
+
+def owid_zeilen(url):
+    t = get_bytes(url, timeout=300).decode("utf-8")
+    return [x for x in csv.DictReader(io.StringIO(t)) if x["country"] == "Canada"]
+
+
+def owid_reihe(rows, spalte, ab=1985, faktor=1.0, runden=2):
+    out = []
+    for x in rows:
+        v = x.get(spalte)
+        if v not in (None, "") and int(x["year"]) >= ab: out.append([int(x["year"]), round(float(v) * faktor, runden)])
+    out.sort()
+    return out
+
+
+def um_mix(en):
+    """Strommix nach Quelle (Anteile in %), Our World in Data auf Basis von Ember und Energy Institute."""
+    spalten = [("Kohle", "coal_share_elec"), ("Öl", "oil_share_elec"), ("Gas", "gas_share_elec"), ("Kernkraft", "nuclear_share_elec"), ("Wasserkraft", "hydro_share_elec"),
+               ("Wind", "wind_share_elec"), ("Solar", "solar_share_elec"), ("Biomasse", "biofuel_share_elec")]
+    reihen = [{"n": n, "r": owid_reihe(en, c)} for n, c in spalten]
+    reihen = [r for r in reihen if len(r["r"]) > 5]
+    if len(reihen) < 5: raise ValueError("Strommix zu kurz")
+    return {"reihen": reihen, "erzeugung": owid_reihe(en, "electricity_generation", 1985, 1.0, 1),
+            "quelle": "Our World in Data auf Basis von Ember und Energy Institute (Statistical Review of World Energy), Anteile an der Stromerzeugung",
+            "link": "https://ourworldindata.org/electricity-mix"}
+
+
+def um_bilanz_sc():
+    """Energiebilanz Kanada aus Statistics Canada 25-10-0029 (Terajoule, jaehrlich): Produktion, Importe, Exporte je Energietraeger als Bruttostroeme."""
+    z = zipfile.ZipFile(io.BytesIO(get_bytes(SC % 25100029, timeout=600)))
+    name = [n for n in z.namelist() if n.endswith(".csv") and "MetaData" not in n][0]
+    tab = {}
+    for r in csv.DictReader(io.TextIOWrapper(z.open(name), encoding="utf-8-sig")):
+        if r["GEO"] != "Canada" or r["VALUE"] in ("", None): continue
+        try: tab[(r["REF_DATE"], r["Fuel type"], r["Supply and demand characteristics"])] = float(r["VALUE"])
+        except ValueError: pass
+    P = "Primary energy"
+    jahre = sorted({k[0] for k in tab if k[1] == P and k[2] == "Production" and (k[0], P, "Imports") in tab and (k[0], P, "Exports") in tab and (k[0], P, "Availability") in tab})
+    if not jahre: raise ValueError("Energiebilanz leer")
+    y = jahre[-1]
+    pj = lambda v: round(v / 1000.0, 1)
+    g = lambda yy, f, c: tab.get((yy, f, c), 0.0)
+    prim = [("Rohöl", "Crude oil"), ("Erdgas", "Natural gas"), ("Erdgasflüssigkeiten (NGL)", "Gas plant natural gas liquids (NGLs)"), ("Kohle", "Total coal"),
+            ("Strom aus Wasser, Kernkraft und anderen Erneuerbaren (Primärstrom)", "Primary electricity, hydro, nuclear, and other renewables"), ("Erneuerbare Brennstoffe (Biokraftstoffe, Holz)", "Renewable fuels")]
+    sek = [("Raffinierte Erdölprodukte (Sekundärenergie, nicht in der Summe oben)", "Total refined petroleum products"), ("Koks (Sekundärenergie, nicht in der Summe oben)", "Coke")]
+    def teil(n, f):
+        return {"n": n, "prod": pj(g(y, f, "Production")), "imp": pj(g(y, f, "Imports")), "exp": pj(g(y, f, "Exports")), "einh": "PJ"}
+    br = [teil(n, f) for n, f in prim] + [teil(n, f) for n, f in sek]
+    prod, imp, exp, verf = g(y, P, "Production"), g(y, P, "Imports"), g(y, P, "Exports"), g(y, P, "Availability")
+    reihe = []
+    for yy in jahre:
+        av = g(yy, P, "Availability")
+        if av and int(yy) >= 1995: reihe.append([int(yy), round((g(yy, P, "Imports") - g(yy, P, "Exports")) / av * 100, 1)])
+    return {"jahr": int(y), "einheit": "PJ", "gesamt": {"prod": pj(prod), "imp": pj(imp), "exp": pj(exp), "netto": pj(imp - exp), "verbrauch": pj(verf),
+                                                    "abh": round((imp - exp) / verf * 100, 1)},
+            "brennstoffe": br, "abh_reihe": reihe, "quelle": "Statistics Canada, Tabelle 25-10-0029 (Angebot und Nachfrage von Primär- und Sekundärenergie, Terajoule, jährlich)",
+            "link": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2510002901"}
+
+
+def um_co2(co):
+    spalten = [("Gesamt", "co2"), ("Kohle", "coal_co2"), ("Öl", "oil_co2"), ("Gas", "gas_co2"), ("Zement", "cement_co2"), ("Abfackeln (Flaring)", "flaring_co2"),
+               ("Sonstige Industrie", "other_industry_co2"), ("Mit Landnutzung", "co2_including_luc"), ("Je Einwohner (t)", "co2_per_capita")]
+    reihen = {n: owid_reihe(co, c, 1990, 1.0, 2) for n, c in spalten}
+    if len(reihen["Gesamt"]) < 10: raise ValueError("CO2 leer")
+    return {"reihen": reihen, "quelle": "Global Carbon Project (Fossile CO2-Emissionen) über Our World in Data", "link": "https://ourworldindata.org/co2/country/canada"}
+
+
+def umwelt(alt=None):
+    alt = alt or {}
+    out, fehler = {}, {}
+    for n, f in (("strom", um_strom), ("thg", um_thg)):
+        try: out[n] = f()
+        except Exception as e:
+            fehler[n] = str(e)[:140]; print("FEHLER Umwelt", n, e, flush=True)
+            if alt.get(n) is not None: out[n] = alt[n]
+    try:
+        en = owid_zeilen(OWID_ENERGIE)
+        try: out["mix"] = um_mix(en); print("OK umwelt mix", flush=True)
+        except Exception as e:
+            fehler["mix"] = str(e)[:140]; print("FEHLER Umwelt mix", e, flush=True)
+            if alt.get("mix") is not None: out["mix"] = alt["mix"]
+    except Exception as e:
+        fehler["energie"] = str(e)[:140]; print("FEHLER Umwelt energie", e, flush=True)
+        if alt.get("mix") is not None: out["mix"] = alt["mix"]
+    try: out["bilanz"] = um_bilanz_sc(); print("OK umwelt bilanz", flush=True)
+    except Exception as e:
+        fehler["bilanz"] = str(e)[:140]; print("FEHLER Umwelt bilanz", e, flush=True)
+        if alt.get("bilanz") is not None and alt["bilanz"].get("einheit") == "PJ": out["bilanz"] = alt["bilanz"]
+    try: out["co2"] = um_co2(owid_zeilen(OWID_CO2)); print("OK umwelt co2", flush=True)
+    except Exception as e:
+        fehler["co2"] = str(e)[:140]; print("FEHLER Umwelt co2", e, flush=True)
+        if alt.get("co2") is not None: out["co2"] = alt["co2"]
+    out["_fehler"] = fehler
+    if not out.get("strom") and not out.get("thg") and not out.get("mix"): raise ValueError("Umwelt leer")
+    return out
+
+
+# ---------------- Oberthema 1: Politik ----------------
+def politik():
+    """Abgeordnete des Unterhauses (ourcommons.ca XML): Sitze je Partei und je Provinz."""
+    t = get_bytes("https://www.ourcommons.ca/members/en/search/xml").decode("utf-8")
+    mem = re.findall(r"<MemberOfParliament>(.*?)</MemberOfParliament>", t, flags=re.S)
+    if len(mem) < 300: raise ValueError("Abgeordnetenliste zu kurz: %d" % len(mem))
+    partei, prov, ab = {}, {}, ""
+    for m in mem:
+        p = re.search(r"<CaucusShortName>(.*?)</CaucusShortName>", m).group(1)
+        pr = re.search(r"<ConstituencyProvinceTerritoryName>(.*?)</ConstituencyProvinceTerritoryName>", m).group(1)
+        partei[p] = partei.get(p, 0) + 1
+        prov.setdefault(pr, {})
+        prov[pr][p] = prov[pr].get(p, 0) + 1
+    return {"abgeordnete": len(mem), "sitze_gesamt": 343, "partei": partei, "prov": prov,
+            "stand": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"), "quelle": "https://www.ourcommons.ca/members/en/search/xml"}
+
+
+# ---------------- Oberthema 11: Immobilien ----------------
+IMM_CMA = ["Toronto, Ontario", "Vancouver, British Columbia", "Montréal, Quebec", "Calgary, Alberta", "Edmonton, Alberta", "Ottawa-Gatineau, Ontario/Quebec",
+           "Winnipeg, Manitoba", "Halifax, Nova Scotia", "Québec, Quebec", "Victoria, British Columbia", "Saskatoon, Saskatchewan", "Regina, Saskatchewan",
+           "Kitchener-Cambridge-Waterloo, Ontario", "Hamilton, Ontario", "London, Ontario", "St. John's, Newfoundland and Labrador"]
+
+
+def imm_cma_namen(rows):
+    """CMA-Namen in StatCan-Tabellen sind teils mit/ohne Akzent und Teilregionen; nimmt exakte Treffer, sonst Vorsatz."""
+    alle = sorted({r["geo"] for r in rows})
+    out = {}
+    for c in IMM_CMA:
+        if c in alle: out[c] = c; continue
+        stamm = c.split(",")[0].split("-")[0].replace("é", "e").replace("Q", "Q")
+        tr = [a for a in alle if a.replace("é", "e").startswith(stamm) and a.endswith(c.split(",")[-1].strip())]
+        if tr: out[c] = tr[0]
+    return out
+
+
+def imm_preise():
+    rows = sc_tabelle(18100205, ab="1981-01", filter_={"New housing price indexes": ["Total (house and land)"]})
+    geos = {"Canada": "Canada"}
+    for p in PROV: geos[p] = p
+    na = imm_cma_namen(rows)
+    out = {"kanada": None, "prov": {}, "cma": {}}
+    g = reihe_je(rows, lambda r: r["geo"])
+    out["kanada"] = g.get("Canada")
+    for p in PROV:
+        if p in g: out["prov"][KURZ[p]] = g[p]
+    for c, n in na.items():
+        if n in g: out["cma"][c] = g[n]
+    if not out["kanada"]: raise ValueError("NHPI leer")
+    return out
+
+
+def imm_miete():
+    rows = sc_tabelle(34100133, ab="1990", filter_={"Type of structure": ["Apartment structures of six units and over"],
+                      "Type of unit": ["Two bedroom units", "One bedroom units"]}, felder=("Type of unit",))
+    na = imm_cma_namen(rows)
+    out = {"zwei": {}, "eins": {}}
+    for c, n in na.items():
+        for k, t in (("zwei", "Two bedroom units"), ("eins", "One bedroom units")):
+            r = sorted([[x["d"], x["v"]] for x in rows if x["geo"] == n and x["Type of unit"] == t])
+            if r: out[k][c] = r
+    return out
+
+
+def imm_leerstand():
+    rows = sc_tabelle(34100127, ab="1990")
+    na = imm_cma_namen(rows)
+    out = {}
+    for c, n in na.items():
+        r = sorted([[x["d"], x["v"]] for x in rows if x["geo"] == n])
+        if r: out[c] = r
+    ge = sorted({x["geo"] for x in rows if x["geo"].startswith("Census metropolitan") or x["geo"] == "Canada"})
+    if "Census metropolitan areas" in ge:
+        out["Alle CMA"] = sorted([[x["d"], x["v"]] for x in rows if x["geo"] == "Census metropolitan areas"])
+    return out
+
+
+def imm_bau():
+    """Baubeginne: monatlich, saisonbereinigt, Jahresrate (34-10-0158)."""
+    out = {"starts": {}}
+    g = reihe_je(sc_tabelle(34100158, ab="1990-01"), lambda r: r["geo"])
+    for geo, r in g.items():
+        if geo == "Canada": out["starts"]["CA"] = r
+        elif geo in KURZ: out["starts"][KURZ[geo]] = r
+    if not out["starts"].get("CA"): raise ValueError("Baubeginne leer")
+    return out
+
+
+def imm_zins():
+    rows = sc_tabelle(34100145, ab="1990-01")
+    return sorted([[r["d"], r["v"]] for r in rows])
+
+
+def imm_unverkauft():
+    rows = sc_tabelle(34100149, ab="2000-01", filter_={"Type of dwelling unit": ["Total units"]}, felder=("Completed dwelling units",))
+    out = {}
+    for k, t in (("unverkauft", "Unabsorbed inventory"), ("absorbiert", "Absorptions")):
+        out[k] = sorted([[x["d"], x["v"]] for x in rows if x["geo"] == "Census metropolitan areas" and x["Completed dwelling units"] == t])
+    return out
+
+
+def imm_bevoelkerung():
+    rows = sc_tabelle(17100009, ab="2000-01-01")
+    g = reihe_je(rows, lambda r: r["geo"])
+    out = {"CA": g.get("Canada")}
+    for p in PROV:
+        if p in g: out[KURZ[p]] = g[p]
+    if not out["CA"]: raise ValueError("Bevoelkerung leer")
+    return out
+
+
+def xlsx_blatt(daten, blattname):
+    """Liest ein Tabellenblatt einer xlsx-Datei (ohne Zusatzpakete) -> Liste von Zeilen (Listen aus Text/Zahlen/None)."""
+    import xml.etree.ElementTree as ET
+    z = zipfile.ZipFile(io.BytesIO(daten))
+    M = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+    wb = ET.fromstring(z.read("xl/workbook.xml"))
+    rid = next(s.get(R + "id") for s in wb.find(M + "sheets") if s.get("name") == blattname)
+    rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
+    ziel = next(r.get("Target") for r in rels if r.get("Id") == rid)
+    pfad = ziel.lstrip("/") if ziel.startswith("/") else "xl/" + ziel
+    ss = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall(M + "si"):
+            ss.append("".join(t.text or "" for t in si.iter(M + "t")))
+    zeilen = []
+    for _, e in ET.iterparse(z.open(pfad)):
+        if e.tag == M + "row":
+            z_ = []
+            for c in e.findall(M + "c"):
+                col = re.match(r"[A-Z]+", c.get("r")).group(0)
+                idx = 0
+                for ch in col: idx = idx * 26 + ord(ch) - 64
+                while len(z_) < idx - 1: z_.append(None)
+                v = c.find(M + "v")
+                if v is None: z_.append(None); continue
+                if c.get("t") == "s": z_.append(ss[int(v.text)])
+                elif c.get("t") in ("str", "inlineStr"): z_.append(v.text)
+                else:
+                    try: z_.append(float(v.text))
+                    except Exception: z_.append(v.text)
+            zeilen.append(z_)
+            e.clear()
+    return zeilen
+
+
+# Grossstadtregion (StatCan-Name) -> Blatt der CREA-Datei (Gebiet des Immobilienverbands, deckt sich nicht genau mit der Grossstadtregion)
+CMA_CREA = {"St. John's": "ST_JOHNS_NL", "Halifax": "HALIFAX_DARTMOUTH", "Fredericton": "FREDERICTON", "Moncton": "GREATER_MONCTON", "Saint John": "SAINT_JOHN_NB",
+            "Montréal": "MONTREAL_CMA", "Québec": "QUEBEC_CMA", "Barrie": "BARRIE_AND_DISTRICT", "Belleville - Quinte West": "QUINTE_AND_DISTRICT", "Brantford": "BRANTFORD_REGION",
+            "Greater Sudbury": "SUDBURY", "Guelph": "GUELPH_AND_DISTRICT", "Hamilton": "HAMILTON_BURLINGTON", "Kingston": "KINGSTON_AND_AREA",
+            "Kitchener - Cambridge - Waterloo": "KITCHENER_WATERLOO", "London": "LONDON_ST_THOMAS", "Ottawa - Gatineau (Ontario part)": "OTTAWA",
+            "Peterborough": "PETERBOROUGH_AND_KAWARTHAS", "St. Catharines - Niagara": "NIAGARA_REGION", "Toronto": "GREATER_TORONTO", "Windsor": "WINDSOR_ESSEX",
+            "Winnipeg": "WINNIPEG", "Regina": "REGINA", "Saskatoon": "SASKATOON", "Calgary": "CALGARY", "Edmonton": "EDMONTON", "Chilliwack": "CHILLIWACK_AND_DISTRICT",
+            "Vancouver": "GREATER_VANCOUVER", "Victoria": "VICTORIA", "Abbotsford - Mission": "FRASER_VALLEY"}
+CREA_ZIP = "https://www.crea.ca/files/mls-hpi-data/MLS_HPI_DEC15-EN.zip"
+
+
+def imm_karte():
+    """Kaufpreise (CREA, MLS-HPI-Richtpreis, Monat) und Mieten (Statistics Canada 46-10-0092, Quartal) je Grossstadtregion fuer die Heatmap."""
+    out = {"regionen": {}}
+    # Kaufpreise
+    z = zipfile.ZipFile(io.BytesIO(get_bytes(CREA_ZIP, timeout=300)))
+    daten = z.read("Not Seasonally Adjusted (M).xlsx")
+    letzter = None
+    for cma, blatt in CMA_CREA.items():
+        zl = [r for r in xlsx_blatt(daten, blatt) if r and isinstance(r[0], float)]
+        if not zl: continue
+        kopf = {k: i for i, k in enumerate(next(r for r in xlsx_blatt(daten, blatt) if r and r[0] == "Date"))}
+        l = zl[-1]; d = datetime.date(1899, 12, 30) + datetime.timedelta(days=int(l[0]))
+        vj = next((r for r in zl if (datetime.date(1899, 12, 30) + datetime.timedelta(days=int(r[0]))).strftime("%Y-%m") == "%04d-%02d" % (d.year - 1, d.month)), None)
+        def g(r, k):
+            i = kopf.get(k)
+            v = r[i] if r and i is not None and len(r) > i else None
+            return round(v) if isinstance(v, float) else None
+        out["regionen"].setdefault(cma, {})["preis"] = {"gebiet": blatt, "datum": d.strftime("%Y-%m"), "gesamt": g(l, "Composite_Benchmark"), "einfamilienhaus": g(l, "Single_Family_Benchmark"),
+                                                        "wohnung": g(l, "Apartment_Benchmark"), "reihenhaus": g(l, "Townhouse_Benchmark"), "gesamt_vj": g(vj, "Composite_Benchmark")}
+        if letzter is None or d.strftime("%Y-%m") > letzter: letzter = d.strftime("%Y-%m")
+    out["preis_stand"] = letzter
+    # Mieten
+    rows = sc_tabelle(46100092, ab="2024-01", filter_={"Rental unit type": ["Apartment - 2 bedrooms", "Apartment - 1 bedroom"], "Estimates": ["Average asking rent", "Average paid rent"]},
+                      felder=("Rental unit type", "Estimates"))
+    suff = ", Census metropolitan area (CMA)"
+    ids = {("Apartment - 2 bedrooms", "Average asking rent"): "zi2_angebot", ("Apartment - 2 bedrooms", "Average paid rent"): "zi2_bezahlt", ("Apartment - 1 bedroom", "Average asking rent"): "zi1_angebot"}
+    mon = sorted({r["d"] for r in rows})
+    for r in rows:
+        if not r["geo"].endswith(suff): continue
+        key = ids.get((r["Rental unit type"], r["Estimates"]))
+        if not key: continue
+        out["regionen"].setdefault(r["geo"][:-len(suff)], {}).setdefault("miete", {}).setdefault(key, []).append([r["d"], r["v"]])
+    for v in out["regionen"].values():
+        for k in v.get("miete", {}): v["miete"][k].sort()
+    out["miete_stand"] = mon[-1] if mon else None
+    if not any("preis" in v for v in out["regionen"].values()) or not any("miete" in v for v in out["regionen"].values()): raise ValueError("Karte: Preise oder Mieten leer")
+    out["quelle_preis"] = "CREA, MLS Home Price Index (Richtpreis Gesamt, nicht saisonbereinigt, monatlich)"; out["quelle_miete"] = "Statistics Canada, Tabelle 46-10-0092 (Angebotsmiete und gezahlte Miete, experimentelle Schätzung)"
+    return out
+
+
+def immobilien(alt=None):
+    alt = alt or {}
+    out, fehler = {}, {}
+    for n, f in (("preise", imm_preise), ("miete", imm_miete), ("leerstand", imm_leerstand), ("bau", imm_bau), ("zins", imm_zins),
+                 ("unverkauft", imm_unverkauft), ("bevoelkerung", imm_bevoelkerung), ("karte", imm_karte)):
+        try: out[n] = f()
+        except Exception as e:
+            fehler[n] = str(e)[:140]; print("FEHLER Immobilien", n, e, flush=True)
+            if n == "karte" and alt.get("karte") is not None: out["karte"] = alt["karte"]
+    out["_fehler"] = fehler
+    if not out.get("preise"): raise ValueError("Immobilien: keine Preisdaten")
+    return out
+
+
+TEILE = {"zentralbank": zentralbank, "inflation": inflation, "arbeitsmarkt": arbeitsmarkt, "wirtschaft": wirtschaft, "handel": handel, "oel": oel, "immobilien": immobilien, "finanz": finanz, "verbraucher": verbraucher, "umwelt": umwelt, "politik": politik}
 
 
 def laden():
@@ -632,7 +1173,7 @@ def main():
     fehler = []
     for n in wahl:
         try:
-            daten[n] = TEILE[n]()
+            daten[n] = TEILE[n](daten.get(n)) if n in ("umwelt", "immobilien", "verbraucher") else TEILE[n]()
             print("OK", n, flush=True)
         except Exception as e:
             fehler.append(n)

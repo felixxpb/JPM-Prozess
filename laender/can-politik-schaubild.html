@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Kanada · Politik: Der Staat verständlich</title>
+<style>
+:root{
+  --flaeche:#fcfcfb; --ebene:#f9f9f7; --text:#0b0b0b; --text2:#52514e; --stumm:#898781;
+  --raster:#e1e0d9; --achse:#c3c2b7; --rand:rgba(11,11,11,.10);
+  --c1:#2f6f9f; --c2:#6b4f8a; --c3:#3d7a56; --c4:#8a5a2b; --cb:#52514e;
+  --h1:#e6f0f7; --hb:#efeee9;
+  --gut:#006300; --warn:#b97a00; --schatten:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --flaeche:#1a1a19; --ebene:#0d0d0d; --text:#fff; --text2:#c3c2b7; --stumm:#898781;
+  --raster:#2c2c2a; --achse:#383835; --rand:rgba(255,255,255,.12);
+  --c1:#5fa0d3; --c2:#ab8fd0; --c3:#56b27d; --c4:#d39a5a; --cb:#c3c2b7;
+  --h1:#16222c; --hb:#232321;
+  --gut:#0ca30c; --warn:#fab219; --schatten:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 20px 56px;background:var(--ebene);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto}
+header{padding:20px 0 6px;display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:650}
+.unter{color:var(--text2);font-size:13px}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.tool{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 12px;cursor:pointer}
+.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}
+.zurueck-knopf:hover{border-color:var(--text)}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:6px 0 12px}
+.pkt{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.pkt.auto{background:var(--gut)}.pkt.man{background:var(--stumm)}
+/* Wichtig-Kasten */
+.wichtig{display:flex;gap:12px;background:var(--flaeche);border:1px solid var(--rand);border-left:6px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0 14px;box-shadow:var(--schatten)}
+.wichtig .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+:root[data-theme="dark"] .wichtig .wi{color:#111}
+.wichtig b.wt{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
+.wichtig p{margin:0;font-size:14px}
+.wichtig .qq{font-size:11.5px;color:var(--stumm);margin-top:3px}
+/* Kacheln */
+.k{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-radius:9px;padding:9px 11px 8px;box-shadow:var(--schatten);transition:transform .15s,border-color .15s}
+.k:hover{transform:translateY(-1px);border-color:var(--c)}.k:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.kt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kn{font-size:12.5px;color:var(--text2);font-weight:600}
+.kd{font-size:11px;color:var(--stumm);white-space:nowrap}
+.kw{font-size:23px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.ks{font-size:11.8px;color:var(--text2);margin-top:1px}
+.spark{display:block;width:100%;height:30px;margin-top:3px}
+.k.offen{opacity:.8;border-style:dashed;cursor:default}.k.offen .kw{font-size:15px;color:var(--stumm)}
+.c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.cb{--c:var(--cb)}
+.band{background:var(--hb);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bandinhalt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* Verstaendnis */
+.versteh{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:6px 18px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.versteh>h2{margin:12px 0 2px;font-size:17px}
+.versteh .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px}
+.versteh details{border-top:1px solid var(--raster);padding:6px 0}
+.versteh details:first-of-type{border-top:0}
+.versteh summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:4px 0;list-style:none}
+.versteh summary::-webkit-details-marker{display:none}
+.versteh summary:before{content:"▸";display:inline-block;width:18px;color:var(--text2);transition:transform .15s}
+.versteh details[open]>summary:before{transform:rotate(90deg)}
+.versteh summary:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+.versteh .inh{padding:2px 0 6px 18px;font-size:14px}
+.versteh ul{margin:4px 0;padding-left:20px}.versteh li{margin:3px 0}
+.dia{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.dia svg{width:100%;height:auto;display:block}
+.dia text{font-family:inherit}
+.dia .nt{font-size:13px;font-weight:700;fill:#0b1620}.dia .ns{font-size:11px;fill:#16303f}
+.dia .lab{font-size:11.5px;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:5px;stroke-linejoin:round}
+.dia .zt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.dia .nd,.dia .fl{cursor:pointer;outline:none}
+.dia .nd:hover rect,.dia .nd:hover polygon,.dia .nd:focus-visible rect,.dia .nd.on rect,.dia .nd.on polygon{stroke:#fff;stroke-width:3.5}
+.dia .fl:hover .l,.dia .fl.on .l{stroke-width:6}
+.leg{font-size:12.5px;color:var(--text2);margin:2px 0 4px}
+.info{background:var(--ebene);border:1px solid var(--rand);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;font-size:13.5px;min-height:44px;margin-top:6px}
+/* Unterthemen */
+.ut{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.ut section{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.ut h3{margin:0 0 4px;font-size:15px}.ut h3 span{color:var(--c);margin-right:6px}
+.ut p,.ut li{font-size:13.5px;margin:3px 0}.ut ul{margin:4px 0;padding-left:18px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:3px 6px 3px 0}.tb td{padding:4px 6px 4px 0;border-bottom:1px solid var(--raster)}.tb td.hk{font-weight:700;color:var(--warn)}
+.ut .offenhin{font-size:12.5px;color:var(--warn);border-left:3px solid var(--warn);padding:2px 8px;margin-top:6px}
+.ut .wichtig{margin:8px 0 2px;padding:7px 10px}.ut .wichtig p{font-size:13px}
+/* Gilt-Kachel */
+.gilt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-left:8px solid var(--c4);border-radius:12px;padding:16px 20px;box-shadow:var(--schatten);margin-bottom:14px;transition:transform .15s,border-color .15s}
+.gilt:hover{transform:translateY(-1px);border-color:var(--c4)}.gilt:focus-visible{outline:2px solid var(--c4);outline-offset:2px}
+.gilt h2{margin:0 0 2px;font-size:19px}.gilt .gs{color:var(--text2);font-size:13.5px}
+.gilt .gz{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 6px}
+.gilt .gz div b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gilt .gz div span{font-size:12px;color:var(--text2)}
+.gilt .oeffnen{display:inline-block;background:var(--text);color:var(--flaeche);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:650}
+/* Zeitstrahl */
+.panel{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 16px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.panel h2{margin:4px 0 2px;font-size:17px}
+.ev{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
+.ev:first-of-type{border-top:0}.ev .d{width:92px;font-weight:650;flex:none}
+.termine{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
+/* Drawer + Overlay */
+#schatten{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#schatten.offen{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto}
+#drawer.offen{transform:none}
+#gp{position:fixed;inset:3vh 3vw;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:22;overflow-y:auto;display:none}
+#gp.offen{display:block}
+.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c,var(--c1));padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
+.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c,var(--c1));text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.zu{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 10px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
+.db{padding:14px 18px 40px}
+.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
+.btns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+svg.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
+.db p{margin:0 0 8px;font-size:14px}
+.db table{width:100%;border-collapse:collapse;font-size:13px}
+.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
+.db a{color:inherit}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tab{font:inherit;font-size:13.5px;font-weight:600;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--text);color:var(--flaeche)}
+.schritt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c4);border-radius:9px;padding:8px 12px;margin:8px 0}
+.schritt:hover,.schritt[aria-expanded="true"]{border-color:var(--c4)}
+.schritt b{display:block;font-size:14px}.schritt .sd{font-size:12px;color:var(--c4);font-weight:700}
+.schritt .st{display:none;font-size:13.5px;margin-top:4px;color:var(--text2)}.schritt[aria-expanded="true"] .st{display:block}
+@media (max-width:980px){.bandinhalt{grid-template-columns:repeat(2,1fr)}.ut{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+
+.art{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.art div{background:var(--ebene);border:1px solid var(--rand);border-radius:8px;padding:6px 10px;font-size:13px}.art b{display:block}
+.prinz{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.prinz span{border:1px solid var(--rand);background:var(--ebene);border-radius:99px;padding:2px 12px;font-size:12.5px;font-weight:600}
+.saeulen{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0}
+.sl{background:var(--flaeche);border:1px solid var(--rand);border-top:5px solid var(--c);border-radius:12px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.sl.k{--c:#4cc38a}.sl.p{--c:#5aa9e6}.sl.g{--c:#f2a65a}
+.sl .art1{font-size:11.5px;font-weight:700;letter-spacing:.07em;color:var(--c)}.sl h3{margin:2px 0 2px;font-size:17px}.sl .kern{color:var(--text2);font-size:13.5px;margin:0 0 6px}
+.sl h4{margin:8px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2)}.sl ul{margin:2px 0;padding-left:18px;font-size:13.5px}
+.zahl{display:flex;gap:10px}.zahl div{flex:1;background:var(--ebene);border-radius:8px;padding:6px 10px}.zahl b{font-size:22px;display:block}.zahl span{font-size:12px;color:var(--text2)}
+.h2{font-size:17px;margin:22px 0 4px}
+.was{color:var(--text2);font-size:13.5px;margin:0 0 6px}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
+.zw{background:var(--flaeche);border:1px solid var(--rand);border-top:5px solid var(--c);border-radius:12px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.zw h3{margin:0 0 4px;font-size:16px}.zw ul{margin:3px 0;padding-left:18px;font-size:13.5px}.zw .nm{font-size:12.5px;color:var(--text2)}
+/* Wahlsystem */
+.wkacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.wk{all:unset;box-sizing:border-box;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:6px solid var(--c);border-radius:9px;padding:9px 12px}
+.wk:hover,.wk.on{outline:2px solid var(--c)}
+.wk .z{display:block;font-size:22px;font-weight:700;color:var(--c)}.wk b{display:block;font-size:13.5px}.wk span.t{font-size:12px;color:var(--text2)}
+.zettel{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.zz{flex:1 1 300px;border-radius:9px;padding:10px 12px;border:1px solid var(--rand);font-size:13px;background:var(--ebene)}
+.zz.g{border-left:6px solid #4cc38a}.zz.w{border-left:6px solid var(--achse)}
+.zz b{display:block;font-size:13.5px;margin-bottom:3px}
+.knopf{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1.5px solid var(--achse);border-radius:8px;padding:5px 14px;cursor:pointer;margin-right:6px}
+.knopf.on{border-color:var(--text);font-weight:700}
+.balken{margin:10px 0}
+.bz{display:grid;grid-template-columns:130px 1fr 60px;gap:10px;align-items:center;margin:5px 0;font-size:13px}
+.bg{position:relative;height:26px;background:var(--ebene);border-radius:6px;border:1px solid var(--rand)}
+.bf{height:100%;border-radius:5px;transition:width .35s}
+.mitte{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--text)}
+.mlab{position:absolute;top:-20px;transform:translateX(-50%);font-size:11px;color:var(--text2);white-space:nowrap}
+.bsp{font-size:12px;color:var(--warn);font-weight:600}
+.quote{margin:12px 0 4px;font-size:13px;color:var(--text2)}
+@media(max-width:900px){.saeulen,.zwei{grid-template-columns:1fr}.art{grid-template-columns:repeat(2,1fr)}.bz{grid-template-columns:90px 1fr 50px}}
+</style>
+<script src="infokasten.js?v=1"></script>
+</head>
+<body data-flagge="../bilder/flaggen/kanada.jpg">
+<div class="wrap">
+<a href="can-politik.html" class="zurueck-knopf">← Kanada, Politik</a>
+<h1>Kanada – Politik: Der Staat verständlich</h1>
+<div class="unter">Länderanalyse, Oberthema 1 · Wie die Macht in Kanada verteilt ist: Fundament, die drei Gewalten, Bund und Provinzen, der Kreislauf, die Verfassungsänderung, der Weg eines Gesetzes und das Wahlsystem · Alles anklickbar, wo Pfeile, Bausteine und Kacheln stehen · Jede Aussage mit Quelle, Stand 20.12.2026 · Daten und Fakten, keine Bewertung</div>
+
+<div id="ik1"></div>
+
+<h2 class="h2">1 · Das Fundament: Verfassung und parlamentarische Monarchie</h2>
+<div class="panel"><h3 style="margin:0 0 4px">Die Constitution Acts 1867 bis 1982 und die Regeln, die sich eingespielt haben</h3>
+<p style="margin:0">Kanada ist ein Bundesstaat und eine parlamentarische Monarchie. Staatsoberhaupt ist der König (Charles III), vertreten durch die Generalgouverneurin (seit 08.06.2026 Louise Arbour). Die Regierung entsteht aus dem Unterhaus: Der Premierminister ist der Anführer der Partei mit dem Rückhalt der Mehrheit im Unterhaus, und er und das Kabinett brauchen das Vertrauen des Unterhauses, um im Amt zu bleiben (Quelle: House of Commons, Procedure and Practice, Kapitel 1). Die geschriebene Verfassung heißt „The Constitution Acts 1867 to 1982“ (Titel laut Justice Laws). Der Wortlaut war für den Abruf gesperrt, die Aussagen unten stützen sich auf die genannten Parlamentsquellen.</p>
+<div class="prinz"><span>Bundesstaat</span><span>Verantwortliche Regierung (Vertrauen des Unterhauses)</span><span>Ernannter Senat</span><span>Verfassungsgericht: Supreme Court</span><span>Rolle der Krone</span></div>
+<div class="art">
+<div><b>Constitution Act, 1867</b>schafft den Bundesstaat und verteilt die Gesetzgebung (Abschnitte 91 bis 95)</div>
+<div><b>Constitution Act, 1982</b>Charta der Rechte und Freiheiten, Änderungsverfahren (Teil V)</div>
+<div><b>Konventionen</b>zum Beispiel: Die Regierung braucht das Vertrauen des Unterhauses</div>
+</div>
+<div class="fuss" style="margin-top:8px">Quellen: House of Commons, Procedure and Practice (Kap. 1); Library of Parliament; Titel der Verfassung laut Justice Laws (laws-lois.justice.gc.ca).</div></div>
+
+<h2 class="h2">2 · Die drei Gewalten</h2>
+<p class="was">Gesetzgebung, Regierung und Gerichte. Die Regierung braucht das Vertrauen des Unterhauses, und die Gerichte klären Zuständigkeitsstreit zwischen Bund und Provinzen.</p>
+<div class="saeulen">
+<div class="sl k"><div class="art1">PARLAMENT · LEGISLATIVE</div><h3>Unterhaus, Senat und Krone</h3><p class="kern">Beschließt Gesetze. Ein Gesetz braucht beide Kammern in gleicher Form und danach die Zustimmung der Krone (Royal Assent).</p>
+<div class="zahl"><div><b>343</b><span>Sitze im Unterhaus, gewählt</span></div><div><b>105</b><span>Senatoren, ernannt</span></div></div>
+<h4>Unterhaus</h4><ul><li>Je ein Abgeordneter pro Wahlkreis, gewählt nach einfacher Mehrheit</li><li>Gesetze über Steuern und öffentliche Mittel müssen hier beginnen</li></ul>
+<h4>Senat</h4><ul><li>Vom Generalgouverneur ernannt, vertritt die Provinzen und Territorien</li><li>Ähnliches Verfahren wie das Unterhaus; in der Praxis nimmt er meist die Entscheidung des Unterhauses an</li></ul>
+<div class="fuss">Quellen: House of Commons (Compendium Legislative Process; Procedure and Practice Kap. 1), Library of Parliament, ourcommons.ca (Sitze).</div></div>
+<div class="sl p"><div class="art1">REGIERUNG · EXEKUTIVE</div><h3>Premierminister und Kabinett</h3><p class="kern">Führt Politik und Verwaltung, bringt die meisten Gesetze ein. Gebunden an das Vertrauen des Unterhauses.</p>
+<div class="zahl"><div><b>1</b><span>Premierminister, führt die Mehrheit im Unterhaus</span></div><div><b>Kabinett</b><span>haftet dem Unterhaus als Ganzes</span></div></div>
+<h4>Bindung</h4><ul><li>Premierminister und Kabinett brauchen das Vertrauen des Unterhauses, das heißt die Unterstützung der Mehrheit</li><li>Das Kabinett ist dem Unterhaus „als Körperschaft“ verantwortlich</li><li>Der Generalgouverneur beauftragt den Anführer der Partei mit Mehrheitsrückhalt mit der Regierungsbildung</li></ul>
+<h4>Neuwahl</h4><ul><li>Der Premierminister beantragt beim Generalgouverneur die Auflösung des Parlaments</li></ul>
+<div class="fuss">Quellen: House of Commons, Procedure and Practice (Kap. 1 und Kap. 4).</div></div>
+<div class="sl g"><div class="art1">GERICHTE · JUDIKATIVE</div><h3>Supreme Court und Gerichte</h3><p class="kern">Entscheiden Streit, auch über die Verteilung der Zuständigkeiten zwischen Bund und Provinzen.</p>
+<div class="zahl"><div><b>9</b><span>Richter am Supreme Court</span></div><div><b>bis 75</b><span>Amtszeit, bei guter Führung</span></div></div>
+<h4>Befugnisse</h4><ul><li>Ernennung durch den Governor in Council (laut Suchergebnissen zur Supreme Court Act)</li><li>Absetzbar durch den Generalgouverneur auf Beschluss von Senat und Unterhaus</li><li>Mindestens drei der neun Richter kommen aus Quebec (laut Suchergebnis zur Supreme Court Act)</li><li>Die Gerichte klären Zuständigkeitsstreit zwischen Bund und Provinzen (Library of Parliament)</li></ul>
+<div class="fuss">Quellen: The Canadian Encyclopedia (Supreme Court of Canada), Supreme Court Act laut Suchergebnis (nicht am Gesetzestext geprüft), Library of Parliament (2015-128-E).</div></div>
+</div>
+
+<h2 class="h2">3 · Bund und Provinzen</h2>
+<p class="was">Die Abschnitte 91 bis 95 des Constitution Act, 1867 verteilen die Gesetzgebung zwischen dem Bundesparlament und den Provinzparlamenten. Laut Library of Parliament gilt die Verteilung als abschließend; die Listen überschneiden sich aber in der Praxis, und Gerichte klären die Streitfälle.</p>
+<div class="zwei">
+<div class="zw" style="--c:#6cb8f2"><h3>Bund (Parlament von Kanada)</h3><ul><li>Abschnitt 91 listet die Bundesbefugnisse</li><li>Nach der Zusammenfassung der Regierung betreffen sie Angelegenheiten von nationalem Interesse</li></ul><p class="nm">Quelle: Library of Parliament (2019-35-E, 2015-128-E); Regierung Kanada, „The constitutional distribution of legislative powers“. Die einzelnen Zuständigkeiten (zum Beispiel Strafrecht) sind hier nicht aufgelistet, weil die Liste nicht am Verfassungstext geprüft wurde.</p></div>
+<div class="zw" style="--c:#9aa7b5"><h3>Provinzen und Territorien</h3><ul><li>Abschnitt 92 listet die Provinzbefugnisse, nach der Zusammenfassung der Regierung Angelegenheiten lokaler Art</li><li>Bildung liegt nach Abschnitt 93 bei den Provinzen; Abschnitt 93 gibt dem Parlament eine begrenzte Rolle zum Schutz von Konfessions- und Minderheitsschulen</li><li>Gesundheit: Die Versicherungssysteme der Provinzen und der Bundeszuschuss stehen im Oberthema 10 (Gesundheit)</li></ul><p class="nm">Quellen: Library of Parliament; Regierung Kanada; Oberthema 10. Zehn Provinzen und drei Territorien; die Territorien beruhen auf Bundesgesetzen (laut allgemeinem Wissen, nicht an der Quelle geprüft).</p></div>
+</div>
+<div class="fuss">Besonderheit: Abschnitt 33 der Charta („Notwithstanding Clause“) erlaubt Parlament und Provinzparlamenten, mit einer Erklärung Teile der Charta für höchstens fünf Jahre außer Kraft zu setzen; eine Erklärung kann erneuert werden (Quelle: Library of Parliament, Hill Study 2018-17-E; Justice Canada).</div>
+
+<h2 class="h2">4 · So funktioniert das System: der Kreislauf</h2>
+<p class="was">Die Wähler wählen das Unterhaus. Aus der Mehrheit dort entsteht die Regierung. Der Generalgouverneur beauftragt, ernennt und unterschreibt Gesetze. Der Senat muss Gesetzen ebenfalls zustimmen. Gerichte klären Zuständigkeitsstreit, und die Verfassung verteilt die Gesetzgebung auf Bund und Provinzen. Es sind nur Beziehungen eingezeichnet, die mit Quelle belegt sind. Alles ist anklickbar.</p>
+<div class="panel">
+<p class="leg"><b style="color:#b48ae6">Lila</b>: Wahl und Volk · <b style="color:#6cb8f2">Blau</b>: Vertrauen, Ernennung und Kontrolle · <b style="color:#4cc38a">Grün</b>: Gesetzgebung · <b style="color:#ffd166">Gold</b>: Krone und Verfassung · <b style="color:#9aa7b5">Grau</b>: Bund und Provinzen</p>
+<div class="dia"><svg id="kr" viewBox="0 0 1100 780" role="group" aria-label="Kreislauf des kanadischen Systems"></svg></div>
+<div class="info" id="kri">Klicke auf einen Baustein oder einen Pfeil.</div>
+</div>
+
+<h2 class="h2">5 · Die Verfassung ändern</h2>
+<p class="was">Die Verfassung ist kein gewöhnliches Gesetz. Für Änderungen gelten die Regeln in Teil V des Constitution Act, 1982 (Abschnitte 38 bis 49). Kacheln anklicken.</p>
+<div class="panel"><div class="wkacheln" id="w1"></div><div class="info" id="w1i">Klicke auf eine Kachel.</div></div>
+
+<h2 class="h2">6 · Der Weg eines Gesetzes (Prozessdiagramm)</h2>
+<p class="was">Von der Idee bis zum gültigen Gesetz: Rauten sind Entscheidungen, Rechtecke Schritte, Kapseln Ergebnisse. Farbe: grün Parlament, blau Regierung und Krone, orange Gerichte, rot gescheitert, hellgrün gilt. Alles ist anklickbar.</p>
+<div class="panel">
+<div class="dia"><svg id="pz" viewBox="0 0 1100 1560" role="group" aria-label="Prozessdiagramm: Weg eines Gesetzes"></svg></div>
+<div class="info" id="pzi">Klicke auf einen Schritt oder eine Entscheidung.</div>
+</div>
+
+<h2 class="h2">7 · Das Wahlsystem und der Wahltermin</h2>
+<p class="was">Jeder Wahlkreis wählt einen Abgeordneten. Den Senat wählt niemand, er wird ernannt. Kacheln anklicken.</p>
+<div class="panel"><div class="wkacheln" id="w2"></div><div class="info" id="w2i">Klicke auf eine Kachel.</div></div>
+
+<div class="fuss">Quellen: House of Commons (Procedure and Practice Kap. 1 „Parliamentary Institutions“, Kap. 4 „The House of Commons and Its Members“; Compendium „Legislative Process“), Library of Parliament (2015-128-E, 2018-17-E, 2019-35-E, 2025-13-E), Regierung Kanada („About Canada“, „The constitutional distribution of legislative powers“), Constitution Act, 1982 Teil V (laut legislation.gov.uk, Schedule B), Canada Elections Act Abschnitt 56.1 (laut Justice Laws), The Canadian Encyclopedia. Nicht abrufbar: laws-lois.justice.gc.ca und justice.gc.ca (gesperrt). Noch zu prüfen: Zuständigkeiten im Einzelnen, Supreme Court Act am Gesetzestext, Rolle der Territorien.</div>
+</div>
+<div id="schatten"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+try{infokasten("#ik1",{titel:"Charakter des kanadischen Systems",satz:"Ein Bundesstaat und eine parlamentarische Monarchie: Die Regierung entsteht aus dem Unterhaus, der Senat wird ernannt, und Bund und Provinzen teilen sich die Gesetzgebung.",kacheln:[["343 + 105","Sitze im Unterhaus (gewählt) und im Senat (ernannt)"],["10 + 3","Provinzen und Territorien"],["9","Richter am Supreme Court"]],quelle:"Quellen: ourcommons.ca, Library of Parliament, The Canadian Encyclopedia."})}catch(e){}
+
+/* ---------- Kreislauf ---------- */
+const GK="#6cb8f2",GW="#b48ae6",GR="#ffd166",GS="#9aa7b5",GG_="#4cc38a";
+const N={
+ volk:{t:"Wähler",s:"wählen das Unterhaus",c:"#b48ae6",p:[550,440],was:"Die Wahlberechtigten wählen die Abgeordneten des Unterhauses, jeweils einen je Wahlkreis (Quelle: House of Commons, Procedure and Practice, Kap. 1). Den Senat wählen sie nicht, er wird ernannt."},
+ house:{t:"Unterhaus",s:"343 Sitze, gewählt",c:"#4cc38a",p:[170,300],was:"343 Sitze, ein Abgeordneter je Wahlkreis, Gewinner ist, wer die meisten Stimmen hat (Quelle: House of Commons, Kap. 1; Sitzzahl laut ourcommons.ca). Die Regierung braucht das Vertrauen des Unterhauses. Gesetze über Steuern und öffentliche Mittel müssen im Unterhaus beginnen (Quelle: Compendium Legislative Process)."},
+ senate:{t:"Senat",s:"105 ernannte Mitglieder",c:"#4cc38a",p:[170,90],was:"Der Senat besteht aus Mitgliedern, die der Generalgouverneur ernennt, um die Provinzen und Territorien zu vertreten (Quelle: House of Commons, Kap. 1). Er folgt einem ähnlichen Verfahren wie das Unterhaus und muss einem Gesetz in gleicher Form zustimmen; in der Praxis nimmt er meist die Entscheidung des Unterhauses an (Quelle: Compendium Legislative Process). Die Zahl 105 steht in der Library of Parliament (siehe Seite Politik)."},
+ gov:{t:"Regierung",s:"Premierminister, Kabinett",c:"#5aa9e6",p:[930,260],was:"Premierminister ist der Anführer der Partei mit dem Rückhalt der Mehrheit im Unterhaus; er und das Kabinett brauchen das Vertrauen des Unterhauses, um im Amt zu bleiben. Das Kabinett ist dem Unterhaus als Körperschaft verantwortlich (Quelle: House of Commons, Kap. 1). Der Premierminister beantragt die Auflösung des Parlaments (Quelle: House of Commons, Kap. 4)."},
+ gg:{t:"Generalgouverneurin",s:"vertritt König Charles III",c:"#ffd166",p:[550,70],was:"Staatsoberhaupt ist der König, vertreten durch die Generalgouverneurin (seit 08.06.2026 Louise Arbour; Quelle: Canadian Press, gg.ca). Sie beauftragt den Anführer der Mehrheitspartei mit der Regierungsbildung, ernennt die Senatoren, erteilt die Zustimmung zu Gesetzen (Royal Assent) und verkündet die Auflösung des Parlaments (Quelle: House of Commons, Kap. 1, Kap. 4 und Compendium Legislative Process)."},
+ court:{t:"Supreme Court",s:"9 Richter, bis 75",c:"#f2a65a",p:[930,480],was:"Neun Richter, ernannt vom Governor in Council, im Amt bis 75 (Quelle: The Canadian Encyclopedia, Suchergebnisse zur Supreme Court Act; nicht am Gesetzestext geprüft). Die Gerichte klären Zuständigkeitsstreit zwischen Bund und Provinzen (Quelle: Library of Parliament)."},
+ prov:{t:"Provinzen, Territorien",s:"10 Provinzen, 3 Territorien",c:"#9aa7b5",p:[930,700],was:"Zehn Provinzen und drei Territorien. Die Provinzen haben nach Abschnitt 92 Gesetzgebungsbefugnisse für Angelegenheiten lokaler Art und nach Abschnitt 93 für die Bildung (Quelle: Regierung Kanada, Library of Parliament)."},
+ verf:{t:"Verfassung",s:"Constitution Acts 1867 bis 1982",c:"#ef8f6b",p:[480,700],was:"Die Constitution Acts 1867 bis 1982. Der Constitution Act, 1867 verteilt die Gesetzgebung auf Bund und Provinzen (Abschnitte 91 bis 95). Änderungen sind in Teil V des Constitution Act, 1982 geregelt (Quelle: Library of Parliament; Regierung Kanada)."}
+};
+/* [von, nach, Beschriftung, Text, Farbe w/k/r/s/g, Kruemmung px, Position auf der Linie 0..1] */
+const F=[
+ ["volk","house","wählt","Jeder Wahlkreis wählt einen Abgeordneten, gewählt ist, wer die meisten Stimmen hat (Quelle: House of Commons, Procedure and Practice, Kap. 1).","w",0,.5],
+ ["house","gov","trägt (Vertrauen nötig)","Der Premierminister und das Kabinett brauchen das Vertrauen des Unterhauses, das heißt die Unterstützung der Mehrheit, um im Amt zu bleiben. Das Kabinett ist dem Unterhaus als Körperschaft verantwortlich (Quelle: House of Commons, Kap. 1). Was bei einem verlorenen Vertrauensvotum geschieht, steht in den gelesenen Quellen nicht.","k",0,.5],
+ ["gg","gov","beauftragt","Der Generalgouverneur bittet den Anführer der Partei mit dem Rückhalt der Mehrheit im Unterhaus, die Regierung zu bilden; dieser wird Premierminister (Quelle: House of Commons, Kap. 1).","r",-45,.5],
+ ["gov","gg","beantragt Neuwahl","Der Premierminister beginnt die Neuwahl, indem er dem Generalgouverneur einen Rat (Instrument of Advice) vorlegt, das Parlament aufzulösen (Quelle: House of Commons, Kap. 4). Das Gesetz über Wahlen schreibt zwar ein festes Datum vor (dritter Montag im Oktober im vierten Kalenderjahr nach der letzten Wahl), lässt die Befugnisse des Generalgouverneurs aber unberührt, auch die Auflösung jederzeit (Quelle: House of Commons, Kap. 4, Fußnote 125).","r",-45,.5],
+ ["gg","house","löst auf","Die Auflösung des Parlaments wird vom Generalgouverneur verkündet (Quelle: House of Commons, Kap. 4). Danach gibt es Neuwahlen und der Kreislauf beginnt von vorn.","r",0,.5],
+ ["gg","senate","ernennt Senatoren","Der Generalgouverneur ernennt die Senatoren (Quelle: House of Commons, Kap. 1); nach Verfassungskonvention auf Rat des Premierministers (Quelle: Library of Parliament, siehe Seite Politik).","r",-28,.5],
+ ["senate","gg","Gesetz zur Zustimmung","Hat ein Gesetz beide Kammern in gleicher Form passiert, erteilt der Generalgouverneur oder sein Vertreter die Zustimmung (Royal Assent), entweder per schriftlicher Erklärung oder in einer Zeremonie im Senat. Das Gesetz gilt ab dem Tag der Zustimmung, sofern es nichts anderes bestimmt (Quelle: Compendium Legislative Process).","g",-28,.5],
+ ["house","senate","Gesetz geht weiter","Ein beschlossenes Gesetz wird an den Senat geschickt. Der Senat folgt einem ähnlichen Verfahren; ändert er den Text, gehen die Änderungen ans Unterhaus zurück, und die Kammern tauschen Nachrichten aus. In der Praxis akzeptiert der Senat meist die Entscheidung des Unterhauses (Quelle: Compendium Legislative Process).","g",0,.5],
+ ["gov","court","ernennt Richter","Die Richter des Supreme Court werden vom Governor in Council ernannt (Quelle: The Canadian Encyclopedia, Suchergebnis zur Supreme Court Act). Governor in Council ist der Generalgouverneur auf Rat des Kabinetts (allgemeines Wissen, nicht an der Quelle geprüft).","k",0,.5],
+ ["court","verf","klärt Streit","Die Gerichte klären die Streitfälle über die Verteilung der Gesetzgebungsbefugnisse zwischen Bund und Provinzen; das gehört laut Library of Parliament zu den am häufigsten vor Gericht gebrachten Fragen seit 1867 (Quelle: Library of Parliament, 2015-128-E).","k",0,.5],
+ ["verf","prov","teilt Zuständigkeiten","Die Abschnitte 91 bis 95 des Constitution Act, 1867 verteilen die Gesetzgebung zwischen Bund und Provinzen; die Provinzen haben Befugnisse für lokale Angelegenheiten und für die Bildung (Quelle: Library of Parliament; Regierung Kanada).","s",-30,.5],
+ ["prov","verf","wirkt an Änderungen mit","Für die meisten Änderungen der Verfassung braucht es Beschlüsse von Unterhaus, Senat und mindestens sieben Provinzen mit zusammen mindestens der Hälfte der Bevölkerung (Abschnitt 38; Quelle: Regierung Kanada „About Canada“; Teil V laut legislation.gov.uk). Das Unterhaus und der Senat müssen ebenfalls zustimmen.","s",-30,.5]
+];
+function farbe(a){return a==="w"?GW:a==="r"?GR:a==="s"?GS:a==="g"?GG_:GK}
+(function(){
+ const svg=$("#kr"),info=$("#kri"),W=190,H=58;
+ const defs=el("defs",{},svg);
+ [["k",GK],["w",GW],["r",GR],["s",GS],["g",GG_]].forEach(k=>{const m=el("marker",{id:"km"+k[0],viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},defs);el("path",{d:"M0 0L10 5L0 10z",fill:k[1]},m)});
+ const liste=id=>"<br>Gibt ab: "+(F.filter(f=>f[0]===id).map(f=>esc(f[2])).join(", ")||"nichts")+".<br>Bekommt: "+(F.filter(f=>f[1]===id).map(f=>esc(f[2])).join(", ")||"nichts")+".";
+ F.forEach(f=>{const a=N[f[0]].p,b=N[f[1]].p,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+  const t=Math.min(Math.abs(ux)<1e-6?1e9:(W/2+5)/Math.abs(ux),Math.abs(uy)<1e-6?1e9:(H/2+5)/Math.abs(uy));
+  const x1=a[0]+ux*t,y1=a[1]+uy*t,x2=b[0]-ux*t,y2=b[1]-uy*t,cv=f[5]||0;
+  const nx=-(y2-y1),ny=(x2-x1),nl=Math.hypot(nx,ny)||1,cx=(x1+x2)/2+nx/nl*cv*2,cy=(y1+y2)/2+ny/nl*cv*2;
+  const d=cv?"M"+x1+","+y1+" Q"+cx+","+cy+" "+x2+","+y2:"M"+x1+","+y1+" L"+x2+","+y2;
+  const g=el("g",{class:"fl",tabindex:0,role:"button","aria-label":f[2]},svg);
+  el("path",{d:d,fill:"none",stroke:"transparent","stroke-width":16},g);
+  el("path",{class:"l",d:d,fill:"none",stroke:farbe(f[4]),"stroke-width":3.2,"marker-end":"url(#km"+f[4]+")"},g);
+  const tt=f[6]===undefined?.5:f[6];
+  let px,py,tx_,ty_;
+  if(cv){const q=(u)=>[(1-u)*(1-u)*x1+2*(1-u)*u*cx+u*u*x2,(1-u)*(1-u)*y1+2*(1-u)*u*cy+u*u*y2];px=q(tt)[0];py=q(tt)[1];tx_=2*(1-tt)*(cx-x1)+2*tt*(x2-cx);ty_=2*(1-tt)*(cy-y1)+2*tt*(y2-cy)}
+  else{px=x1+(x2-x1)*tt;py=y1+(y2-y1)*tt;tx_=x2-x1;ty_=y2-y1}
+  let ang=Math.atan2(ty_,tx_)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+  const tx=el("text",{class:"lab",x:0,y:-6,"text-anchor":"middle",transform:"translate("+px+","+py+") rotate("+ang+")"},g);tx.textContent=f[2];
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");info.innerHTML="<b>"+esc(f[2])+"</b> ("+esc(N[f[0]].t)+" → "+esc(N[f[1]].t)+"): "+esc(f[3])};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})});
+ Object.keys(N).forEach(k=>{const n=N[k],g=el("g",{class:"nd",tabindex:0,role:"button","aria-label":n.t},svg);
+  el("rect",{x:n.p[0]-W/2,y:n.p[1]-H/2,width:W,height:H,rx:H/2,fill:n.c,stroke:"#0c1220","stroke-width":2},g);
+  const a=el("text",{class:"nt",x:n.p[0],y:n.p[1]-3,"text-anchor":"middle"},g);a.textContent=n.t;
+  const b=el("text",{class:"ns",x:n.p[0],y:n.p[1]+14,"text-anchor":"middle"},g);b.textContent=n.s;
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");info.innerHTML="<b>"+esc(n.t)+":</b> "+esc(n.was)+liste(k)};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})})
+})();
+
+/* ---------- Prozessdiagramm ---------- */
+const COL={k:"#4cc38a",p:"#5aa9e6",g:"#f2a65a",ok:"#8be0a8",no:"#ef6f6f"};
+function prozess(svgSel,infoSel,K,P,idp){
+ const svg=$(svgSel),info=$(infoSel);
+ const defs=el("defs",{},svg);
+ [["a","#9fb0c8"],["j","#4cc38a"],["n","#ef6f6f"]].forEach(k=>{const m=el("marker",{id:idp+k[0],viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},defs);el("path",{d:"M0 0L10 5L0 10z",fill:k[1]},m)});
+ P.forEach(p=>{const pts=p[3],d="M"+pts.map(q=>q.join(",")).join(" L"),ja=p[2]==="Ja",nein=p[2].indexOf("Nein")===0;
+  el("path",{d:d,fill:"none",stroke:ja?"#4cc38a":nein?"#ef6f6f":"#9fb0c8","stroke-width":2.6,"marker-end":"url(#"+idp+(ja?"j":nein?"n":"a")+")"},svg);
+  if(p[2]){const q=pts[0],hz=pts[0][1]===pts[1][1];const t=el("text",{class:"lab",x:hz?(q[0]+pts[1][0])/2:q[0]+10,y:hz?q[1]-8:(q[1]+pts[1][1])/2,"text-anchor":hz?"middle":"start"},svg);t.textContent=p[2]}});
+ K.forEach(k=>{const g=el("g",{class:"nd",tabindex:0,role:"button","aria-label":k.l.join(" ")},svg),c=COL[k.c];
+  if(k.a==="d"){const w=110,h=46;el("polygon",{points:[[k.x,k.y-h],[k.x+w/2+30,k.y],[k.x,k.y+h],[k.x-w/2-30,k.y]].map(q=>q.join(",")).join(" "),fill:"#18233a",stroke:c,"stroke-width":2.6},g)}
+  else if(k.a==="s")el("rect",{x:k.x-150,y:k.y-26,width:300,height:52,rx:8,fill:"#18233a",stroke:c,"stroke-width":2.6},g);
+  else el("rect",{x:k.x-130,y:k.y-24,width:260,height:48,rx:24,fill:c,stroke:"#0c1220","stroke-width":2},g);
+  const dunkel=k.a==="t";k.l.forEach((s,i)=>{const t=el("text",{x:k.x,y:k.y+4+(i-(k.l.length-1)/2)*16,"text-anchor":"middle","font-weight":700},g);t.textContent=s;t.style.fill=dunkel?"#0b1620":"#eaf0fb";t.style.fontSize="12.5px"});
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");info.innerHTML="<b>"+esc(k.l.join(" "))+":</b> "+esc(k.e)};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})})
+}
+const Y=i=>50+i*112;
+prozess("#pz","#pzi",[
+ {a:"t",x:330,y:Y(0),c:"p",l:["Kabinett beschließt","das Gesetzesvorhaben"],e:"Am Anfang steht die Regierung (Cabinet stage): Sie entscheidet, welche Vorhaben als Gesetz eingebracht werden. Danach beginnt der parlamentarische Teil; der Entwurf (Bill) muss beide Kammern durchlaufen, beginnend in der Kammer, in der er eingebracht wird. Gesetze über Steuern und öffentliche Mittel müssen im Unterhaus beginnen (Quelle: Library of Parliament, 2025-13-E; Compendium Legislative Process)."},
+ {a:"s",x:330,y:Y(1),c:"k",l:["Ankündigung (Notice)","48 Stunden vorher schriftlich"],e:"Ein Minister oder Abgeordneter gibt dem Clerk 48 Stunden vorher schriftlich Nachricht. Der Titel kommt auf das Notice Paper und am Tag darauf auf das Order Paper (Quelle: Compendium Legislative Process)."},
+ {a:"s",x:330,y:Y(2),c:"k",l:["1. Lesung","Einbringung im Unterhaus"],e:"Der Entwurf wird während der Routine Proceedings eingebracht. Meist gibt es nur eine kurze Zusammenfassung. Die drei Lesungen müssen an verschiedenen Tagen stattfinden, außer alle Parteien stimmen einstimmig zu (Quelle: Compendium Legislative Process)."},
+ {a:"s",x:330,y:Y(3),c:"k",l:["2. Lesung","Grundsatzdebatte, Text unverändert"],e:"Die Abgeordneten debattieren Umfang und Grundsatz des Entwurfs. Der Text kann hier nicht geändert werden. Danach geht der Entwurf an den Ausschuss; ein Minister kann die Überweisung auch schon vor der zweiten Lesung beantragen (Quelle: Compendium Legislative Process)."},
+ {a:"s",x:330,y:Y(4),c:"k",l:["Ausschuss","Anhörung, Klausel für Klausel"],e:"Der Ausschuss hört Zeugen, prüft den Entwurf Klausel für Klausel, stimmt über ihn als Ganzes ab, und der Vorsitzende berichtet an das Unterhaus (Quelle: Compendium Legislative Process)."},
+ {a:"s",x:330,y:Y(5),c:"k",l:["Berichtsstufe (Report stage)","Änderungsanträge"],e:"Abgeordnete können Änderungen vorschlagen. Die Debatte betrifft nur die Änderungsanträge, der Speaker wählt sie aus und fasst sie zusammen. Gibt es keine Anträge, gibt es keine Debatte (Quelle: Compendium Legislative Process)."},
+ {a:"s",x:330,y:Y(6),c:"k",l:["3. Lesung","Schlussdebatte über die Endfassung"],e:"Letzte Stufe im Unterhaus, die Debatte betrifft die endgültige Fassung. Wird der Entwurf beschlossen, beglaubigt der Clerk ihn und schickt ihn an den Senat (Quelle: Compendium Legislative Process)."},
+ {a:"d",x:330,y:Y(7),c:"k",l:["Unterhaus","beschließt?"],e:"Das Unterhaus stimmt ab. Wie die Regierung das Ergebnis beeinflusst, steht in den gelesenen Quellen nicht; entscheidend ist hier nur, ob der Entwurf angenommen wird."},
+ {a:"s",x:330,y:Y(8),c:"k",l:["Senat: ähnliches Verfahren","(Lesungen, Ausschuss, Abstimmung)"],e:"Der Senat folgt einem ähnlichen Gesetzgebungsverfahren wie das Unterhaus (Quelle: Compendium Legislative Process)."},
+ {a:"d",x:330,y:Y(9),c:"k",l:["Senat stimmt","ohne Änderung zu?"],e:"Stimmt der Senat ohne Änderung zu, schickt er eine Nachricht ans Unterhaus, und die Zustimmung der Krone folgt normalerweise kurz danach (Quelle: Compendium Legislative Process)."},
+ {a:"s",x:760,y:Y(9),c:"k",l:["Senat ändert den Entwurf:","Nachrichten hin und her"],e:"Ändert der Senat den Entwurf, schickt er die Änderungen ans Unterhaus. Ist das Unterhaus nicht einverstanden, tauschen die Kammern Nachrichten aus. Ein Konferenzausschuss ist möglich, wird aber laut Quelle nicht mehr genutzt. In der Praxis akzeptiert der Senat meist die Entscheidung des Unterhauses (Quelle: Compendium Legislative Process)."},
+ {a:"d",x:760,y:Y(10)+10,c:"k",l:["Einigung","beider Kammern?"],e:"Einigen sich die Kammern auf denselben Text, geht der Entwurf zur Zustimmung der Krone. Was bei dauerhafter Uneinigkeit geschieht, steht in der gelesenen Quelle nicht."},
+ {a:"t",x:330,y:Y(10)+10,c:"p",l:["Royal Assent:","Zustimmung der Krone"],e:"Die Zustimmung gibt der Generalgouverneur oder ein bestimmter Vertreter der Krone, wenn der Entwurf beide Kammern in gleicher Form passiert hat. Entweder per schriftlicher Erklärung (der Clerk des Senats trifft die Generalgouverneurin mit einem Brief) oder in einer Zeremonie im Senat (Quelle: Compendium Legislative Process)."},
+ {a:"t",x:330,y:Y(11)+10,c:"ok",l:["Gesetz tritt in Kraft"],e:"Das Gesetz gilt ab dem Tag der Zustimmung, sofern es nichts anderes bestimmt. Es kann ein anderes Datum nennen oder vorsehen, dass der Governor in Council das Datum per Verordnung festlegt (Quelle: Compendium Legislative Process). Veröffentlicht wird es in der Canada Gazette Part III und später in den Statutes of Canada (Quelle: Suchergebnis, nicht an der Quelle geprüft)."},
+ {a:"d",x:330,y:Y(12)+10,c:"g",l:["Streit über","Zuständigkeit?"],e:"Streit über die Verteilung der Gesetzgebung zwischen Bund und Provinzen landet vor Gericht; das gehört laut Library of Parliament zu den am häufigsten vor Gericht gebrachten Fragen seit 1867 (Quelle: Library of Parliament, 2015-128-E)."},
+ {a:"s",x:760,y:Y(12)+10,c:"g",l:["Gerichte klären den Streit","(bis zum Supreme Court)"],e:"Die Gerichte klären die Streitfälle. Die Zuständigkeitslisten in den Abschnitten 91 und 92 überschneiden sich in der Praxis (Quelle: Library of Parliament). Welche Instanzen im Einzelnen zuständig sind, steht in den gelesenen Quellen nicht; der Supreme Court ist das oberste Gericht."},
+ {a:"t",x:760,y:Y(7),c:"no",l:["Entwurf gescheitert"],e:"Ohne Zustimmung des Unterhauses ist der Entwurf gescheitert."},
+ {a:"t",x:760,y:Y(11)+10,c:"no",l:["Entwurf bleibt hängen"],e:"Einigen sich die Kammern nicht, kommt der Entwurf nicht zur Zustimmung der Krone. Was die Verfassung für diesen Fall vorsieht, steht in den gelesenen Quellen nicht."},
+ {a:"t",x:330,y:Y(13)+10,c:"ok",l:["Gesetz gilt weiter"],e:"Ohne Streit gilt das Gesetz weiter."}
+],[
+ ["a1","a2","",[[330,Y(0)+24],[330,Y(1)-26]]],["a2","a3","",[[330,Y(1)+26],[330,Y(2)-26]]],["a3","a4","",[[330,Y(2)+26],[330,Y(3)-26]]],["a4","a5","",[[330,Y(3)+26],[330,Y(4)-26]]],["a5","a6","",[[330,Y(4)+26],[330,Y(5)-26]]],["a6","a7","",[[330,Y(5)+26],[330,Y(6)-26]]],["a7","a8","",[[330,Y(6)+26],[330,Y(7)-46]]],
+ ["a8","a9","Ja",[[330,Y(7)+46],[330,Y(8)-26]]],["a8","n1","Nein",[[415,Y(7)],[630,Y(7)]]],
+ ["a9","a10","",[[330,Y(8)+26],[330,Y(9)-46]]],["a10","r1","Ja",[[330,Y(9)+46],[330,Y(10)+10-24]]],["a10","b1","Nein",[[415,Y(9)],[610,Y(9)]]],
+ ["b1","b2","",[[760,Y(9)+26],[760,Y(10)+10-46]]],["b2","r1","Ja",[[675,Y(10)+10],[460,Y(10)+10]]],["b2","n2","Nein",[[760,Y(10)+10+46],[760,Y(11)+10-24]]],
+ ["r1","g1","",[[330,Y(10)+10+24],[330,Y(11)+10-24]]],["g1","c1","",[[330,Y(11)+10+24],[330,Y(12)+10-46]]],["c1","c2","Ja",[[415,Y(12)+10],[610,Y(12)+10]]],["c1","o1","Nein",[[330,Y(12)+10+46],[330,Y(13)+10-24]]]
+],"pm");
+
+/* ---------- Kacheln ---------- */
+function liste(root,infoEl,items){
+ root.innerHTML=items.map((k,i)=>'<button class="wk" type="button" style="--c:'+k.c+'" data-i="'+i+'"><span class="z">'+esc(k.z)+'</span><b>'+esc(k.t)+'</b><span class="t">'+esc(k.s)+'</span></button>').join("");
+ root.querySelectorAll(".wk").forEach(b=>b.addEventListener("click",()=>{root.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));b.classList.add("on");const k=items[+b.dataset.i];infoEl.innerHTML="<b>"+esc(k.t)+":</b> "+esc(k.x)}))
+}
+liste($("#w1"),$("#w1i"),[
+ {c:"#9aa7b5",z:"7 von 10",t:"Allgemeines Verfahren (Abschnitt 38)",s:"Provinzen mit mindestens 50 % der Bevölkerung",x:"Die meisten Änderungen brauchen Beschlüsse des Unterhauses, des Senats und der Gesetzgebungen von mindestens sieben Provinzen, die zusammen mindestens die Hälfte der Bevölkerung Kanadas haben („7/50“). Laut einer Zusammenfassung der Regierung müssen die zustimmenden Provinzen Québec, Ontario und British Columbia sowie zwei Atlantikprovinzen und zwei Prärieprovinzen einschließen, jeweils mit mindestens der Hälfte der Bevölkerung ihrer Region; diesen Zusatz habe ich nicht am Gesetzestext geprüft. (Quelle: Regierung Kanada, „About Canada“; Constitution Act, 1982, Teil V laut legislation.gov.uk.)"},
+ {c:"#ffd166",z:"alle",t:"Einstimmigkeit (Abschnitt 41)",s:"für wenige besonders wichtige Fragen",x:"Einige Änderungen brauchen die Zustimmung aller Provinzen, laut Quellen zum Beispiel das Amt der Krone, die Zusammensetzung des Supreme Court und das Änderungsverfahren selbst. Welche Fragen genau darunter fallen, ist hier nicht am Gesetzestext geprüft. (Quelle: Suchergebnisse zur Regierungsseite und zu Teil V; Wikipedia-Zusammenfassung, nicht amtlich.)"},
+ {c:"#b48ae6",z:"5 Jahre",t:"Charta Abschnitt 33",s:"„Notwithstanding Clause“, erneuerbar",x:"Parlament und Provinzparlamente können mit einer Erklärung Teile der Charta der Rechte und Freiheiten außer Kraft setzen. Eine Erklärung gilt höchstens fünf Jahre und kann erneuert werden. (Quelle: Library of Parliament, Hill Study 2018-17-E; Justice Canada.)"},
+ {c:"#6cb8f2",z:"1982",t:"Seit wann",s:"Teil V des Constitution Act, 1982",x:"Die Änderungsformel wurde bei der Rückführung der Verfassung 1982 beschlossen (Abschnitte 38 bis 49 des Constitution Act, 1982; Quelle: Suchergebnisse zu Teil V, nicht amtlich bestätigt)."}
+]);
+liste($("#w2"),$("#w2i"),[
+ {c:"#4cc38a",z:"343",t:"Sitze im Unterhaus",s:"ein Abgeordneter je Wahlkreis",x:"Die Abgeordneten werden jeweils in einem einzelnen Wahlkreis gewählt („single-member, simple-plurality system“): Gewinner ist, wer die höchste Stimmenzahl hat, nicht unbedingt die Mehrheit. Die Zahl der Sitze (343, davon zuletzt besetzt laut Liste siehe Seite Politik) stammt aus ourcommons.ca. (Quelle: House of Commons, Procedure and Practice, Kap. 1.)"},
+ {c:"#4cc38a",z:"105",t:"Sitze im Senat",s:"ernannt, nicht gewählt",x:"Senatoren werden vom Generalgouverneur ernannt, um die Provinzen und Territorien zu vertreten. Es gibt keine Senatswahl. (Quelle: House of Commons, Kap. 1; Zahl laut Library of Parliament, siehe Seite Politik.)"},
+ {c:"#b48ae6",z:"3. Montag im Okt.",t:"Fester Wahltermin",s:"im vierten Kalenderjahr nach der letzten Wahl",x:"Laut Canada Elections Act (Abschnitt 56.1) findet die Wahl am dritten Montag im Oktober des vierten Kalenderjahres nach der letzten Wahl statt, wenn nicht eine andere Regel greift. Die Regel wurde 2007 eingeführt. Sie berührt nicht die Befugnisse des Generalgouverneurs, auch nicht das Recht, das Parlament jederzeit aufzulösen. (Quelle: House of Commons, Kap. 4; Canada Elections Act laut Justice Laws, Suchergebnis; nicht am Gesetzestext geprüft.)"},
+ {c:"#6cb8f2",z:"Antrag",t:"Vorzeitige Neuwahl",s:"Premierminister beantragt, Generalgouverneur verkündet",x:"Der Premierminister legt dem Generalgouverneur einen Rat vor, das Parlament aufzulösen. Die Auflösung wird dann vom Generalgouverneur verkündet. (Quelle: House of Commons, Kap. 4.) Wann ein Generalgouverneur dem Rat nicht folgen darf, steht in den gelesenen Quellen nicht."}
+]);
+</script>
+<script src="seitenhintergrund.js?v=20261023"></script>
+</body>
+</html>

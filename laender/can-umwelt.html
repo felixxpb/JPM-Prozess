@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Kanada · Umwelt und Klima</title>
+<script src="infokasten.js?v=1"></script>
+<style>
+:root{
+  --flaeche:#fcfcfb; --ebene:#f9f9f7; --text:#0b0b0b; --text2:#52514e; --stumm:#898781;
+  --raster:#e1e0d9; --achse:#c3c2b7; --rand:rgba(11,11,11,.10);
+  --c1:#2f6f9f; --c2:#6b4f8a; --c3:#3d7a56; --c4:#8a5a2b; --cb:#52514e;
+  --h1:#e6f0f7; --hb:#efeee9;
+  --gut:#006300; --warn:#b97a00; --schatten:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --flaeche:#1a1a19; --ebene:#0d0d0d; --text:#fff; --text2:#c3c2b7; --stumm:#898781;
+  --raster:#2c2c2a; --achse:#383835; --rand:rgba(255,255,255,.12);
+  --c1:#5fa0d3; --c2:#ab8fd0; --c3:#56b27d; --c4:#d39a5a; --cb:#c3c2b7;
+  --h1:#16222c; --hb:#232321;
+  --gut:#0ca30c; --warn:#fab219; --schatten:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 20px 56px;background:var(--ebene);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto}
+header{padding:20px 0 6px;display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:650}
+.unter{color:var(--text2);font-size:13px}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.tool{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 12px;cursor:pointer}
+.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}
+.zurueck-knopf:hover{border-color:var(--text)}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:6px 0 12px}
+.pkt{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.pkt.auto{background:var(--gut)}.pkt.man{background:var(--stumm)}
+/* Wichtig-Kasten */
+.wichtig{display:flex;gap:12px;background:var(--flaeche);border:1px solid var(--rand);border-left:6px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0 14px;box-shadow:var(--schatten)}
+.wichtig .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+:root[data-theme="dark"] .wichtig .wi{color:#111}
+.wichtig b.wt{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
+.wichtig p{margin:0;font-size:14px}
+.wichtig .qq{font-size:11.5px;color:var(--stumm);margin-top:3px}
+/* Kacheln */
+.k{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-radius:9px;padding:9px 11px 8px;box-shadow:var(--schatten);transition:transform .15s,border-color .15s}
+.k:hover{transform:translateY(-1px);border-color:var(--c)}.k:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.kt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kn{font-size:12.5px;color:var(--text2);font-weight:600}
+.kd{font-size:11px;color:var(--stumm);white-space:nowrap}
+.kw{font-size:23px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.ks{font-size:11.8px;color:var(--text2);margin-top:1px}
+.spark{display:block;width:100%;height:30px;margin-top:3px}
+.k.offen{opacity:.8;border-style:dashed;cursor:default}.k.offen .kw{font-size:15px;color:var(--stumm)}
+.c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.cb{--c:var(--cb)}
+.band{background:var(--hb);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bandinhalt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* Verstaendnis */
+.versteh{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:6px 18px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.versteh>h2{margin:12px 0 2px;font-size:17px}
+.versteh .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px}
+.versteh details{border-top:1px solid var(--raster);padding:6px 0}
+.versteh details:first-of-type{border-top:0}
+.versteh summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:4px 0;list-style:none}
+.versteh summary::-webkit-details-marker{display:none}
+.versteh summary:before{content:"▸";display:inline-block;width:18px;color:var(--text2);transition:transform .15s}
+.versteh details[open]>summary:before{transform:rotate(90deg)}
+.versteh summary:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+.versteh .inh{padding:2px 0 6px 18px;font-size:14px}
+.versteh ul{margin:4px 0;padding-left:20px}.versteh li{margin:3px 0}
+.dia{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.dia svg{width:100%;height:auto;display:block}
+.dia text{font-family:inherit}
+.dia .nt{font-size:13px;font-weight:700;fill:#0b1620}.dia .ns{font-size:11px;fill:#16303f}
+.dia .lab{font-size:11.5px;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:5px;stroke-linejoin:round}
+.dia .zt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.dia .nd,.dia .fl{cursor:pointer;outline:none}
+.dia .nd:hover rect,.dia .nd:hover polygon,.dia .nd:focus-visible rect,.dia .nd.on rect,.dia .nd.on polygon{stroke:#fff;stroke-width:3.5}
+.dia .fl:hover .l,.dia .fl.on .l{stroke-width:6}
+.leg{font-size:12.5px;color:var(--text2);margin:2px 0 4px}
+.info{background:var(--ebene);border:1px solid var(--rand);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;font-size:13.5px;min-height:44px;margin-top:6px}
+/* Unterthemen */
+.ut{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.ut section{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.ut h3{margin:0 0 4px;font-size:15px}.ut h3 span{color:var(--c);margin-right:6px}
+.ut p,.ut li{font-size:13.5px;margin:3px 0}.ut ul{margin:4px 0;padding-left:18px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:3px 6px 3px 0}.tb td{padding:4px 6px 4px 0;border-bottom:1px solid var(--raster)}.tb td.hk{font-weight:700;color:var(--warn)}
+.ut .offenhin{font-size:12.5px;color:var(--warn);border-left:3px solid var(--warn);padding:2px 8px;margin-top:6px}
+.ut .wichtig{margin:8px 0 2px;padding:7px 10px}.ut .wichtig p{font-size:13px}
+/* Gilt-Kachel */
+.gilt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-left:8px solid var(--c4);border-radius:12px;padding:16px 20px;box-shadow:var(--schatten);margin-bottom:14px;transition:transform .15s,border-color .15s}
+.gilt:hover{transform:translateY(-1px);border-color:var(--c4)}.gilt:focus-visible{outline:2px solid var(--c4);outline-offset:2px}
+.gilt h2{margin:0 0 2px;font-size:19px}.gilt .gs{color:var(--text2);font-size:13.5px}
+.gilt .gz{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 6px}
+.gilt .gz div b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gilt .gz div span{font-size:12px;color:var(--text2)}
+.gilt .oeffnen{display:inline-block;background:var(--text);color:var(--flaeche);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:650}
+/* Zeitstrahl */
+.panel{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 16px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.panel h2{margin:4px 0 2px;font-size:17px}
+.ev{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
+.ev:first-of-type{border-top:0}.ev .d{width:92px;font-weight:650;flex:none}
+.termine{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
+/* Drawer + Overlay */
+#schatten{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#schatten.offen{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto}
+#drawer.offen{transform:none}
+#gp{position:fixed;inset:3vh 3vw;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:22;overflow-y:auto;display:none}
+#gp.offen{display:block}
+.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c,var(--c1));padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
+.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c,var(--c1));text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.zu{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 10px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
+.db{padding:14px 18px 40px}
+.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
+.btns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+svg.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
+.db p{margin:0 0 8px;font-size:14px}
+.db table{width:100%;border-collapse:collapse;font-size:13px}
+.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
+.db a{color:inherit}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tab{font:inherit;font-size:13.5px;font-weight:600;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--text);color:var(--flaeche)}
+.schritt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c4);border-radius:9px;padding:8px 12px;margin:8px 0}
+.schritt:hover,.schritt[aria-expanded="true"]{border-color:var(--c4)}
+.schritt b{display:block;font-size:14px}.schritt .sd{font-size:12px;color:var(--c4);font-weight:700}
+.schritt .st{display:none;font-size:13.5px;margin-top:4px;color:var(--text2)}.schritt[aria-expanded="true"] .st{display:block}
+@media (max-width:980px){.bandinhalt{grid-template-columns:repeat(2,1fr)}.ut{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+
+.pieb{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:18px;align-items:center}
+@media(max-width:820px){.pieb{grid-template-columns:1fr}}
+.pie path{cursor:pointer;stroke:var(--flaeche);stroke-width:2;transition:opacity .15s}.pie path:hover{opacity:.8}
+
+.pie{width:100%;max-width:1100px;height:auto;display:block;margin:0 auto}
+.pie path{cursor:pointer;stroke:var(--flaeche);stroke-width:1.5;transition:opacity .15s}
+.pie path:hover,.pie path:focus{opacity:.75;outline:none}
+.pie text{font-size:16px;fill:var(--text);cursor:pointer;pointer-events:auto}
+.pie text:hover{text-decoration:underline}
+.pie .pz{font-weight:700;font-variant-numeric:tabular-nums}
+.pie .fl{stroke:var(--achse,var(--text2));stroke-width:1;fill:none}
+@media (max-width:760px){.pie .lbl{display:none}.pie{max-width:360px}}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:14px 2px 6px}
+.balken2{display:flex;height:40px;border-radius:9px;overflow:hidden;margin-top:6px;border:1px solid var(--rand)}
+.balken2 button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;padding:0 4px;box-sizing:border-box}
+.balken2 button:hover,.balken2 button:focus-visible{filter:brightness(1.12);outline:none}
+.brow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(150px,230px) 1fr 64px;gap:10px;align-items:center;width:100%;padding:5px 6px;border-radius:8px;cursor:pointer}
+.brow:hover{background:var(--hb)}.brow:focus-visible{outline:2px solid var(--c1)}
+.brow .bn{font-size:13.5px}.brow .bw{font-weight:650;font-size:13.5px;text-align:right}
+.brow .bs{height:16px;background:var(--hb);border-radius:4px;overflow:hidden}.brow .bs i{display:block;height:100%;border-radius:4px}
+.struktur{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:12px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.kuchenkopf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}.kuchenkopf h3{margin:0;font-size:15px}.kuchenkopf span{font-size:12.5px;color:var(--text2)}
+.zt{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}.zt td,.zt th{padding:5px 6px;border-bottom:1px solid var(--rand);text-align:left}.zt th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text2)}
+.zt td.z,.zt th.z{text-align:right;white-space:nowrap}.zt tr.klick{cursor:pointer}.zt tr.klick:hover td{background:var(--hb)}.zt tr.akt td{background:var(--h1)}
+.pos{color:var(--warn)}.neg{color:var(--c3)}
+.beit{display:grid;grid-template-columns:minmax(150px,230px) 1fr 70px;gap:8px;align-items:center;font-size:13.5px;padding:3px 6px}
+.beit .ax{position:relative;height:16px;background:var(--hb);border-radius:4px}.beit .ax i{position:absolute;top:0;height:100%;border-radius:3px}.beit .ax b{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--achse)}
+.kdia svg{width:100%;height:auto;display:block}.kdia{--rot:#b4412f;--blau:#2f6f9f;--gruen:#3d7a56;--gold:#b97a00}
+:root[data-theme="dark"] .kdia{--rot:#e8826f;--blau:#6cb8f2;--gruen:#56b27d;--gold:#ffd166}
+.nd rect{cursor:pointer;stroke-width:1.6;fill:var(--flaeche)}.nd:hover rect{stroke-width:3}
+.nd text{pointer-events:none;font-size:13px;fill:var(--text);font-weight:600}.nd text.s{font-size:11px;font-weight:400;fill:var(--text2)}
+.kpf{fill:none;stroke-width:2;marker-end:url(#pf)}.kl{font-size:11px;fill:var(--text2);paint-order:stroke;stroke:var(--flaeche);stroke-width:4px;stroke-linejoin:round}
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
+
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bhin{font-size:11.5px;color:var(--stumm);margin-top:6px}
+.balken2{display:flex;height:40px;border-radius:9px;overflow:hidden;margin-top:6px;border:1px solid var(--rand)}
+.balken2 button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;padding:0 3px}
+.balken2 button:hover,.balken2 button:focus-visible{filter:brightness(1.12);outline:none}
+.liste summary{cursor:pointer;font-size:13px;font-weight:650;padding:6px 0}
+.liste input{font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--rand);border-radius:7px;background:var(--ebene);color:var(--text);width:min(360px,100%);margin:4px 0 8px}
+.liste .tab{max-height:420px;overflow:auto;border:1px solid var(--rand);border-radius:8px}
+.liste table{width:100%;border-collapse:collapse;font-size:12.5px}
+.liste th{position:sticky;top:0;background:var(--flaeche);text-align:left;font-size:11.5px;color:var(--text2);padding:5px 8px;border-bottom:1px solid var(--rand)}
+.liste td{padding:3px 8px;border-bottom:1px solid var(--raster)}
+.liste tr[data-id]{cursor:pointer}.liste tr[data-id]:hover{background:var(--ebene)}
+.liste td.zahl,.db td.zahl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
+.kdia svg{width:100%;height:auto;display:block}
+.kdia .info{margin-top:8px;padding:10px 12px;background:var(--raster);border-radius:8px;font-size:14px;min-height:44px}
+.nd rect{cursor:pointer;stroke-width:1.8}.nd:hover rect,.nd:focus-visible rect{stroke:var(--text);stroke-width:3}
+.nd text{pointer-events:none;font-size:13px;fill:var(--text);font-weight:700}.nd text.s{font-size:11px;font-weight:400;fill:var(--text2)}
+.kt{fill:none;stroke-width:2;marker-end:url(#pf)}.kb{marker-start:url(#pf)}.kl{font-size:11px;fill:var(--text2);paint-order:stroke;stroke:var(--flaeche);stroke-width:4px;stroke-linejoin:round}
+.sp{font-size:12px;font-weight:700;fill:var(--text2);letter-spacing:.04em}
+.kdia .leg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px 0 10px;vertical-align:middle}
+.kdia .leg{font-size:12.5px;color:var(--text2);margin:4px 2px 8px}
+.umsch{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.umsch button{font:inherit;font-size:12.5px;background:var(--flaeche);color:var(--text);border:1px solid var(--achse);border-radius:8px;padding:4px 10px;cursor:pointer}.umsch button.an{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+.kartenzeile{display:grid;grid-template-columns:minmax(320px,1.1fr) minmax(300px,.9fr);gap:18px;align-items:start}@media(max-width:900px){.kartenzeile{grid-template-columns:1fr}}
+#kv{width:100%;height:auto;display:block;background:var(--raster);border-radius:10px}
+.reg{stroke:var(--flaeche);stroke-width:.9;cursor:pointer;stroke-linejoin:round}.reg:hover,.reg.sel{stroke:var(--text);stroke-width:2}
+.pkt2{stroke:var(--text);stroke-width:1.6;cursor:pointer}.pkt2.sel{stroke-width:3.4}
+.lb{font-size:11px;fill:var(--text);font-weight:650;paint-order:stroke;stroke:var(--raster);stroke-width:3px;pointer-events:none}
+.skala{height:10px;border-radius:5px;background:linear-gradient(90deg,hsl(215 55% 55%),hsl(110 58% 53%),hsl(55 62% 52%),hsl(5 65% 52%));margin:8px 0 2px}
+.skalat{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text2)}
+.rtab{width:100%;border-collapse:collapse;font-size:13px}.rtab th{text-align:right;font-size:12px;color:var(--text2);border-bottom:1px solid var(--rand);padding:4px 6px;font-weight:600}.rtab th:first-child{text-align:left}
+.rtab td{padding:4px 6px;border-bottom:1px solid var(--rand);text-align:right;font-variant-numeric:tabular-nums}.rtab td:first-child{text-align:left}
+.rtab tr.kl2{cursor:pointer}.rtab tr.kl2:hover td,.rtab tr.sel td{background:var(--hb,rgba(128,128,128,.12))}
+.detail{border:1px solid var(--rand);background:var(--ebene);border-radius:10px;padding:8px 12px;font-size:13px;min-height:84px;margin-top:10px}.detail b{font-size:15px}.detail .btn2{margin-top:6px;font:inherit;font-size:12.5px;background:var(--flaeche);color:var(--text);border:1px solid var(--achse);border-radius:8px;padding:3px 10px;cursor:pointer}
+.vtab{width:100%;border-collapse:collapse;font-size:13px}
+.vtab th{text-align:right;font-size:12px;color:var(--text2);border-bottom:1px solid var(--rand);padding:5px 8px;font-weight:600}.vtab th:first-child{text-align:left}
+.vtab td{padding:7px 8px;border-bottom:1px solid var(--rand);text-align:right;font-variant-numeric:tabular-nums}.vtab td:first-child{text-align:left;font-weight:700}
+.vtab tr.kl2{cursor:pointer}.vtab tr.kl2:hover td,.vtab tr.kl2:focus-visible td{background:var(--hb,rgba(128,128,128,.12))}
+.stab{width:100%;border-collapse:collapse;font-size:13px}.stab td,.stab th{padding:7px 8px;border-bottom:1px solid var(--rand);vertical-align:top;text-align:left}.stab th{font-size:12px;color:var(--text2);font-weight:600}.stab td:first-child{font-weight:700;white-space:nowrap}
+.zstr{margin:6px 0 0;padding:0;list-style:none}.zstr li{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--rand);font-size:13.5px}.zstr li b{font-variant-numeric:tabular-nums}
+.fluss{width:100%;height:auto;display:block}.fluss text{font-family:inherit;fill:var(--text)}.fluss .b{fill:var(--flaeche);stroke:var(--achse);stroke-width:1.4}
+.fluss .t2{fill:var(--text2);font-size:11.5px}.fluss .t1{font-size:13px;font-weight:650}
+.fluss .pf{fill:none;stroke:var(--achse);stroke-width:1.8}
+.k.offen{border-style:dashed;opacity:.85;cursor:default}
+
+.eb-kopf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}.eb-kopf h3{margin:0;font-size:16px}.eb-kopf span{font-size:12.5px;color:var(--text2)}
+.eb-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:8px 0}
+.eb-k{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 12px}
+.eb-g{font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.eb-t{font-size:13px;font-weight:700;margin-top:2px}.eb-s{font-size:12px;color:var(--text2);margin-top:2px}
+.eb-bar{display:flex;height:46px;border-radius:9px;overflow:hidden;border:1px solid var(--rand);margin:10px 0 6px}.eb-bar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden}
+.eb-hin{font-size:12px;color:var(--text2);margin:4px 0}
+.eb-kopf2{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:14px 0 6px}
+.eb-z{display:grid;grid-template-columns:210px 1fr 150px;gap:4px 12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rand)}
+.eb-n{font-weight:600;font-size:13.5px}.eb-b{display:flex;height:22px;border-radius:5px;overflow:hidden;background:var(--raster,#333)}.eb-b i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700;color:#fff}.eb-w{font-size:12.5px;text-align:right}.eb-d{grid-column:1/-1;font-size:11.5px;color:var(--text2)}
+.eb-ch{width:100%;max-width:760px;display:block}
+.karte-k{display:block;position:relative;border:1px solid var(--rand);border-radius:12px;overflow:hidden;background:#0e1420;color:#f1f5f9;text-decoration:none;box-shadow:var(--schatten)}
+.karte-k img{display:block;width:100%;height:auto;opacity:.95;transition:opacity .15s,transform .3s}
+.karte-k:hover img,.karte-k:focus-visible img{opacity:1;transform:scale(1.01)}
+.karte-k .sk-text{position:absolute;left:0;right:0;bottom:0;padding:34px 230px 14px 18px;background:linear-gradient(transparent,rgba(14,20,32,.96) 55%);display:flex;flex-direction:column;gap:2px}
+.karte-k .sk-text b{font-size:16px}.karte-k .sk-text span{font-size:13px;color:#c3cad6}
+.karte-k .sk-btn{position:absolute;right:14px;bottom:16px;z-index:2;background:#f1f5f9;color:#0e1420;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:650}
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
+.kdia svg{width:100%;height:auto;display:block}
+.kdia .info{margin-top:8px;padding:10px 12px;background:var(--raster);border-radius:8px;font-size:14px;min-height:44px}
+.nd rect{cursor:pointer;stroke-width:1.8}.nd:hover rect,.nd:focus-visible rect{stroke:var(--text);stroke-width:3}
+.nd text{pointer-events:none;font-size:13px;fill:var(--text);font-weight:700}.nd text.s{font-size:11px;font-weight:400;fill:var(--text2)}
+.kt{fill:none;stroke-width:2;marker-end:url(#pf)}.kb{marker-start:url(#pf)}.kl{font-size:11px;fill:var(--text2);paint-order:stroke;stroke:var(--flaeche);stroke-width:4px;stroke-linejoin:round}
+.sp{font-size:12px;font-weight:700;fill:var(--text2);letter-spacing:.04em}
+.kdia .leg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px 0 10px;vertical-align:middle}
+.kdia .leg{font-size:12.5px;color:var(--text2);margin:4px 2px 8px}
+.umsch{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.umsch button{font:inherit;font-size:12.5px;background:var(--flaeche);color:var(--text);border:1px solid var(--achse);border-radius:8px;padding:4px 10px;cursor:pointer}.umsch button.an{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+.kartenzeile{display:grid;grid-template-columns:minmax(320px,1.1fr) minmax(300px,.9fr);gap:18px;align-items:start}@media(max-width:900px){.kartenzeile{grid-template-columns:1fr}}
+#kv{width:100%;height:auto;display:block;background:var(--raster);border-radius:10px}
+.reg{stroke:var(--flaeche);stroke-width:.9;cursor:pointer;stroke-linejoin:round}.reg:hover,.reg.sel{stroke:var(--text);stroke-width:2}
+.pkt2{stroke:var(--text);stroke-width:1.6;cursor:pointer}.pkt2.sel{stroke-width:3.4}
+.lb{font-size:11px;fill:var(--text);font-weight:650;paint-order:stroke;stroke:var(--raster);stroke-width:3px;pointer-events:none}
+.skala{height:10px;border-radius:5px;background:linear-gradient(90deg,hsl(215 55% 55%),hsl(110 58% 53%),hsl(55 62% 52%),hsl(5 65% 52%));margin:8px 0 2px}
+.skalat{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text2)}
+.rtab{width:100%;border-collapse:collapse;font-size:13px}.rtab th{text-align:right;font-size:12px;color:var(--text2);border-bottom:1px solid var(--rand);padding:4px 6px;font-weight:600}.rtab th:first-child{text-align:left}
+.rtab td{padding:4px 6px;border-bottom:1px solid var(--rand);text-align:right;font-variant-numeric:tabular-nums}.rtab td:first-child{text-align:left}
+.rtab tr.kl2{cursor:pointer}.rtab tr.kl2:hover td,.rtab tr.sel td{background:var(--hb,rgba(128,128,128,.12))}
+.detail{border:1px solid var(--rand);background:var(--ebene);border-radius:10px;padding:8px 12px;font-size:13px;min-height:84px;margin-top:10px}.detail b{font-size:15px}.detail .btn2{margin-top:6px;font:inherit;font-size:12.5px;background:var(--flaeche);color:var(--text);border:1px solid var(--achse);border-radius:8px;padding:3px 10px;cursor:pointer}
+.vtab{width:100%;border-collapse:collapse;font-size:13px}
+.vtab th{text-align:right;font-size:12px;color:var(--text2);border-bottom:1px solid var(--rand);padding:5px 8px;font-weight:600}.vtab th:first-child{text-align:left}
+.vtab td{padding:7px 8px;border-bottom:1px solid var(--rand);text-align:right;font-variant-numeric:tabular-nums}.vtab td:first-child{text-align:left;font-weight:700}
+.vtab tr.kl2{cursor:pointer}.vtab tr.kl2:hover td,.vtab tr.kl2:focus-visible td{background:var(--hb,rgba(128,128,128,.12))}
+.stab{width:100%;border-collapse:collapse;font-size:13px}.stab td,.stab th{padding:7px 8px;border-bottom:1px solid var(--rand);vertical-align:top;text-align:left}.stab th{font-size:12px;color:var(--text2);font-weight:600}.stab td:first-child{font-weight:700;white-space:nowrap}
+.zstr{margin:6px 0 0;padding:0;list-style:none}.zstr li{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--rand);font-size:13.5px}.zstr li b{font-variant-numeric:tabular-nums}
+.fluss{width:100%;height:auto;display:block}.fluss text{font-family:inherit;fill:var(--text)}.fluss .b{fill:var(--flaeche);stroke:var(--achse);stroke-width:1.4}
+.fluss .t2{fill:var(--text2);font-size:11.5px}.fluss .t1{font-size:13px;font-weight:650}
+.fluss .pf{fill:none;stroke:var(--achse);stroke-width:1.8}
+.k.offen{border-style:dashed;opacity:.85;cursor:default}
+</style>
+</head>
+<body data-flagge="../bilder/flaggen/kanada.jpg">
+<div class="wrap">
+<header>
+  <div>
+    <a href="canada.html" class="zurueck-knopf">← Kanada</a>
+    <h1>Kanada – Umwelt und Klima</h1>
+    <div class="unter" id="unter">Länderanalyse, Oberthema 9 · Daten und Fakten, keine Bewertung · Strommix, Treibhausgase, Klimapolitik von Bund und Provinzen und Waldbrände</div>
+  </div>
+  <button class="tool" id="theme" type="button">Dunkel / Hell</button>
+</header>
+<div class="legende">
+  <span><i class="pkt auto"></i>aus Abruf (Statistics Canada, Our World in Data), Datum in jeder Kachel</span>
+  <span><i class="pkt man"></i>von Hand eingetragen (mit Quelle)</span>
+  <span>Kacheln und Tabellenzeilen anklicken: Verlauf, Einordnung, Quelle</span>
+</div>
+
+<div id="ik1"></div>
+
+<section class="versteh" aria-labelledby="vt">
+  <h2 id="vt">Zuerst verstehen: Woher Kanadas Strom kommt und wer die Klimapolitik setzt</h2>
+  <p class="lead">Kanada erzeugt seinen Strom je Provinz sehr unterschiedlich: Wasserkraft dominiert im Land insgesamt, Kernkraft vor allem in Ontario, Erdgas und Wind in Alberta. Die Klimapolitik teilen sich Bund und Provinzen. Waldbrände und der Anteil des Öl- und Gassektors an den Emissionen gehören zu den Besonderheiten des Landes.</p>
+  <details open>
+    <summary>1 · Welche Zahl misst was</summary>
+    <div class="inh"><ul>
+      <li><b>Strommix (Our World in Data, auf Basis von Ember und Energy Institute):</b> Jahresanteile der Quellen Kohle, Öl, Gas, Kernkraft, Wasser, Wind, Sonne und Biomasse an der gesamten Stromerzeugung. Daraus ist der Strommix-Kuchen gebaut.</li>
+      <li><b>Stromerzeugung (Statistics Canada, Tabelle 25-10-0015):</b> monatliche Erzeugung nach Erzeugungsart (Wasser, Kern, Wind, Sonne, Verbrennung von Brennstoffen) und Provinz, alle Erzeugerklassen zusammen. Die Provinzvergleiche summieren die letzten 12 Monate. Diese Tabelle trennt die Brennstoffe nicht nach Kohle, Gas und Öl.</li>
+      <li><b>Energiebilanz (Statistics Canada, Tabelle 25-10-0029):</b> Produktion, Importe und Exporte je Energieträger in Petajoule (1 PJ = 1.000 Terajoule), jährlich, zuletzt 2025. Das sind Bruttoströme: Importe und Exporte stehen nebeneinander, nicht als Saldo. Die Gesamtzeile gilt für Primärenergie (Rohöl, Erdgas, Erdgasflüssigkeiten, Kohle, Primärstrom, erneuerbare Brennstoffe); raffinierte Produkte und Koks sind Sekundärenergie und stehen nur zur Information darunter.</li>
+      <li><b>Treibhausgase nach Branche (Statistics Canada, Tabelle 38-10-0097):</b> Gesamtrechnung der Stoffströme für Treibhausgasemissionen nach Branche, Haushalten und Provinz, jährlich, zuletzt 2023 (die Tabelle ist laut Statistics Canada nicht mehr aktiv, es kommen keine neuen Jahre dazu). Die Summe aller Branchen- und Haushaltszeilen entspricht dem Gesamtwert der Meldung Kanadas an die UN-Klimarahmenkonvention; der Wert „Branchen und Haushalte“ davor ist höher, weil darin noch ein Abgleich enthalten ist. Der Kuchen nutzt die Summe der Zeilen. Der nationale Inventarbericht des Umweltministeriums war nicht abrufbar (canada.ca).</li>
+      <li><b>CO2 aus fossilen Quellen (Global Carbon Project über Our World in Data):</b> Jahreswerte nach Brennstoff, ohne andere Treibhausgase, steht in den Kacheln unten.</li>
+    </ul><div class="fuss">Quellen: Our World in Data, Statistics Canada (Tabellen 25-10-0015, 38-10-0097).</div></div>
+  </details>
+  <details>
+    <summary>2 · Klimapolitik (von Hand, mit Quelle, Stand 18.12.2026)</summary>
+    <div class="inh"><ul>
+      <li><b>Verbrauchersteuer auf Kohlenstoff:</b> Kanada hat die Kohlenstoffsteuer für Verbraucher 2025 abgeschafft; damit konzentriert sich das Bundessystem auf die Industrie (Quelle: EY Global Tax News, 21.03.2025, „Canada is eliminating consumer carbon tax“).</li>
+      <li><b>Industrielle Bepreisung:</b> besteht weiter. Am 15.05.2026 veröffentlichten Kanada und Alberta eine Umsetzungsvereinbarung mit überarbeiteter industrieller CO2-Bepreisung, Zertifikatsmechanismen und Branchenpflichten im Rahmen des Alberta-Systems TIER (Quelle: EY Global Tax News, 03.06.2026, „Canada: Alberta revises industrial carbon prices“). Ein Nachrichtendienst (Carbon Pulse) meldet, die Obergrenze des Richtwerts werde bis 2029 bei 100 CAD gedeckelt; die Meldung ist nicht im Wortlaut geprüft.</li>
+      <li><b>Clean Electricity Regulations:</b> Nach einer Absichtserklärung (Memorandum of Understanding) mit Alberta vom November 2025 will der Bund die Anwendung der Vorschriften in Alberta aussetzen. Alberta hat die Verfassungsmäßigkeit dem Berufungsgericht vorgelegt; falls die Vorschriften für verfassungswidrig erklärt werden, hebt der Bund sie auf (Quelle: Zusammenfassung zur Vereinbarung vom 15.05.2026 laut Suchergebnis; der Gerichtsstand ist nicht neu geprüft).</li>
+    </ul><div class="fuss">Quellen: EY Global Tax News, Regierung Kanada (Umweltministerium), Climate Action Tracker (Kanada, 13.10.2026) für die Einordnung der Rückschritte. Die Seiten von canada.ca waren für automatische Abrufe nicht erreichbar.</div></div>
+  </details>
+  <details>
+    <summary>3 · Waldbrände (von Hand, mit Quelle)</summary>
+    <div class="inh"><ul>
+      <li><b>Saison 2026 bis Mitte August:</b> 4.793 Brände und 4,1 Mio. Hektar verbrannte Fläche (Quelle: Regierung Kanada, Public Safety Canada, „update regarding the 2026 wildfire season – August update“). Ein Bericht der Canadian Press vom 18.08.2026 nannte mehr als 40.000 Quadratkilometer und sah die Saison auf Rang 4 der schlimmsten seit Aufzeichnung.</li>
+      <li><b>Vergleich 2025:</b> Die Quellen weichen ab: 4.614.713 Hektar zum gleichen Zeitpunkt 2025 (Public Safety), für die gesamte Saison 2025 mehr als 8,3 Mio. Hektar (ein Bericht) bzw. 8.922.148 Hektar (Seite des Canadian Wildland Fire Information System, CWFIS). Ein Endwert für 2026 ist nicht belegt.</li>
+    </ul></div>
+  </details>
+</section>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Woher die Energie kommt</h2>
+<div class="struktur" id="eb-box"></div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Woher der Strom kommt: der Strommix</h2>
+<div class="struktur" id="mix-box">
+  <div class="kuchenkopf"><h3>Stromerzeugung nach Quelle, <span id="mix-meta"></span></h3><span>Anteil an der gesamten Stromerzeugung in %, Klick für Verlauf der Jahre</span></div>
+  <svg class="pie" id="mix-pie" viewBox="-110 0 1320 640" role="img" aria-label="Kuchendiagramm der Stromerzeugung nach Quelle"></svg>
+  <div class="bandkopf" style="margin-top:12px">Zusammengefasst: fossil, Kernkraft, erneuerbar</div>
+  <div class="balken2" id="mix-bal" role="group" aria-label="Fossil, Kernkraft, erneuerbar"></div>
+  <div class="bhin" id="mix-hin"></div>
+</div>
+<h2 style="font-size:15px;margin:18px 0 6px">Der Strommix der Provinzen</h2>
+<div class="struktur">
+  <div class="tab" style="overflow:auto"><table class="vtab" id="pm"></table></div>
+  <div class="bhin" id="pm-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Woher die Emissionen kommen: Treibhausgase nach Branche</h2>
+<div class="struktur" id="em-box">
+  <div class="kuchenkopf"><h3>Treibhausgasemissionen nach Branche, <span id="em-meta"></span></h3><span>Anteil an den gesamten Emissionen in %, Klick für Einordnung</span></div>
+  <svg class="pie" id="em-pie" viewBox="-110 0 1320 640" role="img" aria-label="Kuchendiagramm der Treibhausgasemissionen nach Branche"></svg>
+  <div class="bhin" id="em-hin"></div>
+</div>
+<h2 style="font-size:15px;margin:18px 0 6px">Treibhausgase nach Provinz</h2>
+<div class="struktur">
+  <div class="tab" style="overflow:auto"><table class="vtab" id="tp"></table></div>
+  <div class="bhin" id="tp-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Karte: Energie</h2>
+<a class="karte-k" href="can-umwelt-karte.html" aria-label="Energiekarte öffnen">
+  <img src="../bilder/energiekarte-can-vorschau.png" alt="Vorschau: Karte Kanadas mit Kraftwerken nach Energiequelle und LNG-Exportanlagen">
+  <span class="sk-btn">Karte öffnen</span>
+  <span class="sk-text"><b>Wo Strom erzeugt und Erdgas exportiert wird</b><span>379 Kraftwerke ab 50 MW nach Energiequelle (Wasser, Gas, Kernenergie, Wind, Kohle und weitere) und die LNG-Exportanlagen an der Küste von British Columbia.</span></span>
+</a>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Die Daten dazu</h2>
+<div class="band"><div class="bandkopf">Stromerzeugung Kanada (Monat)</div><div class="bandinhalt" id="b1"></div></div>
+<div class="band"><div class="bandkopf">Treibhausgase (Jahr, Statistics Canada)</div><div class="bandinhalt" id="b2"></div></div>
+<div class="band"><div class="bandkopf">CO2 aus fossilen Quellen (Jahr, Global Carbon Project)</div><div class="bandinhalt" id="b3"></div></div>
+<div class="fuss" id="stand"></div>
+<div class="hinw" style="margin-top:6px">Noch offen: Emissionen nach Inventarbericht des Umweltministeriums (canada.ca nicht abrufbar), Preis der industriellen CO2-Bepreisung je Provinz, Wetterextreme (Überschwemmungen, Permafrost), Raffinerien und Pipelines auf der Karte.</div>
+<div class="fuss">Quellen: Our World in Data (Ember, Energy Institute, Global Carbon Project), Statistics Canada (Tabellen 25-10-0015, 38-10-0097), WRI Global Power Plant Database, Regierung Kanada (Public Safety Canada), EY Global Tax News, CWFIS.</div>
+
+<div id="schatten"></div>
+<aside id="drawer" aria-hidden="true"></aside>
+
+<script src="daten/can.js?v=1"></script>
+<script>
+
+"use strict";
+const DATA=window.CAN_DATEN||{};
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const nf=(v,d)=>v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const dts=iso=>{const p=iso.slice(0,10).split("-");return p[2]+"."+p[1]+"."+p[0]};
+const mon=iso=>{const M=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];return M[+iso.slice(5,7)-1]+" "+iso.slice(0,4)};
+const last=a=>a[a.length-1];
+const stufe=(a,iso)=>{let v=null;for(const p of a){if(p[0]<=iso)v=p[1];else break}return v};
+
+/* ---------- Chart ---------- */
+function chart(host,serien,opt){
+ opt=opt||{};const W=640,H=opt.h||280,L=46,R=10,T=10,B=24;
+ const svg=el("svg",{class:"chart",viewBox:"0 0 "+W+" "+H,role:"img","aria-label":opt.label||"Chart"});host.innerHTML="";host.appendChild(svg);
+ let von=opt.von?Date.parse(opt.von):Math.min(...serien.map(s=>Date.parse(s.pts[0][0])));
+ const bis=Math.max(...serien.map(s=>Date.parse(last(s.pts)[0])));
+ let vals=[];serien.forEach(s=>s.pts.forEach(p=>{if(Date.parse(p[0])>=von)vals.push(p[1])}));
+ if(!vals.length)return;
+ let mn=Math.min(...vals),mx=Math.max(...vals);if(opt.nullAn&&mn>0)mn=0;if(mn===mx){mn-=1;mx+=1}
+ const span=mx-mn,roh=span/5,pot=Math.pow(10,Math.floor(Math.log10(roh))),f=roh/pot,stp=(f<=1?1:f<=2?2:f<=5?5:10)*pot;
+ mn=Math.floor(mn/stp)*stp;mx=Math.ceil(mx/stp)*stp;
+ const X=t=>L+(t-von)/(bis-von||1)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+ for(let v=mn;v<=mx+stp/2;v+=stp){el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--raster)"},svg);const t=el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=nf(v,stp<1?1:0)}
+ const j0=new Date(von).getUTCFullYear(),j1=new Date(bis).getUTCFullYear(),sj=Math.max(1,Math.ceil((j1-j0)/8));
+ for(let j=j0+1;j<=j1;j+=sj){const x=X(Date.UTC(j,0,1));if(x<L||x>W-R)continue;const t=el("text",{x:x,y:H-7,"text-anchor":"middle","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=j}
+ if(opt.ziel!==undefined&&opt.ziel>=mn&&opt.ziel<=mx){el("line",{x1:L,x2:W-R,y1:Y(opt.ziel),y2:Y(opt.ziel),stroke:"var(--stumm)","stroke-dasharray":"5 4"},svg);const t=el("text",{x:W-R,y:Y(opt.ziel)-4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=opt.zielName||"Ziel"}
+ serien.forEach(s=>{let d="",p0=null;s.pts.forEach(p=>{const t=Date.parse(p[0]);if(t<von)return;const x=X(t),y=Y(p[1]);
+   if(d==="")d="M"+x+","+y;else if(s.step)d+=" L"+x+","+Y(p0[1])+" L"+x+","+y;else d+=" L"+x+","+y;p0=p});
+  if(d&&s.step&&p0)d+=" L"+X(bis)+","+Y(p0[1]);
+  el("path",{d:d,fill:"none",stroke:s.farbe,"stroke-width":2.2,"stroke-linejoin":"round"},svg)});
+ (opt.marken||[]).forEach(m=>{const t=Date.parse(m);if(t<von||t>bis)return;el("line",{x1:X(t),x2:X(t),y1:T,y2:H-B,stroke:"var(--warn)","stroke-dasharray":"2 3",opacity:.7},svg)});
+ const cur=el("line",{y1:T,y2:H-B,stroke:"var(--text)","stroke-width":1,opacity:0},svg);
+ const ov=el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent"},svg);
+ const tip=opt.tip;
+ function zeig(ev){const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;let t=von+(x-L)/(W-L-R)*(bis-von);t=Math.max(von,Math.min(bis,t));
+   const iso=new Date(t).toISOString().slice(0,10);cur.setAttribute("x1",X(t));cur.setAttribute("x2",X(t));cur.setAttribute("opacity",.6);
+   if(tip)tip.textContent=dts(iso)+" · "+serien.map(s=>{const v=stufe(s.pts,iso);return s.n+": "+(v===null?"–":nf(v,s.dez===undefined?2:s.dez)+(s.einh||""))}).join(" · ")}
+ ov.addEventListener("pointermove",zeig);ov.addEventListener("pointerdown",zeig);
+ ov.addEventListener("pointerleave",()=>{cur.setAttribute("opacity",0)});
+}
+function bereich(btnHost,haupt,opts){ // opts: [[label,jahre|0]]
+ btnHost.innerHTML="";let aktiv=opts.length-1;
+ const bs=opts.map((o,i)=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=o[0];b.setAttribute("aria-pressed",i===aktiv);b.onclick=()=>{aktiv=i;bs.forEach((x,j)=>x.setAttribute("aria-pressed",j===i));draw()};btnHost.appendChild(b);return b});
+ function draw(){const j=opts[aktiv][1];let von=null;if(j){const e=new Date();e.setUTCFullYear(e.getUTCFullYear()-j);von=e.toISOString().slice(0,10)}haupt(von)}
+ draw();
+}
+
+const pf=(v,d)=>nf(v,d===undefined?1:d);
+const letzte=a=>a&&a.length?a[a.length-1]:null;
+function datumOK(iso){return iso.length===4?iso+"-01-01":iso.length===7?iso+"-01":iso}
+const MONATE=(a,b)=>(+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5,7)-+a.slice(5,7));
+function zeitabstand(r){if(!r||r.length<2)return 1;if(r[0][0].length===4)return 12;return MONATE(datumOK(r[r.length-2][0]),datumOK(r[r.length-1][0]))}
+function perL(iso,r){const st=zeitabstand(r);if(st>=12)return "Jahr "+iso.slice(0,4);if(st===3){const q=Math.floor((+iso.slice(5,7)-1)/3)+1;return "Q"+q+" "+iso.slice(0,4)}return mon(datumOK(iso))}
+function vorLabel(r){const st=zeitabstand(r);return st>=12?"Vorjahr ":st===3?"Vorquartal ":"Vormonat "}
+function sicher(n,f){try{f()}catch(e){console.error(n,e);document.body.insertAdjacentHTML("beforeend","<p class='hinw' style='padding:6px 20px'>Fehler im Abschnitt "+esc(n)+": "+esc(e.message)+"</p>")}}
+const byId={},S={};
+const SCT=id=>"https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid="+id+"01";
+let Q={},GRNAME={};
+function add(id,band,c,n,r,einh,d,was,q){if(!r||r.length<2||!Q[q])return;S[id]={id:id,band:band,c:c,n:n,r:r,einh:einh,d:d,was:was,qn:Q[q][0],qu:Q[q][1]};byId[id]=S[id]}
+function yoy(r,st){const o=[];for(let i=st;i<r.length;i++){if(r[i-st][1])o.push([r[i][0],Math.round((r[i][1]/r[i-st][1]-1)*1000)/10])}return o}
+function zahl(s,v,d){const e=s.einh;d=d===undefined?s.d:d;if(e==="%")return pf(v,d)+" %";if(e==="CAD")return pf(v,0)+" CAD";if(e==="Tsd.")return pf(v,d)+" Tsd.";if(e==="Mio.")return pf(v/1e6,d)+" Mio.";
+ if(e==="Mrd. CAD (aus Mio.)")return pf(v/1000,d)+" Mrd. CAD";if(e==="TWh (aus MWh)")return pf(v/1e6,d)+" TWh";if(e==="Mt (aus kt)")return pf(v/1000,d)+" Mt";if(e==="Mrd. CAD (aus Tsd.)")return pf(v/1e6,d)+" Mrd. CAD";if(e==="Mio. (aus Anzahl)")return pf(v/1e6,d)+" Mio.";if(e==="Index"||!e)return pf(v,d);return pf(v,d)+" "+e}
+function einhSuffix(s){const e=s.einh;return e==="%"?" %":e==="CAD"?" CAD":e==="Tsd."?" Tsd.":e==="Index"||!e?"":e==="Mrd. CAD (aus Mio.)"||e==="Mrd. CAD (aus Tsd.)"?" Mrd. CAD":e==="Mio. (aus Anzahl)"?" Mio.":e==="TWh (aus MWh)"?" TWh":e==="Mt (aus kt)"?" Mt":" "+e}
+function reihe(s){return s.einh==="TWh (aus MWh)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mt (aus kt)"?s.r.map(p=>[p[0],p[1]/1000]): s.einh==="Mrd. CAD (aus Tsd.)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mio. (aus Anzahl)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mrd. CAD (aus Mio.)"?s.r.map(p=>[p[0],p[1]/1000]):s.einh==="Mio."?s.r.map(p=>[p[0],p[1]/1e6]):s.r}
+function spark2(a){const n=a.slice(-48);const sv=el("svg",{class:"spark",viewBox:"0 0 100 30",preserveAspectRatio:"none"});
+ const v=n.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;let d="";
+ n.forEach((p,i)=>{const x=i/(n.length-1||1)*100,y=28-(p[1]-mn)/sp*26;d+=(i?" L":"M")+x.toFixed(1)+","+y.toFixed(1)});
+ el("path",{d:d,fill:"none",stroke:"var(--c)","stroke-width":1.6,"vector-effect":"non-scaling-stroke"},sv);return sv}
+function kachelBauen(s){
+ const host=document.getElementById(s.band);if(!host)return;
+ const l=letzte(s.r),vor=s.r.length>1?s.r[s.r.length-2]:null;
+ const b=document.createElement("button");b.className="k "+s.c;b.type="button";
+ b.innerHTML='<div class="kt"><span class="kn">'+esc(s.n)+'</span><span class="kd">'+perL(l[0],s.r)+'</span></div><div class="kw">'+zahl(s,l[1])+'</div><div class="ks">'+(vor?vorLabel(s.r)+zahl(s,vor[1]):"")+'</div>';
+ b.appendChild(spark2(s.r));b.onclick=()=>oeffneReihe(s.id);host.appendChild(b);
+}
+function kacheln(){Object.keys(S).forEach(id=>kachelBauen(S[id]))}
+function kopf(gr,titel,farbe){const dr=$("#drawer");dr.style.setProperty("--c",farbe||"var(--c1)");return '<div class="dk"><div><div class="gr">'+esc(gr)+'</div><h2>'+esc(titel)+'</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div>'}
+function zeigen(h){const dr=$("#drawer");dr.innerHTML=h;dr.classList.add("offen");$("#schatten").classList.add("offen");dr.setAttribute("aria-hidden","false");dr.querySelector(".zu").onclick=schliessen;dr.querySelector(".zu").focus()}
+function schliessen(){$("#drawer").classList.remove("offen");$("#schatten").classList.remove("offen");$("#drawer").setAttribute("aria-hidden","true")}
+$("#schatten").onclick=schliessen;document.addEventListener("keydown",e=>{if(e.key==="Escape")schliessen()});
+function vorjahr(r){const l=letzte(r),ziel=Date.parse(datumOK(l[0]))-365*864e5;let best=null,bd=1e18;r.forEach(p=>{const dd=Math.abs(Date.parse(datumOK(p[0]))-ziel);if(dd<bd){bd=dd;best=p}});return bd<50*864e5?best:null}
+function bereichChart(hostB,hostC,hostT,s,lab){
+ const st=zeitabstand(s.r),rr=reihe(s);
+ bereich(hostB,von=>chart(hostC,[{n:s.n,farbe:"var(--c)",pts:rr.map(p=>[datumOK(p[0]),p[1]]),dez:s.d,einh:einhSuffix(s)}],{von:von,tip:hostT,label:lab||s.n}),st>=12?[["10 Jahre",10],["Max",0]]:st===3?[["5 Jahre",5],["10 Jahre",10],["Max",0]]:[["2 Jahre",2],["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+}
+function oeffneReihe(id){const s=byId[id],l=letzte(s.r),d=s.d,vj=vorjahr(s.r);
+ const dif=vj?l[1]-vj[1]:null;const pk=s.einh==="%";
+ const prozent=vj&&vj[1]&&!pk?(l[1]/vj[1]-1)*100:null;
+ zeigen(kopf(GRNAME[s.band]||"",s.n,"var(--"+s.c+")")+'<div class="db"><div class="gross">'+zahl(s,l[1])+'</div><div class="gsub">Stand '+perL(l[0],s.r)+(pk&&dif!==null?' · zum Vorjahr '+(dif>=0?"+":"")+pf(dif,d)+" Punkte":(prozent!==null?' · zum Vorjahr '+(prozent>=0?"+":"")+pf(prozent,1)+" %":""))+' · <i class="pkt auto"></i>automatisch</div><div class="btns" id="db-b"></div><div class="tip" id="db-t"></div><div id="db-c"></div><h3>Was ist das?</h3><p>'+esc(s.was)+'</p><h3>Quelle</h3><p><a href="'+s.qu+'" target="_blank" rel="noopener">'+esc(s.qn)+'</a></p></div>');
+ bereichChart($("#db-b"),$("#db-c"),$("#db-t"),s);
+}
+function wert(id,fn){const s=byId[id];if(!s)return null;const l=letzte(s.r);return fn?fn(s,l):l[1]}
+function yoyId(id){const s=byId[id];if(!s)return null;const l=letzte(s.r),vj=vorjahr(s.r);return vj&&vj[1]?(l[1]/vj[1]-1)*100:null}
+const fz=(v,d,e)=>v==null?"–":pf(v,d)+(e||"");
+const fp=v=>v==null?"–":(Math.abs(v)<0.05?"":(v>0?"+":""))+pf(Math.abs(v)<0.05?0:v,1)+" %";
+function tabelle(host,kopfz,zeilen,onk){
+ let h="<tr>"+kopfz.map(k=>"<th>"+k+"</th>").join("")+"</tr>";
+ zeilen.forEach(z=>{h+='<tr class="kl2" tabindex="0" data-k="'+esc(z.k)+'">'+z.c.map(x=>"<td>"+x+"</td>").join("")+"</tr>"});
+ host.innerHTML=h;host.querySelectorAll("tr.kl2").forEach(tr=>{tr.onclick=()=>onk(tr.dataset.k);tr.onkeydown=e=>{if(e.key==="Enter")onk(tr.dataset.k)}});
+}
+function regionDrawer(titel,ids,gr){
+ const L=ids.filter(i=>byId[i]);
+ zeigen(kopf(gr||"Region",titel,"var(--c1)")+'<div class="db">'+L.map((i,j)=>{const s=byId[i],l=letzte(s.r);return '<h3>'+esc(s.n)+'</h3><div class="gross" style="font-size:22px">'+zahl(s,l[1])+'</div><div class="gsub">Stand '+perL(l[0],s.r)+'</div><div class="btns" id="rb'+j+'"></div><div class="tip" id="rt'+j+'"></div><div id="rc'+j+'"></div>'}).join("")+'</div>');
+ L.forEach((i,j)=>bereichChart($("#rb"+j),$("#rc"+j),$("#rt"+j),byId[i]));
+}
+/* Schaubild: N = Bausteine {x,y,w,h,t,s,c,x2}, K = Pfeile [von,nach,art] (0 seitlich, 1 gestrichelt vertikal/gold, 2 vertikal grau, 3 gestrichelt seitlich/gold, 4 gestrichelt nach links/gold, 5 nach links grau) */
+function schaubild(svgId,infoId,N,K){
+ const svg=$("#"+svgId);const C={rot:"#a63a2a",blau:"#2a6590",gruen:"#337350",gold:"#8f5f00"};
+ const def=el("defs",{},svg);const m=el("marker",{id:"pf",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto"},def);el("path",{d:"M0,0L10,5L0,10z",fill:"#898781"},m);
+ K.forEach(k=>{const a=N[k[0]],b=N[k[1]];const x1=a.x+a.w,y1=a.y+a.h/2,x2=b.x,y2=b.y+b.h/2;
+  if(k[2]===1){const sx=a.x+a.w/2,sy=a.y<b.y?a.y+a.h:a.y,ex=b.x+b.w/2,ey=b.y>a.y?b.y:b.y+b.h;el("path",{d:"M"+sx+","+sy+" L"+ex+","+ey,class:"kt",stroke:C.gold,"stroke-dasharray":"6 5"},svg)}
+  else if(k[2]===2){el("path",{d:"M"+(a.x+a.w/2)+","+(a.y<b.y?a.y+a.h:a.y)+" L"+(b.x+b.w/2)+","+(a.y<b.y?b.y:b.y+b.h),class:"kt",stroke:"#898781"},svg)}
+  else if(k[2]===4||k[2]===5){const sx=a.x,ex=b.x+b.w;el("path",{d:"M"+sx+","+(a.y+a.h/2)+" C"+(sx-40)+","+(a.y+a.h/2)+" "+(ex+40)+","+(b.y+b.h/2)+" "+ex+","+(b.y+b.h/2),class:"kt",stroke:k[2]===4?C.gold:"#898781","stroke-dasharray":k[2]===4?"6 5":"none"},svg)}
+  else if(k[2]===3){el("path",{d:"M"+x1+","+y1+" C"+(x1+40)+","+y1+" "+(x2-40)+","+y2+" "+x2+","+y2,class:"kt",stroke:C.gold,"stroke-dasharray":"6 5"},svg)}
+  else{el("path",{d:"M"+x1+","+y1+" C"+(x1+40)+","+y1+" "+(x2-40)+","+y2+" "+x2+","+y2,class:"kt",stroke:"#898781"},svg)}});
+ Object.keys(N).forEach(id=>{const n=N[id];const g=el("g",{class:"nd",tabindex:"0",role:"button"},svg);
+  const rc=el("rect",{x:n.x,y:n.y,width:n.w,height:n.h,rx:10,stroke:C[n.c]},g);rc.style.fill="color-mix(in srgb, "+C[n.c]+" 24%, var(--flaeche))";
+  el("text",{x:n.x+n.w/2,y:n.y+n.h/2-4,"text-anchor":"middle"},g).textContent=n.t;
+  el("text",{x:n.x+n.w/2,y:n.y+n.h/2+14,"text-anchor":"middle",class:"s"},g).textContent=n.s;
+  const an=()=>{$("#"+infoId).innerHTML="<b>"+esc(n.t)+":</b> "+esc(n.x2)};g.onclick=an;g.onkeydown=e=>{if(e.key==="Enter")an()}});
+}
+function zeitBauen(id,ZEIT){$("#"+id).innerHTML=ZEIT.map(z=>"<li><b>"+esc(z[0])+"</b><span>"+esc(z[1])+"</span></li>").join("")}
+/* einfacher Balken: Zeilen [Name, Wert, Farbvariable], Anzeige in % der Summe */
+function balkenListe(host,zeilen,fmt){
+ const sum=zeilen.reduce((a,z)=>a+z[1],0)||1,mx=Math.max(...zeilen.map(z=>z[1]))||1;
+ host.innerHTML=zeilen.map(z=>'<div style="display:grid;grid-template-columns:260px 1fr 200px;gap:10px;align-items:center;margin:5px 0;font-size:13px"><span>'+esc(z[0])+'</span><span style="background:var(--raster);border-radius:5px;height:14px;display:block"><i style="display:block;height:14px;border-radius:5px;background:var(--'+(z[2]||"c1")+');width:'+(z[1]/mx*100).toFixed(1)+'%"></i></span><span style="text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap">'+fmt(z[1])+' · '+pf(z[1]/sum*100,1)+' %</span></div>').join("");
+}
+/* Kuchen mit Beschriftung links und rechts: teile = [{id,n,c (Farbe),w (Anteil in %)}], opts = {klick, R, cy, H} */
+const KPAL=["hsl(210,55%,45%)","hsl(28,72%,46%)","hsl(150,50%,36%)","hsl(265,40%,50%)","hsl(0,55%,45%)","hsl(48,80%,46%)","hsl(190,55%,40%)","hsl(330,45%,48%)","hsl(95,40%,34%)","hsl(20,45%,38%)","hsl(235,35%,55%)","hsl(170,45%,35%)","hsl(0,0%,55%)"];
+function kuchen(svgId,teile,opts){
+ const svg=document.getElementById(svgId),sum=teile.reduce((a,x)=>a+x.w,0);let w0=-Math.PI/2;const R=opts.R||215,cx=550,cy=opts.cy||320,H=opts.H||640;
+ let pfade="";const lab={r:[],l:[]};
+ teile.forEach(x=>{const dw=x.w/sum*2*Math.PI,w1=w0+dw,wm=(w0+w1)/2;const p=(wk,rr)=>[cx+rr*Math.cos(wk),cy+rr*Math.sin(wk)];const [x0,y0]=p(w0,R),[x1,y1]=p(w1,R);
+  pfade+='<path d="M'+cx+','+cy+' L'+x0.toFixed(2)+','+y0.toFixed(2)+' A'+R+','+R+' 0 '+(dw>Math.PI?1:0)+' 1 '+x1.toFixed(2)+','+y1.toFixed(2)+' Z" fill="'+x.c+'" tabindex="0" role="button" data-id="'+x.id+'" aria-label="'+esc(x.n)+' '+pf(x.w,1)+' Prozent"><title>'+esc(x.n)+': '+pf(x.w,2)+' %</title></path>';
+  const rechts=Math.cos(wm)>=0;lab[rechts?"r":"l"].push({x:x,a0:p(wm,R),a1:p(wm,R+20),y:p(wm,R+20)[1]});
+  w0=w1});
+ const GAP=19;let linien="",texte="";
+ ["r","l"].forEach(seite=>{const arr=lab[seite].sort((m,n)=>m.y-n.y);
+  for(let i=1;i<arr.length;i++)if(arr[i].y<arr[i-1].y+GAP)arr[i].y=arr[i-1].y+GAP;
+  const ueber=arr.length?arr[arr.length-1].y-(H-12):0;if(ueber>0)arr.forEach(o=>o.y-=ueber);
+  for(let i=1;i<arr.length;i++)if(arr[i].y<arr[i-1].y+GAP)arr[i-1].y=arr[i].y-GAP;
+  const lx=seite==="r"?cx+R+54:cx-R-54;
+  arr.forEach(o=>{const x=o.x,ex=seite==="r"?lx-8:lx+8;
+   linien+='<polyline class="fl" points="'+o.a0[0].toFixed(1)+','+o.a0[1].toFixed(1)+' '+o.a1[0].toFixed(1)+','+o.a1[1].toFixed(1)+' '+ex+','+o.y.toFixed(1)+' '+lx+','+o.y.toFixed(1)+'"/><circle cx="'+o.a0[0].toFixed(1)+'" cy="'+o.a0[1].toFixed(1)+'" r="2" fill="var(--text)"/>';
+   const nm=esc(x.n),pz=pf(x.w,x.w<10?2:1)+" %";
+   texte+=seite==="r"?'<text class="lbl" data-id="'+x.id+'" x="'+(lx+6)+'" y="'+(o.y+4.5).toFixed(1)+'"><tspan class="pz">'+pz+'</tspan><tspan dx="8">'+nm+'</tspan></text>'
+    :'<text class="lbl" data-id="'+x.id+'" x="'+(lx-6)+'" y="'+(o.y+4.5).toFixed(1)+'" text-anchor="end"><tspan>'+nm+'</tspan><tspan dx="8" class="pz">'+pz+'</tspan></text>'})});
+ svg.innerHTML='<g class="lbl">'+linien+'</g>'+pfade+texte;
+ svg.querySelectorAll("path,text[data-id]").forEach(e=>{const f=()=>opts.klick(e.dataset.id);e.addEventListener("click",f);if(e.tagName==="path")e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();f()}})});
+}
+/* waagerechter Balken aus Teilen {id,n,c,w}: Klick ruft klick(id) */
+function pillenBalken(id,teile,klick){const sum=teile.reduce((a,x)=>a+x.w,0);const B=$("#"+id);B.innerHTML="";
+ teile.forEach(x=>{const b=document.createElement("button");b.type="button";b.style.width=(x.w/sum*100).toFixed(3)+"%";b.style.background=x.c;b.title=x.n+" "+pf(x.w,1)+" %";
+  b.textContent=((x.n.length+6)*6.1<x.w/sum*1000)?x.n+" "+pf(x.w,1)+" %":(x.w>=3?pf(x.w,1)+" %":"");b.onclick=()=>klick(x.id);B.appendChild(b)})}
+$("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-thema",r.dataset.theme)}catch(e){}});
+try{const t=localStorage.getItem("dashboard-thema");if(t)document.documentElement.dataset.theme=t}catch(e){}
+
+/* Baustein "Energieversorgung: Eigenproduktion und Importe" (gleich für USA und Vereinigtes Königreich).
+   Aufruf: energieBilanz(document.getElementById("eb-box"), B, {land:"das Vereinigte Königreich", nettoName:"...", hinweis:"..."})
+   B = {jahr, einheit, gesamt:{prod,imp,exp,netto,abh?}, brennstoffe:[{n,prod,imp,exp,einh?}], abh_reihe:[[jahr,%]], quelle, link} */
+function energieBilanz(box,B,opt){
+ const F=(v,d)=>new Intl.NumberFormat("de-DE",{minimumFractionDigits:d||0,maximumFractionDigits:d||0}).format(v);
+ const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ if(!B||!B.gesamt){box.style.display="none";return}
+ const g=B.gesamt,sum=g.prod+g.imp,eigen=g.prod/sum*100,imp=g.imp/sum*100,exp=g.exp/sum*100;
+ const verbr=g.verbrauch||g.primaer||sum-g.exp,netto=g.netto!=null?g.netto:g.imp-g.exp;
+ const abh=g.abh!=null?g.abh:netto/verbr*100;
+ const C1="hsl(150,50%,36%)",C2="hsl(28,72%,46%)",C3="hsl(210,55%,45%)";
+ const KPI=(gross,titel,sub,farbe)=>'<div class="eb-k" style="border-top:4px solid '+farbe+'"><div class="eb-g">'+gross+'</div><div class="eb-t">'+titel+'</div><div class="eb-s">'+sub+'</div></div>';
+ const ZE=v=>F(v,B.einheit==="ktoe"?1:1);
+ const mt=v=>B.einheit==="ktoe"?F(v/1000,1)+" Mio. t Öl-Äquivalent":B.einheit==="TWh"?F(v,0)+" TWh":B.einheit==="PJ"?F(v,0)+" PJ":F(v,1)+" Billiarden Btu";
+ let h='<div class="eb-kopf"><h3>Woher die Energie kommt, '+B.jahr+': Eigenproduktion und Importe</h3><span>Alle Energieträger zusammen (Primärenergie), '+E(B.einheit==="ktoe"?"in Öl-Äquivalent":B.einheit==="TWh"?"in Terawattstunden":B.einheit==="PJ"?"in Petajoule (1 PJ = 1.000 Terajoule)":"in Btu")+'</span></div>';
+ h+='<div class="eb-kpis">'
+  +KPI(F(eigen,1)+" %","Aus dem eigenen Land","Eigenproduktion "+mt(g.prod),C1)
+  +KPI(F(imp,1)+" %","Aus dem Ausland","Importe "+mt(g.imp),C2)
+  +KPI(F(exp,1)+" %","Wieder ausgeführt","Exporte "+mt(g.exp)+", bezogen auf Produktion plus Importe",C3)
+  +KPI((abh>0?"":"−")+F(Math.abs(abh),1)+" %",opt.nettoName||"Netto-Importabhängigkeit",abh>0?"Netto-Importeur: Importe minus Exporte = "+mt(Math.abs(netto)):"Netto-Exporteur: Exporte übersteigen die Importe um "+mt(Math.abs(netto)),abh>0?C2:C1)
+  +'</div>';
+ h+='<div class="eb-bar" role="img" aria-label="Eigenproduktion '+F(eigen,1)+' Prozent, Importe '+F(imp,1)+' Prozent"><i style="width:'+eigen.toFixed(2)+'%;background:'+C1+'">Eigenproduktion '+F(eigen,1)+' %</i><i style="width:'+imp.toFixed(2)+'%;background:'+C2+'">Importe '+F(imp,1)+' %</i></div>';
+ h+='<div class="eb-hin">Die Balken zeigen das gesamte Angebot (Eigenproduktion plus Importe). Ein Teil davon wird wieder exportiert (dritte Kachel). Die vierte Kachel rechnet netto: Importe minus Exporte, bezogen auf den Verbrauch.</div>';
+ if(B.brennstoffe&&B.brennstoffe.length){
+  h+='<div class="eb-kopf2">Nach Energieträger: Anteil von Eigenproduktion und Importen am Angebot</div><div class="eb-liste">';
+  B.brennstoffe.forEach(x=>{const s=x.prod+x.imp;if(!s)return;const e=x.prod/s*100,i=x.imp/s*100,u=x.einh||"";
+   h+='<div class="eb-z"><div class="eb-n">'+E(x.n)+'</div><div class="eb-b" title="'+E(x.n)+': Produktion '+F(x.prod,x.prod<100?1:0)+', Importe '+F(x.imp,x.imp<100?1:0)+', Exporte '+F(x.exp,x.exp<100?1:0)+' '+E(u||"ktoe")+'"><i style="width:'+e.toFixed(2)+'%;background:'+C1+'">'+(e>=12?F(e,0)+" %":"")+'</i><i style="width:'+i.toFixed(2)+'%;background:'+C2+'">'+(i>=12?F(i,0)+" %":"")+'</i></div><div class="eb-w">Eigen '+F(e,0)+' % · Import '+F(i,0)+' %</div><div class="eb-d">Produktion '+F(x.prod,x.prod<100?1:0)+' · Importe '+F(x.imp,x.imp<100?1:0)+' · Exporte '+F(x.exp,x.exp<100?1:0)+' '+E(u||"ktoe (tausend Tonnen Öl-Äquivalent)")+'</div></div>'});
+  h+='</div>'}
+ const R=B.abh_reihe||[];
+ if(R.length>3){const W=640,H=170,L=44,Rr=10,T=10,Bt=22,xs=R.map(p=>p[0]),vs=R.map(p=>p[1]);const lo=Math.min(0,Math.min(...vs)),hi=Math.max(0,...vs),stp=Math.max(10,Math.ceil((hi-lo)/5/10)*10),mn=Math.floor(lo/stp)*stp,mx=Math.ceil(hi/stp)*stp||stp;
+  const X=y=>L+(y-xs[0])/(xs[xs.length-1]-xs[0])*(W-L-Rr),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-Bt);
+  let s='<svg class="eb-ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Netto-Importabhängigkeit im Zeitverlauf">';
+  for(let v=mn;v<=mx;v+=stp){s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--raster,#888)" stroke-opacity=".35"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="10.5" fill="var(--stumm,#888)">'+v+' %</text>'}
+  [xs[0],xs[Math.floor(xs.length/2)],xs[xs.length-1]].forEach(y=>{s+='<text x="'+X(y)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10.5" fill="var(--stumm,#888)">'+y+'</text>'});
+  s+='<polyline fill="none" stroke="'+C2+'" stroke-width="2.2" stroke-linejoin="round" points="'+R.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")+'"/>';
+  const l=R[R.length-1];s+='<circle cx="'+X(l[0])+'" cy="'+Y(l[1])+'" r="3.5" fill="'+C2+'"/><text x="'+(X(l[0])-6)+'" y="'+(Y(l[1])+(l[1]<R[R.length-4][1]?18:-9))+'" text-anchor="end" font-size="11" font-weight="700" fill="var(--text,#fff)">'+F(l[1],1)+' %</text></svg>';
+  h+='<div class="eb-kopf2">Netto-Importabhängigkeit seit '+xs[0]+' (Importe minus Exporte in % des Verbrauchs, unter 0 = Netto-Exporteur)</div>'+s}
+ h+='<div class="eb-hin">'+(opt.hinweis||"")+' Quelle: <a href="'+E(B.link)+'" target="_blank" rel="noopener">'+E(B.quelle)+'</a>. Jahreswerte, werden bei jeder Aktualisierung neu gelesen.</div>';
+ box.innerHTML=h;
+}
+
+const F=DATA.umwelt||{};
+Q={strom:["Statistics Canada, Tabelle 25-10-0015 (Stromerzeugung nach Art, monatlich)",SCT(251000150)],
+   thg:["Statistics Canada, Tabelle 38-10-0097 (Treibhausgasemissionen, Gesamtrechnung der Stoffströme)",SCT(381000970)],
+   mix:["Our World in Data, Strommix (auf Basis von Ember und Energy Institute)","https://ourworldindata.org/electricity-mix"],
+   co2:["Global Carbon Project über Our World in Data, CO2-Emissionen Kanada","https://ourworldindata.org/co2/country/canada"]};
+GRNAME={b1:"Stromerzeugung",b2:"Treibhausgase",b3:"CO2 aus fossilen Quellen",b9:"Strommix"};
+const PN={NL:"Neufundland und Labrador",PE:"Prince Edward Island",NS:"Nova Scotia",NB:"New Brunswick",QC:"Québec",ON:"Ontario",MB:"Manitoba",SK:"Saskatchewan",AB:"Alberta",BC:"British Columbia",YT:"Yukon",NT:"Nordwest-Territorien",NU:"Nunavut"};
+const SEK={"Oil and gas extraction":"Öl- und Gasförderung","Households: Motor fuels and lubricants":"Haushalte: Kraftstoffe (Auto)","Crop and animal production (except cannabis)":"Landwirtschaft (ohne Cannabis)","Electric power generation, transmission and distribution":"Stromerzeugung und -verteilung","Households: Electricity and other fuels":"Haushalte: Strom und Brennstoffe (Heizen)","Pulp, paper and paperboard mills":"Zellstoff und Papier","Primary metal manufacturing":"Metallerzeugung","Balancing item: Waste":"Abfall (Ausgleichsposten)","Air transportation":"Luftverkehr","Petroleum and coal product manufacturing":"Erdölverarbeitung (Raffinerien)","Truck transportation":"Lkw-Verkehr","Basic chemical manufacturing":"Chemie-Grundstoffe","Balancing item: Synthetic fluorinated gases":"Fluorierte Gase (Ausgleichsposten)","Cement and concrete product manufacturing":"Zement und Beton","Wood product manufacturing":"Holzprodukte","Pipeline transportation":"Pipelines"};
+const sk=n=>n.replace(/\s*\[[^\]]*\]\s*$/,"");
+const FARB={"Kohle":"hsl(0,0%,32%)","Öl":"hsl(20,40%,30%)","Gas":"hsl(28,72%,46%)","Kernkraft":"hsl(265,40%,50%)","Wasserkraft":"hsl(200,60%,46%)","Wind":"hsl(150,50%,36%)","Solar":"hsl(48,80%,46%)","Biomasse":"hsl(95,40%,34%)"};
+const GRP={fossil:["Kohle","Öl","Gas"],atom:["Kernkraft"],ern:["Wind","Solar","Wasserkraft","Biomasse"]};
+const jahrR=r=>r.map(p=>[String(p[0]),p[1]]);
+function reihenBauen(){
+ const S0=F.strom||{},C=S0.canada||{},T=F.thg||{},CO=(F.co2||{}).reihen;
+ add("st_ges","b1","c1","Stromerzeugung insgesamt",C.gesamt,"TWh (aus MWh)",1,"Erzeugung aller Erzeugerklassen und Arten, Monatswert (Statistics Canada).","strom");
+ [["wasser","Wasserkraft","c2"],["kern","Kernkraft","c3"],["wind","Windkraft","c4"],["solar","Solarstrom","c1"],["brennstoffe","Strom aus Brennstoffen","c2"]].forEach(a=>add("st_"+a[0],"b1",a[2],a[1],C[a[0]],"TWh (aus MWh)",2,"Monatliche Erzeugung aus "+a[1].toLowerCase()+" in Kanada (Statistics Canada, Tabelle 25-10-0015).","strom"));
+ add("thg_ca","b2","c1","Treibhausgase Kanada (Gesamtrechnung)",(T.prov||{}).CA,"Mt (aus kt)",0,"Emissionen aller Branchen und Haushalte laut Gesamtrechnung der Stoffströme (Statistics Canada), Jahr. Dieser Wert liegt über der Meldung an die UN-Klimarahmenkonvention (Abgleich), siehe Hinweis beim Kuchen.","thg");
+ Object.keys(PN).forEach((k,i)=>{const r=(T.prov||{})[k];if(r)add("thg_"+k,"b2","c"+(i%4+1),"Treibhausgase, "+PN[k],r,"Mt (aus kt)",1,"Emissionen aller Branchen und Haushalte in "+PN[k]+" (Statistics Canada), Jahr.","thg")});
+ if(CO){[["Gesamt","g_ges","c1","CO2 aus fossilen Quellen insgesamt","Alle CO2-Emissionen aus der Verbrennung fossiler Brennstoffe, Zementherstellung und Abfackeln in Millionen Tonnen CO2.",1,"Mt"],
+  ["Kohle","g_koh","c2","CO2 aus Kohle","CO2 aus der Verbrennung von Kohle.",1,"Mt"],["Öl","g_oel","c3","CO2 aus Erdöl","CO2 aus der Verbrennung von Erdölprodukten, vor allem im Verkehr.",1,"Mt"],
+  ["Gas","g_gas","c4","CO2 aus Erdgas","CO2 aus der Verbrennung von Erdgas.",1,"Mt"],["Abfackeln (Flaring)","g_fla","c1","CO2 aus Abfackeln (Flaring)","CO2 aus dem Abfackeln von Gas, zum Beispiel bei der Öl- und Gasförderung.",1,"Mt"],
+  ["Mit Landnutzung","g_luc","c2","CO2 einschließlich Landnutzung","Fossiles CO2 plus CO2 aus Landnutzungsänderungen (zum Beispiel Rodung und Aufforstung).",1,"Mt"],
+  ["Je Einwohner (t)","g_kopf","c3","CO2 je Einwohner","Fossile CO2-Emissionen geteilt durch die Einwohnerzahl, in Tonnen CO2 je Kopf.",1,"t"]].forEach(a=>{if(CO[a[0]])add(a[1],"b3",a[2],a[3],jahrR(CO[a[0]]),a[6],a[5],a[4]+" Nur CO2, ohne Methan und Lachgas.","co2")});}
+ const M=F.mix;if(M)M.reihen.forEach((x,i)=>add("m_"+x.n,"b9","c1","Anteil "+x.n+" an der Stromerzeugung",jahrR(x.r),"%",1,"Anteil von "+x.n+" an der gesamten Stromerzeugung Kanadas, Jahreswerte.","mix"));
+}
+function strommix(){
+ const M=F.mix;if(!M){$("#mix-box").style.display="none";return null}
+ const jahr=Math.max(...M.reihen.map(r=>letzte(r.r)[0]));
+ const teile=M.reihen.map(r=>{const p=r.r.find(q=>q[0]===jahr);return {id:"m_"+r.n,n:r.n,c:FARB[r.n]||"hsl(0,0%,50%)",w:p?p[1]:0}}).filter(x=>x.w>0).sort((a,b)=>b.w-a.w);
+ $("#mix-meta").textContent="Jahr "+jahr+(M.erzeugung&&M.erzeugung.length?", "+pf(letzte(M.erzeugung)[1],0)+" TWh insgesamt":"");
+ kuchen("mix-pie",teile,{klick:id=>oeffneReihe(id)});
+ const sm=ns=>teile.filter(x=>ns.includes(x.n)).reduce((a,x)=>a+x.w,0);
+ const D=[{id:"g_fossil",n:"Fossil (Kohle, Öl, Gas)",w:sm(GRP.fossil),c:"hsl(28,72%,46%)",ns:GRP.fossil},{id:"g_atom",n:"Kernkraft",w:sm(GRP.atom),c:"hsl(265,40%,50%)",ns:GRP.atom},{id:"g_ern",n:"Erneuerbar (Wind, Solar, Wasser, Biomasse)",w:sm(GRP.ern),c:"hsl(150,50%,36%)",ns:GRP.ern}].filter(x=>x.w>0.05);
+ pillenBalken("mix-bal",D,id=>{const g=D.find(x=>x.id===id);
+  zeigen(kopf("Strommix zusammengefasst",g.n,g.c)+'<div class="db"><div class="gross">'+pf(g.w,1)+' %</div><div class="gsub">Anteil an der Stromerzeugung '+jahr+'</div><h3>Bestandteile</h3><table class="zt">'+teile.filter(x=>g.ns.includes(x.n)).map(x=>'<tr><td>'+esc(x.n)+'</td><td class="z"><b>'+pf(x.w,1)+' %</b></td></tr>').join("")+'</table><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)"><a href="'+Q.mix[1]+'" target="_blank" rel="noopener">'+esc(Q.mix[0])+'</a></p></div>')});
+ $("#mix-hin").textContent="Quelle: Our World in Data auf Basis von Ember und Energy Institute, Anteile an der gesamten Stromerzeugung Kanadas, Jahr "+jahr+". Biomasse ist unter Erneuerbar eingerechnet. Die Anteile ergeben die Erzeugung, nicht den Verbrauch: Kanada tauscht Strom mit den USA. Die Provinztabelle darunter zeigt den Mix der letzten 12 Monate laut Statistics Canada, dort sind Kohle, Gas und Öl unter „Brennstoffe“ zusammengefasst.";
+ return {teile:teile,D:D,jahr:jahr}
+}
+function provinzMix(){
+ const X=(F.strom||{}).mix12||{};const P=Object.keys(PN).filter(k=>X[k]);if(!P.length)return;
+ let h="<tr><th>Provinz</th><th>Erzeugung</th><th>Wasser</th><th>Kern</th><th>Wind</th><th>Sonne</th><th>Brennstoffe</th></tr>";
+ P.forEach(k=>{const m=X[k],t=m.gesamt||1,a=x=>pf((m[x]||0)/t*100,0)+" %";h+="<tr><td><b>"+PN[k]+"</b></td><td>"+pf(t/1e6,1)+" TWh</td><td>"+a("wasser")+"</td><td>"+a("kern")+"</td><td>"+a("wind")+"</td><td>"+a("solar")+"</td><td>"+a("brennstoffe")+"</td></tr>"});
+ $("#pm").innerHTML=h;
+ $("#pm-hin").textContent="Anteil an der Erzeugung der Provinz in den letzten 12 Monaten ("+mon(datumOK(F.strom.von))+" bis "+mon(datumOK(F.strom.bis))+"). „Brennstoffe“ umfasst Gas, Kohle, Öl und Biomasse. Die Anteile ergeben nicht immer 100 %, weil Gezeiten und Sonstige nicht gezeigt sind. Erzeugung ist nicht Verbrauch: Provinzen tauschen Strom untereinander und mit den USA.";
+}
+function emissionen(){
+ const T=F.thg;if(!T||!T.unfccc){$("#em-box").style.display="none";return}
+ const tot=T.unfccc,ben=sec=>SEK[sk(sec)]||sk(sec);
+ const top=T.sektoren.filter(x=>x[1]>0).slice(0,10);
+ const rest=tot-top.reduce((a,x)=>a+x[1],0);
+ const teile=top.map((x,i)=>({id:"e"+i,n:ben(x[0]),en:sk(x[0]),abs:x[1],w:x[1]/tot*100,c:KPAL[i]}));
+ teile.push({id:"e_rest",n:"Übrige Branchen und Haushaltsposten",en:"",abs:rest,w:rest/tot*100,c:"hsl(0,0%,55%)"});
+ $("#em-meta").textContent="Jahr "+T.jahr+", "+pf(tot/1000,0)+" Mt CO2-Äquivalent";
+ kuchen("em-pie",teile,{klick:id=>{const x=teile.find(y=>y.id===id);if(!x)return;
+  zeigen(kopf("Emissionen",x.n,x.c)+'<div class="db"><div class="gross">'+pf(x.abs/1000,1)+' Mt</div><div class="gsub">'+pf(x.w,1)+' % der Gesamtsumme '+T.jahr+' ('+pf(tot/1000,0)+' Mt) · <i class="pkt auto"></i>automatisch</div><h3>Was ist das?</h3><p>'+(x.id==="e_rest"?"Gesamtsumme minus die zehn größten Zeilen. Enthält alle weiteren Branchen, Haushaltsposten und Ausgleichsposten, auch negative.":"Treibhausgasemissionen der Zeile „"+esc(x.en)+"“ in Millionen Tonnen CO2-Äquivalent laut der Gesamtrechnung der Stoffströme (Statistics Canada), Jahr "+T.jahr+". Haushaltszeilen sind direkte Emissionen der Haushalte (Auto, Heizen), Ausgleichsposten gleichen die Gesamtrechnung an die Meldung an die UN-Klimarahmenkonvention an.")+'</p><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)"><a href="'+Q.thg[1]+'" target="_blank" rel="noopener">'+esc(Q.thg[0])+'</a></p></div>')},R:200,cy:300,H:600});
+ const g=(T.prov.CA||[]).slice(-1)[0];
+ $("#em-hin").textContent="Quelle: Statistics Canada, Tabelle 38-10-0097, Jahr "+T.jahr+". Basis der Prozente ist die Summe aller Zeilen ("+pf(tot/1000,1)+" Mt), das ist der Wert der Meldung Kanadas an die UN-Klimarahmenkonvention. Die Gesamtrechnung „Branchen und Haushalte“ liegt mit "+(g?pf(g[1]/1000,1):"–")+" Mt höher, weil darin ein Abgleich noch nicht abgezogen ist. Fluorierte Gase und Abfall stehen als Ausgleichsposten, nicht als Branche. Die Tabelle ist nicht mehr aktiv, neuere Jahre kommen nicht dazu.";
+}
+function thgTabelle(){
+ const T=F.thg;if(!T)return;
+ let h="<tr><th>Provinz</th><th>Emissionen</th><th>Veränderung zum Vorjahr</th><th>Anteil an Kanada</th></tr>";
+ const ca=T.prov.CA.slice(-1)[0][1];
+ Object.keys(PN).forEach(k=>{const r=T.prov[k];if(!r||r.length<2)return;const a=r[r.length-1],b=r[r.length-2];h+="<tr><td><b>"+PN[k]+"</b></td><td>"+pf(a[1]/1000,1)+" Mt</td><td>"+(b[1]?fp((a[1]/b[1]-1)*100):"–")+"</td><td>"+pf(a[1]/ca*100,1)+" %</td></tr>"});
+ $("#tp").innerHTML=h;$("#tp-hin").textContent="Jahr "+T.jahr+" gegen das Vorjahr, Gesamtrechnung „Branchen und Haushalte“ je Provinz. Die Summe der Provinzen weicht von Kanada ab, wenn Emissionen im Ausland oder in Gebieten ohne Zuordnung stehen.";
+}
+function energieAnzeige(){
+ const B=F.bilanz;if(!B){$("#eb-box").style.display="none";return}
+ const hin="Importe und Exporte sind Bruttoströme laut Statistics Canada, nicht der Saldo je Energieträger. „Verbrauch“ ist hier die im Inland verfügbare Energie („Availability“: Produktion plus Importe minus Exporte, angepasst um Lagerveränderung und sonstige Posten). Die Gesamtzeile umfasst nur Primärenergie; raffinierte Erdölprodukte und Koks sind Sekundärenergie (aus Primärenergie hergestellt) und zählen darin nicht mit, damit nichts doppelt gerechnet wird. Die Angaben gelten für ganz Kanada; die Aufteilung je Provinz steht in der Tabelle 25-10-0029 und ist hier nicht gezeigt.";
+ try{energieBilanz($("#eb-box"),B,{nettoName:"Netto-Importabhängigkeit (unter 0 % = Netto-Exporteur)",hinweis:hin})}catch(e){console.error(e);$("#eb-box").style.display="none"}
+}
+function infokasten0(){
+ const M=F.mix,j=M?Math.max(...M.reihen.map(r=>letzte(r.r)[0])):null;const a=n=>{const r=M&&M.reihen.find(x=>x.n===n);const p=r&&r.r.find(q=>q[0]===j);return p?pf(p[1],0)+" %":"–"};
+ const T=F.thg||{};
+ infokasten("#ik1",{titel:"Charakter des kanadischen Strom- und Klimasystems",
+  satz:"Wasserkraft liefert den größten Teil des Stroms, aber der Mix unterscheidet sich stark je Provinz. Der Öl- und Gassektor ist die größte einzelne Emissionsquelle, und die Klimapolitik teilen sich Bund und Provinzen.",
+  kacheln:[[a("Wasserkraft"),"Anteil Wasserkraft an der Stromerzeugung ("+j+")"],[a("Kernkraft"),"Anteil Kernkraft"],[M?pf(["Wind","Solar"].reduce((s,n)=>{const r=M.reihen.find(x=>x.n===n);const p=r&&r.r.find(q=>q[0]===j);return s+(p?p[1]:0)},0),0)+" %":"–","Anteil Wind und Sonne"],[T.unfccc?pf(T.unfccc/1000,0)+" Mt":"–","Treibhausgase Kanada, Meldung an die UN-Klimarahmenkonvention ("+(T.jahr||"–")+")"]],
+  quelle:"Quellen: Our World in Data (Strommix), Statistics Canada (Tabelle 38-10-0097). Die Zahlen werden mit dem täglichen Abruf aktualisiert, der Text ist von Hand verfasst."});
+}
+if(F&&(F.strom||F.thg||F.mix)){
+ sicher("Reihen",reihenBauen);sicher("Infokasten",infokasten0);sicher("Kacheln",kacheln);sicher("Energiebilanz",energieAnzeige);sicher("Strommix",strommix);sicher("Provinzmix",provinzMix);sicher("Emissionen",emissionen);sicher("THG Provinz",thgTabelle);
+ const l=byId.st_ges&&letzte(byId.st_ges.r);
+ $("#unter").innerHTML+=" · Stand der Daten: Strom "+(l?mon(datumOK(l[0])):"–")+(DATA.stand?", Datenabruf "+dts(DATA.stand):"");
+ $("#stand").textContent="Datenstand: Stromerzeugung "+(l?mon(datumOK(l[0])):"–")+", Strommix Jahr "+(F.mix?Math.max(...F.mix.reihen.map(r=>letzte(r.r)[0])):"–")+", Treibhausgase Jahr "+((F.thg||{}).jahr||"–");
+ const fe=F._fehler||{};if(Object.keys(fe).length)$("#stand").textContent+=" · Ausfälle beim Abruf: "+Object.keys(fe).join(", ");
+}else{document.body.insertAdjacentHTML("beforeend","<p class='hinw' style='padding:6px 20px'>Die Umwelt-Daten sind noch nicht auf dem Server (der Datenabruf läuft zweimal täglich).</p>")}
+
+</script>
+<script src="seitenhintergrund.js?v=20261023"></script>
+</div>
+</body>
+</html>

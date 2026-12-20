@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Kanada · Immobilien</title>
+<link rel="stylesheet" href="../lib/leaflet/leaflet.css">
+<script src="infokasten.js?v=1"></script>
+<style>
+:root{
+  --flaeche:#fcfcfb; --ebene:#f9f9f7; --text:#0b0b0b; --text2:#52514e; --stumm:#898781;
+  --raster:#e1e0d9; --achse:#c3c2b7; --rand:rgba(11,11,11,.10);
+  --c1:#2f6f9f; --c2:#6b4f8a; --c3:#3d7a56; --c4:#8a5a2b; --cb:#52514e;
+  --h1:#e6f0f7; --hb:#efeee9;
+  --gut:#006300; --warn:#b97a00; --schatten:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --flaeche:#1a1a19; --ebene:#0d0d0d; --text:#fff; --text2:#c3c2b7; --stumm:#898781;
+  --raster:#2c2c2a; --achse:#383835; --rand:rgba(255,255,255,.12);
+  --c1:#5fa0d3; --c2:#ab8fd0; --c3:#56b27d; --c4:#d39a5a; --cb:#c3c2b7;
+  --h1:#16222c; --hb:#232321;
+  --gut:#0ca30c; --warn:#fab219; --schatten:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 20px 56px;background:var(--ebene);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto}
+header{padding:20px 0 6px;display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:650}
+.unter{color:var(--text2);font-size:13px}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.tool{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 12px;cursor:pointer}
+.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}
+.zurueck-knopf:hover{border-color:var(--text)}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:6px 0 12px}
+.pkt{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.pkt.auto{background:var(--gut)}.pkt.man{background:var(--stumm)}
+/* Wichtig-Kasten */
+.wichtig{display:flex;gap:12px;background:var(--flaeche);border:1px solid var(--rand);border-left:6px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0 14px;box-shadow:var(--schatten)}
+.wichtig .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+:root[data-theme="dark"] .wichtig .wi{color:#111}
+.wichtig b.wt{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
+.wichtig p{margin:0;font-size:14px}
+.wichtig .qq{font-size:11.5px;color:var(--stumm);margin-top:3px}
+/* Kacheln */
+.k{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-radius:9px;padding:9px 11px 8px;box-shadow:var(--schatten);transition:transform .15s,border-color .15s}
+.k:hover{transform:translateY(-1px);border-color:var(--c)}.k:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.kt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kn{font-size:12.5px;color:var(--text2);font-weight:600}
+.kd{font-size:11px;color:var(--stumm);white-space:nowrap}
+.kw{font-size:23px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.ks{font-size:11.8px;color:var(--text2);margin-top:1px}
+.spark{display:block;width:100%;height:30px;margin-top:3px}
+.k.offen{opacity:.8;border-style:dashed;cursor:default}.k.offen .kw{font-size:15px;color:var(--stumm)}
+.c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.cb{--c:var(--cb)}
+.band{background:var(--hb);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bandinhalt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* Verstaendnis */
+.versteh{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:6px 18px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.versteh>h2{margin:12px 0 2px;font-size:17px}
+.versteh .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px}
+.versteh details{border-top:1px solid var(--raster);padding:6px 0}
+.versteh details:first-of-type{border-top:0}
+.versteh summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:4px 0;list-style:none}
+.versteh summary::-webkit-details-marker{display:none}
+.versteh summary:before{content:"▸";display:inline-block;width:18px;color:var(--text2);transition:transform .15s}
+.versteh details[open]>summary:before{transform:rotate(90deg)}
+.versteh summary:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+.versteh .inh{padding:2px 0 6px 18px;font-size:14px}
+.versteh ul{margin:4px 0;padding-left:20px}.versteh li{margin:3px 0}
+.dia{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.dia svg{width:100%;height:auto;display:block}
+.dia text{font-family:inherit}
+.dia .nt{font-size:13px;font-weight:700;fill:#0b1620}.dia .ns{font-size:11px;fill:#16303f}
+.dia .lab{font-size:11.5px;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:5px;stroke-linejoin:round}
+.dia .zt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.dia .nd,.dia .fl{cursor:pointer;outline:none}
+.dia .nd:hover rect,.dia .nd:hover polygon,.dia .nd:focus-visible rect,.dia .nd.on rect,.dia .nd.on polygon{stroke:#fff;stroke-width:3.5}
+.dia .fl:hover .l,.dia .fl.on .l{stroke-width:6}
+.leg{font-size:12.5px;color:var(--text2);margin:2px 0 4px}
+.info{background:var(--ebene);border:1px solid var(--rand);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;font-size:13.5px;min-height:44px;margin-top:6px}
+/* Unterthemen */
+.ut{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.ut section{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.ut h3{margin:0 0 4px;font-size:15px}.ut h3 span{color:var(--c);margin-right:6px}
+.ut p,.ut li{font-size:13.5px;margin:3px 0}.ut ul{margin:4px 0;padding-left:18px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:3px 6px 3px 0}.tb td{padding:4px 6px 4px 0;border-bottom:1px solid var(--raster)}.tb td.hk{font-weight:700;color:var(--warn)}
+.ut .offenhin{font-size:12.5px;color:var(--warn);border-left:3px solid var(--warn);padding:2px 8px;margin-top:6px}
+.ut .wichtig{margin:8px 0 2px;padding:7px 10px}.ut .wichtig p{font-size:13px}
+/* Gilt-Kachel */
+.gilt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-left:8px solid var(--c4);border-radius:12px;padding:16px 20px;box-shadow:var(--schatten);margin-bottom:14px;transition:transform .15s,border-color .15s}
+.gilt:hover{transform:translateY(-1px);border-color:var(--c4)}.gilt:focus-visible{outline:2px solid var(--c4);outline-offset:2px}
+.gilt h2{margin:0 0 2px;font-size:19px}.gilt .gs{color:var(--text2);font-size:13.5px}
+.gilt .gz{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 6px}
+.gilt .gz div b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gilt .gz div span{font-size:12px;color:var(--text2)}
+.gilt .oeffnen{display:inline-block;background:var(--text);color:var(--flaeche);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:650}
+/* Zeitstrahl */
+.panel{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 16px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.panel h2{margin:4px 0 2px;font-size:17px}
+.ev{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
+.ev:first-of-type{border-top:0}.ev .d{width:92px;font-weight:650;flex:none}
+.termine{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
+/* Drawer + Overlay */
+#schatten{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#schatten.offen{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto}
+#drawer.offen{transform:none}
+#gp{position:fixed;inset:3vh 3vw;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:22;overflow-y:auto;display:none}
+#gp.offen{display:block}
+.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c,var(--c1));padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
+.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c,var(--c1));text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.zu{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 10px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
+.db{padding:14px 18px 40px}
+.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
+.btns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+svg.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
+.db p{margin:0 0 8px;font-size:14px}
+.db table{width:100%;border-collapse:collapse;font-size:13px}
+.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
+.db a{color:inherit}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tab{font:inherit;font-size:13.5px;font-weight:600;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--text);color:var(--flaeche)}
+.schritt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c4);border-radius:9px;padding:8px 12px;margin:8px 0}
+.schritt:hover,.schritt[aria-expanded="true"]{border-color:var(--c4)}
+.schritt b{display:block;font-size:14px}.schritt .sd{font-size:12px;color:var(--c4);font-weight:700}
+.schritt .st{display:none;font-size:13.5px;margin-top:4px;color:var(--text2)}.schritt[aria-expanded="true"] .st{display:block}
+@media (max-width:980px){.bandinhalt{grid-template-columns:repeat(2,1fr)}.ut{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+
+.pieb{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:18px;align-items:center}
+@media(max-width:820px){.pieb{grid-template-columns:1fr}}
+.pie path{cursor:pointer;stroke:var(--flaeche);stroke-width:2;transition:opacity .15s}.pie path:hover{opacity:.8}
+
+.pie{width:100%;max-width:1100px;height:auto;display:block;margin:0 auto}
+.pie path{cursor:pointer;stroke:var(--flaeche);stroke-width:1.5;transition:opacity .15s}
+.pie path:hover,.pie path:focus{opacity:.75;outline:none}
+.pie text{font-size:16px;fill:var(--text);cursor:pointer;pointer-events:auto}
+.pie text:hover{text-decoration:underline}
+.pie .pz{font-weight:700;font-variant-numeric:tabular-nums}
+.pie .fl{stroke:var(--achse,var(--text2));stroke-width:1;fill:none}
+@media (max-width:760px){.pie .lbl{display:none}.pie{max-width:360px}}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:14px 2px 6px}
+.balken2{display:flex;height:40px;border-radius:9px;overflow:hidden;margin-top:6px;border:1px solid var(--rand)}
+.balken2 button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;padding:0 4px;box-sizing:border-box}
+.balken2 button:hover,.balken2 button:focus-visible{filter:brightness(1.12);outline:none}
+.brow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(150px,230px) 1fr 64px;gap:10px;align-items:center;width:100%;padding:5px 6px;border-radius:8px;cursor:pointer}
+.brow:hover{background:var(--hb)}.brow:focus-visible{outline:2px solid var(--c1)}
+.brow .bn{font-size:13.5px}.brow .bw{font-weight:650;font-size:13.5px;text-align:right}
+.brow .bs{height:16px;background:var(--hb);border-radius:4px;overflow:hidden}.brow .bs i{display:block;height:100%;border-radius:4px}
+.struktur{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:12px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.kuchenkopf{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}.kuchenkopf h3{margin:0;font-size:15px}.kuchenkopf span{font-size:12.5px;color:var(--text2)}
+.zt{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}.zt td,.zt th{padding:5px 6px;border-bottom:1px solid var(--rand);text-align:left}.zt th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--text2)}
+.zt td.z,.zt th.z{text-align:right;white-space:nowrap}.zt tr.klick{cursor:pointer}.zt tr.klick:hover td{background:var(--hb)}.zt tr.akt td{background:var(--h1)}
+.pos{color:var(--warn)}.neg{color:var(--c3)}
+.beit{display:grid;grid-template-columns:minmax(150px,230px) 1fr 70px;gap:8px;align-items:center;font-size:13.5px;padding:3px 6px}
+.beit .ax{position:relative;height:16px;background:var(--hb);border-radius:4px}.beit .ax i{position:absolute;top:0;height:100%;border-radius:3px}.beit .ax b{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--achse)}
+.kdia svg{width:100%;height:auto;display:block}.kdia{--rot:#b4412f;--blau:#2f6f9f;--gruen:#3d7a56;--gold:#b97a00}
+:root[data-theme="dark"] .kdia{--rot:#e8826f;--blau:#6cb8f2;--gruen:#56b27d;--gold:#ffd166}
+.nd rect{cursor:pointer;stroke-width:1.6;fill:var(--flaeche)}.nd:hover rect{stroke-width:3}
+.nd text{pointer-events:none;font-size:13px;fill:var(--text);font-weight:600}.nd text.s{font-size:11px;font-weight:400;fill:var(--text2)}
+.kpf{fill:none;stroke-width:2;marker-end:url(#pf)}.kl{font-size:11px;fill:var(--text2);paint-order:stroke;stroke:var(--flaeche);stroke-width:4px;stroke-linejoin:round}
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
+
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bhin{font-size:11.5px;color:var(--stumm);margin-top:6px}
+.balken2{display:flex;height:40px;border-radius:9px;overflow:hidden;margin-top:6px;border:1px solid var(--rand)}
+.balken2 button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;padding:0 3px}
+.balken2 button:hover,.balken2 button:focus-visible{filter:brightness(1.12);outline:none}
+.liste summary{cursor:pointer;font-size:13px;font-weight:650;padding:6px 0}
+.liste input{font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--rand);border-radius:7px;background:var(--ebene);color:var(--text);width:min(360px,100%);margin:4px 0 8px}
+.liste .tab{max-height:420px;overflow:auto;border:1px solid var(--rand);border-radius:8px}
+.liste table{width:100%;border-collapse:collapse;font-size:12.5px}
+.liste th{position:sticky;top:0;background:var(--flaeche);text-align:left;font-size:11.5px;color:var(--text2);padding:5px 8px;border-bottom:1px solid var(--rand)}
+.liste td{padding:3px 8px;border-bottom:1px solid var(--raster)}
+.liste tr[data-id]{cursor:pointer}.liste tr[data-id]:hover{background:var(--ebene)}
+.liste td.zahl,.db td.zahl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
+.kdia svg{width:100%;height:auto;display:block}
+.kdia .info{margin-top:8px;padding:10px 12px;background:var(--raster);border-radius:8px;font-size:14px;min-height:44px}
+.nd rect{cursor:pointer;stroke-width:1.8}.nd:hover rect,.nd:focus-visible rect{stroke:var(--text);stroke-width:3}
+.nd text{pointer-events:none;font-size:13px;fill:var(--text);font-weight:700}.nd text.s{font-size:11px;font-weight:400;fill:var(--text2)}
+.kt{fill:none;stroke-width:2;marker-end:url(#pf)}.kb{marker-start:url(#pf)}.kl{font-size:11px;fill:var(--text2);paint-order:stroke;stroke:var(--flaeche);stroke-width:4px;stroke-linejoin:round}
+.sp{font-size:12px;font-weight:700;fill:var(--text2);letter-spacing:.04em}
+.kdia .leg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px 0 10px;vertical-align:middle}
+.kdia .leg{font-size:12.5px;color:var(--text2);margin:4px 2px 8px}
+.umsch{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.umsch button{font:inherit;font-size:12.5px;background:var(--flaeche);color:var(--text);border:1px solid var(--achse);border-radius:8px;padding:4px 10px;cursor:pointer}.umsch button.an{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+.kartenzeile{display:grid;grid-template-columns:minmax(320px,1.1fr) minmax(300px,.9fr);gap:18px;align-items:start}@media(max-width:900px){.kartenzeile{grid-template-columns:1fr}}
+#kv{width:100%;height:auto;display:block;background:var(--raster);border-radius:10px}
+.reg{stroke:var(--flaeche);stroke-width:.9;cursor:pointer;stroke-linejoin:round}.reg:hover,.reg.sel{stroke:var(--text);stroke-width:2}
+.pkt2{stroke:var(--text);stroke-width:1.6;cursor:pointer}.pkt2.sel{stroke-width:3.4}
+.lb{font-size:11px;fill:var(--text);font-weight:650;paint-order:stroke;stroke:var(--raster);stroke-width:3px;pointer-events:none}
+.skala{height:10px;border-radius:5px;background:linear-gradient(90deg,hsl(215 55% 55%),hsl(110 58% 53%),hsl(55 62% 52%),hsl(5 65% 52%));margin:8px 0 2px}
+.skalat{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text2)}
+.rtab{width:100%;border-collapse:collapse;font-size:13px}.rtab th{text-align:right;font-size:12px;color:var(--text2);border-bottom:1px solid var(--rand);padding:4px 6px;font-weight:600}.rtab th:first-child{text-align:left}
+.rtab td{padding:4px 6px;border-bottom:1px solid var(--rand);text-align:right;font-variant-numeric:tabular-nums}.rtab td:first-child{text-align:left}
+.rtab tr.kl2{cursor:pointer}.rtab tr.kl2:hover td,.rtab tr.sel td{background:var(--hb,rgba(128,128,128,.12))}
+.detail{border:1px solid var(--rand);background:var(--ebene);border-radius:10px;padding:8px 12px;font-size:13px;min-height:84px;margin-top:10px}.detail b{font-size:15px}.detail .btn2{margin-top:6px;font:inherit;font-size:12.5px;background:var(--flaeche);color:var(--text);border:1px solid var(--achse);border-radius:8px;padding:3px 10px;cursor:pointer}
+.vtab{width:100%;border-collapse:collapse;font-size:13px}
+.vtab th{text-align:right;font-size:12px;color:var(--text2);border-bottom:1px solid var(--rand);padding:5px 8px;font-weight:600}.vtab th:first-child{text-align:left}
+.vtab td{padding:7px 8px;border-bottom:1px solid var(--rand);text-align:right;font-variant-numeric:tabular-nums}.vtab td:first-child{text-align:left;font-weight:700}
+.vtab tr.kl2{cursor:pointer}.vtab tr.kl2:hover td,.vtab tr.kl2:focus-visible td{background:var(--hb,rgba(128,128,128,.12))}
+.stab{width:100%;border-collapse:collapse;font-size:13px}.stab td,.stab th{padding:7px 8px;border-bottom:1px solid var(--rand);vertical-align:top;text-align:left}.stab th{font-size:12px;color:var(--text2);font-weight:600}.stab td:first-child{font-weight:700;white-space:nowrap}
+.zstr{margin:6px 0 0;padding:0;list-style:none}.zstr li{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--rand);font-size:13.5px}.zstr li b{font-variant-numeric:tabular-nums}
+.fluss{width:100%;height:auto;display:block}.fluss text{font-family:inherit;fill:var(--text)}.fluss .b{fill:var(--flaeche);stroke:var(--achse);stroke-width:1.4}
+.fluss .t2{fill:var(--text2);font-size:11.5px}.fluss .t1{font-size:13px;font-weight:650}
+.fluss .pf{fill:none;stroke:var(--achse);stroke-width:1.8}
+.k.offen{border-style:dashed;opacity:.85;cursor:default}
+
+.hm-rahmen{display:grid;grid-template-columns:1fr 330px;gap:12px;align-items:start;margin-top:8px}
+#hm-karte{height:560px;border:1px solid var(--rand);border-radius:12px;background:#0e1420;z-index:0}
+.hm-seite{display:flex;flex-direction:column;gap:8px}
+.hm-kopf{font-weight:650;font-size:14px}
+.hm-leg{font-size:12px;color:var(--text2)}.hm-leg .bar{height:12px;border-radius:6px;background:linear-gradient(90deg,hsl(60,90%,55%),hsl(30,90%,48%),hsl(0,90%,43%));margin:4px 0 2px}.hm-leg .lr{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+#hm-tab td:first-child{font-weight:600}
+.leaflet-container{font:inherit}.leaflet-popup-content{font-size:13px;line-height:1.45}.leaflet-popup-content b.pt{display:block;font-size:14px}.leaflet-popup-content table{border-collapse:collapse;margin:3px 0}.leaflet-popup-content td{padding:1px 10px 1px 0}.leaflet-popup-content td.z{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:980px){.hm-rahmen{grid-template-columns:1fr}#hm-karte{height:420px}}
+
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
+.kdia svg{width:100%;height:auto;display:block}
+.kdia .info{margin-top:8px;padding:10px 12px;background:var(--raster);border-radius:8px;font-size:14px;min-height:44px}
+.nd rect{cursor:pointer;stroke-width:1.8}.nd:hover rect,.nd:focus-visible rect{stroke:var(--text);stroke-width:3}
+.nd text{pointer-events:none;font-size:13px;fill:var(--text);font-weight:700}.nd text.s{font-size:11px;font-weight:400;fill:var(--text2)}
+.kt{fill:none;stroke-width:2;marker-end:url(#pf)}.kb{marker-start:url(#pf)}.kl{font-size:11px;fill:var(--text2);paint-order:stroke;stroke:var(--flaeche);stroke-width:4px;stroke-linejoin:round}
+.sp{font-size:12px;font-weight:700;fill:var(--text2);letter-spacing:.04em}
+.kdia .leg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px 0 10px;vertical-align:middle}
+.kdia .leg{font-size:12.5px;color:var(--text2);margin:4px 2px 8px}
+.umsch{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.umsch button{font:inherit;font-size:12.5px;background:var(--flaeche);color:var(--text);border:1px solid var(--achse);border-radius:8px;padding:4px 10px;cursor:pointer}.umsch button.an{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+.kartenzeile{display:grid;grid-template-columns:minmax(320px,1.1fr) minmax(300px,.9fr);gap:18px;align-items:start}@media(max-width:900px){.kartenzeile{grid-template-columns:1fr}}
+#kv{width:100%;height:auto;display:block;background:var(--raster);border-radius:10px}
+.reg{stroke:var(--flaeche);stroke-width:.9;cursor:pointer;stroke-linejoin:round}.reg:hover,.reg.sel{stroke:var(--text);stroke-width:2}
+.pkt2{stroke:var(--text);stroke-width:1.6;cursor:pointer}.pkt2.sel{stroke-width:3.4}
+.lb{font-size:11px;fill:var(--text);font-weight:650;paint-order:stroke;stroke:var(--raster);stroke-width:3px;pointer-events:none}
+.skala{height:10px;border-radius:5px;background:linear-gradient(90deg,hsl(215 55% 55%),hsl(110 58% 53%),hsl(55 62% 52%),hsl(5 65% 52%));margin:8px 0 2px}
+.skalat{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text2)}
+.rtab{width:100%;border-collapse:collapse;font-size:13px}.rtab th{text-align:right;font-size:12px;color:var(--text2);border-bottom:1px solid var(--rand);padding:4px 6px;font-weight:600}.rtab th:first-child{text-align:left}
+.rtab td{padding:4px 6px;border-bottom:1px solid var(--rand);text-align:right;font-variant-numeric:tabular-nums}.rtab td:first-child{text-align:left}
+.rtab tr.kl2{cursor:pointer}.rtab tr.kl2:hover td,.rtab tr.sel td{background:var(--hb,rgba(128,128,128,.12))}
+.detail{border:1px solid var(--rand);background:var(--ebene);border-radius:10px;padding:8px 12px;font-size:13px;min-height:84px;margin-top:10px}.detail b{font-size:15px}.detail .btn2{margin-top:6px;font:inherit;font-size:12.5px;background:var(--flaeche);color:var(--text);border:1px solid var(--achse);border-radius:8px;padding:3px 10px;cursor:pointer}
+.vtab{width:100%;border-collapse:collapse;font-size:13px}
+.vtab th{text-align:right;font-size:12px;color:var(--text2);border-bottom:1px solid var(--rand);padding:5px 8px;font-weight:600}.vtab th:first-child{text-align:left}
+.vtab td{padding:7px 8px;border-bottom:1px solid var(--rand);text-align:right;font-variant-numeric:tabular-nums}.vtab td:first-child{text-align:left;font-weight:700}
+.vtab tr.kl2{cursor:pointer}.vtab tr.kl2:hover td,.vtab tr.kl2:focus-visible td{background:var(--hb,rgba(128,128,128,.12))}
+.stab{width:100%;border-collapse:collapse;font-size:13px}.stab td,.stab th{padding:7px 8px;border-bottom:1px solid var(--rand);vertical-align:top;text-align:left}.stab th{font-size:12px;color:var(--text2);font-weight:600}.stab td:first-child{font-weight:700;white-space:nowrap}
+.zstr{margin:6px 0 0;padding:0;list-style:none}.zstr li{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--rand);font-size:13.5px}.zstr li b{font-variant-numeric:tabular-nums}
+.fluss{width:100%;height:auto;display:block}.fluss text{font-family:inherit;fill:var(--text)}.fluss .b{fill:var(--flaeche);stroke:var(--achse);stroke-width:1.4}
+.fluss .t2{fill:var(--text2);font-size:11.5px}.fluss .t1{font-size:13px;font-weight:650}
+.fluss .pf{fill:none;stroke:var(--achse);stroke-width:1.8}
+.k.offen{border-style:dashed;opacity:.85;cursor:default}
+</style>
+</head>
+<body data-flagge="../bilder/flaggen/kanada.jpg">
+<div class="wrap">
+<header>
+  <div>
+    <a href="canada.html" class="zurueck-knopf">← Kanada</a>
+    <h1>Kanada – Immobilien</h1>
+    <div class="unter" id="unter">Länderanalyse, Oberthema 11 · Daten und Fakten, keine Bewertung · Preise, Mieten, Hypotheken, Bau, Bevölkerung und die Regeln von Bund und Provinzen</div>
+  </div>
+  <button class="tool" id="theme" type="button">Dunkel / Hell</button>
+</header>
+<div class="legende">
+  <span><i class="pkt auto"></i>aus Abruf (Statistics Canada, Bank of Canada), Datum in jeder Kachel</span>
+  <span><i class="pkt man"></i>von Hand eingetragen (mit Quelle)</span>
+  <span>Kacheln und Tabellenzeilen anklicken: Verlauf, Einordnung, Quelle</span>
+</div>
+
+<div id="ik1"></div>
+
+<section class="versteh" aria-labelledby="vt">
+  <h2 id="vt">Zuerst verstehen: Wie Wohnen in Kanada finanziert wird und wer die Regeln setzt</h2>
+  <p class="lead">Haushalte kaufen Wohnungen meist mit einem Bankkredit oder mieten sie von Eigentümern. Die Bank of Canada setzt den Leitzins, die Bankenaufsicht (OSFI) die Regeln für Hypotheken, der Bund versichert über die CMHC Hypotheken mit kleiner Anzahlung. Steuern auf Leerstand und auf Käufe von Ausländern setzen die Provinzen und Städte, der Bund hat zusätzlich ein Kaufverbot für Nicht-Kanadier erlassen.</p>
+  <div class="kdia">
+    <svg id="B" viewBox="0 0 1100 360" role="group" aria-label="Wie Wohnen in Kanada finanziert wird und wer die Regeln setzt"></svg>
+    <div class="info" id="iB">Baustein anklicken für die Erklärung. Durchgezogene Pfeile zeigen Geld und Wohnungen, gestrichelte Pfeile Regeln und Steuern.</div>
+  </div>
+  <details>
+    <summary>1 · Hypotheken: was die Regeln festlegen (Bund, Aufsicht)</summary>
+    <div class="inh"><ul>
+      <li><b>Stresstest für Hypotheken ohne Versicherung:</b> Die Bankenaufsicht OSFI verlangt, dass Kreditnehmer die Zahlungen auch bei einem höheren Zins tragen könnten, den „minimum qualifying rate“. Er ist der höhere Wert aus dem vereinbarten Zins plus 2 Prozentpunkten und 5,25 %. Die Untergrenze von 5,25 % gilt seit Juni 2021 und wird laut OSFI mindestens jährlich überprüft (Quelle: OSFI, Seite „Minimum qualifying rate for uninsured mortgages“ und Schreiben 2021; ob die Prüfung im Dezember 2026 etwas geändert hat, ist auf der Seite noch nicht belegt).</li>
+      <li><b>Versicherte Hypotheken:</b> Seit dem 15.12.2024 liegt die Preisgrenze für versicherte Hypotheken (Anzahlung unter 20 %) bei 1,5 Mio. CAD (vorher 1 Mio. CAD, seit 2012). Eine Laufzeit von 30 Jahren (Amortisation) ist seitdem für alle Erstkäufer und für alle Käufer von Neubauten möglich (Quelle: Finanzministerium, Mitteilung „Boldest mortgage reforms in decades come into force today“, Dezember 2024).</li>
+      <li><b>Zinsen:</b> Der Zins für 5-jährige Hypotheken wird in der Tabelle 34-10-0145 (CMHC, Statistics Canada) monatlich erfasst und steht unten bei den Kennzahlen. Die übliche Laufzeit und die Neuverhandlung nach Ablauf sind auf dieser Seite noch nicht mit Quelle belegt.</li>
+    </ul><div class="fuss">Quellen: OSFI (osfi-bsif.gc.ca, Minimum qualifying rate for uninsured mortgages), Finanzministerium (canada.ca, Mitteilung vom Dezember 2024).</div></div>
+  </details>
+  <details>
+    <summary>2 · Käufe durch Ausländer und Leerstand: Bund, Provinzen, Städte</summary>
+    <div class="inh"><ul>
+      <li><b>Bundesgesetz:</b> Das Gesetz zum Verbot des Kaufs von Wohneigentum durch Nicht-Kanadier galt ab 01.01.2023 und wurde im Februar 2024 bis zum 01.01.2027 verlängert (Quelle: CBC, 04.02.2024). Auf der Gesetzestext-Seite des Justizministeriums (Stand 19.10.2026, laut einer Sekundärquelle) war die Aufhebung noch nicht in Kraft. Das Haushaltsgesetz 2026 (05.11.2026) soll laut Sekundärquellen eine Verlängerung für bestehende Wohnungen bis 01.01.2029 vorsehen, Neubauten sollen ausgenommen sein; nach diesen Quellen ist das ein Vorschlag, kein Gesetz (nicht von der Primärquelle bestätigt, Stand 06.11.2026). <b>Ob am 18.12.2026 eine Entscheidung vorliegt, ist nicht belegt.</b></li>
+      <li><b>British Columbia, Spekulations- und Leerstandssteuer:</b> 2025: 2 % für ausländische Eigentümer und „untaxed worldwide earners“, 0,5 % für Staatsbürger und Daueraufenthaltsberechtigte. 2026: 3 % und 1 %. 2027: 4 % und 1 % (Quelle: Provinz British Columbia, Seite „Tax rates for the speculation and vacancy tax“, Stand der Seite 03.07.2026).</li>
+      <li><b>Ontario, Non-Resident Speculation Tax:</b> 25 % im ganzen Land seit 25.10.2022 (laut Suchergebnis der offiziellen Seite ontario.ca/document/land-transfer-tax/non-resident-speculation-tax; die Seite selbst war beim Abruf nicht erreichbar).</li>
+      <li><b>Vancouver, Empty Homes Tax:</b> Die Stadt nennt für das Bezugsjahr 2025 eine Leerstandsquote von 0,46 % (Jahresbericht 2026 der Stadt). Der Steuersatz ist noch nicht belegt (Seite der Stadt war nicht abrufbar).</li>
+    </ul><div class="fuss">Quellen: CBC, Provinz British Columbia, Provinz Ontario, Stadt Vancouver. Stand der Recherche: 18.12.2026.</div></div>
+  </details>
+  <details>
+    <summary>3 · Welche Zahl misst was</summary>
+    <div class="inh"><ul>
+      <li><b>Neubaupreisindex (Tabelle 18-10-0205):</b> misst die Preisentwicklung neuer Wohnhäuser, Haus und Grundstück zusammen („Total“). Wiederverkaufspreise (CREA) haben keine freie Datenschnittstelle und sind hier nicht enthalten.</li>
+      <li><b>Mieten und Leerstand (Tabellen 34-10-0133 und 34-10-0127, CMHC):</b> Durchschnittsmiete und Leerstandsquote in Mehrfamilienhäusern ab 6 Wohnungen, jährlich (Erhebung im Herbst), mit 2025 als letztem Jahr. Sie zeigen Bestandsmieten, nicht die Mieten neu vermieteter Wohnungen.</li>
+      <li><b>Baubeginne (Tabelle 34-10-0158):</b> monatlich, saisonbereinigt, hochgerechnet auf ein Jahr (Jahresrate), für Kanada und die Provinzen.</li>
+      <li><b>Unverkaufte Neubauten (Tabelle 34-10-0149):</b> fertiggestellte, noch nicht verkaufte oder vermietete Wohnungen in den Großstädten (Census Metropolitan Areas) zusammen.</li>
+      <li><b>Bevölkerung (Tabelle 17-10-0009):</b> vierteljährliche Schätzung zum Quartalsbeginn, Veränderung zum Vorjahr eigene Berechnung.</li>
+    </ul></div>
+  </details>
+</section>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Heatmap: Kaufpreise und Mieten nach Region</h2>
+<div class="struktur">
+  <div class="btns" id="hm-modi" role="group" aria-label="Anzeige wählen"></div>
+  <div class="hm-rahmen">
+    <div id="hm-karte" role="application" aria-label="Karte Kanadas mit Kaufpreisen und Mieten der Großstadtregionen"></div>
+    <div class="hm-seite"><div class="hm-kopf" id="hm-titel"></div><div class="hm-leg" id="hm-leg"></div><div class="tab" style="overflow:auto;max-height:470px"><table class="vtab" id="hm-tab"></table></div></div>
+  </div>
+  <div class="bhin" id="hm-hin"></div>
+</div>
+<h2 style="font-size:15px;margin:18px 0 6px">Die Provinzen im Vergleich</h2>
+<div class="struktur">
+  <div class="tab" style="overflow:auto"><table class="vtab" id="pv"></table></div>
+  <div class="bhin" id="pv-hin"></div>
+</div>
+<h2 style="font-size:15px;margin:18px 0 6px">Die Großstädte im Vergleich</h2>
+<div class="struktur">
+  <div class="tab" style="overflow:auto"><table class="vtab" id="cv"></table></div>
+  <div class="bhin" id="cv-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Die Daten dazu</h2>
+<div class="band"><div class="bandkopf">Zinsen und Kredit</div><div class="bandinhalt" id="b1"></div></div>
+<div class="band"><div class="bandkopf">Preise (Neubauten)</div><div class="bandinhalt" id="b2"></div></div>
+<div class="band"><div class="bandkopf">Angebot und Bau</div><div class="bandinhalt" id="b3"></div></div>
+<div class="band"><div class="bandkopf">Nachfrage: Bevölkerung</div><div class="bandinhalt" id="b4"></div></div>
+<div class="band"><div class="bandkopf">Mieten und Leerstand (Mehrfamilienhäuser ab 6 Wohnungen, jährlich)</div><div class="bandinhalt" id="b5"></div></div>
+<div class="fuss" id="stand"></div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Regeln und Ereignisse <i class="pkt man"></i></h2>
+<div class="struktur">
+  <ul class="zstr" id="zeit"></ul>
+  <div class="hinw">Von Hand gepflegt, jeder Eintrag mit Quelle, geprüft am 18.12.2026. Bei neuen Beschlüssen nachtragen. Noch offen: Steuersatz der Empty Homes Tax Vancouver, Leerstandssteuern anderer Städte, Hypothekenlaufzeiten.</div>
+</div>
+
+<div class="fuss">Quellen: Statistics Canada (Tabellen 18-10-0205, 34-10-0127, 34-10-0133, 34-10-0158, 34-10-0145, 34-10-0149, 17-10-0009; Daten der CMHC), Bank of Canada (Valet-API), OSFI, Finanzministerium Kanada, Provinzen British Columbia und Ontario, Stadt Vancouver.</div>
+<div id="schatten"></div>
+<aside id="drawer" aria-hidden="true"></aside>
+
+<script src="../lib/leaflet/leaflet.js"></script>
+<script src="daten/can.js?v=1"></script>
+<script>
+"use strict";
+const DATA=window.CAN_DATEN||{};
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const nf=(v,d)=>v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const dts=iso=>{const p=iso.slice(0,10).split("-");return p[2]+"."+p[1]+"."+p[0]};
+const mon=iso=>{const M=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];return M[+iso.slice(5,7)-1]+" "+iso.slice(0,4)};
+const last=a=>a[a.length-1];
+const stufe=(a,iso)=>{let v=null;for(const p of a){if(p[0]<=iso)v=p[1];else break}return v};
+
+/* ---------- Chart ---------- */
+function chart(host,serien,opt){
+ opt=opt||{};const W=640,H=opt.h||280,L=46,R=10,T=10,B=24;
+ const svg=el("svg",{class:"chart",viewBox:"0 0 "+W+" "+H,role:"img","aria-label":opt.label||"Chart"});host.innerHTML="";host.appendChild(svg);
+ let von=opt.von?Date.parse(opt.von):Math.min(...serien.map(s=>Date.parse(s.pts[0][0])));
+ const bis=Math.max(...serien.map(s=>Date.parse(last(s.pts)[0])));
+ let vals=[];serien.forEach(s=>s.pts.forEach(p=>{if(Date.parse(p[0])>=von)vals.push(p[1])}));
+ if(!vals.length)return;
+ let mn=Math.min(...vals),mx=Math.max(...vals);if(opt.nullAn&&mn>0)mn=0;if(mn===mx){mn-=1;mx+=1}
+ const span=mx-mn,roh=span/5,pot=Math.pow(10,Math.floor(Math.log10(roh))),f=roh/pot,stp=(f<=1?1:f<=2?2:f<=5?5:10)*pot;
+ mn=Math.floor(mn/stp)*stp;mx=Math.ceil(mx/stp)*stp;
+ const X=t=>L+(t-von)/(bis-von||1)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+ for(let v=mn;v<=mx+stp/2;v+=stp){el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--raster)"},svg);const t=el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=nf(v,stp<1?1:0)}
+ const j0=new Date(von).getUTCFullYear(),j1=new Date(bis).getUTCFullYear(),sj=Math.max(1,Math.ceil((j1-j0)/8));
+ for(let j=j0+1;j<=j1;j+=sj){const x=X(Date.UTC(j,0,1));if(x<L||x>W-R)continue;const t=el("text",{x:x,y:H-7,"text-anchor":"middle","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=j}
+ if(opt.ziel!==undefined&&opt.ziel>=mn&&opt.ziel<=mx){el("line",{x1:L,x2:W-R,y1:Y(opt.ziel),y2:Y(opt.ziel),stroke:"var(--stumm)","stroke-dasharray":"5 4"},svg);const t=el("text",{x:W-R,y:Y(opt.ziel)-4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=opt.zielName||"Ziel"}
+ serien.forEach(s=>{let d="",p0=null;s.pts.forEach(p=>{const t=Date.parse(p[0]);if(t<von)return;const x=X(t),y=Y(p[1]);
+   if(d==="")d="M"+x+","+y;else if(s.step)d+=" L"+x+","+Y(p0[1])+" L"+x+","+y;else d+=" L"+x+","+y;p0=p});
+  if(d&&s.step&&p0)d+=" L"+X(bis)+","+Y(p0[1]);
+  el("path",{d:d,fill:"none",stroke:s.farbe,"stroke-width":2.2,"stroke-linejoin":"round"},svg)});
+ (opt.marken||[]).forEach(m=>{const t=Date.parse(m);if(t<von||t>bis)return;el("line",{x1:X(t),x2:X(t),y1:T,y2:H-B,stroke:"var(--warn)","stroke-dasharray":"2 3",opacity:.7},svg)});
+ const cur=el("line",{y1:T,y2:H-B,stroke:"var(--text)","stroke-width":1,opacity:0},svg);
+ const ov=el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent"},svg);
+ const tip=opt.tip;
+ function zeig(ev){const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;let t=von+(x-L)/(W-L-R)*(bis-von);t=Math.max(von,Math.min(bis,t));
+   const iso=new Date(t).toISOString().slice(0,10);cur.setAttribute("x1",X(t));cur.setAttribute("x2",X(t));cur.setAttribute("opacity",.6);
+   if(tip)tip.textContent=dts(iso)+" · "+serien.map(s=>{const v=stufe(s.pts,iso);return s.n+": "+(v===null?"–":nf(v,s.dez===undefined?2:s.dez)+(s.einh||""))}).join(" · ")}
+ ov.addEventListener("pointermove",zeig);ov.addEventListener("pointerdown",zeig);
+ ov.addEventListener("pointerleave",()=>{cur.setAttribute("opacity",0)});
+}
+function bereich(btnHost,haupt,opts){ // opts: [[label,jahre|0]]
+ btnHost.innerHTML="";let aktiv=opts.length-1;
+ const bs=opts.map((o,i)=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=o[0];b.setAttribute("aria-pressed",i===aktiv);b.onclick=()=>{aktiv=i;bs.forEach((x,j)=>x.setAttribute("aria-pressed",j===i));draw()};btnHost.appendChild(b);return b});
+ function draw(){const j=opts[aktiv][1];let von=null;if(j){const e=new Date();e.setUTCFullYear(e.getUTCFullYear()-j);von=e.toISOString().slice(0,10)}haupt(von)}
+ draw();
+}
+
+const F=DATA.immobilien||{};
+const pf=(v,d)=>nf(v,d===undefined?1:d);
+const letzte=a=>a&&a.length?a[a.length-1]:null;
+function datumOK(iso){return iso.length===4?iso+"-01-01":iso.length===7?iso+"-01":iso}
+const MONATE=(a,b)=>(+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5,7)-+a.slice(5,7));
+function zeitabstand(r){if(!r||r.length<2)return 1;if(r[0][0].length===4)return 12;return MONATE(datumOK(r[r.length-2][0]),datumOK(r[r.length-1][0]))}
+function perL(iso,r){const st=zeitabstand(r);if(st>=12)return "Erhebung "+iso.slice(0,4);if(st===3)return dts(datumOK(iso));return mon(datumOK(iso))}
+function vorLabel(r){const st=zeitabstand(r);return st>=12?"Vorjahr ":st===3?"Vorquartal ":"Vormonat "}
+function sicher(n,f){try{f()}catch(e){console.error(n,e);document.body.insertAdjacentHTML("beforeend","<p class='hinw' style='padding:6px 20px'>Fehler im Abschnitt "+esc(n)+": "+esc(e.message)+"</p>")}}
+const byId={},S={};
+const T=(n,id)=>"https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid="+id+"01";
+const Q={
+ nhpi:["Statistics Canada, Tabelle 18-10-0205 (Neubaupreisindex, Haus und Grundstück)",T(0,181002050)],
+ miete:["Statistics Canada, Tabelle 34-10-0133 (CMHC, Durchschnittsmieten)",T(0,341001330)],
+ leer:["Statistics Canada, Tabelle 34-10-0127 (CMHC, Leerstandsquoten)",T(0,341001270)],
+ start:["Statistics Canada, Tabelle 34-10-0158 (CMHC, Baubeginne, saisonbereinigt, Jahresrate)",T(0,341001580)],
+ zins:["Statistics Canada, Tabelle 34-10-0145 (CMHC, Hypothekenzins 5 Jahre)",T(0,341001450)],
+ unv:["Statistics Canada, Tabelle 34-10-0149 (CMHC, unverkaufte Neubauten)",T(0,341001490)],
+ bev:["Statistics Canada, Tabelle 17-10-0009 (Bevölkerungsschätzung)",T(0,171000090)],
+ bank:["Bank of Canada, Valet-API (Leitzins V39079)","https://www.bankofcanada.ca/valet/"]
+};
+const PN={NL:"Neufundland und Labrador",PE:"Prince Edward Island",NS:"Nova Scotia",NB:"New Brunswick",QC:"Québec",ON:"Ontario",MB:"Manitoba",SK:"Saskatchewan",AB:"Alberta",BC:"British Columbia"};
+const CMA=Object.keys((F.preise||{}).cma||{});
+const CN=c=>c.split(",")[0];
+function add(id,band,c,n,r,einh,d,was,q){if(!r||r.length<2)return;S[id]={id:id,band:band,c:c,n:n,r:r,einh:einh,d:d,was:was,qn:Q[q][0],qu:Q[q][1]};byId[id]=S[id]}
+function yoy(r,st){const o=[];for(let i=st;i<r.length;i++){if(r[i-st][1])o.push([r[i][0],Math.round((r[i][1]/r[i-st][1]-1)*1000)/10])}return o}
+function yoyQ(r){return yoy(r,4)}
+function reihenBauen(){
+ const ZB=DATA.zentralbank||{};
+ add("leit","b1","c1","Leitzins der Bank of Canada",ZB.leitzins,"%",2,"Zielwert für den Tagesgeldsatz (Monatsende). Beschlüsse und Hintergrund: Oberthema 3.","bank");
+ add("hyp","b1","c2","Zins für 5-jährige Hypotheken (CMHC)",F.zins,"%",2,"Durchschnittlicher Zins für konventionelle Hypotheken mit 5 Jahren Laufzeit (CMHC, Daten der Tabelle 34-10-0145).","zins");
+ add("rend","b1","c3","Rendite 10-jähriger Staatsanleihen",ZB.rendite10,"%",2,"Marktrendite 10-jähriger Staatsanleihen des Bundes (siehe Oberthema 3).","bank");
+ const P=F.preise||{};
+ add("n_ca","b2","c1","Neubaupreisindex Kanada",P.kanada,"Index",1,"Index der Preise neuer Wohnhäuser (Haus und Grundstück) in Kanada. Er misst die Preisentwicklung neu gebauter Häuser, nicht die Wiederverkaufspreise.","nhpi");
+ add("n_ca_j","b2","c2","Neubaupreise Kanada, Veränderung zum Vorjahr",yoy(P.kanada||[],12),"%",1,"Veränderung des Neubaupreisindex gegenüber dem Vorjahresmonat (eigene Berechnung).","nhpi");
+ Object.keys(PN).forEach((k,i)=>add("n_"+k,"b2","c"+(i%4+1),"Neubaupreisindex, "+PN[k],(P.prov||{})[k],"Index",1,"Index der Preise neuer Wohnhäuser in "+PN[k]+".","nhpi"));
+ CMA.forEach((c,i)=>add("n_"+c,"b2","c"+((i+1)%4+1),"Neubaupreisindex, "+CN(c),P.cma[c],"Index",1,"Index der Preise neuer Wohnhäuser in der Großstadtregion "+c+".","nhpi"));
+ const BA=F.bau||{};
+ add("s_ca","b3","c1","Baubeginne Kanada (Jahresrate)",(BA.starts||{}).CA,"Tsd.",0,"Anzahl der begonnenen Wohnungen, saisonbereinigt und auf ein Jahr hochgerechnet, in Tausend.","start");
+ Object.keys(PN).forEach((k,i)=>add("s_"+k,"b3","c"+((i+1)%4+1),"Baubeginne, "+PN[k],(BA.starts||{})[k],"Tsd.",1,"Begonnene Wohnungen in "+PN[k]+", saisonbereinigt, Jahresrate, in Tausend.","start"));
+ const U=F.unverkauft||{};
+ add("unv","b3","c2","Unverkaufte Neubauten in den Großstädten",U.unverkauft,"Wohnungen",0,"Fertiggestellte, noch nicht verkaufte oder vermietete Wohnungen in den Großstadtregionen zusammen (Census Metropolitan Areas), alle Typen.","unv");
+ add("abs","b3","c3","Verkäufe und Vermietungen neuer Wohnungen im Monat",U.absorbiert,"Wohnungen",0,"Absorptionen: Wohnungen, die im Monat nach Fertigstellung verkauft oder vermietet wurden (Großstadtregionen zusammen).","unv");
+ const E=F.bevoelkerung||{};
+ add("bev","b4","c1","Bevölkerung Kanada",E.CA,"Mio.",3,"Geschätzte Bevölkerung zum Quartalsbeginn.","bev");
+ add("bev_j","b4","c2","Bevölkerungswachstum Kanada zum Vorjahr",yoyQ(E.CA||[]),"%",2,"Veränderung der Bevölkerung gegenüber dem Vorjahresquartal (eigene Berechnung).","bev");
+ Object.keys(PN).forEach((k,i)=>add("bj_"+k,"b4","c"+((i+2)%4+1),"Bevölkerungswachstum zum Vorjahr, "+PN[k],yoyQ(E[k]||[]),"%",2,"Veränderung der Bevölkerung in "+PN[k]+" gegenüber dem Vorjahresquartal.","bev"));
+ const M=F.miete||{},L=F.leerstand||{};
+ add("l_alle","b5","c1","Leerstandsquote, alle Großstädte zusammen",L["Alle CMA"],"%",1,"Anteil leerstehender Wohnungen in Mehrfamilienhäusern ab 6 Wohnungen in den Großstadtregionen (CMHC-Erhebung im Herbst).","leer");
+ CMA.forEach((c,i)=>{add("m_"+c,"b5","c"+(i%4+1),"Durchschnittsmiete 2 Zimmer, "+CN(c),(M.zwei||{})[c],"CAD",0,"Durchschnittsmiete einer Wohnung mit zwei Schlafzimmern in Mehrfamilienhäusern ab 6 Wohnungen in "+c+", CAD je Monat (CMHC-Erhebung im Herbst).","miete");
+  add("l_"+c,"b5","c"+((i+1)%4+1),"Leerstandsquote, "+CN(c),L[c],"%",1,"Leerstandsquote in Mehrfamilienhäusern ab 6 Wohnungen in "+c+".","leer")});
+}
+const GRNAME={b1:"Zinsen und Kredit",b2:"Preise",b3:"Angebot und Bau",b4:"Nachfrage",b5:"Mieten und Leerstand"};
+function zahl(s,v,d){const e=s.einh;d=d===undefined?s.d:d;if(e==="%")return pf(v,d)+" %";if(e==="CAD")return pf(v,0)+" CAD";if(e==="Tsd.")return pf(v,d)+" Tsd.";if(e==="Mio.")return pf(v/1e6,d)+" Mio.";if(e==="Wohnungen")return pf(v,0);return pf(v,d)}
+function einhSuffix(s){return s.einh==="%"?" %":s.einh==="CAD"?" CAD":s.einh==="Tsd."?" Tsd.":""}
+function spark2(a){const n=a.slice(-48);const sv=el("svg",{class:"spark",viewBox:"0 0 100 30",preserveAspectRatio:"none"});
+ const v=n.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;let d="";
+ n.forEach((p,i)=>{const x=i/(n.length-1||1)*100,y=28-(p[1]-mn)/sp*26;d+=(i?" L":"M")+x.toFixed(1)+","+y.toFixed(1)});
+ el("path",{d:d,fill:"none",stroke:"var(--c)","stroke-width":1.6,"vector-effect":"non-scaling-stroke"},sv);return sv}
+function kachelBauen(s){
+ const host=document.getElementById(s.band);if(!host)return;
+ const l=letzte(s.r),vor=s.r.length>1?s.r[s.r.length-2]:null;
+ const b=document.createElement("button");b.className="k "+s.c;b.type="button";
+ b.innerHTML='<div class="kt"><span class="kn">'+esc(s.n)+'</span><span class="kd">'+perL(l[0],s.r)+'</span></div><div class="kw">'+zahl(s,l[1])+'</div><div class="ks">'+(vor?vorLabel(s.r)+zahl(s,vor[1]):"")+'</div>';
+ b.appendChild(spark2(s.r));b.onclick=()=>oeffneReihe(s.id);host.appendChild(b);
+}
+function kacheln(){Object.keys(S).forEach(id=>kachelBauen(S[id]))}
+function kopf(gr,titel,farbe){const dr=$("#drawer");dr.style.setProperty("--c",farbe||"var(--c1)");return '<div class="dk"><div><div class="gr">'+esc(gr)+'</div><h2>'+esc(titel)+'</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div>'}
+function zeigen(h){const dr=$("#drawer");dr.innerHTML=h;dr.classList.add("offen");$("#schatten").classList.add("offen");dr.setAttribute("aria-hidden","false");dr.querySelector(".zu").onclick=schliessen;dr.querySelector(".zu").focus()}
+function schliessen(){$("#drawer").classList.remove("offen");$("#schatten").classList.remove("offen");$("#drawer").setAttribute("aria-hidden","true")}
+$("#schatten").onclick=schliessen;document.addEventListener("keydown",e=>{if(e.key==="Escape")schliessen()});
+function vorjahr(r){const l=letzte(r),ziel=Date.parse(datumOK(l[0]))-365*864e5;let best=null,bd=1e18;r.forEach(p=>{const dd=Math.abs(Date.parse(datumOK(p[0]))-ziel);if(dd<bd){bd=dd;best=p}});return bd<50*864e5?best:null}
+function bereichChart(hostB,hostC,hostT,s,lab){
+ const st=zeitabstand(s.r);
+ bereich(hostB,von=>chart(hostC,[{n:s.n,farbe:"var(--c)",pts:s.r.map(p=>[datumOK(p[0]),p[1]]),dez:s.d,einh:einhSuffix(s)}],{von:von,tip:hostT,label:lab||s.n}),st>=12?[["10 Jahre",10],["Max",0]]:[["2 Jahre",2],["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+}
+function oeffneReihe(id){const s=byId[id],l=letzte(s.r),d=s.d,vj=vorjahr(s.r);
+ const dif=vj?l[1]-vj[1]:null;const pk=s.einh==="%";
+ const prozent=vj&&vj[1]&&!pk?(l[1]/vj[1]-1)*100:null;
+ zeigen(kopf(GRNAME[s.band]||"Immobilien",s.n,"var(--"+s.c+")")+'<div class="db"><div class="gross">'+zahl(s,l[1])+'</div><div class="gsub">Stand '+perL(l[0],s.r)+(pk&&dif!==null?' · zum Vorjahr '+(dif>=0?"+":"")+pf(dif,d)+" Punkte":(prozent!==null?' · zum Vorjahr '+(prozent>=0?"+":"")+pf(prozent,1)+" %":""))+' · <i class="pkt auto"></i>automatisch</div><div class="btns" id="db-b"></div><div class="tip" id="db-t"></div><div id="db-c"></div><h3>Was ist das?</h3><p>'+esc(s.was)+'</p><h3>Quelle</h3><p><a href="'+s.qu+'" target="_blank" rel="noopener">'+esc(s.qn)+'</a></p></div>');
+ bereichChart($("#db-b"),$("#db-c"),$("#db-t"),s);
+}
+/* ---------- Vergleichstabellen ---------- */
+function wert(id,fn){const s=byId[id];if(!s)return null;const l=letzte(s.r);return fn?fn(s,l):l[1]}
+function yoyId(id){const s=byId[id];if(!s)return null;const l=letzte(s.r),vj=vorjahr(s.r);return vj&&vj[1]?(l[1]/vj[1]-1)*100:null}
+const fz=(v,d,e)=>v==null?"–":pf(v,d)+(e||"");
+const fp=v=>v==null?"–":(Math.abs(v)<0.05?"":(v>0?"+":""))+pf(Math.abs(v)<0.05?0:v,1)+" %";
+function tabelle(host,kopfz,zeilen,onk){
+ let h="<tr>"+kopfz.map(k=>"<th>"+k+"</th>").join("")+"</tr>";
+ zeilen.forEach(z=>{h+='<tr class="kl2" tabindex="0" data-k="'+esc(z.k)+'">'+z.c.map(x=>"<td>"+x+"</td>").join("")+"</tr>"});
+ host.innerHTML=h;host.querySelectorAll("tr.kl2").forEach(tr=>{tr.onclick=()=>onk(tr.dataset.k);tr.onkeydown=e=>{if(e.key==="Enter")onk(tr.dataset.k)}});
+}
+function regionDrawer(titel,ids){
+ const L=ids.filter(i=>byId[i]);
+ zeigen(kopf("Region",titel,"var(--c1)")+'<div class="db">'+L.map((i,j)=>{const s=byId[i],l=letzte(s.r);return '<h3>'+esc(s.n)+'</h3><div class="gross" style="font-size:22px">'+zahl(s,l[1])+'</div><div class="gsub">Stand '+perL(l[0],s.r)+'</div><div class="btns" id="rb'+j+'"></div><div class="tip" id="rt'+j+'"></div><div id="rc'+j+'"></div>'}).join("")+'</div>');
+ L.forEach((i,j)=>bereichChart($("#rb"+j),$("#rc"+j),$("#rt"+j),byId[i]));
+}
+function tabellenBauen(){
+ const rows=Object.keys(PN).map(k=>({k:k,c:["<b>"+PN[k]+"</b>",fz(wert("n_"+k),1),fp(yoyId("n_"+k)),fz(wert("s_"+k),1," Tsd."),fp(wert("bj_"+k,(s,l)=>l[1])).replace(" %"," %")]}));
+ tabelle($("#pv"),["Provinz","Neubaupreisindex","zum Vorjahr","Baubeginne (Jahresrate)","Bevölkerung zum Vorjahr"],rows,k=>regionDrawer(PN[k],["n_"+k,"s_"+k,"bj_"+k]));
+ const l=byId.n_ON&&letzte(byId.n_ON.r),sl=byId.s_ON&&letzte(byId.s_ON.r),bl=byId.bj_ON&&letzte(byId.bj_ON.r);
+ $("#pv-hin").textContent="Stand: Preise "+(l?mon(datumOK(l[0])):"–")+", Baubeginne "+(sl?mon(datumOK(sl[0])):"–")+", Bevölkerung "+(bl?dts(datumOK(bl[0])):"–")+". Die drei Territorien (Yukon, Nordwest-Territorien, Nunavut) fehlen in diesen Tabellen. Zeile anklicken für die Verläufe.";
+ const cr=CMA.map(c=>({k:c,c:["<b>"+CN(c)+"</b>",fz(wert("n_"+c),1),fp(yoyId("n_"+c)),wert("m_"+c)==null?"–":fz(wert("m_"+c),0," CAD"),fp(yoyId("m_"+c)),fz(wert("l_"+c),1," %")]}));
+ tabelle($("#cv"),["Großstadtregion","Neubaupreisindex","zum Vorjahr","Miete 2 Zimmer (Herbst)","zum Vorjahr","Leerstandsquote (Herbst)"],cr,k=>regionDrawer(CN(k),["n_"+k,"m_"+k,"l_"+k]));
+ const ml=byId["m_"+CMA[0]]&&letzte(byId["m_"+CMA[0]].r);
+ $("#cv-hin").textContent="Preise: Neubaupreisindex (Haus und Grundstück). Mieten und Leerstand: CMHC-Erhebung, Mehrfamilienhäuser ab 6 Wohnungen, Erhebung "+(ml?ml[0].slice(0,4):"–")+". Regionen ohne Wert sind in der Quelltabelle nicht enthalten.";
+}
+/* ---------- Schaubild ---------- */
+function kanalBauen(){
+ const svg=$("#B");const C={rot:"#a63a2a",blau:"#2a6590",gruen:"#337350",gold:"#8f5f00"};
+ const N={
+  boc:{x:10,y:150,w:170,h:70,t:"Bank of Canada",s:"Leitzins",c:"blau",x2:"Die Bank of Canada setzt den Leitzins (Zielwert für den Tagesgeldsatz). Beschlüsse und Hintergrund: Oberthema 3. Der Zins für 5-jährige Hypotheken steht bei den Kennzahlen (Zinsen und Kredit)."},
+  osfi:{x:10,y:260,w:170,h:70,t:"OSFI (Aufsicht)",s:"Stresstest, Regeln",c:"gold",x2:"Die Bankenaufsicht OSFI setzt den „minimum qualifying rate“ für Hypotheken ohne Versicherung: der höhere Wert aus vereinbartem Zins plus 2 Prozentpunkten und 5,25 % (Quelle: OSFI, Seite „Minimum qualifying rate for uninsured mortgages“)."},
+  bank:{x:250,y:150,w:170,h:70,t:"Banken",s:"Hypotheken",c:"blau",x2:"Banken vergeben die Hypotheken. Wie viele Hypotheken es gibt und zu welchem Zins, steht in Oberthema 2 (Finanz und Kredit)."},
+  cmhc:{x:250,y:40,w:170,h:70,t:"CMHC (Bund)",s:"Hypothekenversicherung",c:"gold",x2:"Versicherte Hypotheken (Anzahlung unter 20 %): Preisgrenze 1,5 Mio. CAD seit 15.12.2024, Laufzeit bis 30 Jahre für alle Erstkäufer und Käufer von Neubauten (Quelle: Finanzministerium, Mitteilung Dezember 2024). Die CMHC liefert außerdem die Daten für Mieten, Leerstand und Baubeginne."},
+  hh:{x:490,y:100,w:190,h:70,t:"Haushalte",s:"Kauf oder Miete",c:"gruen",x2:"Haushalte kaufen mit einer Hypothek oder mieten. Zahlen zur Verschuldung der Haushalte stehen in Oberthema 2, zum Konsum in Oberthema 8."},
+  inv:{x:490,y:210,w:190,h:70,t:"Vermieter und Investoren",s:"Mietwohnungen",c:"gruen",x2:"Eigentümer vermieten Wohnungen. Die Mieten und der Leerstand in den Großstädten stehen im Bereich „Mieten und Leerstand“."},
+  markt:{x:760,y:150,w:190,h:70,t:"Wohnungsmarkt",s:"Preise, Mieten, Bau",c:"rot",x2:"Preise, Mieten und Neubau entstehen aus Angebot und Nachfrage. Gemessen werden Neubaupreisindex, Mieten, Leerstand und Baubeginne (siehe Kennzahlen unten)."},
+  bev:{x:760,y:40,w:190,h:70,t:"Bevölkerung",s:"Zuwanderung",c:"rot",x2:"Die Bevölkerung (Quartalsschätzung von Statistics Canada, Tabelle 17-10-0009) wirkt auf die Nachfrage nach Wohnraum. Die Personen mit befristeter Aufenthaltserlaubnis stehen in Oberthema 7."},
+  prov:{x:490,y:300,w:300,h:50,t:"Provinzen und Städte",s:"Steuern auf Leerstand und Ausländerkäufe",c:"gold",x2:"British Columbia: Spekulations- und Leerstandssteuer (2026: 3 % für ausländische Eigentümer, 1 % für Staatsbürger und Daueraufenthaltsberechtigte). Ontario: 25 % Non-Resident Speculation Tax. Der Bund hat zusätzlich das Gesetz zum Kaufverbot für Nicht-Kanadier. Quellen und Einzelheiten stehen unter „Regeln und Ereignisse“."}
+ };
+ const def=el("defs",{},svg);const m=el("marker",{id:"pf",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto"},def);el("path",{d:"M0,0L10,5L0,10z",fill:"#898781"},m);
+ const K=[["boc","bank",0],["osfi","bank",1],["cmhc","bank",2],["bank","hh",0],["bank","inv",0],["hh","markt",0],["inv","markt",0],["bev","markt",2],["prov","markt",1],["prov","hh",1]];
+ const mid=(a,s)=>{const n=N[a];return s===0?[n.x+n.w,n.y+n.h/2]:[n.x+n.w/2,n.y+n.h/2]};
+ K.forEach(k=>{const a=N[k[0]],b=N[k[1]];const x1=a.x+a.w,y1=a.y+a.h/2,x2=b.x,y2=b.y+b.h/2;let d;
+  if(k[2]===1){const sx=a.x+a.w/2,sy=a.y<b.y?a.y+a.h:a.y,ex=b.x+b.w/2,ey=b.y>a.y?b.y:b.y+b.h;d="M"+sx+","+sy+" L"+ex+","+ey;
+   el("path",{d:d,class:"kt",stroke:C.gold,"stroke-dasharray":"6 5"},svg)}
+  else if(k[2]===2){d="M"+(a.x+a.w/2)+","+(a.y+a.h)+" L"+(b.x+b.w/2)+","+b.y;el("path",{d:d,class:"kt",stroke:"#898781"},svg)}
+  else{d="M"+x1+","+y1+" C"+(x1+40)+","+y1+" "+(x2-40)+","+y2+" "+x2+","+y2;el("path",{d:d,class:"kt",stroke:"#898781"},svg)}});
+ Object.keys(N).forEach(id=>{const n=N[id];const g=el("g",{class:"nd",tabindex:"0",role:"button"},svg);
+  const rc=el("rect",{x:n.x,y:n.y,width:n.w,height:n.h,rx:10,stroke:C[n.c]},g);rc.style.fill="color-mix(in srgb, "+C[n.c]+" 24%, var(--flaeche))";
+  el("text",{x:n.x+n.w/2,y:n.y+n.h/2-4,"text-anchor":"middle"},g).textContent=n.t;
+  el("text",{x:n.x+n.w/2,y:n.y+n.h/2+14,"text-anchor":"middle",class:"s"},g).textContent=n.s;
+  const an=()=>{$("#iB").innerHTML="<b>"+esc(n.t)+":</b> "+esc(n.x2)};g.onclick=an;g.onkeydown=e=>{if(e.key==="Enter")an()}});
+}
+/* ---------- Regeln und Ereignisse (von Hand, mit Quelle) ---------- */
+const ZEIT=[
+ ["01.01.2023","Gesetz zum Verbot des Kaufs von Wohneigentum durch Nicht-Kanadier tritt in Kraft; im Februar 2024 bis 01.01.2027 verlängert (Quelle: CBC, 04.02.2024)."],
+ ["Juni 2021","OSFI führt die Untergrenze von 5,25 % im Stresstest für Hypotheken ohne Versicherung ein (Quelle: OSFI, Schreiben 2021 und Seite zum Minimum Qualifying Rate)."],
+ ["25.10.2022","Ontario: Non-Resident Speculation Tax steigt auf 25 %, im ganzen Land (laut Suchergebnis der Seite ontario.ca; die Seite war beim Abruf nicht erreichbar)."],
+ ["15.12.2024","Preisgrenze für versicherte Hypotheken steigt auf 1,5 Mio. CAD; 30 Jahre Laufzeit für alle Erstkäufer und alle Käufer von Neubauten (Quelle: Finanzministerium Kanada, Mitteilung Dezember 2024)."],
+ ["01.01.2026","British Columbia: Spekulations- und Leerstandssteuer steigt auf 3 % (ausländische Eigentümer und „untaxed worldwide earners“) und 1 % (Staatsbürger und Daueraufenthaltsberechtigte); 2025 waren es 2 % und 0,5 % (Quelle: Provinz British Columbia, Stand der Seite 03.07.2026)."],
+ ["05.11.2026","Haushaltsgesetz 2026 (Budget 2026): laut Sekundärquellen Vorschlag, das Kaufverbot für bestehende Wohnungen bis 01.01.2029 zu verlängern, Neubauten ausgenommen; Gesetzgebung nicht belegt (Quelle: Zusammenfassungen von Anwaltskanzleien, Stand 06.11.2026, nicht von der Primärquelle bestätigt)."],
+ ["01.01.2027","Geplanter Ablauf des Kaufverbots nach geltendem Gesetz; Entscheidung am 18.12.2026 nicht belegt, bei Finanzministerium und Justizministerium (Justice Laws) prüfen."],
+ ["01.01.2027","British Columbia: Satz der Spekulations- und Leerstandssteuer 4 % für ausländische Eigentümer und „untaxed worldwide owners“, 1 % für Staatsbürger und Daueraufenthaltsberechtigte (Quelle: Provinz British Columbia, Stand der Seite 03.07.2026)."]
+];
+function zeitBauen(){$("#zeit").innerHTML=ZEIT.map(z=>"<li><b>"+esc(z[0])+"</b><span>"+esc(z[1])+"</span></li>").join("")}
+/* ---------- Infokasten ---------- */
+function infokasten0(){
+ const g=(id,f)=>{const s=byId[id];return s?f(s,letzte(s.r)):"–"};
+ infokasten("#ik1",{titel:"Charakter des kanadischen Wohnungsmarkts",
+  satz:"Die Preise unterscheiden sich stark zwischen den Großstädten und Provinzen, die Hypothekenregeln setzen Bund und Aufsicht gemeinsam, Steuern auf Leerstand und Ausländerkäufe setzen die Provinzen und Städte. Die Daten für Mieten und Leerstand stammen von der CMHC und werden einmal im Jahr erhoben.",
+  kacheln:[[g("hyp",(s,l)=>pf(l[1],2)+" %"),"Zins für 5-jährige Hypotheken ("+g("hyp",(s,l)=>mon(datumOK(l[0])))+")"],[g("n_ca_j",(s,l)=>(l[1]>0?"+":"")+pf(l[1],1)+" %"),"Neubaupreise zum Vorjahr ("+g("n_ca_j",(s,l)=>mon(datumOK(l[0])))+")"],[g("s_ca",(s,l)=>pf(l[1],0)+" Tsd."),"Baubeginne, Jahresrate ("+g("s_ca",(s,l)=>mon(datumOK(l[0])))+")"],[g("bev_j",(s,l)=>(l[1]>0?"+":"")+pf(l[1],1)+" %"),"Bevölkerung zum Vorjahr ("+g("bev_j",(s,l)=>dts(datumOK(l[0])))+")"]],
+  quelle:"Quellen: Statistics Canada (Tabellen 34-10-0145, 18-10-0205, 34-10-0158, 17-10-0009). Die Zahlen werden mit dem täglichen Abruf aktualisiert, der Text ist von Hand verfasst."});
+}
+
+/* ---------- Heatmap: Kaufpreise und Mieten nach Region ---------- */
+const GEO={"St. John's": [47.5647, -52.7067], "Halifax": [44.6486, -63.5859], "Fredericton": [45.9488, -66.6292], "Moncton": [46.0986, -64.8004], "Saint John": [45.2788, -66.0585], "Drummondville": [45.8864, -72.5019], "Montréal": [45.5032, -73.5698], "Ottawa - Gatineau (Quebec part)": [45.4278, -75.711], "Québec": [46.8137, -71.2084], "Saguenay": [48.406, -71.0692], "Sherbrooke": [45.4033, -71.889], "Trois-Rivières": [46.3432, -72.5428], "Barrie": [44.3893, -79.6901], "Belleville - Quinte West": [44.2436, -77.3608], "Brantford": [43.1408, -80.2632], "Greater Sudbury": [46.4927, -80.9912], "Guelph": [43.5461, -80.2493], "Hamilton": [43.2561, -79.8729], "Kingston": [44.3054, -76.4284], "Kitchener - Cambridge - Waterloo": [43.4513, -80.4928], "London": [42.9837, -81.2496], "Oshawa": [43.8976, -78.8635], "Ottawa - Gatineau (Ontario part)": [45.4209, -75.6901], "Peterborough": [44.3048, -78.3199], "St. Catharines - Niagara": [43.158, -79.2441], "Thunder Bay": [48.4064, -89.2598], "Toronto": [43.6535, -79.3839], "Windsor": [42.2859, -82.9781], "Winnipeg": [49.8955, -97.1385], "Regina": [50.448, -104.6159], "Saskatoon": [52.1318, -106.6608], "Calgary": [51.0456, -114.0575], "Edmonton": [53.5462, -113.4912], "Lethbridge": [49.6946, -112.8331], "Red Deer": [52.2691, -113.8141], "Abbotsford - Mission": [49.0521, -122.3295], "Chilliwack": [49.171, -121.9526], "Kamloops": [50.6758, -120.3394], "Kelowna": [49.8879, -119.4959], "Nanaimo": [49.1639, -123.9381], "Vancouver": [49.2609, -123.114], "Victoria": [48.4283, -123.365]};
+const HM_N=k=>k.replace(" - ","–").replace(" (Ontario part)"," (Ontario-Teil)").replace(" (Quebec part)"," (Quebec-Teil)");
+const HM_MODI=[["kauf","Kaufpreis, alle Wohnungstypen"],["kauf_w","Kaufpreis, Eigentumswohnung"],["miete_a","Angebotsmiete, 2-Zimmer-Wohnung"],["miete_b","Gezahlte Miete, 2-Zimmer-Wohnung"]];
+const HM_TEXT={kauf:"MLS-Richtpreis (Benchmark) für alle Wohnungstypen zusammen, CAD",kauf_w:"MLS-Richtpreis (Benchmark) für Eigentumswohnungen, CAD",miete_a:"Durchschnittliche Angebotsmiete, Wohnung mit 2 Schlafzimmern, CAD je Monat",miete_b:"Durchschnittliche gezahlte Miete, Wohnung mit 2 Schlafzimmern, CAD je Monat"};
+function heatmap(){
+ const K=F.karte;if(!K||!window.L){$("#hm-karte").parentNode.parentNode.style.display="none";return}
+ const hell=()=>document.documentElement.dataset.theme==="light";
+ const map=L.map("hm-karte",{minZoom:3,zoomSnap:.5}).fitBounds([[43.0,-128.0],[55.0,-56.0]]);
+ const ESRI="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/",ATTR="Karte: Esri, HERE, Garmin, © OpenStreetMap-Mitwirkende";
+ map.createPane("beschriftung");map.getPane("beschriftung").style.zIndex=650;map.getPane("beschriftung").style.pointerEvents="none";
+ const T={dark:[L.tileLayer(ESRI+"World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",{maxZoom:12,attribution:ATTR}),L.tileLayer(ESRI+"World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",{maxZoom:12,pane:"beschriftung"})],
+  light:[L.tileLayer(ESRI+"World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",{maxZoom:12,attribution:ATTR}),L.tileLayer(ESRI+"World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",{maxZoom:12,pane:"beschriftung"})]};
+ let akt=null;function basis(){if(akt)akt.forEach(l=>map.removeLayer(l));akt=hell()?T.light:T.dark;akt.forEach(l=>l.addTo(map));akt[0].bringToBack()}
+ basis();$("#theme").addEventListener("click",()=>setTimeout(basis,0));
+ const mon_=d=>d?mon(datumOK(d)):"–";
+ function wert(c,m){const r=K.regionen[c]||{},p=r.preis,mi=r.miete||{};
+  if(m==="kauf")return p&&p.gesamt?{v:p.gesamt,vj:p.gesamt_vj}:null;
+  if(m==="kauf_w")return p&&p.wohnung?{v:p.wohnung,vj:null}:null;
+  const ser=m==="miete_a"?mi.zi2_angebot:mi.zi2_bezahlt;if(!ser||!ser.length)return null;const l=ser[ser.length-1];
+  const ziel=(+l[0].slice(0,4)-1)+l[0].slice(4);const v1=ser.find(x=>x[0]===ziel);return {v:l[1],vj:v1?v1[1]:null,d:l[0]}}
+ function popup(c){const r=K.regionen[c]||{},p=r.preis,mi=r.miete||{};const lz=a=>a&&a.length?pf(letzte(a)[1],0)+" CAD":"–";
+  let h='<b class="pt">'+esc(HM_N(c))+'</b>';
+  if(p){h+='<div><i>Kaufpreise, MLS-Richtpreis, '+mon_(p.datum+"-01")+'</i><br><span style="color:#888">Preisgebiet des Verbands: '+esc(p.gebiet.replace(/_/g," ").toLowerCase().replace(/(^|\s)\S/g,x=>x.toUpperCase()))+'</span></div><table><tr><td>Alle Typen</td><td class="z"><b>'+pf(p.gesamt,0)+' CAD</b></td></tr>'
+   +(p.einfamilienhaus?'<tr><td>Einfamilienhaus</td><td class="z">'+pf(p.einfamilienhaus,0)+' CAD</td></tr>':'')+(p.reihenhaus?'<tr><td>Reihenhaus</td><td class="z">'+pf(p.reihenhaus,0)+' CAD</td></tr>':'')+(p.wohnung?'<tr><td>Eigentumswohnung</td><td class="z">'+pf(p.wohnung,0)+' CAD</td></tr>':'')
+   +(p.gesamt_vj?'<tr><td>zum Vorjahresmonat</td><td class="z">'+fp((p.gesamt/p.gesamt_vj-1)*100)+'</td></tr>':'')+'</table>'}
+  else h+='<div style="color:#888">Kaufpreise: keine Angabe in der CREA-Datei für diese Region.</div>';
+  if(mi.zi2_angebot||mi.zi2_bezahlt){const d=(mi.zi2_angebot||mi.zi2_bezahlt).slice(-1)[0][0];h+='<div style="margin-top:4px"><i>Mieten, Wohnung, '+mon_(d)+'</i></div><table><tr><td>2 Zimmer, Angebot</td><td class="z"><b>'+lz(mi.zi2_angebot)+'</b></td></tr><tr><td>2 Zimmer, gezahlt</td><td class="z">'+lz(mi.zi2_bezahlt)+'</td></tr><tr><td>1 Zimmer, Angebot</td><td class="z">'+lz(mi.zi1_angebot)+'</td></tr></table>'}
+  else h+='<div style="color:#888;margin-top:4px">Mieten: keine Angabe.</div>';
+  return h}
+ const grp=L.layerGroup().addTo(map);let modus="kauf",marker={};
+ function farbe(t){return "hsl("+(60-60*t).toFixed(0)+",90%,"+(55-12*t).toFixed(0)+"%)"}
+ function zeichnen(){
+  grp.clearLayers();marker={};const R=[];
+  Object.keys(GEO).forEach(c=>{const w=wert(c,modus);R.push({c:c,w:w})});
+  const vals=R.filter(x=>x.w).map(x=>x.w.v),mn=Math.min(...vals),mx=Math.max(...vals);
+  R.forEach(x=>{const g=GEO[x.c];let m;
+   if(x.w){const t=mx>mn?(x.w.v-mn)/(mx-mn):0;m=L.circleMarker([g[0],g[1]],{radius:7+10*t,color:"#fff",weight:1,opacity:.8,fillColor:farbe(t),fillOpacity:.88})}
+   else m=L.circleMarker([g[0],g[1]],{radius:5,color:"#888",weight:1,opacity:.7,fillColor:"#777",fillOpacity:.35});
+   m.bindPopup(popup(x.c),{maxWidth:300});m.bindTooltip(HM_N(x.c)+(x.w?": "+pf(x.w.v,0)+" CAD":": keine Angabe"));grp.addLayer(m);marker[x.c]=m});
+  $("#hm-titel").textContent=HM_MODI.find(a=>a[0]===modus)[1];
+  $("#hm-leg").innerHTML=HM_TEXT[modus]+'<div class="bar"></div><div class="lr"><span>'+pf(mn,0)+' CAD</span><span>'+pf(mx,0)+' CAD</span></div>';
+  const L2=R.filter(x=>x.w).sort((a,b)=>b.w.v-a.w.v);
+  let h="<tr><th>Region</th><th>Wert (CAD)</th><th>zum Vorjahr</th></tr>";
+  L2.forEach(x=>{h+='<tr class="kl2" tabindex="0" data-k="'+esc(x.c)+'"><td>'+esc(HM_N(x.c))+'</td><td>'+pf(x.w.v,0)+'</td><td>'+(x.w.vj?fp((x.w.v/x.w.vj-1)*100):"–")+'</td></tr>'});
+  R.filter(x=>!x.w).forEach(x=>{h+='<tr><td style="color:var(--text2)">'+esc(HM_N(x.c))+'</td><td colspan="2" style="color:var(--text2)">keine Angabe</td></tr>'});
+  $("#hm-tab").innerHTML=h;
+  $("#hm-tab").querySelectorAll("tr.kl2").forEach(tr=>{const go=()=>{const m=marker[tr.dataset.k];map.flyTo(m.getLatLng(),Math.max(map.getZoom(),6),{duration:.6});m.openPopup()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==="Enter")go()}});
+ }
+ const bh=$("#hm-modi");bh.innerHTML="";
+ const bs=HM_MODI.map(a=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=a[1];b.setAttribute("aria-pressed",a[0]===modus);b.onclick=()=>{modus=a[0];bs.forEach((x,i)=>x.setAttribute("aria-pressed",HM_MODI[i][0]===modus));zeichnen()};bh.appendChild(b);return b});
+ zeichnen();setTimeout(()=>map.invalidateSize(),300);
+ $("#hm-hin").textContent="Kaufpreise: CREA, MLS® Home Price Index, Richtpreis („Benchmark“) für ein typisches Objekt der Region, Stand "+mon_((K.preis_stand||"")+"-01")+", nicht saisonbereinigt. Das ist kein Durchschnitt der Verkäufe. Die Preisgebiete sind die Gebiete der Immobilienverbände und decken sich nicht genau mit den Großstadtregionen von Statistics Canada, in denen die Mieten gemessen werden. Mieten: Statistics Canada, Tabelle 46-10-0092 (experimentelle Schätzung), Quartal "+(K.miete_stand||"–")+". Angebotsmiete (asking rent) ist die verlangte Miete, gezahlte Miete (paid rent) die tatsächlich gezahlte. Graue Punkte haben im gewählten Wert keine Angabe. Die Lage der Punkte ist die Stadtmitte (OpenStreetMap Nominatim). Kreisgröße und Farbe zeigen die Höhe des Werts im gewählten Vergleich. Punkt oder Tabellenzeile anklicken für Einzelheiten.";
+}
+/* ---------- Start ---------- */
+$("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-thema",r.dataset.theme)}catch(e){}});
+try{const t=localStorage.getItem("dashboard-thema");if(t)document.documentElement.dataset.theme=t}catch(e){}
+if(F&&F.preise){
+ sicher("Reihen",reihenBauen);
+ sicher("Infokasten",infokasten0);
+ sicher("Kacheln",kacheln);
+ sicher("Tabellen",tabellenBauen);
+ sicher("Schaubild",kanalBauen);
+ sicher("Zeit",zeitBauen);
+ sicher("Heatmap",heatmap);
+ const lp=byId.n_ca&&letzte(byId.n_ca.r);
+ $("#unter").innerHTML+=" · Stand der Daten: Neubaupreise "+(lp?mon(datumOK(lp[0])):"–")+(DATA.stand?", Datenabruf "+dts(DATA.stand):"");
+ $("#stand").textContent="Datenstand: Neubaupreise "+(lp?mon(datumOK(lp[0])):"–")+", Baubeginne "+(byId.s_ca?mon(datumOK(letzte(byId.s_ca.r)[0])):"–")+", Hypothekenzins "+(byId.hyp?mon(datumOK(letzte(byId.hyp.r)[0])):"–")+", Mieten und Leerstand "+(byId.l_alle?letzte(byId.l_alle.r)[0].slice(0,4):"–");
+ const fe=F._fehler||{};if(Object.keys(fe).length)$("#stand").textContent+=" · Ausfälle beim Abruf: "+Object.keys(fe).join(", ");
+}else{document.body.insertAdjacentHTML("beforeend","<p class='hinw' style='padding:6px 20px'>Die Immobilien-Daten sind noch nicht auf dem Server (der Datenabruf läuft zweimal täglich).</p>")}
+</script>
+<script src="seitenhintergrund.js?v=20261023"></script>
+</div>
+</body>
+</html>
