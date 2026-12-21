@@ -1,0 +1,14 @@
+# Einmaliger Test: sind die Neuseeland-Quellen vom GitHub-Server aus erreichbar? Aendert keine Seiten. Von Hand startbar.
+name: Quellen pruefen Neuseeland
+
+on:
+  workflow_dispatch:
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository holen
+        uses: actions/checkout@v4
+      - name: Neuseeland-Quellen pruefen
+        run: python3 -X utf8 skripte/Quellen_Pruefen_NZ.py
