@@ -1,0 +1,35 @@
+# Schneller Einzel-Workflow nur fuer Neuseeland (ca. 30 Sekunden). Von Hand startbar.
+# Der normale Workflow "Daten aktualisieren" holt weiterhin alle Laender zweimal taeglich.
+name: Daten Neuseeland
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  neuseeland:
+    runs-on: ubuntu-latest
+    env:
+      LAENDER_DATEN: ${{ github.workspace }}/laender/daten
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+    steps:
+      - name: Repository holen
+        uses: actions/checkout@v4
+
+      - name: Laenderanalyse Neuseeland
+        run: python3 -X utf8 skripte/Laender_Abrufen_NZ.py
+
+      - name: Aktualisierte Daten zurueckschreiben
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add laender/daten/nz.js
+          if git diff --cached --quiet; then
+            echo "Keine Aenderungen."
+          else
+            git commit -m "Daten Neuseeland aktualisiert ($(date -u '+%Y-%m-%d %H:%M') UTC)"
+            git pull --rebase origin main
+            git push
+          fi
