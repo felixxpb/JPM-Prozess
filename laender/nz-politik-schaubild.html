@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Neuseeland · Politik: Der Staat verständlich</title>
+<style>
+:root{
+  --flaeche:#fcfcfb; --ebene:#f9f9f7; --text:#0b0b0b; --text2:#52514e; --stumm:#898781;
+  --raster:#e1e0d9; --achse:#c3c2b7; --rand:rgba(11,11,11,.10);
+  --c1:#2f6f9f; --c2:#6b4f8a; --c3:#3d7a56; --c4:#8a5a2b; --cb:#52514e;
+  --h1:#e6f0f7; --hb:#efeee9;
+  --gut:#006300; --warn:#b97a00; --schatten:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --flaeche:#1a1a19; --ebene:#0d0d0d; --text:#fff; --text2:#c3c2b7; --stumm:#898781;
+  --raster:#2c2c2a; --achse:#383835; --rand:rgba(255,255,255,.12);
+  --c1:#5fa0d3; --c2:#ab8fd0; --c3:#56b27d; --c4:#d39a5a; --cb:#c3c2b7;
+  --h1:#16222c; --hb:#232321;
+  --gut:#0ca30c; --warn:#fab219; --schatten:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 20px 56px;background:var(--ebene);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto}
+header{padding:20px 0 6px;display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:650}
+.unter{color:var(--text2);font-size:13px}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.tool{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 12px;cursor:pointer}
+.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}
+.zurueck-knopf:hover{border-color:var(--text)}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:6px 0 12px}
+.pkt{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.pkt.auto{background:var(--gut)}.pkt.man{background:var(--stumm)}
+/* Wichtig-Kasten */
+.wichtig{display:flex;gap:12px;background:var(--flaeche);border:1px solid var(--rand);border-left:6px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0 14px;box-shadow:var(--schatten)}
+.wichtig .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+:root[data-theme="dark"] .wichtig .wi{color:#111}
+.wichtig b.wt{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
+.wichtig p{margin:0;font-size:14px}
+.wichtig .qq{font-size:11.5px;color:var(--stumm);margin-top:3px}
+/* Kacheln */
+.k{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-radius:9px;padding:9px 11px 8px;box-shadow:var(--schatten);transition:transform .15s,border-color .15s}
+.k:hover{transform:translateY(-1px);border-color:var(--c)}.k:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.kt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kn{font-size:12.5px;color:var(--text2);font-weight:600}
+.kd{font-size:11px;color:var(--stumm);white-space:nowrap}
+.kw{font-size:23px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.ks{font-size:11.8px;color:var(--text2);margin-top:1px}
+.spark{display:block;width:100%;height:30px;margin-top:3px}
+.k.offen{opacity:.8;border-style:dashed;cursor:default}.k.offen .kw{font-size:15px;color:var(--stumm)}
+.c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.cb{--c:var(--cb)}
+.band{background:var(--hb);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bandinhalt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* Verstaendnis */
+.versteh{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:6px 18px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.versteh>h2{margin:12px 0 2px;font-size:17px}
+.versteh .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px}
+.versteh details{border-top:1px solid var(--raster);padding:6px 0}
+.versteh details:first-of-type{border-top:0}
+.versteh summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:4px 0;list-style:none}
+.versteh summary::-webkit-details-marker{display:none}
+.versteh summary:before{content:"▸";display:inline-block;width:18px;color:var(--text2);transition:transform .15s}
+.versteh details[open]>summary:before{transform:rotate(90deg)}
+.versteh summary:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+.versteh .inh{padding:2px 0 6px 18px;font-size:14px}
+.versteh ul{margin:4px 0;padding-left:20px}.versteh li{margin:3px 0}
+.dia{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.dia svg{width:100%;height:auto;display:block}
+.dia text{font-family:inherit}
+.dia .nt{font-size:13px;font-weight:700;fill:#0b1620}.dia .ns{font-size:11px;fill:#16303f}
+.dia .lab{font-size:11.5px;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:5px;stroke-linejoin:round}
+.dia .zt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.dia .nd,.dia .fl{cursor:pointer;outline:none}
+.dia .nd:hover rect,.dia .nd:hover polygon,.dia .nd:focus-visible rect,.dia .nd.on rect,.dia .nd.on polygon{stroke:#fff;stroke-width:3.5}
+.dia .fl:hover .l,.dia .fl.on .l{stroke-width:6}
+.leg{font-size:12.5px;color:var(--text2);margin:2px 0 4px}
+.info{background:var(--ebene);border:1px solid var(--rand);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;font-size:13.5px;min-height:44px;margin-top:6px}
+/* Unterthemen */
+.ut{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.ut section{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.ut h3{margin:0 0 4px;font-size:15px}.ut h3 span{color:var(--c);margin-right:6px}
+.ut p,.ut li{font-size:13.5px;margin:3px 0}.ut ul{margin:4px 0;padding-left:18px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:3px 6px 3px 0}.tb td{padding:4px 6px 4px 0;border-bottom:1px solid var(--raster)}.tb td.hk{font-weight:700;color:var(--warn)}
+.ut .offenhin{font-size:12.5px;color:var(--warn);border-left:3px solid var(--warn);padding:2px 8px;margin-top:6px}
+.ut .wichtig{margin:8px 0 2px;padding:7px 10px}.ut .wichtig p{font-size:13px}
+/* Gilt-Kachel */
+.gilt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-left:8px solid var(--c4);border-radius:12px;padding:16px 20px;box-shadow:var(--schatten);margin-bottom:14px;transition:transform .15s,border-color .15s}
+.gilt:hover{transform:translateY(-1px);border-color:var(--c4)}.gilt:focus-visible{outline:2px solid var(--c4);outline-offset:2px}
+.gilt h2{margin:0 0 2px;font-size:19px}.gilt .gs{color:var(--text2);font-size:13.5px}
+.gilt .gz{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 6px}
+.gilt .gz div b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gilt .gz div span{font-size:12px;color:var(--text2)}
+.gilt .oeffnen{display:inline-block;background:var(--text);color:var(--flaeche);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:650}
+/* Zeitstrahl */
+.panel{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 16px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.panel h2{margin:4px 0 2px;font-size:17px}
+.ev{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
+.ev:first-of-type{border-top:0}.ev .d{width:92px;font-weight:650;flex:none}
+.termine{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
+/* Drawer + Overlay */
+#schatten{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#schatten.offen{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto}
+#drawer.offen{transform:none}
+#gp{position:fixed;inset:3vh 3vw;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:22;overflow-y:auto;display:none}
+#gp.offen{display:block}
+.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c,var(--c1));padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
+.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c,var(--c1));text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.zu{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 10px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
+.db{padding:14px 18px 40px}
+.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
+.btns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+svg.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
+.db p{margin:0 0 8px;font-size:14px}
+.db table{width:100%;border-collapse:collapse;font-size:13px}
+.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
+.db a{color:inherit}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tab{font:inherit;font-size:13.5px;font-weight:600;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--text);color:var(--flaeche)}
+.schritt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c4);border-radius:9px;padding:8px 12px;margin:8px 0}
+.schritt:hover,.schritt[aria-expanded="true"]{border-color:var(--c4)}
+.schritt b{display:block;font-size:14px}.schritt .sd{font-size:12px;color:var(--c4);font-weight:700}
+.schritt .st{display:none;font-size:13.5px;margin-top:4px;color:var(--text2)}.schritt[aria-expanded="true"] .st{display:block}
+@media (max-width:980px){.bandinhalt{grid-template-columns:repeat(2,1fr)}.ut{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+
+.art{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.art div{background:var(--ebene);border:1px solid var(--rand);border-radius:8px;padding:6px 10px;font-size:13px}.art b{display:block}
+.prinz{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.prinz span{border:1px solid var(--rand);background:var(--ebene);border-radius:99px;padding:2px 12px;font-size:12.5px;font-weight:600}
+.saeulen{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0}
+.sl{background:var(--flaeche);border:1px solid var(--rand);border-top:5px solid var(--c);border-radius:12px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.sl.k{--c:#4cc38a}.sl.p{--c:#5aa9e6}.sl.g{--c:#f2a65a}
+.sl .art1{font-size:11.5px;font-weight:700;letter-spacing:.07em;color:var(--c)}.sl h3{margin:2px 0 2px;font-size:17px}.sl .kern{color:var(--text2);font-size:13.5px;margin:0 0 6px}
+.sl h4{margin:8px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2)}.sl ul{margin:2px 0;padding-left:18px;font-size:13.5px}
+.zahl{display:flex;gap:10px}.zahl div{flex:1;background:var(--ebene);border-radius:8px;padding:6px 10px}.zahl b{font-size:22px;display:block}.zahl span{font-size:12px;color:var(--text2)}
+.h2{font-size:17px;margin:22px 0 4px}
+.was{color:var(--text2);font-size:13.5px;margin:0 0 6px}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
+.zw{background:var(--flaeche);border:1px solid var(--rand);border-top:5px solid var(--c);border-radius:12px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.zw h3{margin:0 0 4px;font-size:16px}.zw ul{margin:3px 0;padding-left:18px;font-size:13.5px}.zw .nm{font-size:12.5px;color:var(--text2)}
+/* Wahlsystem */
+.wkacheln{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.wk{all:unset;box-sizing:border-box;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:6px solid var(--c);border-radius:9px;padding:9px 12px}
+.wk:hover,.wk.on{outline:2px solid var(--c)}
+.wk .z{display:block;font-size:22px;font-weight:700;color:var(--c)}.wk b{display:block;font-size:13.5px}.wk span.t{font-size:12px;color:var(--text2)}
+.zettel{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.zz{flex:1 1 300px;border-radius:9px;padding:10px 12px;border:1px solid var(--rand);font-size:13px;background:var(--ebene)}
+.zz.g{border-left:6px solid #4cc38a}.zz.w{border-left:6px solid var(--achse)}
+.zz b{display:block;font-size:13.5px;margin-bottom:3px}
+.knopf{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1.5px solid var(--achse);border-radius:8px;padding:5px 14px;cursor:pointer;margin-right:6px}
+.knopf.on{border-color:var(--text);font-weight:700}
+.balken{margin:10px 0}
+.bz{display:grid;grid-template-columns:130px 1fr 60px;gap:10px;align-items:center;margin:5px 0;font-size:13px}
+.bg{position:relative;height:26px;background:var(--ebene);border-radius:6px;border:1px solid var(--rand)}
+.bf{height:100%;border-radius:5px;transition:width .35s}
+.mitte{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--text)}
+.mlab{position:absolute;top:-20px;transform:translateX(-50%);font-size:11px;color:var(--text2);white-space:nowrap}
+.bsp{font-size:12px;color:var(--warn);font-weight:600}
+.quote{margin:12px 0 4px;font-size:13px;color:var(--text2)}
+@media(max-width:900px){.saeulen,.zwei{grid-template-columns:1fr}.art{grid-template-columns:repeat(2,1fr)}.bz{grid-template-columns:90px 1fr 50px}}
+</style>
+<script src="infokasten.js?v=1"></script>
+</head>
+<body data-flagge="../bilder/flaggen/neuseeland.jpg">
+<div class="wrap">
+<a href="nz-politik.html" class="zurueck-knopf">← Neuseeland, Politik</a>
+<h1>Neuseeland – Politik: Der Staat verständlich</h1>
+<div class="unter">Länderanalyse, Oberthema 1 · Wie die Macht in Neuseeland verteilt ist: Fundament, die drei Gewalten, Zentralstaat und Kommunen, der Kreislauf, die Verfassungsänderung, der Weg eines Gesetzes und das Wahlsystem · Alles anklickbar, wo Pfeile, Bausteine und Kacheln stehen · Jede Aussage mit Quelle, Stand 27.12.2026 · Daten und Fakten, keine Bewertung</div>
+
+<div id="ik1"></div>
+
+<h2 class="h2">1 · Das Fundament: Eine Verfassung ohne einzelnes Dokument</h2>
+<div class="panel"><h3 style="margin:0 0 4px">Der Constitution Act 1986, weitere Gesetze, der Vertrag von Waitangi und Konventionen</h3>
+<p style="margin:0">Neuseeland ist eine konstitutionelle Monarchie mit parlamentarischer Demokratie. Anders als die meisten Staaten hat es kein einzelnes Verfassungsdokument. Die Verfassung ist die Summe aus geschriebenen und ungeschriebenen Quellen: der Constitution Act 1986 spielt eine zentrale Rolle, daneben stehen weitere Gesetze, Orders in Council, Letters Patent, Gerichtsentscheidungen, die Grundsätze des Vertrags von Waitangi sowie ungeschriebene Traditionen und Konventionen. Es gibt keinen technischen Unterschied zwischen gewöhnlichen Gesetzen und „Verfassungsrecht“, kein Gesetz hat einen höheren Rang. Staatsoberhaupt ist der König (Charles III), vertreten durch die Generalgouverneurin (Dame Cindy Kiro, im Amt seit 21.10.2021); Regierungschef ist der Premierminister. Die volle gesetzliche Unabhängigkeit von Großbritannien erlangte Neuseeland 1947 (Quellen: Wikipedia, „Constitution of New Zealand“, „Politics of New Zealand“, „Governor-General of New Zealand“).</p>
+<div class="prinz"><span>Einheitsstaat</span><span>Einkammerparlament</span><span>Verhältniswahl (MMP)</span><span>Keine einzelne Verfassungsurkunde</span><span>Vertrag von Waitangi</span></div>
+<div class="art">
+<div><b>Constitution Act 1986</b>legt den Rahmen und die Befugnisse von Regierung, Parlament und Gerichten fest; ersetzte den Constitution Act 1852 und das Statute of Westminster</div>
+<div><b>Electoral Act 1993</b>bestimmte Teile können nur mit 75 % im Parlament oder per Volksabstimmung geändert werden</div>
+<div><b>Vertrag von Waitangi (1840)</b>Teil der ungeschriebenen Verfassung; im Treaty of Waitangi Act 1975 gesetzlich verankert</div>
+<div><b>Konventionen</b>zum Beispiel: Premierminister wird, wer das Vertrauen des Repräsentantenhauses hat</div>
+</div>
+<div class="fuss" style="margin-top:8px">Quellen: Wikipedia, „Constitution of New Zealand“, „Constitution Act 1986“, „Treaty of Waitangi“, „Prime Minister of New Zealand“ (alle Sekundärquellen); die Gesetzestexte selbst (legislation.govt.nz) liefern für Abrufe keinen Inhalt.</div></div>
+
+<h2 class="h2">2 · Die drei Gewalten</h2>
+<p class="was">Gesetzgebung, Regierung und Gerichte. Die Regierung braucht das Vertrauen des Repräsentantenhauses; die Gerichte legen Gesetze aus und entscheiden Streit. Eine Besonderheit: Das Parlament besteht aus der Krone und dem Repräsentantenhaus, es gibt keine zweite Kammer.</p>
+<div class="saeulen">
+<div class="sl k"><div class="art1">PARLAMENT · LEGISLATIVE</div><h3>Krone und Repräsentantenhaus</h3><p class="kern">Beschließt Gesetze. Das Parlament besteht aus dem Monarchen und dem Repräsentantenhaus (House of Representatives), einer einzigen Kammer.</p>
+<div class="zahl"><div><b>130</b><span>Sitze nach der Wahl vom 07.11.2026 (71 Wahlkreise, 59 Liste)</span></div><div><b>1</b><span>Kammer</span></div></div>
+<h4>Repräsentantenhaus</h4><ul><li>Gewählt nach dem Verhältniswahlsystem MMP; allgemeine Wahlen mindestens alle drei Jahre</li><li>Die Zahl der Sitze kann durch Überhangmandate steigen (2026: 10 Überhangsitze)</li></ul>
+<h4>Gesetzgebung</h4><ul><li>Gesetzentwürfe durchlaufen mehrere Lesungen im Haus (siehe Prozessdiagramm unten); die Krone stimmt zuletzt zu (Royal Assent)</li></ul>
+<div class="fuss">Quellen: Wikipedia, „Politics of New Zealand“, „New Zealand Parliament“, „2026 New Zealand general election“.</div></div>
+<div class="sl p"><div class="art1">REGIERUNG · EXEKUTIVE</div><h3>Premierminister und Kabinett</h3><p class="kern">Führt Politik und Verwaltung. Das Kabinett wird vom Premierminister geleitet und tagt einmal pro Woche; es ist nicht per Gesetz geschaffen, bringt aber fast alle seine Gesetzentwürfe durch das Parlament.</p>
+<div class="zahl"><div><b>1</b><span>Premierminister (bis zur Neubildung: Christopher Luxon, geschäftsführend)</span></div><div><b>Kabinett</b><span>haftet dem Parlament gemeinsam</span></div></div>
+<h4>Bindung</h4><ul><li>Die Generalgouverneurin muss als Premierminister die Person wählen, die am ehesten das Vertrauen (die Unterstützung) des Repräsentantenhauses hat, in der Regel die Führung der größten Partei</li><li>Premierminister und Kabinett sind der Generalgouverneurin, dem Haus, ihrer Partei und letztlich den Wählern verantwortlich</li><li>Alle Kabinettsminister gehören zum Executive Council, das die Generalgouverneurin bei ihren förmlichen Aufgaben berät</li></ul>
+<div class="fuss">Quellen: Wikipedia, „Prime Minister of New Zealand“, „Cabinet of New Zealand“. Die Regierungsbildung nach der Wahl vom 07.11.2026 läuft noch (siehe Seite Politik).</div></div>
+<div class="sl g"><div class="art1">GERICHTE · JUDIKATIVE</div><h3>Vier Instanzen und Māori-Gerichte</h3><p class="kern">Legen Gesetze aus, entscheiden Streit und entwickeln das Fallrecht. Sie sind unabhängig; das Justizministerium unterstützt sie.</p>
+<div class="zahl"><div><b>6</b><span>Mitglieder des Supreme Court</span></div><div><b>10</b><span>Mitglieder des Court of Appeal</span></div></div>
+<h4>Aufbau</h4><ul><li>Supreme Court (oberstes Gericht), Court of Appeal (Berufung in Rechtsfragen), High Court (schwere Straftaten, Zivilsachen, Berufungen), District Court (58 Standorte)</li><li>Eigene Gerichte für Māori-Land (Māori Land Court und Māori Appellate Court)</li></ul>
+<h4>Ernennung</h4><ul><li>Richter ernennt die Generalgouverneurin auf Rat des Attorney-General; beim Chief Justice auf Rat des Premierministers (laut Suchergebnissen zu courtsofnz.govt.nz; Māori Land Court: auf Empfehlung des Ministers für Māori-Angelegenheiten)</li></ul>
+<div class="fuss">Quellen: Wikipedia, „Judiciary of New Zealand“; Courts of New Zealand und Te Ara laut Suchergebnissen (nicht am Original gelesen).</div></div>
+</div>
+
+<h2 class="h2">3 · Zentralstaat, Kommunen und der Vertrag von Waitangi</h2>
+<p class="was">Neuseeland ist ein Einheitsstaat: Es gibt keine Bundesländer mit eigener Gesetzgebung. Die Kommunen üben Aufgaben aus, die das Parlament ihnen per Gesetz überträgt. Eine eigene Rolle spielt der Vertrag von Waitangi.</p>
+<div class="zwei">
+<div class="zw" style="--c:#6cb8f2"><h3>Zentralstaat und Kommunen</h3><ul><li>Die oberste Gewalt liegt bei der Zentralregierung; Gesetze des Parlaments übertragen Befugnisse an die Kommunen</li><li>Nach dem Local Government Act 2002: 67 Territorial Authorities (Städte und Bezirke; zuständig für Straßen, Baugenehmigungen, Wasser) und 11 Regional Councils (Umweltmanagement, Nahverkehr)</li><li>Einige Territorial Authorities nehmen auch regionale Aufgaben wahr (Unitary Authorities)</li></ul><p class="nm">Quelle: Wikipedia, „Local government in New Zealand“.</p></div>
+<div class="zw" style="--c:#b48ae6"><h3>Vertrag von Waitangi und Māori-Vertretung</h3><ul><li>Der Vertrag von 1840 zwischen der britischen Krone und Māori-Häuptlingen (rangatira) ist Teil der ungeschriebenen Verfassung; der Treaty of Waitangi Act 1975 verankerte ihn gesetzlich</li><li>Das Waitangi Tribunal (seit 1975) untersucht Beschwerden von Māori über Handlungen oder Unterlassungen der Krone seit 1840. Es ist kein Gericht, seine Empfehlungen sind für die Krone nicht bindend</li><li>Māori-Wahlkreise sind reservierte Sitze für die Vertretung der Māori im Parlament (zurzeit sieben)</li></ul><p class="nm">Quellen: Wikipedia, „Treaty of Waitangi“, „Waitangi Tribunal“, „Māori electorates“; Zahl der Wahlkreise laut Suchergebnis (Stand 2020, kann sich je nach Māori Electoral Option ändern).</p></div>
+</div>
+
+<h2 class="h2">4 · So funktioniert das System: der Kreislauf</h2>
+<p class="was">Die Wähler wählen das Repräsentantenhaus. Aus dem Vertrauen des Hauses entsteht die Regierung. Die Generalgouverneurin beruft das Parlament ein, löst es auf, ernennt Minister und Richter und erteilt Gesetzen die Zustimmung. Gerichte legen die Gesetze aus. Es sind nur Beziehungen eingezeichnet, die mit Quelle belegt sind. Alles ist anklickbar.</p>
+<div class="panel">
+<p class="leg"><b style="color:#b48ae6">Lila</b>: Wahl und Volk · <b style="color:#6cb8f2">Blau</b>: Vertrauen und Kontrolle · <b style="color:#4cc38a">Grün</b>: Gesetzgebung · <b style="color:#ffd166">Gold</b>: Krone · <b style="color:#9aa7b5">Grau</b>: Verfassung und Kommunen</p>
+<div class="dia"><svg id="kr" viewBox="0 0 1100 780" role="group" aria-label="Kreislauf des neuseeländischen Systems"></svg></div>
+<div class="info" id="kri">Klicke auf einen Baustein oder einen Pfeil.</div>
+</div>
+
+<h2 class="h2">5 · Die Verfassung ändern</h2>
+<p class="was">Weil es kein einzelnes Verfassungsdokument gibt und kein Gesetz höheren Rang hat, ist das Ändern in den meisten Fällen einfach. Wenige Teile sind besonders geschützt. Kacheln anklicken.</p>
+<div class="panel"><div class="wkacheln" id="w1"></div><div class="info" id="w1i">Klicke auf eine Kachel.</div></div>
+
+<h2 class="h2">6 · Der Weg eines Gesetzes (Prozessdiagramm)</h2>
+<p class="was">Von der Einbringung bis zum gültigen Gesetz (Act): Rauten sind Entscheidungen, Rechtecke Schritte, Kapseln Ergebnisse. Farbe: grün Parlament, blau Krone, orange Gerichte, rot gescheitert, hellgrün gilt. Alles ist anklickbar.</p>
+<div class="panel">
+<div class="dia"><svg id="pz" viewBox="0 0 1100 1330" role="group" aria-label="Prozessdiagramm: Weg eines Gesetzes in Neuseeland"></svg></div>
+<div class="info" id="pzi">Klicke auf einen Schritt oder eine Entscheidung.</div>
+</div>
+
+<h2 class="h2">7 · Das Wahlsystem und der Wahltermin</h2>
+<p class="was">Jeder Wähler hat zwei Stimmen. Das Ergebnis der Parteistimme bestimmt die Zusammensetzung des Hauses. Kacheln anklicken.</p>
+<div class="panel"><div class="wkacheln" id="w2"></div><div class="info" id="w2i">Klicke auf eine Kachel.</div></div>
+
+<div class="fuss">Quellen: Wikipedia („Constitution of New Zealand“, „Constitution Act 1986“, „Politics of New Zealand“, „New Zealand Parliament“, „Prime Minister of New Zealand“, „Cabinet of New Zealand“, „Governor-General of New Zealand“, „Judiciary of New Zealand“, „Local government in New Zealand“, „Treaty of Waitangi“, „Waitangi Tribunal“, „Māori electorates“, „2026 New Zealand general election“) sowie Suchergebnisse zu legislation.govt.nz („About bills“), Te Ara, Courts of New Zealand und zu den geschützten Teilen des Electoral Act. Nicht abrufbar: parliament.nz (Captcha), legislation.govt.nz, elections.nz. Wikipedia ist keine amtliche Quelle; die Aussagen sind noch gegen die Primärquellen zu prüfen.</div>
+</div>
+<div id="schatten"></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+try{infokasten("#ik1",{titel:"Charakter des neuseeländischen Staates",satz:"Ein Einheitsstaat und eine parlamentarische Monarchie ohne einzelne Verfassungsurkunde: Eine Kammer, Verhältniswahl (MMP), und der Vertrag von Waitangi als Teil der Verfassung.",kacheln:[["130","Sitze im Repräsentantenhaus (Wahl vom 07.11.2026)"],["1","Kammer, keine zweite"],["7","Māori-Wahlkreise (Stand 2020, laut Suchergebnis)"]],quelle:"Quellen: Wikipedia (Constitution of New Zealand, Politics of New Zealand, 2026 New Zealand general election)."})}catch(e){}
+
+/* ---------- Kreislauf ---------- */
+const GK="#6cb8f2",GW="#b48ae6",GR="#ffd166",GS="#9aa7b5",GG_="#4cc38a";
+const N={
+ volk:{t:"Wähler",s:"zwei Stimmen (MMP)",c:"#b48ae6",p:[550,440],was:"Die Wahlberechtigten wählen das Repräsentantenhaus im Verhältniswahlsystem MMP, mindestens alle drei Jahre (Quelle: Wikipedia, Politics of New Zealand). Eine zweite Kammer gibt es nicht."},
+ house:{t:"Repräsentantenhaus",s:"130 Sitze 2026, eine Kammer",c:"#4cc38a",p:[170,300],was:"Das Parlament besteht aus dem Monarchen und dem Repräsentantenhaus (Quelle: Wikipedia, New Zealand Parliament). Bei der Wahl vom 07.11.2026 wurden 130 Abgeordnete gewählt, 71 aus Wahlkreisen und 59 aus Listen, dazu 10 Überhangsitze (Quelle: Wikipedia, 2026 New Zealand general election). Premierminister wird, wer das Vertrauen des Hauses hat."},
+ gov:{t:"Regierung",s:"Premierminister, Kabinett",c:"#5aa9e6",p:[930,260],was:"Der Premierminister ist Regierungschef. Er und das Kabinett sind der Generalgouverneurin, dem Haus, ihrer Partei und letztlich den Wählern verantwortlich (Quelle: Wikipedia, Prime Minister of New Zealand). Das Kabinett ist nicht per Gesetz geschaffen, bringt aber fast alle seine Gesetzentwürfe durch das Parlament; alle Kabinettsminister gehören zum Executive Council (Quelle: Wikipedia, Cabinet of New Zealand)."},
+ gg:{t:"Generalgouverneurin",s:"vertritt König Charles III",c:"#ffd166",p:[550,70],was:"Der König ist Staatsoberhaupt und lebt im Vereinigten Königreich; auf Rat des neuseeländischen Premierministers ernennt er eine Generalgouverneurin, zurzeit Dame Cindy Kiro (seit 21.10.2021, Quelle: Wikipedia, Governor-General of New Zealand). Sie leitet den Executive Council, ernennt Minister und Richter, erteilt Gesetzen die Zustimmung (Royal Assent) sowie beruft das Parlament ein und löst es auf; diese Aufgaben übt sie in der Regel nur auf Rat der gewählten Regierung aus."},
+ court:{t:"Gerichte",s:"Supreme Court bis District Court",c:"#f2a65a",p:[930,480],was:"Vier Ebenen: Supreme Court (6 Mitglieder), Court of Appeal (10), High Court, District Court (58 Standorte), dazu Māori-Gerichte für Land (Quelle: Wikipedia, Judiciary of New Zealand). Sie liefern verbindliche Auslegungen von Gesetzen, entwickeln Fallrecht und sichern Rechtsstaat und Grundrechte."},
+ kom:{t:"Kommunen",s:"67 Städte/Bezirke, 11 Regionen",c:"#9aa7b5",p:[930,700],was:"67 Territorial Authorities und 11 Regional Councils nach dem Local Government Act 2002. Die Zentralregierung ist oberste Gewalt; Gesetze übertragen Aufgaben an die Kommunen (Quelle: Wikipedia, Local government in New Zealand)."},
+ verf:{t:"Verfassung",s:"Constitution Act 1986 u. a.",c:"#ef8f6b",p:[480,700],was:"Keine einzelne Urkunde: Constitution Act 1986, weitere Gesetze, Orders in Council, Letters Patent, Gerichtsentscheidungen, Grundsätze des Vertrags von Waitangi sowie Traditionen und Konventionen. Kein Gesetz hat höheren Rang; das Parlament kann sie meist per Gesetz ändern, bestimmte Teile des Electoral Act nur mit 75 % oder per Volksabstimmung (Quelle: Wikipedia, Constitution of New Zealand)."}
+};
+/* [von, nach, Beschriftung, Text, Farbe w/k/r/s/g, Kruemmung px, Position auf der Linie 0..1] */
+const F=[
+ ["volk","house","wählt","Die Wahl erfolgt nach dem Verhältniswahlsystem MMP; allgemeine Wahlen finden mindestens alle drei Jahre statt (Quelle: Wikipedia, Politics of New Zealand).","w",0,.5],
+ ["house","gov","trägt (Vertrauen nötig)","Die Generalgouverneurin muss als Premierminister die Person wählen, die am ehesten das Vertrauen (die Unterstützung) des Repräsentantenhauses hat, in der Regel die Führung der Partei mit den meisten Sitzen. Der Premierminister und das Kabinett sind dem Haus, der Generalgouverneurin, ihrer Partei und letztlich den Wählern verantwortlich (Quelle: Wikipedia, Prime Minister of New Zealand). Was bei einem verlorenen Vertrauen geschieht, steht in den gelesenen Quellen nicht.","k",0,.5],
+ ["gg","gov","ernennt Minister","Die Generalgouverneurin ernennt die Minister und wählt den Premierminister nach der Vertrauensregel (Quelle: Wikipedia, Governor-General of New Zealand; Prime Minister of New Zealand).","r",-45,.5],
+ ["gov","gg","berät","Der Premierminister berät die Generalgouverneurin; deren Aufgaben übt sie in der Regel nur nach dem Rat der gewählten Regierung aus. Alle Kabinettsminister sind zugleich Mitglieder des Executive Council, das sie bei förmlichen Aufgaben berät (Quelle: Wikipedia, Prime Minister of New Zealand; Governor-General of New Zealand; Cabinet of New Zealand).","r",-45,.5],
+ ["gg","house","beruft ein, löst auf","Die Generalgouverneurin beruft das Parlament ein und löst es auf (Quelle: Wikipedia, Governor-General of New Zealand). Danach folgen Neuwahlen, und der Kreislauf beginnt von vorn.","r",0,.5],
+ ["house","gg","Gesetz zur Zustimmung","Hat ein Entwurf das Haus durchlaufen, bereitet das Office of the Clerk ihn vor, und die Generalgouverneurin erteilt die Zustimmung (Royal Assent); damit wird er zum Gesetz (Act). Ist sie im Ausland, kann ein Administrator zustimmen (Quelle: Suchergebnisse zu legislation.govt.nz „About bills“ und Te Ara; Aufgabe der Generalgouverneurin: Wikipedia).","g",-28,.5],
+ ["gov","house","bringt Gesetze ein","Das Kabinett bringt Gesetzentwürfe (Bills) im Parlament ein; fast alle seine Entwürfe werden Gesetz (Quelle: Wikipedia, Cabinet of New Zealand).","g",28,.5],
+ ["gg","court","ernennt Richter","Richter werden von der Generalgouverneurin ernannt, auf Rat des Attorney-General, der sich mit dem Chief Justice und dem Leiter des jeweiligen Gerichts abstimmt; der Chief Justice auf Rat des Premierministers (Quelle: Suchergebnisse zu courtsofnz.govt.nz, nicht am Original gelesen; Wikipedia, Governor-General of New Zealand).","r",0,.5],
+ ["court","house","legt Gesetze aus","Die Gerichte fällen verbindliche Entscheidungen über die Bedeutung und Anwendung von Gesetzen, entwickeln Fallrecht und sichern Rechtsstaat und Grundrechte (Quelle: Wikipedia, Judiciary of New Zealand).","k",0,.5],
+ ["house","verf","ändert meist per Gesetz","In den meisten Fällen kann das Parlament die Verfassung durch einen einfachen Act ändern. Bestimmte Teile des Electoral Act 1993 sind nur mit 75 % im Parlament oder per Volksabstimmung änderbar (Quelle: Wikipedia, Constitution of New Zealand).","s",-30,.5],
+ ["house","kom","überträgt Aufgaben","Die Zentralregierung ist oberste Gewalt; Gesetze des Parlaments übertragen Aufgaben an die Kommunen, zum Beispiel der Local Government Act 2002 (Quelle: Wikipedia, Local government in New Zealand).","s",0,.5]
+];
+function farbe(a){return a==="w"?GW:a==="r"?GR:a==="s"?GS:a==="g"?GG_:GK}
+(function(){
+ const svg=$("#kr"),info=$("#kri"),W=190,H=58;
+ const defs=el("defs",{},svg);
+ [["k",GK],["w",GW],["r",GR],["s",GS],["g",GG_]].forEach(k=>{const m=el("marker",{id:"km"+k[0],viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},defs);el("path",{d:"M0 0L10 5L0 10z",fill:k[1]},m)});
+ const liste=id=>"<br>Gibt ab: "+(F.filter(f=>f[0]===id).map(f=>esc(f[2])).join(", ")||"nichts")+".<br>Bekommt: "+(F.filter(f=>f[1]===id).map(f=>esc(f[2])).join(", ")||"nichts")+".";
+ F.forEach(f=>{const a=N[f[0]].p,b=N[f[1]].p,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+  const t=Math.min(Math.abs(ux)<1e-6?1e9:(W/2+5)/Math.abs(ux),Math.abs(uy)<1e-6?1e9:(H/2+5)/Math.abs(uy));
+  const x1=a[0]+ux*t,y1=a[1]+uy*t,x2=b[0]-ux*t,y2=b[1]-uy*t,cv=f[5]||0;
+  const nx=-(y2-y1),ny=(x2-x1),nl=Math.hypot(nx,ny)||1,cx=(x1+x2)/2+nx/nl*cv*2,cy=(y1+y2)/2+ny/nl*cv*2;
+  const d=cv?"M"+x1+","+y1+" Q"+cx+","+cy+" "+x2+","+y2:"M"+x1+","+y1+" L"+x2+","+y2;
+  const g=el("g",{class:"fl",tabindex:0,role:"button","aria-label":f[2]},svg);
+  el("path",{d:d,fill:"none",stroke:"transparent","stroke-width":16},g);
+  el("path",{class:"l",d:d,fill:"none",stroke:farbe(f[4]),"stroke-width":3.2,"marker-end":"url(#km"+f[4]+")"},g);
+  const tt=f[6]===undefined?.5:f[6];
+  let px,py,tx_,ty_;
+  if(cv){const q=(u)=>[(1-u)*(1-u)*x1+2*(1-u)*u*cx+u*u*x2,(1-u)*(1-u)*y1+2*(1-u)*u*cy+u*u*y2];px=q(tt)[0];py=q(tt)[1];tx_=2*(1-tt)*(cx-x1)+2*tt*(x2-cx);ty_=2*(1-tt)*(cy-y1)+2*tt*(y2-cy)}
+  else{px=x1+(x2-x1)*tt;py=y1+(y2-y1)*tt;tx_=x2-x1;ty_=y2-y1}
+  let ang=Math.atan2(ty_,tx_)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+  const tx=el("text",{class:"lab",x:0,y:-6,"text-anchor":"middle",transform:"translate("+px+","+py+") rotate("+ang+")"},g);tx.textContent=f[2];
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");info.innerHTML="<b>"+esc(f[2])+"</b> ("+esc(N[f[0]].t)+" → "+esc(N[f[1]].t)+"): "+esc(f[3])};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})});
+ Object.keys(N).forEach(k=>{const n=N[k],g=el("g",{class:"nd",tabindex:0,role:"button","aria-label":n.t},svg);
+  el("rect",{x:n.p[0]-W/2,y:n.p[1]-H/2,width:W,height:H,rx:H/2,fill:n.c,stroke:"#0c1220","stroke-width":2},g);
+  const a=el("text",{class:"nt",x:n.p[0],y:n.p[1]-3,"text-anchor":"middle"},g);a.textContent=n.t;
+  const b=el("text",{class:"ns",x:n.p[0],y:n.p[1]+14,"text-anchor":"middle"},g);b.textContent=n.s;
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");info.innerHTML="<b>"+esc(n.t)+":</b> "+esc(n.was)+liste(k)};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})})
+})();
+
+/* ---------- Prozessdiagramm ---------- */
+const COL={k:"#4cc38a",p:"#5aa9e6",g:"#f2a65a",ok:"#8be0a8",no:"#ef6f6f"};
+function prozess(svgSel,infoSel,K,P,idp){
+ const svg=$(svgSel),info=$(infoSel);
+ const defs=el("defs",{},svg);
+ [["a","#9fb0c8"],["j","#4cc38a"],["n","#ef6f6f"]].forEach(k=>{const m=el("marker",{id:idp+k[0],viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},defs);el("path",{d:"M0 0L10 5L0 10z",fill:k[1]},m)});
+ P.forEach(p=>{const pts=p[3],d="M"+pts.map(q=>q.join(",")).join(" L"),ja=p[2]==="Ja",nein=p[2].indexOf("Nein")===0;
+  el("path",{d:d,fill:"none",stroke:ja?"#4cc38a":nein?"#ef6f6f":"#9fb0c8","stroke-width":2.6,"marker-end":"url(#"+idp+(ja?"j":nein?"n":"a")+")"},svg);
+  if(p[2]){const q=pts[0],hz=pts[0][1]===pts[1][1];const t=el("text",{class:"lab",x:hz?(q[0]+pts[1][0])/2:q[0]+10,y:hz?q[1]-8:(q[1]+pts[1][1])/2,"text-anchor":hz?"middle":"start"},svg);t.textContent=p[2]}});
+ K.forEach(k=>{const g=el("g",{class:"nd",tabindex:0,role:"button","aria-label":k.l.join(" ")},svg),c=COL[k.c];
+  if(k.a==="d"){const w=110,h=46;el("polygon",{points:[[k.x,k.y-h],[k.x+w/2+30,k.y],[k.x,k.y+h],[k.x-w/2-30,k.y]].map(q=>q.join(",")).join(" "),fill:"#18233a",stroke:c,"stroke-width":2.6},g)}
+  else if(k.a==="s")el("rect",{x:k.x-150,y:k.y-26,width:300,height:52,rx:8,fill:"#18233a",stroke:c,"stroke-width":2.6},g);
+  else el("rect",{x:k.x-130,y:k.y-24,width:260,height:48,rx:24,fill:c,stroke:"#0c1220","stroke-width":2},g);
+  const dunkel=k.a==="t";k.l.forEach((s,i)=>{const t=el("text",{x:k.x,y:k.y+4+(i-(k.l.length-1)/2)*16,"text-anchor":"middle","font-weight":700},g);t.textContent=s;t.style.fill=dunkel?"#0b1620":"#eaf0fb";t.style.fontSize="12.5px"});
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");info.innerHTML="<b>"+esc(k.l.join(" "))+":</b> "+esc(k.e)};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})})
+}
+
+const Y=i=>50+i*112;
+prozess("#pz","#pzi",[
+ {a:"t",x:330,y:Y(0),c:"p",l:["Entwurf (Bill) wird","im Haus eingebracht"],e:"Am Anfang steht die Einbringung (Introduction) eines Gesetzentwurfs im Repräsentantenhaus. Die Regierung bringt ihre Entwürfe über das Kabinett ein; fast alle werden Gesetz (Quelle: Wikipedia, Cabinet of New Zealand; Stufenfolge laut legislation.govt.nz „About bills“ in Suchergebnissen). Wer außer der Regierung Entwürfe einbringen darf, steht in den gelesenen Quellen nicht."},
+ {a:"s",x:330,y:Y(1),c:"k",l:["1. Lesung","erste Beratung im Haus"],e:"Die erste Lesung (First reading) ist die erste Stufe nach der Einbringung (Quelle: legislation.govt.nz „About bills“ und Te Ara laut Suchergebnissen; Einzelheiten der Abstimmung dort nicht gelesen)."},
+ {a:"s",x:330,y:Y(2),c:"k",l:["Fachausschuss (Select Committee)","Anhörung, öffentliche Eingaben"],e:"Ein Ausschuss hört in der Regel öffentliche Eingaben, wägt sie ab und berichtet an das Haus; der Entwurf wird danach neu veröffentlicht. Die meisten vom Parlament angenommenen Änderungen stammen aus diesem Verfahren. Dringliche Entwürfe können den Ausschuss überspringen. Eine feste Dauer von sechs Monaten bestätigen die gelesenen Quellen nicht (Quelle: Suchergebnisse zu legislation.govt.nz, RNZ, Rainey Collins)."},
+ {a:"s",x:330,y:Y(3),c:"k",l:["2. Lesung","Beratung des Ausschussberichts"],e:"Zweite Lesung (Second reading) nach dem Ausschussbericht (Quelle: Stufenfolge laut Suchergebnissen zu legislation.govt.nz und Te Ara)."},
+ {a:"s",x:330,y:Y(4),c:"k",l:["Committee of the whole House","weitere Änderungen möglich"],e:"Im Committee of the whole House kann das Haus den Entwurf weiter ändern; vereinbarte Änderungen erscheinen im neu veröffentlichten Text (Quelle: Suchergebnisse zu legislation.govt.nz „About bills“)."},
+ {a:"s",x:330,y:Y(5),c:"k",l:["3. Lesung","Schlussberatung"],e:"Dritte Lesung (Third reading) als letzte Stufe im Haus (Quelle: Stufenfolge laut Suchergebnissen zu legislation.govt.nz und Te Ara)."},
+ {a:"d",x:330,y:Y(6),c:"k",l:["Haus","beschließt?"],e:"Ohne Zustimmung des Hauses wird ein Entwurf nicht zum Gesetz. Wie in den einzelnen Lesungen abgestimmt wird, steht in den gelesenen Quellen nicht; die Raute zeigt nur das Ergebnis am Ende der Stufenfolge."},
+ {a:"t",x:330,y:Y(7),c:"p",l:["Royal Assent:","Zustimmung der Krone"],e:"Nach der dritten Lesung bereitet das Office of the Clerk den Entwurf vor, und die Generalgouverneurin unterschreibt ihn und erteilt damit die Royal Assent; der Entwurf wird zum Gesetz (Act). Ist sie im Ausland, kann ein Administrator zustimmen (Quelle: Suchergebnisse zu legislation.govt.nz „About bills“ und Te Ara)."},
+ {a:"t",x:330,y:Y(8),c:"ok",l:["Gesetz (Act) gilt"],e:"Mit der Royal Assent ist der Entwurf ein Act. Wann er in Kraft tritt, regelt der Act selbst (nicht aus den gelesenen Quellen belegt)."},
+ {a:"d",x:330,y:Y(9),c:"g",l:["Streit über","Auslegung?"],e:"Gerichte legen Gesetze aus und entscheiden Streit über ihre Anwendung (Quelle: Wikipedia, Judiciary of New Zealand)."},
+ {a:"s",x:760,y:Y(9),c:"g",l:["Gerichte entscheiden","(Supreme Court oberste Instanz)"],e:"Die Gerichte liefern verbindliche Auslegungen des Gesetzes. Vier Ebenen: District Court, High Court, Court of Appeal, Supreme Court (Quelle: Wikipedia, Judiciary of New Zealand)."},
+ {a:"t",x:760,y:Y(6),c:"no",l:["Entwurf gescheitert"],e:"Ohne Zustimmung des Hauses wird der Entwurf nicht Gesetz."},
+ {a:"t",x:330,y:Y(10),c:"ok",l:["Gesetz gilt weiter"],e:"Ohne Streit gilt das Gesetz weiter."}
+],[
+ ["a1","a2","",[[330,Y(0)+24],[330,Y(1)-26]]],["a2","a3","",[[330,Y(1)+26],[330,Y(2)-26]]],["a3","a4","",[[330,Y(2)+26],[330,Y(3)-26]]],["a4","a5","",[[330,Y(3)+26],[330,Y(4)-26]]],["a5","a6","",[[330,Y(4)+26],[330,Y(5)-26]]],["a6","a7","",[[330,Y(5)+26],[330,Y(6)-46]]],
+ ["a7","r1","Ja",[[330,Y(6)+46],[330,Y(7)-24]]],["a7","n1","Nein",[[415,Y(6)],[630,Y(6)]]],
+ ["r1","g1","",[[330,Y(7)+24],[330,Y(8)-24]]],["g1","c1","",[[330,Y(8)+24],[330,Y(9)-46]]],["c1","c2","Ja",[[415,Y(9)],[610,Y(9)]]],["c1","o1","Nein",[[330,Y(9)+46],[330,Y(10)-24]]]
+],"pm");
+function liste(root,infoEl,items){
+ root.innerHTML=items.map((k,i)=>'<button class="wk" type="button" style="--c:'+k.c+'" data-i="'+i+'"><span class="z">'+esc(k.z)+'</span><b>'+esc(k.t)+'</b><span class="t">'+esc(k.s)+'</span></button>').join("");
+ root.querySelectorAll(".wk").forEach(b=>b.addEventListener("click",()=>{root.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));b.classList.add("on");const k=items[+b.dataset.i];infoEl.innerHTML="<b>"+esc(k.t)+":</b> "+esc(k.x)}))
+}
+
+liste($("#w1"),$("#w1i"),[
+ {c:"#9aa7b5",z:"einfach",t:"Gewöhnliches Gesetz",s:"kein Gesetz hat höheren Rang",x:"Es gibt keinen technischen Unterschied zwischen gewöhnlichen Gesetzen und „Verfassungsrecht“; kein Gesetz hat einen höheren Status. In den meisten Fällen kann das Parlament Verfassungsreformen allein durch Gesetze beschließen und Teile der Verfassung ändern oder abschaffen, solange es sich an die Erwartung hält, dass die Gesetzgebung den Willen der Wählerschaft widerspiegelt. (Quelle: Wikipedia, Constitution of New Zealand.)"},
+ {c:"#ffd166",z:"75 %",t:"Geschützte Teile (Electoral Act)",s:"75 % im Parlament oder Volksabstimmung",x:"Bestimmte Teile des Electoral Act 1993 können nur mit einer Mehrheit von 75 % oder per Volksabstimmung geändert werden. Nach Suchergebnissen (Te Ara, Wahlbehörde) sind es sechs geschützte Bestimmungen; die Mehrheit in der Volksabstimmung liegt über 50 %. (Quelle: Wikipedia, Constitution of New Zealand; Suchergebnisse zu Te Ara, nicht am Gesetzestext geprüft.)"},
+ {c:"#b48ae6",z:"nicht",t:"Māori-Wahlkreise nicht geschützt",s:"Zahl und Verteilung nicht unter den geschützten Teilen",x:"Laut einem Gesetzentwurf von 2023 und einer Aussage des Chief Electoral Officer gehören die Bestimmungen zu den Māori-Wahlkreisen nicht zu den geschützten Teilen, anders als die zu den allgemeinen Wahlkreisen. Ein Entwurf, sie zu schützen, wurde im Parlament abgelehnt. (Quelle: Suchergebnisse zu legislation.govt.nz (Entwurf 289 von 2023), NZ Herald; nicht am Original gelesen.)"},
+ {c:"#6cb8f2",z:"1986 · 1947",t:"Wichtige Etappen",s:"Constitution Act und Unabhängigkeit",x:"Neuseeland erlangte 1947 die volle gesetzliche Unabhängigkeit von Großbritannien. Der Constitution Act 1986 ersetzte den Constitution Act 1852 und das Statute of Westminster und nahm dem britischen Parlament die Möglichkeit, mit Zustimmung des neuseeländischen Parlaments Gesetze für Neuseeland zu erlassen. (Quelle: Wikipedia, Constitution of New Zealand; Constitution Act 1986.)"}
+]);
+liste($("#w2"),$("#w2i"),[
+ {c:"#4cc38a",z:"2 Stimmen",t:"Partei- und Wahlkreisstimme",s:"Party vote und Electorate vote",x:"Jeder Wähler hat zwei Stimmen: eine für eine Partei und eine für den Kandidaten im Wahlkreis. Parteien erhalten Sitze im Verhältnis zur Parteistimme, wenn sie 5 % der Parteistimmen oder einen Wahlkreis gewinnen. (Quelle: Wikipedia, 2026 New Zealand general election, Abschnitt „Electoral system“.)"},
+ {c:"#4cc38a",z:"71 + 59",t:"Sitze 2026",s:"Wahlkreise und Liste, dazu 10 Überhang",x:"Bei der Wahl vom 07.11.2026 wurden 130 Abgeordnete gewählt: 71 aus Wahlkreisen und 59 aus Listen, darunter 10 Überhangsitze, weil National und Te Pāti Māori mehr Wahlkreise gewannen, als ihnen nach der Parteistimme zustanden. (Quelle: Wikipedia, 2026 New Zealand general election.)"},
+ {c:"#b48ae6",z:"mind. 3 Jahre",t:"Wahltermin",s:"allgemeine Wahlen mindestens alle drei Jahre",x:"Die Abgeordneten werden für eine flexible Amtszeit gewählt, allgemeine Wahlen finden mindestens alle drei Jahre statt. (Quelle: Wikipedia, Politics of New Zealand.) Der Wahltag der Wahl 2026 war der 07.11.2026."},
+ {c:"#6cb8f2",z:"13 Tage",t:"Frist für die Eintragung",s:"vor dem Wahltag, seit dem Electoral Amendment Act 2025",x:"Die Frist für die Wählerregistrierung lag 13 Tage vor dem Wahltag; die Regierung hatte sie per Electoral Amendment Act 2025 so festgelegt, was zu Vorwürfen der Wählerunterdrückung führte. Der Act verbot auch fast allen Gefangenen die Stimmabgabe und erlaubte größere anonyme Parteispenden. (Quelle: Wikipedia, 2026 New Zealand general election; Sekundärquelle.)"}
+]);
+</script>
+<script src="seitenhintergrund.js?v=20261023"></script>
+</body>
+</html>

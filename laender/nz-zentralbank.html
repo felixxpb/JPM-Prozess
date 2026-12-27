@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Neuseeland · Zentralbank (Reserve Bank of New Zealand)</title>
+<script src="infokasten.js?v=1"></script>
+<style>
+:root{
+  --flaeche:#fcfcfb; --ebene:#f9f9f7; --text:#0b0b0b; --text2:#52514e; --stumm:#898781;
+  --raster:#e1e0d9; --achse:#c3c2b7; --rand:rgba(11,11,11,.10);
+  --c1:#2f6f9f; --c2:#6b4f8a; --c3:#3d7a56; --c4:#8a5a2b; --cb:#52514e;
+  --h1:#e6f0f7; --hb:#efeee9;
+  --gut:#006300; --warn:#b97a00; --schatten:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --flaeche:#1a1a19; --ebene:#0d0d0d; --text:#fff; --text2:#c3c2b7; --stumm:#898781;
+  --raster:#2c2c2a; --achse:#383835; --rand:rgba(255,255,255,.12);
+  --c1:#5fa0d3; --c2:#ab8fd0; --c3:#56b27d; --c4:#d39a5a; --cb:#c3c2b7;
+  --h1:#16222c; --hb:#232321;
+  --gut:#0ca30c; --warn:#fab219; --schatten:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 20px 56px;background:var(--ebene);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto}
+header{padding:20px 0 6px;display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:650}
+.unter{color:var(--text2);font-size:13px}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.tool{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 12px;cursor:pointer}
+.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}
+.zurueck-knopf:hover{border-color:var(--text)}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:6px 0 12px}
+.pkt{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.pkt.auto{background:var(--gut)}.pkt.man{background:var(--stumm)}
+/* Wichtig-Kasten */
+.wichtig{display:flex;gap:12px;background:var(--flaeche);border:1px solid var(--rand);border-left:6px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0 14px;box-shadow:var(--schatten)}
+.wichtig .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+:root[data-theme="dark"] .wichtig .wi{color:#111}
+.wichtig b.wt{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
+.wichtig p{margin:0;font-size:14px}
+.wichtig .qq{font-size:11.5px;color:var(--stumm);margin-top:3px}
+/* Kacheln */
+.k{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-radius:9px;padding:9px 11px 8px;box-shadow:var(--schatten);transition:transform .15s,border-color .15s}
+.k:hover{transform:translateY(-1px);border-color:var(--c)}.k:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.kt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kn{font-size:12.5px;color:var(--text2);font-weight:600}
+.kd{font-size:11px;color:var(--stumm);white-space:nowrap}
+.kw{font-size:23px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.ks{font-size:11.8px;color:var(--text2);margin-top:1px}
+.spark{display:block;width:100%;height:30px;margin-top:3px}
+.k.offen{opacity:.8;border-style:dashed;cursor:default}.k.offen .kw{font-size:15px;color:var(--stumm)}
+.c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.cb{--c:var(--cb)}
+.band{background:var(--hb);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bandinhalt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* Verstaendnis */
+.versteh{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:6px 18px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.versteh>h2{margin:12px 0 2px;font-size:17px}
+.versteh .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px}
+.versteh details{border-top:1px solid var(--raster);padding:6px 0}
+.versteh details:first-of-type{border-top:0}
+.versteh summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:4px 0;list-style:none}
+.versteh summary::-webkit-details-marker{display:none}
+.versteh summary:before{content:"▸";display:inline-block;width:18px;color:var(--text2);transition:transform .15s}
+.versteh details[open]>summary:before{transform:rotate(90deg)}
+.versteh summary:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+.versteh .inh{padding:2px 0 6px 18px;font-size:14px}
+.versteh ul{margin:4px 0;padding-left:20px}.versteh li{margin:3px 0}
+.dia{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.dia svg{width:100%;height:auto;display:block}
+.dia text{font-family:inherit}
+.dia .nt{font-size:13px;font-weight:700;fill:#0b1620}.dia .ns{font-size:11px;fill:#16303f}
+.dia .lab{font-size:11.5px;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:5px;stroke-linejoin:round}
+.dia .zt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.dia .nd,.dia .fl{cursor:pointer;outline:none}
+.dia .nd:hover rect,.dia .nd:hover polygon,.dia .nd:focus-visible rect,.dia .nd.on rect,.dia .nd.on polygon{stroke:#fff;stroke-width:3.5}
+.dia .fl:hover .l,.dia .fl.on .l{stroke-width:6}
+.leg{font-size:12.5px;color:var(--text2);margin:2px 0 4px}
+.info{background:var(--ebene);border:1px solid var(--rand);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;font-size:13.5px;min-height:44px;margin-top:6px}
+/* Unterthemen */
+.ut{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.ut section{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.ut h3{margin:0 0 4px;font-size:15px}.ut h3 span{color:var(--c);margin-right:6px}
+.ut p,.ut li{font-size:13.5px;margin:3px 0}.ut ul{margin:4px 0;padding-left:18px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:3px 6px 3px 0}.tb td{padding:4px 6px 4px 0;border-bottom:1px solid var(--raster)}.tb td.hk{font-weight:700;color:var(--warn)}
+.ut .offenhin{font-size:12.5px;color:var(--warn);border-left:3px solid var(--warn);padding:2px 8px;margin-top:6px}
+.ut .wichtig{margin:8px 0 2px;padding:7px 10px}.ut .wichtig p{font-size:13px}
+/* Gilt-Kachel */
+.gilt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-left:8px solid var(--c4);border-radius:12px;padding:16px 20px;box-shadow:var(--schatten);margin-bottom:14px;transition:transform .15s,border-color .15s}
+.gilt:hover{transform:translateY(-1px);border-color:var(--c4)}.gilt:focus-visible{outline:2px solid var(--c4);outline-offset:2px}
+.gilt h2{margin:0 0 2px;font-size:19px}.gilt .gs{color:var(--text2);font-size:13.5px}
+.gilt .gz{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 6px}
+.gilt .gz div b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gilt .gz div span{font-size:12px;color:var(--text2)}
+.gilt .oeffnen{display:inline-block;background:var(--text);color:var(--flaeche);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:650}
+/* Zeitstrahl */
+.panel{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 16px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.panel h2{margin:4px 0 2px;font-size:17px}
+.ev{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
+.ev:first-of-type{border-top:0}.ev .d{width:92px;font-weight:650;flex:none}
+.termine{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
+/* Drawer + Overlay */
+#schatten{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#schatten.offen{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto}
+#drawer.offen{transform:none}
+#gp{position:fixed;inset:3vh 3vw;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:22;overflow-y:auto;display:none}
+#gp.offen{display:block}
+.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c,var(--c1));padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
+.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c,var(--c1));text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.zu{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 10px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
+.db{padding:14px 18px 40px}
+.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
+.btns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+svg.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
+.db p{margin:0 0 8px;font-size:14px}
+.db table{width:100%;border-collapse:collapse;font-size:13px}
+.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
+.db a{color:inherit}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tab{font:inherit;font-size:13.5px;font-weight:600;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--text);color:var(--flaeche)}
+.schritt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c4);border-radius:9px;padding:8px 12px;margin:8px 0}
+.schritt:hover,.schritt[aria-expanded="true"]{border-color:var(--c4)}
+.schritt b{display:block;font-size:14px}.schritt .sd{font-size:12px;color:var(--c4);font-weight:700}
+.schritt .st{display:none;font-size:13.5px;margin-top:4px;color:var(--text2)}.schritt[aria-expanded="true"] .st{display:block}
+@media (max-width:980px){.bandinhalt{grid-template-columns:repeat(2,1fr)}.ut{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.leer{color:var(--stumm);font-size:12.5px;border-left:3px solid var(--warn);padding:2px 8px;margin:6px 0}
+.zit{font-size:12.5px;color:var(--text2);border-left:3px solid var(--rand);padding:2px 10px;margin:6px 0;font-style:italic}
+</style>
+</head>
+<body data-flagge="../bilder/flaggen/neuseeland.jpg">
+<div class="wrap">
+<header>
+  <div>
+    <a href="neuseeland.html" class="zurueck-knopf">← Neuseeland</a>
+    <h1>Neuseeland – Zentralbank (Reserve Bank of New Zealand)</h1>
+    <div class="unter" id="unter">Länderanalyse, Oberthema 3 · Daten und Fakten, keine Bewertung · Marktzinsen, Inflation, Arbeitsmarkt und Wechselkurs werden automatisch abgerufen (OECD/FRED, Stats NZ, BIS); die Beschlüsse der RBNZ sind von Hand eingetragen, weil die RBNZ-Website für Abrufe gesperrt ist</div>
+  </div>
+  <button class="tool" id="theme" type="button">Dunkel / Hell</button>
+</header>
+<div class="legende">
+  <span><i class="pkt auto"></i>aus Abruf (OECD/FRED, Stats NZ, BIS), Datum in jeder Kachel</span>
+  <span><i class="pkt man"></i>von Hand eingetragen (Quelle in der Kachel) oder noch offen</span>
+  <span>Bausteine, Pfeile und Kacheln anklicken: Erklärung, Chart mit Historie, Quellen</span>
+</div>
+
+<div id="ik1"></div>
+<script>infokasten("#ik1",{
+ titel:"Charakter Neuseelands",
+ satz:"Das Monetary Policy Committee (MPC) der RBNZ setzt den Leitzins (Official Cash Rate, OCR). Das Inflationsziel ist 1 bis 3 Prozent mit Schwerpunkt auf 2 Prozent; neuseeländische Hypotheken laufen überwiegend mit kurzen Zinsbindungen, deshalb wirkt eine OCR-Änderung schnell auf die Haushalte.",
+ kacheln:[["3,00 %","OCR seit dem Beschluss vom 09.12.2026"],["1 bis 3 %","Inflationsziel, Schwerpunkt Mittelpunkt 2 %"],["7","Sitze im MPC (4 intern, 3 extern); aktuell nicht alle besetzt"]],
+ quelle:"Quellen: RBNZ-Mitteilung vom 09.12.2026 (OCR auf 3 %), RBNZ-Seiten zu Remit und MPC (laut Suchergebnissen, die RBNZ-Website selbst ist für Abrufe gesperrt), Wikipedia (Reserve Bank of New Zealand). Der Text ist von Hand verfasst."
+});</script>
+
+<section class="versteh" aria-labelledby="vt">
+  <h2 id="vt">Zuerst verstehen: Wie die Reserve Bank of New Zealand aufgebaut ist und wirkt</h2>
+  <p class="lead">Zwei Schaubilder: die Institutionen mit ihren Beziehungen und der Weg vom Datenbild zum Zinsentscheid. Alles ist anklickbar. Die Website der RBNZ lässt automatische Abrufe nicht zu (Fehler 403, auch vom GitHub-Server). Beschlüsse, Termine und Mitglieder sind deshalb mit Quelle von Hand eingetragen, Zahlenreihen der RBNZ (Bilanz, Zinsen der Banken) fehlen.</p>
+  <details open>
+    <summary>1 · Die Institutionen: wer setzt was, wer prüft wen</summary>
+    <div class="inh">
+      <p class="leg"><b style="color:#6cb8f2">Blau</b>: Ziele, Aufsicht, Berichte · <b style="color:#ffd166">Gold</b>: Leitzins und Märkte · <b style="color:#b48ae6">Lila</b>: Wirkung auf Haushalte und Firmen</p>
+      <div class="dia"><svg id="b" viewBox="0 0 1100 600" role="group" aria-label="Institutionen-Landkarte der Reserve Bank of New Zealand"></svg></div>
+      <div class="info" id="bi">Klicke auf einen Baustein oder einen Pfeil.</div>
+      <div class="fuss">Quellen: Wikipedia (Reserve Bank of New Zealand), RBNZ-Mitteilungen und Seiten laut Suchergebnissen (Ernennung der Mitglieder, Depositor Compensation Scheme). Nur Beziehungen mit Quelle sind eingezeichnet.</div>
+    </div>
+  </details>
+  <details open>
+    <summary>2 · Der Weg eines Zinsentscheids (Prozessdiagramm)</summary>
+    <div class="inh">
+      <p class="leg">Rechtecke sind Schritte, Kapseln sind Ergebnisse. <b style="color:#5aa9e6">Blau</b>: RBNZ · <b style="color:#9aa7b5">Grau</b>: Märkte · <b style="color:#4cc38a">Grün</b>: Haushalte, Firmen, Preise</p>
+      <div class="dia"><svg id="a" viewBox="0 0 1100 800" role="group" aria-label="Prozessdiagramm: Weg eines Zinsentscheids der RBNZ"></svg></div>
+      <div class="info" id="ai">Klicke auf einen Schritt.</div>
+    </div>
+  </details>
+  <details>
+    <summary>3 · Rahmenwerk: Auftrag und Aufgaben der RBNZ</summary>
+    <div class="inh" id="rahmen"></div>
+  </details>
+</section>
+
+<div class="band"><div class="bandkopf">Kennzahlen (Klick öffnet Chart und Quelle)</div><div class="bandinhalt" id="kachel"></div></div>
+
+<div class="ut" id="ut"></div>
+
+<button class="gilt" id="giltk" type="button" aria-label="Staatsanleihen öffnen">
+  <h2>Staatsanleihen und Staatsfinanzen</h2>
+  <div class="gs">Rendite der zehnjährigen neuseeländischen Staatsanleihe und ihr Zusammenhang mit dem 3-Monats-Zins am Geldmarkt. Die Staatsfinanzen stehen in Oberthema 2 und 4.</div>
+  <div class="gz" id="giltz"></div>
+  <span class="oeffnen">Öffnen: Rendite und Marktzins im Vergleich</span>
+</button>
+
+<div class="panel" id="zs">
+  <h2>Zeitstrahl seit 1990: Marktzins, Inflation und OCR-Beschlüsse</h2>
+  <p class="leg">Ereignisse unter dem Chart anklicken oder die Linien mit der Maus verfolgen. 3-Monats-Zins am Interbankenmarkt in Prozent (OECD über FRED, Monat; nicht der Leitzins), Inflation (CPI) zum Vorjahr in Prozent, quartalsweise (Stats NZ). Die OCR-Beschlüsse sind erst ab 2026 eingetragen, weil für frühere Jahre keine abrufbare Quelle vorliegt. Gestrichelt: 1 und 3 Prozent.</p>
+  <div class="btns" id="zsb"></div>
+  <div class="tip" id="zst"></div>
+  <div id="zsc"></div>
+  <div id="zse"></div>
+</div>
+
+<div class="termine"><h2>Termine: Zinsbeschlüsse der RBNZ 2027 (acht Entscheidungen)</h2><div id="trm"></div><div class="fuss">Quelle: RBNZ, „OCR decision dates and Financial Stability Report dates to Feb 2028“ (laut Suchergebnis; die Seite selbst ist für Abrufe gesperrt). Der MPC kann auch außerplanmäßig entscheiden. Veröffentlichungstermine von Stats NZ (CPI, Arbeitsmarkt) werden noch ergänzt.</div></div>
+
+<div class="fuss">Die Regionen werden bei Politik (1), Gesundheit (10) und Immobilien (11) einzeln ausgewiesen, nicht bei der Zentralbank. Quellen: RBNZ-Mitteilungen laut Suchergebnissen, Stats NZ, OECD (über FRED), BIS (Total Credit Statistics), Wikipedia. Alle Angaben ohne Bewertung.</div>
+</div>
+
+<div id="schatten"></div>
+<aside id="drawer" aria-hidden="true"></aside>
+<div id="gp" role="dialog" aria-modal="true" aria-label="Staatsanleihen"></div>
+
+<script src="daten/nz.js?v=1"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const nf=(v,d)=>v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const dts=iso=>{const p=iso.slice(0,10).split("-");return p[2]+"."+p[1]+"."+p[0]};
+const mon=iso=>{const M=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];return M[+iso.slice(5,7)-1]+" "+iso.slice(0,4)};
+const last=a=>a[a.length-1];
+const stufe=(a,iso)=>{let v=null;for(const p of a){if(p[0]<=iso)v=p[1];else break}return v};
+
+/* ---------- Chart ---------- */
+function chart(host,serien,opt){
+ opt=opt||{};const W=640,H=opt.h||280,L=46,R=10,T=10,B=24;
+ const svg=el("svg",{class:"chart",viewBox:"0 0 "+W+" "+H,role:"img","aria-label":opt.label||"Chart"});host.innerHTML="";host.appendChild(svg);
+ let von=opt.von?Date.parse(opt.von):Math.min(...serien.map(s=>Date.parse(s.pts[0][0])));
+ const bis=Math.max(...serien.map(s=>Date.parse(last(s.pts)[0])));
+ let vals=[];serien.forEach(s=>s.pts.forEach(p=>{if(Date.parse(p[0])>=von)vals.push(p[1])}));
+ if(!vals.length)return;
+ let mn=Math.min(...vals),mx=Math.max(...vals);if(opt.nullAn&&mn>0)mn=0;if(mn===mx){mn-=1;mx+=1}
+ const span=mx-mn,roh=span/5,pot=Math.pow(10,Math.floor(Math.log10(roh))),f=roh/pot,stp=(f<=1?1:f<=2?2:f<=5?5:10)*pot;
+ mn=Math.floor(mn/stp)*stp;mx=Math.ceil(mx/stp)*stp;
+ const X=t=>L+(t-von)/(bis-von||1)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+ for(let v=mn;v<=mx+stp/2;v+=stp){el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--raster)"},svg);const t=el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=nf(v,stp<1?1:0)}
+ const j0=new Date(von).getUTCFullYear(),j1=new Date(bis).getUTCFullYear(),sj=Math.max(1,Math.ceil((j1-j0)/8));
+ for(let j=j0+1;j<=j1;j+=sj){const x=X(Date.UTC(j,0,1));if(x<L||x>W-R)continue;const t=el("text",{x:x,y:H-7,"text-anchor":"middle","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=j}
+ (opt.ziele||[]).forEach(z=>{if(z>=mn&&z<=mx)el("line",{x1:L,x2:W-R,y1:Y(z),y2:Y(z),stroke:"var(--stumm)","stroke-dasharray":"5 4"},svg)});
+ if(opt.ziel!==undefined&&opt.ziel>=mn&&opt.ziel<=mx){el("line",{x1:L,x2:W-R,y1:Y(opt.ziel),y2:Y(opt.ziel),stroke:"var(--stumm)","stroke-dasharray":"5 4"},svg);const t=el("text",{x:W-R,y:Y(opt.ziel)-4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=opt.zielName||"Ziel"}
+ serien.forEach(s=>{let d="",p0=null;s.pts.forEach(p=>{const t=Date.parse(p[0]);if(t<von)return;const x=X(t),y=Y(p[1]);
+   if(d==="")d="M"+x+","+y;else if(s.step)d+=" L"+x+","+Y(p0[1])+" L"+x+","+y;else d+=" L"+x+","+y;p0=p});
+  if(d&&s.step&&p0)d+=" L"+X(bis)+","+Y(p0[1]);
+  el("path",{d:d,fill:"none",stroke:s.farbe,"stroke-width":2.2,"stroke-linejoin":"round"},svg)});
+ (opt.marken||[]).forEach(m=>{const t=Date.parse(m);if(t<von||t>bis)return;el("line",{x1:X(t),x2:X(t),y1:T,y2:H-B,stroke:"var(--warn)","stroke-dasharray":"2 3",opacity:.7},svg)});
+ const cur=el("line",{y1:T,y2:H-B,stroke:"var(--text)","stroke-width":1,opacity:0},svg);
+ const ov=el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent"},svg);
+ const tip=opt.tip;
+ function zeig(ev){const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;let t=von+(x-L)/(W-L-R)*(bis-von);t=Math.max(von,Math.min(bis,t));
+   const iso=new Date(t).toISOString().slice(0,10);cur.setAttribute("x1",X(t));cur.setAttribute("x2",X(t));cur.setAttribute("opacity",.6);
+   if(tip)tip.textContent=dts(iso)+" · "+serien.map(s=>{const v=stufe(s.pts,iso);return s.n+": "+(v===null?"–":nf(v,s.dez===undefined?2:s.dez)+(s.einh||""))}).join(" · ")}
+ ov.addEventListener("pointermove",zeig);ov.addEventListener("pointerdown",zeig);
+ ov.addEventListener("pointerleave",()=>{cur.setAttribute("opacity",0)});
+}
+function bereich(btnHost,haupt,opts){ // opts: [[label,jahre|0]]
+ btnHost.innerHTML="";let aktiv=opts.length-1;
+ const bs=opts.map((o,i)=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=o[0];b.setAttribute("aria-pressed",i===aktiv);b.onclick=()=>{aktiv=i;bs.forEach((x,j)=>x.setAttribute("aria-pressed",j===i));draw()};btnHost.appendChild(b);return b});
+ function draw(){const j=opts[aktiv][1];let von=null;if(j){const e=new Date();e.setUTCFullYear(e.getUTCFullYear()-j);von=e.toISOString().slice(0,10)}haupt(von)}
+ draw();
+}
+const NZ=window.NZ_DATEN||{};
+const ZB=NZ.zentralbank||null;
+const ABRUF=NZ.stand||"";
+const FEHL={};
+const datumOK=iso=>iso.length===7?iso+"-01":iso;
+const qlab=iso=>"Q"+(Math.floor((+iso.slice(5,7)-1)/3)+1)+" "+iso.slice(0,4);
+const pr=(v,d)=>nf(v,d===undefined?2:d);
+const D=r=>r?r.map(p=>[datumOK(p[0]),p[1]]):null;
+function yoyQ(r,st){const o=[];for(let i=st;i<r.length;i++){if(r[i-st][1])o.push([r[i][0],Math.round((r[i][1]/r[i-st][1]-1)*1000)/10])}return o}
+const CPIQ=(NZ.inflation&&NZ.inflation.reihen&&NZ.inflation.reihen["All groups"])?D(yoyQ(NZ.inflation.reihen["All groups"],4)):null;
+const ALQ=NZ.arbeitsmarkt&&NZ.arbeitsmarkt.haupt&&NZ.arbeitsmarkt.haupt.arbeitslos;
+const SCHULD=NZ.finanz&&NZ.finanz.kredit_haushalte;
+
+/* ---------- OCR-Beschlüsse 2026 (von Hand, Quelle je Zeile; RBNZ-Website für Abrufe gesperrt) ---------- */
+const BESCHL=[
+ {d:"2026-02-18",tag:true,satz:2.25,art:"unverändert",abst:"Beschluss ohne Gegenstimme genannt: „Das MPC beschloss, die OCR bei 2,25 % zu halten“ (RNZ, 19.02.2026).",u:"https://www.rnz.co.nz/news/business/587194/reserve-bank-leaves-official-cash-rate-at-2-point-25-percent"},
+ {d:"2026-04",tag:false,satz:2.25,art:"unverändert",abst:"OCR bei 2,25 % gehalten (RBNZ-Mitteilung April 2026, laut Suchergebnis; Datum im Monat nicht belegt).",u:"https://www.rbnz.govt.nz/news-and-events/news/2026/04/ocr-on-hold-at-2-25"},
+ {d:"2026-05-27",tag:true,satz:2.25,art:"unverändert (3 : 3, Stichentscheid)",abst:"Drei Mitglieder (Breman, Silk, Conway) stimmten für das Halten, drei externe (Hansen, Gourley, Gai) für eine Erhöhung um 0,25 Punkte; die Vorsitzende Breman gab den Stichentscheid (Quelle: BNZ „Ecowatch“ vom 27.05.2026).",u:"https://www.bnz.co.nz/assets/markets/research/20260527_Ecowatch_A-Hawkish-Hold.pdf"},
+ {d:"2026-07",tag:false,satz:2.50,art:"Erhöhung um 0,25 Punkte",abst:"Im Konsens beschlossen (RBNZ-Mitteilung Juli 2026, laut Suchergebnis; Datum im Monat nicht belegt).",u:"https://www.rbnz.govt.nz/news-and-events/news/2026/07/ocr-increased-to-2-50-to-return-inflation-to-2-percent"},
+ {d:"2026-09",tag:false,satz:2.75,art:"Erhöhung um 0,25 Punkte",abst:"Im Konsens beschlossen; die Inflation war im Juni-Quartal auf 4,1 % gestiegen, vor allem wegen höherer Kraftstoffpreise im Zusammenhang mit dem Konflikt im Nahen Osten (RBNZ-Mitteilung September 2026, laut Suchergebnis; Datum im Monat nicht belegt).",u:"https://www.rbnz.govt.nz/news-and-events/news/2026/09/ocr-increased-by-25-basis-points-to-2-75"},
+ {d:"2026-10-28",tag:true,satz:2.75,art:"unverändert (4 : 3)",abst:"Mit 4 gegen 3 Stimmen gehalten; das Komitee hielt zugleich eine straffere Geldpolitik für wahrscheinlich nötig (RBNZ-Mitteilung Oktober 2026; Datum nach MPA-Meldung zur Sitzung am 28.10.).",u:"https://www.rbnz.govt.nz/news-and-events/news/2026/10/ocr-held-at-2-75-percent"},
+ {d:"2026-12-09",tag:true,satz:3.00,art:"Erhöhung um 0,25 Punkte",abst:"Im Konsens beschlossen, keine Abstimmung nötig; weitere Erhöhungen werden als wahrscheinlich bezeichnet. Die Jahresinflation lag im September-Quartal bei 3,7 % (RBNZ-Mitteilung vom 09.12.2026).",u:"https://www.rbnz.govt.nz/news-and-events/news/2026/12/ocr-increased-by-25-basis-points-to-3-percent"}
+];
+BESCHL.forEach((b,i)=>{b.aend=i?Math.round((b.satz-BESCHL[i-1].satz)*100)/100:null});
+const Z={
+ beschluesse:BESCHL.map(b=>[datumOK(b.d),b.satz,b.aend]),
+ rendite:ZB&&ZB.rendite_10j?{r:D(ZB.rendite_10j)}:null,
+ zins3:ZB&&ZB.zins_3m?D(ZB.zins_3m):null,
+ nzd:ZB&&ZB.nzd_usd?{r:D(ZB.nzd_usd)}:null,
+ cpi:CPIQ,cpi_q:CPIQ
+};
+const TERM27=[["2027-02-10","Monetary Policy Review"],["2027-03-17","Monetary Policy Statement"],["2027-05-05","Monetary Policy Review"],["2027-06-16","Monetary Policy Statement"],["2027-08-04","Monetary Policy Review"],["2027-09-15","Monetary Policy Statement"],["2027-10-27","Monetary Policy Review"],["2027-12-08","Monetary Policy Statement"]];
+const get=(o,pfad)=>pfad.split(".").reduce((a,k)=>a&&a[k],o);
+const reihePts=r=>r&&r.r&&r.r.length?r.r:null;
+
+/* ---------- Kacheln (Kennzahlen) ---------- */
+const KACH=[
+ {id:"ocr",n:"Official Cash Rate (OCR)",c:"c1",pts:()=>Z.beschluesse,e:" %",d:2,step:true,gr:"Zins",fmt:"d",
+  was:"Der Leitzins der RBNZ: der Zinssatz für Übernachtkredite zwischen Geschäftsbanken. Das Monetary Policy Committee legt ihn fest. Die Kachel zeigt die von Hand eingetragenen Beschlüsse seit Februar 2026 (Quelle je Beschluss in der Tabelle unten); frühere Beschlüsse sind nicht eingetragen, weil die RBNZ-Datenseiten für Abrufe gesperrt sind.",
+  q:"RBNZ-Mitteilungen zu den OCR-Beschlüssen 2026 (von Hand, laut Suchergebnissen)",u:"https://www.rbnz.govt.nz/monetary-policy/about-monetary-policy/the-official-cash-rate",art:"Beschluss (von Hand)"},
+ {id:"cpi",n:"Inflation (CPI, zum Vorjahr)",c:"c4",pts:()=>Z.cpi,e:" %",d:1,gr:"Mandat",fmt:"q",band:[1,3],
+  was:"Verbraucherpreisindex (CPI), Veränderung zum Vorjahresquartal, aus dem Index von Stats NZ berechnet (siehe Oberthema 6). Das Inflationsziel der RBNZ liegt laut Remit bei 1 bis 3 Prozent über die mittlere Frist, mit Schwerpunkt auf dem Mittelpunkt von 2 Prozent.",
+  q:"Stats NZ, Consumers price index (Jahresrate selbst berechnet)",u:"https://www.stats.govt.nz/topics/consumers-price-index",art:"Quartalswert"},
+ {id:"alq",n:"Arbeitslosenquote",c:"c3",pts:()=>ALQ?D(ALQ):null,e:" %",d:1,gr:"Arbeitsmarkt",fmt:"q",
+  was:"Anteil der Arbeitslosen an den Erwerbspersonen (Stats NZ, Household Labour Force Survey), saisonbereinigt, quartalsweise (siehe Oberthema 7). Seit Dezember 2023 hat die RBNZ kein Beschäftigungsziel mehr (siehe Aufbau unten), der Arbeitsmarkt ist aber weiter Teil des Datenbilds.",
+  q:"Stats NZ, Labour market statistics (saisonbereinigt)",u:"https://www.stats.govt.nz/topics/labour-market",art:"Quartalswert"},
+ {id:"nzd",n:"NZD in US-Dollar",c:"c2",pts:()=>reihePts(Z.nzd),e:" USD",d:4,gr:"Wechselkurs",fmt:"m",
+  was:"Wie viele US-Dollar ein neuseeländischer Dollar kostet (Monatsdurchschnitt). Ein schwächerer NZD verteuert Importe. Der Zusammenhang mit dem Milchpreis steht bei Wirtschaft (4) und Handel (5).",
+  q:"FRED, U.S. Dollars to New Zealand Dollar Spot Exchange Rate (EXUSNZ)",u:"https://fred.stlouisfed.org/series/EXUSNZ",art:"Monatsdurchschnitt"},
+ {id:"z3",n:"3-Monats-Zins (Interbank)",c:"c1",pts:()=>Z.zins3,e:" %",d:2,gr:"Zins",fmt:"m",
+  was:"Zinssatz für dreimonatige Interbankenkredite, Monatsdurchschnitt. Er folgt den Erwartungen zur OCR, ist aber nicht der Leitzins.",
+  q:"OECD, Main Economic Indicators (über FRED): 3-Monats-Interbankzins",u:"https://fred.stlouisfed.org/series/IR3TIB01NZM156N",art:"Monatswert"},
+ {id:"y10",n:"Staatsanleihe-Rendite, 10 Jahre",c:"c4",pts:()=>reihePts(Z.rendite),e:" %",d:2,gr:"Staatsanleihen",fmt:"m",
+  was:"Rendite der zehnjährigen Anleihe der neuseeländischen Regierung (Monatswert). Sie beeinflusst längere Kreditzinsen und die Zinskosten des Staates.",
+  q:"OECD, Main Economic Indicators (über FRED): Rendite 10-jähriger Staatsanleihen",u:"https://fred.stlouisfed.org/series/IRLTLT01NZM156N",art:"Monatswert"},
+ {id:"schuld",n:"Haushaltsschulden in % des BIP",c:"c3",pts:()=>SCHULD?D(SCHULD):null,e:" %",d:1,gr:"Kredit",fmt:"q",
+  was:"Kredit an private Haushalte im Verhältnis zur jährlichen Wirtschaftsleistung (BIS, Total Credit Statistics, quartalsweise; siehe Oberthema 2).",
+  q:"BIS, Total Credit Statistics (WS_TC), Neuseeland, private Haushalte (über FRED)",u:"https://data.bis.org/topics/TOTAL_CREDIT",art:"Quartalswert"}
+];
+const byId={};
+const lab=(k,iso)=>k.fmt==="q"?qlab(iso):k.fmt==="m"?mon(iso):dts(iso);
+function spark(a,farbe,step){const n=a.slice(-48);const sv=el("svg",{class:"spark",viewBox:"0 0 100 30",preserveAspectRatio:"none"});
+ const v=n.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;
+ let d="";n.forEach((p,i)=>{const x=i/(n.length-1||1)*100,y=28-(p[1]-mn)/sp*26;d+=(i?" L":"M")+x.toFixed(1)+","+y.toFixed(1)});
+ el("path",{d:d,fill:"none",stroke:farbe,"stroke-width":1.6,"vector-effect":"non-scaling-stroke"},sv);return sv}
+function kacheln(){
+ const host=$("#kachel");
+ KACH.forEach(k=>{byId[k.id]=k;const a=k.pts();
+  const b=document.createElement("button");b.className="k "+k.c+(a?"":" offen");b.type="button";
+  if(!a){b.innerHTML='<div class="kt"><span class="kn">'+esc(k.n)+'</span></div><div class="kw">noch kein Abruf</div><div class="ks">'+esc(FEHL[k.id]||"wartet auf den nächsten Datenabruf")+'</div>';host.appendChild(b);return}
+  k.a=a;const l=last(a),vor=a.length>1?a[a.length-2]:null;
+  b.innerHTML='<div class="kt"><span class="kn">'+esc(k.n)+'</span><span class="kd">'+lab(k,l[0])+'</span></div><div class="kw">'+nf(l[1],k.d)+esc(k.e)+'</div><div class="ks"></div>';
+  const ks=b.querySelector(".ks");
+  if(k.id==="ocr"){ks.textContent="seit "+dts(l[0])+(vor?" (davor "+nf(vor[1],2)+" %)":"")+" · von Hand eingetragen"}
+  else if(k.band)ks.textContent="Zielspanne "+k.band[0]+" bis "+k.band[1]+" %, Vorquartal "+nf(vor[1],1)+" %";
+  else if(vor)ks.textContent="Vorwert "+nf(vor[1],k.d)+esc(k.e);
+  b.appendChild(spark(a,"var(--c)"));b.onclick=()=>oeffnen(k.id);host.appendChild(b)});
+ infoKarten().forEach(o=>{byId[o.id]=o;const b=document.createElement("button");b.type="button";b.className="k "+o.c;b.innerHTML='<div class="kt"><span class="kn">'+esc(o.n)+'</span><span class="kd">'+esc(o.datum)+'</span></div><div class="kw">'+esc(o.wert)+'</div><div class="ks">'+esc(o.sub)+'</div>';b.onclick=()=>oeffnenInfo(o.id);host.appendChild(b)});
+}
+function oeffnen(id){const k=byId[id],a=k.a,l=last(a);const dr=$("#drawer");
+ dr.style.setProperty("--c","var(--"+k.c+")");
+ dr.innerHTML='<div class="dk"><div><div class="gr">'+esc(k.gr)+'</div><h2>'+esc(k.n)+'</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div><div class="db"><div class="gross">'+nf(l[1],k.d)+esc(k.e)+'</div><div class="gsub">Stand '+lab(k,l[0])+' · '+esc(k.art)+'</div><div class="btns" id="db-b"></div><div class="tip" id="db-t"></div><div id="db-c"></div><h3>Was ist das?</h3><p>'+esc(k.was)+'</p><h3>Quelle</h3><table><tr><td>Reihe</td><td>'+esc(k.q)+'</td></tr><tr><td>Link</td><td><a href="'+esc(k.u)+'" target="_blank" rel="noopener">'+esc(k.u)+'</a></td></tr><tr><td>Datenabruf</td><td>'+(id==="ocr"?"von Hand eingetragen":dts(ABRUF))+'</td></tr></table></div>';
+ dr.classList.add("offen");$("#schatten").classList.add("offen");dr.setAttribute("aria-hidden","false");
+ dr.querySelector(".zu").onclick=schliessen;dr.querySelector(".zu").focus();
+ bereich($("#db-b"),von=>chart($("#db-c"),[{n:k.n,farbe:"var(--c)",pts:a,step:k.step,dez:k.d,einh:k.e}],{von:von,tip:$("#db-t"),ziele:k.band,label:k.n}),id==="ocr"?[["Max",0]]:[["2 Jahre",2],["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+}
+function oeffnenInfo(id){const k=byId[id];const dr=$("#drawer");dr.style.setProperty("--c","var(--"+k.c+")");
+ dr.innerHTML='<div class="dk"><div><div class="gr">'+esc(k.gr)+'</div><h2>'+esc(k.n)+'</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div><div class="db"><div class="gross">'+esc(k.wert)+'</div><div class="gsub">'+esc(k.sub)+'</div><h3>Was ist das?</h3><p>'+esc(k.was)+'</p><h3>Einzelheiten</h3><table>'+k.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join("")+'</table>'+(k.hin?'<h3>Hinweis</h3><div class="hin">'+esc(k.hin)+'</div>':'')+'<h3>Quelle</h3><table><tr><td>Dokument</td><td>'+esc(k.q)+'</td></tr><tr><td>Link</td><td><a href="'+esc(k.u)+'" target="_blank" rel="noopener">'+esc(k.u)+'</a></td></tr></table></div>';
+ dr.classList.add("offen");$("#schatten").classList.add("offen");dr.setAttribute("aria-hidden","false");dr.querySelector(".zu").onclick=schliessen;dr.querySelector(".zu").focus()}
+function schliessen(){$("#drawer").classList.remove("offen");$("#gp").classList.remove("offen");$("#schatten").classList.remove("offen");$("#drawer").setAttribute("aria-hidden","true")}
+$("#schatten").onclick=schliessen;document.addEventListener("keydown",e=>{if(e.key==="Escape")schliessen()});
+
+/* ---------- Info-Karten: Abstimmung, Hypotheken, nächster Termin ---------- */
+function naechster(){const heute=new Date().toISOString().slice(0,10);const t=TERM27.find(x=>x[0]>=heute);return t||null}
+function infoKarten(){
+ const out=[];
+ const lb=BESCHL[BESCHL.length-1];
+ out.push({id:"vote",n:"Abstimmung im MPC",c:"c1",gr:"Zinsbeschluss",wert:"4 : 3",sub:"Oktober 2026 (Dezember: Konsens)",datum:"28.10.2026",
+  was:"Das MPC entscheidet im Konsens oder, wenn nötig, per Abstimmung; bei Gleichstand hat die Vorsitzende den Stichentscheid (Mai 2026). Die Zahlen stammen aus RBNZ-Mitteilungen und Marktberichten, nicht aus einem automatischen Abruf.",
+  rows:[["Dezember 2026","Erhöhung auf 3,00 % im Konsens (09.12.2026)"],["Oktober 2026","gehalten bei 2,75 %, Abstimmung 4 : 3"],["September 2026","Erhöhung auf 2,75 % im Konsens"],["Juli 2026","Erhöhung auf 2,50 % im Konsens"],["27.05.2026","gehalten bei 2,25 %, Abstimmung 3 : 3, Stichentscheid der Vorsitzenden; drei externe Mitglieder (Hansen, Gourley, Gai) stimmten für eine Erhöhung"]],
+  hin:"Wie die einzelnen Mitglieder im Oktober und Dezember stimmten, steht in den gelesenen Quellen nicht (eine Westpac-Tabelle nennt Gourley, Conway und Silk für eine Erhöhung, ist aber keinem Termin eindeutig zugeordnet).",q:"RBNZ-Mitteilungen 2026, BNZ Ecowatch 27.05.2026, interest.co.nz",u:lb.u});
+ out.push({id:"hyp",n:"Hypotheken: Zinsbindung",c:"c1",gr:"Wirkung auf Haushalte",wert:"82 % fix",sub:"Neukredite April 2026, 18 % variabel",datum:"April 2026",
+  was:"In Neuseeland läuft der größte Teil der Wohnbaukredite mit festen Zinsen für kurze Laufzeiten (meist ein bis zwei Jahre). Eine Änderung der OCR wirkt deshalb mit den nächsten Zinsbindungen auf viele Haushalte, nicht sofort auf alle. Die Zahlen stammen aus Medienberichten über RBNZ-Daten, nicht aus einem eigenen Abruf.",
+  rows:[["Feste Zinsen, Anteil an neuen Wohnbaukrediten","82 % (April 2026)"],["Variable Zinsen (Eigennutzer)","17,1 % (April 2026; März: 18,1 %)"],["Zwei Jahre fest (Eigennutzer)","30,7 % (April 2026; März: 29,1 %)"],["Ein Jahr fest (Eigennutzer)","21,2 % (April 2026; März: 22,4 %)"]],
+  hin:"Zahlen aus Berichten von goodreturns.co.nz und MPA Magazine zu RBNZ-Daten („New lending fully secured by residential mortgage“), nicht an der RBNZ-Tabelle geprüft. Variabel heißt hier: Der Zins kann sich am nächsten Geschäftstag ändern.",q:"RBNZ-Statistik „New lending fully secured by residential mortgage“ (laut Berichten)",u:"https://www.rbnz.govt.nz/statistics/series/lending-and-monetary/new-lending-fully-secured-by-residential-mortgage"});
+ const n=naechster();
+ out.push({id:"next",n:"Nächste Entscheidung",c:"c4",gr:"Termine",wert:n?dts(n[0]):"–",sub:n?n[1]:"Termine nicht eingetragen",datum:"geplant",
+  was:"Ab 2027 trifft die RBNZ acht planmäßige Zinsentscheidungen im Jahr (2026: sieben). Vier davon mit Monetary Policy Statement (März, Juni, September, Dezember), vier als Monetary Policy Review (Februar, Mai, August, Oktober).",
+  rows:n?[["Termin",dts(n[0])],["Art",n[1]],["Uhrzeit","nicht aus den Quellen belegt"]]:[["Stand","kein weiterer Termin eingetragen"]],
+  q:"RBNZ, OCR decision dates and Financial Stability Report dates to Feb 2028",u:"https://www.rbnz.govt.nz/news-and-events/how-we-release-information/ocr-decision-dates-and-financial-stability-report-dates-to-feb-2028"});
+ return out;
+}
+
+/* ---------- Unterthemen ---------- */
+function tabelleBeschluesse(){
+ return '<table class="tb"><tr><th>Beschluss</th><th>Entscheidung</th><th>OCR</th><th>Abstimmung, Hintergrund, Quelle</th></tr>'+BESCHL.slice().reverse().map(b=>'<tr><td>'+(b.tag?dts(b.d):'ca. '+mon(datumOK(b.d)))+'</td><td class="'+(b.aend>0?"hk":"")+'">'+esc(b.art)+'</td><td>'+nf(b.satz,2)+' %</td><td>'+esc(b.abst)+' <a href="'+esc(b.u)+'" target="_blank" rel="noopener">Quelle</a></td></tr>').join("")+'</table><div class="fuss">Von Hand eingetragen aus RBNZ-Mitteilungen und Marktberichten (laut Suchergebnissen). Beschlüsse vor 2026 sind nicht eingetragen. „Datum nicht belegt“ heißt: nur der Monat steht in der Quelle.</div>';
+}
+function mitgliederTab(){
+ const rows=[["Anna Breman","Governor, Vorsitz, intern (seit Dezember 2025)"],["Paul Conway","Chief Economist, intern"],["Rebecca Williams","intern, ernannt für ein Jahr von 15.10.2026 bis 14.10.2027 (Senior Manager Economics)"],["Karen Silk","intern, verlässt die RBNZ Mitte Dezember 2026; Vertretung per Übergangslösung"],["Carl Hansen","extern"],["Prasanna Gai","extern (sitzt auch im Financial Policy Committee)"],["Hayley Gourley","extern (seit 01.10.2025)"]];
+ return '<table class="tb"><tr><th>Mitglied</th><th>Funktion</th></tr>'+rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join("")+'</table><div class="fuss">Quellen: RBNZ-Mitteilungen laut Suchergebnissen (Ernennungen 2024 bis 2026), MPA Magazine, The Star (25.09.2026), BNZ Ecowatch. Die Mitgliederseite der RBNZ ist für Abrufe gesperrt; die Liste ist von Hand eingetragen und kann sich ändern. Nach dem Weggang von Silk hat das MPC laut Berichten drei interne und drei externe Mitglieder.</div>';
+}
+const UT=[
+ {c:"c1",t:"Mandat und Aufbau",f:()=>`<ul><li><b>Gegründet</b> am 1. August 1934 nach dem Reserve Bank of New Zealand Act 1933, seit 1936 vollständig im Besitz der Regierung. Die Bank ist in der Geldpolitik unabhängig, dem Parlament gegenüber rechenschaftspflichtig und zahlt eine jährliche Dividende an den Staat. Rechtsgrundlage ist heute der Reserve Bank of New Zealand Act 2021 (Quelle: Wikipedia, Reserve Bank of New Zealand).</li><li><b>Inflationsziel seit 1990:</b> Neuseeland war das erste Land mit einem Inflationsziel. Das Banking (Prudential Supervision) Act 1989 (in Kraft seit Februar 1990) gab der Bank die Unabhängigkeit bei der Geldpolitik. Das erste Zielabkommen (Policy Targets Agreement) von 1990 definierte Preisstabilität als Inflation zwischen 0 und 2 Prozent (Quellen: Wikipedia; RBNZ-Seite zur Geschichte der Zielabkommen laut Suchergebnis).</li><li><b>Aktuelles Mandat (Remit):</b> Seit 20.12.2023 (Tag nach der Zustimmung der Krone zum Reserve Bank of New Zealand (Economic Objective) Amendment Act 2023) gilt ein Remit, das nur noch Preisstabilität als Ziel nennt. Das Inflationsziel bleibt 1 bis 3 Prozent über die mittlere Frist, mit Schwerpunkt auf dem Mittelpunkt von 2 Prozent. Neu: Das MPC soll die Wechselwirkungen zwischen Geld- und Fiskalpolitik verstehen (Quelle: RBNZ-Seiten laut Suchergebnissen, Wortlaut nicht gelesen).</li><li><b>Beschäftigungsziel:</b> Das „maximum sustainable employment“ wurde mit dem Gesetz von Dezember 2018 eingeführt und im Dezember 2023 wieder gestrichen (Quelle: Wikipedia).</li><li><b>Gremien:</b> Das Monetary Policy Committee setzt seit 2019 den Leitzins (vorher allein der Governor). Daneben gibt es seit dem Act 2021 einen gesetzlichen Verwaltungsrat (Board), das Treasury ist externer Beobachter der Bank (Quelle: Wikipedia).</li><li><b>Aufsicht:</b> Die Bank beaufsichtigt Banken, Versicherer und Einlagen-Institute außerhalb der Banken, legt Eigenkapital- und Liquiditätsanforderungen fest, nutzt makroprudenzielle Politik und stimmt sich mit anderen Aufsehern im Council of Financial Regulators ab. Sie kann den Ausfall einer Bank nicht verhindern, hat aber das Instrument „Open Bank Resolution“, das die Kosten bei Aktionären und Gläubigern statt bei den Steuerzahlern belässt (Quelle: Wikipedia).</li></ul>`},
+ {c:"c1",t:"Monetary Policy Committee und Personen",f:()=>`<ul><li><b>Zusammensetzung:</b> Sieben Mitglieder, vier interne und drei externe. Der Finanzminister ernennt sie auf Empfehlung des RBNZ-Board. Externe Mitglieder dienen bis zu vier Jahre und können einmal wiederernannt werden (Quelle: RBNZ-Seiten laut Suchergebnissen).</li><li><b>Rhythmus:</b> Sieben planmäßige Entscheidungen 2026, acht ab 2027. Die RBNZ kann auch außerplanmäßig entscheiden (Quelle: RBNZ-Terminseite laut Suchergebnis; Trading Economics).</li><li><b>Beschluss:</b> im Konsens oder per Abstimmung; bei Gleichstand entscheidet die Vorsitzende (Mai 2026). Nach jeder Sitzung erscheint ein Summary Record of Meeting (Quelle: BNZ, Babypips; Zeitpunkt nicht belegt). Im April 2026 kündigte die RBNZ „erweiterte Transparenz“ des MPC an (Titel einer RBNZ-Meldung, Inhalt nicht gelesen).</li></ul><p>Die Mitglieder (Stand Dezember 2026):</p>`+mitgliederTab()},
+ {c:"c1",t:"Zins und Erwartungen",f:()=>`<p>Die OCR-Beschlüsse 2026:</p>`+tabelleBeschluesse()+`<ul><li><b>OCR und Marktzinsen:</b> Siehe Kennzahlen oben (OCR von Hand, 3-Monats-Zins und 10-Jahres-Rendite automatisch).</li><li><b>Erwartungen:</b> Die RBNZ nennt im Dezember 2026 weitere Erhöhungen als wahrscheinlich. Eine kostenlose, automatisch abrufbare Quelle für Marktpreise künftiger Zinsschritte ist noch nicht gewählt.</li></ul><div class="leer">Der Inhalt der Monetary Policy Statements (Prognosen, Zinspfad) ist nicht eingetragen, weil die RBNZ-Seiten für Abrufe gesperrt sind.</div>`},
+ {c:"c1",t:"Instrumente und Bilanz",f:()=>`<ul><li><b>Official Cash Rate (OCR):</b> der Zinssatz für Übernachtkredite zwischen Geschäftsbanken. Die Bank steuert ihn über Geschäfte mit Anleihen und anderen Staatspapieren; Änderungen wirken laut Wikipedia innerhalb von Tagen oder Wochen auf Wohnbau- und andere Kredite (Quelle: Wikipedia, Reserve Bank of New Zealand, Abschnitt „Official Cash Rate“).</li><li><b>Geld und Banknoten:</b> Die Bank hat das alleinige Recht zur Ausgabe von Banknoten und Münzen. Private Geschäftsbanken schaffen laut Wikipedia 80 % oder mehr des Geldes (Quelle: Wikipedia).</li><li><b>Devisenreserven:</b> Der Act 2021 verlangt ein „Foreign Reserves Coordination Framework“ (Quelle: Wikipedia).</li></ul><div class="leer">Bilanz der RBNZ, Zinsen auf Einlagen der Banken bei der Bank und Anleiheprogramme sind nicht eingetragen: Die Datentabellen der RBNZ sind für Abrufe gesperrt (403), eine andere freie Quelle ist noch nicht gefunden.</div>`},
+ {c:"c1",t:"Finanzstabilität",f:()=>`<ul><li>Die RBNZ veröffentlicht den <b>Financial Stability Report</b> zweimal im Jahr; 2027 am 12. Mai und am 10. November (Quelle: RBNZ-Terminseite laut Suchergebnis). Für die Finanzstabilität gibt es ein eigenes <b>Financial Policy Committee</b> (Quelle: RBNZ-Meldungen zu Ernennungen, laut Suchergebnis).</li><li><b>Einlagensicherung:</b> Seit 1. Juli 2025 gilt das Depositor Compensation Scheme: Fällt ein Institut aus, wird jedem Einleger bis zu 100.000 NZD je Institut entschädigt; Grundlage ist der Deposit Takers Act 2023 (Quelle: RBNZ und Banken laut Suchergebnissen; Einzelheiten in Oberthema 2).</li><li><b>Haushaltskredit:</b> Kachel „Haushaltsschulden in % des BIP“ (BIS) oben.</li></ul>`},
+ {c:"c2",t:"Wechselkurs und Verknüpfung",f:()=>`<p>Der Kurs des neuseeländischen Dollars wirkt über die Importpreise auf die Inflation. Die Kachel „NZD in US-Dollar“ zeigt den Verlauf. Die Verbindung zum Milchpreis steht bei Wirtschaft (4) und Handel (5), der Hypothekenkanal (von der OCR zu den Haushalten) bei Finanz (2) und Immobilien (11).</p><div class="leer">Die Zinsdifferenz zu den USA wird ergänzt, sobald beide Reihen gemeinsam im Abruf stehen.</div>`}
+];
+function ut(){$("#ut").innerHTML=UT.map((u,i)=>'<section class="'+u.c+'"><h3><span>'+(i+1)+'</span>'+esc(u.t)+'</h3>'+u.f()+'</section>').join("")}
+
+/* ---------- Rahmenwerk ---------- */
+function rahmenBlock(){
+ const W=(ZB&&ZB.wiki)||{};
+ const p=a=>(a||[]).map(t=>'<div class="zit" lang="en">'+esc(t)+'</div>').join("");
+ $("#rahmen").innerHTML='<p>Der Wortlaut des Remit und der RBNZ-Seiten ist nicht abrufbar (403). Zu Auftrag und Aufbau hier der englische Text aus Wikipedia (Sekundärquelle, bei jedem Datenabruf aktualisiert):</p>'+p(W.einleitung)+p(W.mpc)+p(W.mse)+'<div class="fuss">Quelle: <a href="'+esc(W.url||"https://en.wikipedia.org/wiki/Reserve_Bank_of_New_Zealand")+'" target="_blank" rel="noopener">Wikipedia, Reserve Bank of New Zealand</a>. Remit (Inflationsziel 1 bis 3 %, Schwerpunkt 2 %, gültig seit 20.12.2023): RBNZ-Seite „History of the Remit and Policy Targets Agreement“ laut Suchergebnis, nicht am Wortlaut geprüft.</div>';
+}
+
+/* ---------- Diagramm B: Institutionen ---------- */
+const GK="#6cb8f2",GG="#ffd166",GL="#b48ae6";
+const BN={
+ tre:{t:"Finanzminister",s:"Treasury, Beobachter",c:"#9aa7b5",p:[150,90],was:"Der Finanzminister ernennt die Mitglieder des MPC auf Empfehlung des RBNZ-Board (Quelle: RBNZ-Meldungen laut Suchergebnissen). Das Treasury ist laut dem Act 2021 externer Beobachter der Bank (Quelle: Wikipedia). Die Bank zahlt eine jährliche Dividende an die Regierung."},
+ brd:{t:"RBNZ-Board",s:"Verwaltungsrat",c:"#5aa9e6",p:[450,90],was:"Gesetzlicher Verwaltungsrat der Bank, mit dem Act 2021 geschaffen (Quelle: Wikipedia). Empfiehlt dem Finanzminister die Ernennung von MPC-Mitgliedern (Quelle: RBNZ-Meldungen laut Suchergebnissen)."},
+ rba:{t:"RBNZ",s:"Zentralbank, seit 1934",c:"#5aa9e6",p:[850,90],was:"Die Zentralbank Neuseelands. Sie setzt die Geldpolitik um, gibt Banknoten und Münzen aus und beaufsichtigt Banken, Versicherer und Einlagen-Institute. In der Geldpolitik unabhängig, dem Parlament rechenschaftspflichtig (Quelle: Wikipedia)."},
+ mpc:{t:"MPC",s:"Geldpolitik, 7 Sitze",c:"#5aa9e6",p:[500,290],was:"Das Monetary Policy Committee setzt die OCR. Sieben Mitglieder: vier intern, drei extern (Quelle: RBNZ-Seiten laut Suchergebnis). Seit 2019 anstelle des Governors allein (Quelle: Wikipedia)."},
+ pru:{t:"Aufsicht, DCS",s:"Banken, Versicherer, Einleger",c:"#5aa9e6",p:[800,290],was:"Die RBNZ beaufsichtigt Banken, Versicherer und Einlagen-Institute außerhalb der Banken (Quelle: Wikipedia) und betreibt laut ihrer Seite das Depositor Compensation Scheme (Entschädigung bis 100.000 NZD je Einleger und Institut, seit 01.07.2025; Quelle: RBNZ und Banken laut Suchergebnissen)."},
+ cof:{t:"Council of Regulators",s:"Finanzaufseher",c:"#9aa7b5",p:[150,290],was:"Council of Financial Regulators: Die Bank arbeitet mit anderen Finanzaufsehern über dieses Gremium zusammen (Quelle: Wikipedia, Reserve Bank of New Zealand)."},
+ mkt:{t:"Märkte",s:"Anleihen, OCR, NZD",c:"#ffd166",p:[300,490],was:"Hier treffen sich Staat und Zentralbank mit den Anlegern. Der Markt bildet Renditen, den Tageszins zwischen den Banken (OCR) und den Wechselkurs des neuseeländischen Dollars."},
+ hh:{t:"Haushalte, Firmen",s:"Kredite, Hypotheken",c:"#b48ae6",p:[620,490],was:"Bei ihnen kommt die Politik an: über Kredit- und Hypothekenzinsen (überwiegend feste Zinsen mit kurzen Laufzeiten), Sparzinsen, Löhne und Preise."}
+};
+const BF=[
+ ["brd","tre","empfiehlt Mitglieder","Der RBNZ-Board empfiehlt dem Finanzminister Personen für das MPC (Quelle: RBNZ-Meldungen laut Suchergebnissen).","k"],
+ ["tre","mpc","ernennt Mitglieder","Der Finanzminister ernennt die Mitglieder des MPC, auf Empfehlung des Board (Quelle: RBNZ-Meldungen laut Suchergebnissen).","k"],
+ ["rba","tre","Dividende, Berichte","Die Bank ist dem Parlament rechenschaftspflichtig und zahlt eine jährliche Dividende an die Regierung; das Treasury beobachtet sie von außen (Quelle: Wikipedia).","k"],
+ ["rba","brd","Leitung","Der gesetzliche Verwaltungsrat wurde mit dem Act 2021 geschaffen (Quelle: Wikipedia).","k"],
+ ["rba","mpc","Geldpolitik","Das MPC ist das Gremium für die Zinsbeschlüsse; es ersetzte 2019 den Governor allein (Quelle: Wikipedia).","k"],
+ ["rba","pru","Aufsicht","Die RBNZ beaufsichtigt Banken, Versicherer und Einlagen-Institute (Quelle: Wikipedia).","k"],
+ ["cof","rba","Zusammenarbeit","Die Bank arbeitet über den Council of Financial Regulators mit anderen Finanzaufsehern zusammen (Quelle: Wikipedia).","k"],
+ ["mpc","mkt","OCR","Die OCR ist der Zins für Übernachtkredite zwischen Geschäftsbanken und beeinflusst die längeren Marktzinsen (Quelle: Wikipedia, Reserve Bank of New Zealand).","g"],
+ ["mpc","hh","Zinskanal","Änderungen der OCR wirken laut Wikipedia innerhalb von Tagen oder Wochen auf Zinsen für Wohnbau- und andere Kredite.","l"],
+ ["pru","hh","Einlagensicherung","Das Depositor Compensation Scheme entschädigt Einleger bei Ausfall eines Instituts bis 100.000 NZD je Einleger und Institut (Quelle: RBNZ und Banken laut Suchergebnissen).","l"]
+];
+function farbeK(a){return a==="g"?GG:a==="l"?GL:GK}
+function bBauen(){
+ const svg=$("#b"),info=$("#bi"),W=150,H=54;
+ const defs=el("defs",{},svg);
+ [["k",GK],["g",GG],["l",GL]].forEach(k=>{const m=el("marker",{id:"bm"+k[0],viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},defs);el("path",{d:"M0 0L10 5L0 10z",fill:k[1]},m)});
+ BF.forEach(f=>{const a=BN[f[0]].p,b=BN[f[1]].p,dx=b[0]-a[0],dy=b[1]-a[1],Lg=Math.hypot(dx,dy),ux=dx/Lg,uy=dy/Lg;
+  const paar=BF.some(q=>q[0]===f[1]&&q[1]===f[0]),off=paar?18:0,px=-uy*off,py=ux*off;
+  const t=Math.min(Math.abs(ux)<1e-6?1e9:(W/2+5)/Math.abs(ux),Math.abs(uy)<1e-6?1e9:(H/2+5)/Math.abs(uy));
+  const x1=a[0]+px+ux*t,y1=a[1]+py+uy*t,x2=b[0]+px-ux*t,y2=b[1]+py-uy*t;
+  const g=el("g",{class:"fl",tabindex:0,role:"button","aria-label":f[2]},svg);
+  el("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:"transparent","stroke-width":16},g);
+  el("line",{class:"l",x1:x1,y1:y1,x2:x2,y2:y2,stroke:farbeK(f[4]),"stroke-width":3.2,"marker-end":"url(#bm"+f[4]+")"},g);
+  let ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+  const tx=el("text",{class:"lab",x:0,y:-6,"text-anchor":"middle",transform:"translate("+((x1+x2)/2)+","+((y1+y2)/2)+") rotate("+ang+")"},g);tx.textContent=f[2];
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");info.innerHTML="<b>"+esc(f[2])+"</b> ("+esc(BN[f[0]].t)+" → "+esc(BN[f[1]].t)+"): "+esc(f[3])};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})});
+ Object.keys(BN).forEach(k=>{const n=BN[k],g=el("g",{class:"nd",tabindex:0,role:"button","aria-label":n.t},svg);
+  el("rect",{x:n.p[0]-W/2,y:n.p[1]-H/2,width:W,height:H,rx:H/2,fill:n.c,stroke:"#0c1220","stroke-width":2},g);
+  const a=el("text",{class:"nt",x:n.p[0],y:n.p[1]-3,"text-anchor":"middle"},g);a.textContent=n.t;
+  const b=el("text",{class:"ns",x:n.p[0],y:n.p[1]+14,"text-anchor":"middle"},g);b.textContent=n.s;
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");
+   info.innerHTML="<b>"+esc(n.t)+":</b> "+esc(n.was)+"<br>Gibt ab: "+(BF.filter(f=>f[0]===k).map(f=>esc(f[2])).join(", ")||"nichts")+".<br>Bekommt: "+(BF.filter(f=>f[1]===k).map(f=>esc(f[2])).join(", ")||"nichts")+"."};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})})
+}
+
+/* ---------- Diagramm A: Zinsentscheid ---------- */
+function aBauen(){
+ const svg=$("#a"),info=$("#ai");
+ const defs=el("defs",{},svg);
+ const m=el("marker",{id:"am",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},defs);el("path",{d:"M0 0L10 5L0 10z",fill:"#9fb0c8"},m);
+ const COL={b:"#5aa9e6",m:"#9aa7b5",h:"#4cc38a"};
+ const K=[
+ {id:"a1",a:"s",x:420,y:50,c:"b",l:["Datenlage: Inflation,","Arbeitsmarkt, Wirtschaft"],e:"Die Entscheidung stützt sich auf das aktuelle Datenbild, vor allem Inflation, Arbeitsmarkt und Wirtschaftsaktivität (Daten von Stats NZ, siehe Oberthemen 4, 6 und 7). Die Zielspanne der Inflation liegt bei 1 bis 3 Prozent (Quelle: RBNZ-Remit laut Suchergebnis)."},
+ {id:"a2",a:"s",x:420,y:150,c:"b",l:["Prognosen und Bericht","(Monetary Policy Statement / Review)"],e:"Die RBNZ veröffentlicht zu jeder planmäßigen Entscheidung ein Monetary Policy Statement (vier im Jahr 2027: März, Juni, September, Dezember) oder ein Monetary Policy Review (Februar, Mai, August, Oktober) (Quelle: RBNZ-Terminseite laut Suchergebnis)."},
+ {id:"a3",a:"s",x:420,y:250,c:"b",l:["Sitzung des Komitees","(MPC)"],e:"Das MPC besteht aus sieben Mitgliedern, vier intern und drei extern (Quelle: RBNZ-Seite laut Suchergebnis). Planmäßig sind es sieben Entscheidungen 2026 und acht 2027."},
+ {id:"a4",a:"s",x:420,y:350,c:"b",l:["Konsens oder Abstimmung","über die OCR"],e:"Das MPC entscheidet im Konsens oder, wenn nötig, per Abstimmung (Beispiele 2026: Konsens im Juli, September und Dezember; 4 : 3 im Oktober; 3 : 3 mit Stichentscheid der Vorsitzenden im Mai) (Quelle: RBNZ-Mitteilungen und Marktberichte laut Suchergebnissen)."},
+ {id:"a5",a:"t",x:420,y:450,c:"b",l:["Beschluss wird","veröffentlicht"],e:"Die RBNZ veröffentlicht jede Entscheidung als Mitteilung (zum Beispiel am Mittwoch, 9. Dezember 2026: OCR auf 3 %). Uhrzeit und Pressekonferenz sind in den gelesenen Quellen nicht belegt."},
+ {id:"a5b",a:"s",x:860,y:450,c:"b",l:["Summary Record","of Meeting"],e:"Nach der Sitzung erscheint eine Zusammenfassung des Meetings (Summary Record of Meeting) (Quelle: Marktberichte laut Suchergebnissen; Zeitpunkt nicht belegt)."},
+ {id:"a6",a:"s",x:420,y:550,c:"m",l:["Zinsen zwischen Banken und","Marktzinsen passen sich an"],e:"Die OCR ist der Zins für Übernachtkredite zwischen Geschäftsbanken und beeinflusst die längeren Zinsen am Markt (Quelle: Wikipedia). Erwartungen für künftige Beschlüsse stecken schon in den 3-Monats-Zinsen und den Renditen der Staatsanleihen."},
+ {id:"a7",a:"s",x:420,y:650,c:"h",l:["Kredit- und Hypothekenzinsen","ändern sich"],e:"Änderungen der OCR wirken laut Wikipedia innerhalb von Tagen oder Wochen auf Wohnbau- und andere Kredite. 82 Prozent der neuen Wohnbaukredite hatten im April 2026 feste Zinsen, meist für ein bis zwei Jahre (Quelle: Berichte zu RBNZ-Daten laut Suchergebnissen); die Wirkung kommt also mit den nächsten Zinsbindungen."},
+ {id:"a8",a:"t",x:420,y:750,c:"h",l:["Nachfrage, Löhne, Preise","(Wirkung mit Verzögerung)"],e:"Höhere Zinsen dämpfen Nachfrage und Preisdruck, niedrigere stützen sie. Die genaue Zeitspanne bis zur vollen Wirkung ist hier nicht mit einer RBNZ-Quelle belegt."}
+ ];
+ const P=[["a1","a2","",[[420,76],[420,122]]],["a2","a3","",[[420,176],[420,222]]],["a3","a4","",[[420,276],[420,322]]],
+ ["a4","a5","",[[420,376],[420,422]]],["a5","a5b","",[[540,450],[704,450]]],
+ ["a5","a6","",[[420,476],[420,522]]],["a6","a7","",[[420,576],[420,622]]],["a7","a8","",[[420,676],[420,722]]]];
+ P.forEach(p=>{const d="M"+p[3].map(q=>q.join(",")).join(" L");el("path",{d:d,fill:"none",stroke:"#9fb0c8","stroke-width":2.6,"marker-end":"url(#am)"},svg);
+  if(p[2]){const q=p[3][0];const t=el("text",{class:"lab",x:q[0]+(p[3][0][0]===p[3][1][0]?12:60),y:q[1]+(p[3][0][0]===p[3][1][0]?26:-8),"text-anchor":p[3][0][0]===p[3][1][0]?"start":"middle"},svg);t.textContent=p[2]}});
+ K.forEach(k=>{const g=el("g",{class:"nd",tabindex:0,role:"button","aria-label":k.l.join(" ")},svg),c=COL[k.c];
+  if(k.a==="d"){const w=130,h=46;el("polygon",{points:[[k.x,k.y-h],[k.x+w/2+30,k.y],[k.x,k.y+h],[k.x-w/2-30,k.y]].map(q=>q.join(",")).join(" "),fill:"#18233a",stroke:c,"stroke-width":2.6},g)}
+  else if(k.a==="s")el("rect",{x:k.x-155,y:k.y-26,width:310,height:52,rx:8,fill:"#18233a",stroke:c,"stroke-width":2.6},g);
+  else el("rect",{x:k.x-155,y:k.y-26,width:310,height:52,rx:26,fill:c,stroke:"#0c1220","stroke-width":2},g);
+  const dunkel=k.a==="t";k.l.forEach((s,i)=>{const t=el("text",{x:k.x,y:k.y+4+(i-(k.l.length-1)/2)*16,"text-anchor":"middle","font-weight":700},g);t.textContent=s;t.style.fill=dunkel?"#0b1620":"#eaf0fb";t.style.fontSize="12.5px"});
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");info.innerHTML="<b>"+esc(k.l.join(" "))+":</b> "+esc(k.e)};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})});
+}
+
+/* ---------- Zeitstrahl ---------- */
+const EV0=[
+ ["1990-02-01","Inflationsziel und Unabhängigkeit","Das Banking (Prudential Supervision) Act 1989 tritt im Februar 1990 in Kraft: Die Bank wird in der Geldpolitik unabhängig, Neuseeland führt als erstes Land ein Inflationsziel ein (Quelle: Wikipedia, Reserve Bank of New Zealand).","m"],
+ ["2019-01-01","MPC ersetzt den Governor","Seit 2019 setzt ein Komitee (MPC) statt des Governors allein die OCR (Quelle: Wikipedia). Das Gesetz dazu wurde im Dezember 2018 beschlossen und führte das Beschäftigungsziel ein.","y"],
+ ["2021-01-01","Reserve Bank of New Zealand Act 2021","Neuer gesetzlicher Verwaltungsrat, das Treasury wird externer Beobachter (Quelle: Wikipedia). Das Gesetz stammt aus dem Jahr 2021; der genaue Tag ist nicht belegt.","y"],
+ ["2023-12-20","Remit ohne Beschäftigungsziel","Das Beschäftigungsziel (maximum sustainable employment) wird gestrichen, Preisstabilität bleibt das Ziel; Inflationsziel 1 bis 3 Prozent (Quelle: RBNZ-Seiten laut Suchergebnissen; Wikipedia)."],
+ ["2025-07-01","Einlagensicherung","Das Depositor Compensation Scheme tritt in Kraft (bis 100.000 NZD je Einleger und Institut) (Quelle: RBNZ und Banken laut Suchergebnissen)."],
+ ["2025-12-01","Anna Breman wird Governor","Breman ist laut Wikipedia seit Dezember 2025 Governor (genauer Tag nicht belegt).","m"],
+ ["2026-05-27","3 : 3 mit Stichentscheid","Das MPC hält die OCR bei 2,25 Prozent, drei Mitglieder stimmten für eine Erhöhung; die Vorsitzende entscheidet (Quelle: BNZ Ecowatch)."],
+ ["2026-10-28","Haltebeschluss 4 : 3","Die OCR bleibt bei 2,75 Prozent, mit 4 gegen 3 Stimmen (Quelle: RBNZ-Mitteilung Oktober 2026)."]
+];
+function evBeschl(){
+ return BESCHL.filter(b=>b.aend).map(b=>[datumOK(b.d),"Erhöhung auf "+nf(b.satz,2)+" %","Die OCR steigt um "+nf(b.aend,2)+" Prozentpunkte auf "+nf(b.satz,2)+" % ("+b.abst+")"+(b.tag?"":" Das Datum innerhalb des Monats ist nicht belegt."),b.tag?"":"m"]);
+}
+function evAll(){return EV0.concat(evBeschl()).sort((a,b)=>a[0]<b[0]?-1:1)}
+function zeitstrahl(){
+ const host=$("#zsc");
+ if(!Z.zins3||!Z.cpi_q){host.innerHTML='<div class="leer">Zeitstrahl wartet auf den Datenabruf (Marktzins und Inflation).</div>';return}
+ bereich($("#zsb"),von=>chart(host,[
+   {n:"3-Monats-Zins (Markt)",farbe:"var(--c2)",pts:Z.zins3,dez:2,einh:" %"},
+   {n:"OCR (von Hand, ab 2026)",farbe:"var(--c1)",pts:Z.beschluesse.map(b=>[b[0],b[1]]),step:true,dez:2,einh:" %"},
+   {n:"CPI zum Vorjahr",farbe:"var(--c4)",pts:Z.cpi_q,dez:1,einh:" %"}],
+   {von:von,tip:$("#zst"),h:300,marken:EV0.map(e=>e[0]),ziele:[1,3],label:"Marktzins, OCR und CPI seit 1990"}),
+   [["10 Jahre",10],["20 Jahre",20],["Max (ab 1990)",0]]);
+ $("#zse").innerHTML=evAll().slice().reverse().map(e=>'<div class="ev"><span class="d">'+(e[3]==="y"?e[0].slice(0,4):e[3]==="m"?mon(e[0]):dts(e[0]))+'</span><span><b>'+esc(e[1])+'</b>: '+esc(e[2])+'</span></div>').join("");
+}
+
+/* ---------- Staatsanleihen ---------- */
+function giltZeilen(){
+ const y=reihePts(Z.rendite),c=Z.zins3;
+ $("#giltz").innerHTML=y&&c?'<div><b>'+nf(last(y)[1],2)+' %</b><span>Rendite 10 Jahre ('+mon(last(y)[0])+')</span></div><div><b>'+nf(last(c)[1],2)+' %</b><span>3-Monats-Zins ('+mon(last(c)[0])+')</span></div>':'<div><span>wartet auf den Datenabruf</span></div>';
+}
+function giltPanel(){
+ const gp=$("#gp");const y=reihePts(Z.rendite);
+ gp.innerHTML='<div class="dk" style="--c:var(--c4)"><div><div class="gr">Staatsfinanzen</div><h2>Staatsanleihen und Marktzins</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div><div class="db"><p>Die Rendite der zehnjährigen Staatsanleihe zeigt, was Anleger für langfristige Kredite an den Staat verlangen. Sie folgt den Erwartungen zur OCR, hängt aber auch von Inflation, Angebot an Anleihen und Auslandsnachfrage ab. Die Staatsfinanzen (Haushalt, Schulden) stehen in Oberthema 2 und 4.</p><div class="btns" id="gp-b"></div><div class="tip" id="gp-t"></div><div id="gp-c"></div><div class="fuss">Quelle: OECD, Main Economic Indicators (über FRED).</div></div>';
+ gp.classList.add("offen");$("#schatten").classList.add("offen");gp.querySelector(".zu").onclick=schliessen;
+ if(!y||!Z.zins3){$("#gp-c").innerHTML='<div class="leer">wartet auf den Datenabruf</div>';return}
+ bereich($("#gp-b"),von=>chart($("#gp-c"),[{n:"3-Monats-Zins",farbe:"var(--c1)",pts:Z.zins3,dez:2,einh:" %"},{n:"Rendite 10 Jahre",farbe:"var(--c4)",pts:y,dez:2,einh:" %"}],{von:von,tip:$("#gp-t"),h:300,label:"3-Monats-Zins und 10-Jahres-Rendite"}),[["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+}
+$("#giltk").onclick=()=>giltPanel();
+
+function termine(){
+ const heute=new Date().toISOString().slice(0,10);
+ const alle=TERM27.filter(t=>t[0]>=heute);
+ $("#trm").innerHTML=alle.map((t,i)=>'<div class="ev"><span class="d">'+dts(t[0])+'</span><span>'+(i===0?'<b>Nächste Entscheidung</b>':'Zinsentscheidung')+' ('+esc(t[1])+')</span></div>').join("");
+}
+/* ---------- Start ---------- */
+$("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-thema",r.dataset.theme)}catch(e){}});
+try{const t=localStorage.getItem("dashboard-thema");if(t)document.documentElement.dataset.theme=t}catch(e){}
+if(ABRUF)$("#unter").innerHTML+=" · Datenabruf: "+dts(ABRUF);
+function sicher(n,f){try{f()}catch(e){console.error(n,e);document.body.insertAdjacentHTML("beforeend","<p class='hinw' style='padding:6px 20px'>Fehler im Abschnitt "+esc(n)+": "+esc(e.message)+"</p>")}}
+sicher("Kacheln",kacheln);sicher("UT",ut);sicher("B",bBauen);sicher("A",aBauen);sicher("Rahmen",rahmenBlock);sicher("Zeit",zeitstrahl);sicher("Gilt",giltZeilen);sicher("Termine",termine);
+</script>
+<script src="seitenhintergrund.js?v=20261023"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Neuseeland</title>
+<link rel="stylesheet" href="../stil.css?v=20261130c">
+<style>
+.themen-raster{max-width:1180px;margin:34px auto 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.thema-kachel{min-height:150px}
+.thema-nr{font-size:12px;font-weight:700;color:var(--text-stumm);font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.thema-kachel .bereich-kachel-titel{font-size:18px}
+.la-stand{max-width:1180px;margin:18px auto 0;font-size:12.5px;color:var(--text-sekundaer)}
+.la-stand b{color:var(--text)}
+</style>
+</head>
+<body data-laender="land" data-flagge="../bilder/flaggen/neuseeland.jpg">
+
+<header class="kopf">
+  <div class="kopf-zeile">
+    <div>
+      <a class="kopf-zurueck" href="index.html">← Länderanalyse</a>
+      <div class="kopf-pfad">JPM Prozess · Länderanalyse</div>
+      <h1>Neuseeland</h1>
+    </div>
+    <button id="themaSchalter" class="thema-schalter" type="button" aria-label="Hell- oder Dunkelmodus umschalten">
+      <span class="thema-hell">Hell</span><span class="thema-dunkel">Dunkel</span>
+    </button>
+  </div>
+  <p class="kopf-frage">Die elf Oberthemen Neuseelands, unterschiedlich tief ausgebaut (Schwerpunkt: Handel, Milch und Agrarexporte). Ein Oberthema wählen. Daten und Fakten, keine Bewertung.</p>
+</header>
+
+<main class="themen-raster">
+  <a class="bereich-kachel thema-kachel" href="nz-politik.html"><span class="thema-nr">1</span><div class="bereich-kachel-titel">Politik und Verfassung</div><p class="bereich-kachel-text">Parlament, Wahlsystem MMP, Sitzverteilung nach der Wahl 2026, Regierungsbildung.</p><span class="bereich-kachel-status status-fertig">Entwurf · Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="nz-finanz.html"><span class="thema-nr">2</span><div class="bereich-kachel-titel">Finanzsystem und Kreditsystem</div><p class="bereich-kachel-text">Kredit zum BIP, Verbindlichkeiten je Sektor, Staatsfinanzen, Zinsen.</p><span class="bereich-kachel-status status-fertig">Entwurf · Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="nz-zentralbank.html"><span class="thema-nr">3</span><div class="bereich-kachel-titel">Zentralbank (RBNZ)</div><p class="bereich-kachel-text">Aufgaben und Komitee, Marktzinsen, Inflation (RBNZ-Daten gesperrt).</p><span class="bereich-kachel-status status-fertig">Entwurf · Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="nz-wirtschaft.html"><span class="thema-nr">4</span><div class="bereich-kachel-titel">Wirtschaft und Infrastruktur</div><p class="bereich-kachel-text">BIP, Branchen, Verwendung, Regionen, NZD und Milchexporte.</p><span class="bereich-kachel-status status-fertig">Entwurf · Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="nz-handel.html"><span class="thema-nr">5</span><div class="bereich-kachel-titel">Handelsbeziehungen und internationale Beziehungen</div><p class="bereich-kachel-text">Partnerländer, Warengruppen, Dienste, Handelsabkommen.</p><span class="bereich-kachel-status status-fertig">Entwurf · Tiefe: Sehr hoch</span></a>
+  <a class="bereich-kachel thema-kachel" href="nz-inflation.html"><span class="thema-nr">6</span><div class="bereich-kachel-titel">Inflation</div><p class="bereich-kachel-text">Warenkorb, Beiträge der Gruppen, handelbare und nicht handelbare Preise, Preiskreislauf.</p><span class="bereich-kachel-status status-fertig">Entwurf · Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="nz-arbeitsmarkt.html"><span class="thema-nr">7</span><div class="bereich-kachel-titel">Arbeitsmarkt</div><p class="bereich-kachel-text">Beschäftigung nach Branche, Region und Alter, Verdienste, Wanderung.</p><span class="bereich-kachel-status status-fertig">Entwurf · Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="nz-verbraucher.html"><span class="thema-nr">8</span><div class="bereich-kachel-titel">Sentiment und Verbraucherverhalten</div><p class="bereich-kachel-text">Kartenzahlungen, Einzelhandel, Sparen und Vermögen der Haushalte.</p><span class="bereich-kachel-status status-fertig">Entwurf · Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="nz-umwelt.html"><span class="thema-nr">9</span><div class="bereich-kachel-titel">Umwelt und Klima</div><p class="bereich-kachel-text">Stromerzeugung nach Brennstoff, Treibhausgase nach Branche und Gas.</p><span class="bereich-kachel-status status-fertig">Entwurf · Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="nz-gesundheit.html"><span class="thema-nr">10</span><div class="bereich-kachel-titel">Gesundheitswesen</div><p class="bereich-kachel-text">Ausgaben nach Zahler, Health NZ, ACC, Kennzahlen (Aufbau wie USA).</p><span class="bereich-kachel-status status-fertig">Entwurf · Tiefe: Mittel</span></a>
+  <a class="bereich-kachel thema-kachel" href="nz-immobilien.html"><span class="thema-nr">11</span><div class="bereich-kachel-titel">Immobilien</div><p class="bereich-kachel-text">Hauspreisindex, Mieten, Baugenehmigungen je Region.</p><span class="bereich-kachel-status status-fertig">Entwurf · Tiefe: Mittel</span></a>
+</main>
+
+<div class="la-stand" id="stand"></div>
+
+<section style="max-width:1180px;margin:26px auto 0">
+  <h2 style="font-size:16px;margin:0 0 6px">Die Regionen im Vergleich</h2>
+  <div style="overflow:auto"><table id="pv" style="width:100%;border-collapse:collapse;font-size:13px"></table></div>
+  <div class="la-stand" id="pv-hin"></div>
+</section>
+<script src="daten/nz.js?v=1"></script>
+<script>
+(function(){
+ const D=window.NZ_DATEN||{};const nf=(v,d)=>v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+ const last=a=>a&&a.length?a[a.length-1]:null;
+ const f=(v,d,e)=>v==null?"–":nf(v,d)+(e||"");
+ const R=[["Northland","Northland","Northland","Northland Region"],["Auckland","Auckland","Auckland","Auckland Region"],["Waikato","Waikato","Waikato","Waikato Region"],["Bay of Plenty","Bay of Plenty","Bay of Plenty","Bay of Plenty Region"],
+  ["Gisborne","Gisborne / Hawke's Bay","Gisborne","Gisborne Region"],["Hawke's Bay","Gisborne / Hawke's Bay","Hawke's Bay","Hawke's Bay Region"],["Taranaki","Taranaki","Taranaki","Taranaki Region"],["Manawatu-Whanganui","Manawatu - Whanganui","Manawatu-Whanganui","Manawatu-Whanganui Region"],
+  ["Wellington","Wellington","Wellington","Wellington Region"],["Tasman","Tasman / Nelson / Marlborough / West Coast","Tasman/Nelson","Tasman Region"],["Nelson","Tasman / Nelson / Marlborough / West Coast","Tasman/Nelson","Nelson Region"],["Marlborough","Tasman / Nelson / Marlborough / West Coast","Marlborough","Marlborough Region"],
+  ["West Coast","Tasman / Nelson / Marlborough / West Coast","West Coast","West Coast Region"],["Canterbury","Canterbury","Canterbury","Canterbury Region"],["Otago","Otago","Otago","Otago Region"],["Southland","Southland","Southland","Southland Region"]];
+ const AM=(D.arbeitsmarkt||{}).regionen||{},WI=(D.wirtschaft||{}).regionen||{},IM=D.immobilien||{},VB=(D.verbraucher||{}).handel_regionen||{};
+ const th=t=>'<th style="text-align:right;font-size:12px;color:var(--text-sekundaer);border-bottom:1px solid var(--rand);padding:5px 8px;font-weight:600">'+t+'</th>';
+ const td=(t,l)=>'<td style="padding:6px 8px;border-bottom:1px solid var(--rand);text-align:'+(l?"left":"right")+';font-variant-numeric:tabular-nums'+(l?";font-weight:700":"")+'">'+t+'</td>';
+ let h="<tr>"+th("Region").replace("right","left")+th("BIP (Mrd. NZD)")+th("BIP je Person (NZD)")+th("Arbeitslosenquote")+th("Einzelhandel (4 Quartale)")+th("neue Wohneinheiten je 1.000 Einw.")+"</tr>";
+ R.forEach(r=>{
+  const w=WI[r[2]]||{},bip=last(w.bip),jp=last(w.je_person),al=last((AM[r[1]]||{}).arbeitslos),vr=VB[r[0]],vs=vr?vr.slice(-4).reduce((a,p)=>a+p[1],0):null,j=last((IM.je1000||{})[r[3]]);
+  const shared=(r[1]!==r[0]&&r[1].indexOf("/")>=0)?"*":"";
+  h+="<tr>"+td(r[0],1)+td(bip?f(bip[1]/1000,1):"–")+td(jp?f(jp[1],0):"–")+td(al?f(al[1],1," %")+shared:"–")+td(vs?f(vs/1000,1," Mrd."):"–")+td(j?f(j[1],1):"–")+"</tr>";
+ });
+ document.getElementById("pv").innerHTML=h;
+ document.getElementById("pv-hin").textContent="Quellen: Stats NZ (Regional gross domestic product, Labour market statistics, Retail trade survey, Building consents issued). * Die Arbeitslosenquote gilt für zusammengefasste Regionen (Gisborne/Hawke's Bay, Tasman/Nelson/Marlborough/West Coast). Das BIP von Tasman und Nelson ist in der Quelle zusammengefasst. Die Werte stammen aus Datenjahren unterschiedlichen Standes: BIP Jahr bis März 2025, Arbeitslosenquote Quartal, Einzelhandel Quartal, Baugenehmigungen Jahr.";
+})();
+</script>
+
+
+<footer class="fuss">
+  <span>JPM Prozess · Länderanalyse Neuseeland. Struktur wird halbjährlich geprüft, Kennzahlen aktualisieren sich automatisch.</span>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var schalter = document.getElementById("themaSchalter"), g = null;
+  try { g = localStorage.getItem("dashboard-thema"); } catch (e) { }
+  if (g) { document.documentElement.setAttribute("data-theme", g); }
+  schalter.addEventListener("click", function () {
+    var neu = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", neu);
+    try { localStorage.setItem("dashboard-thema", neu); } catch (e) { }
+  });
+  document.getElementById("stand").innerHTML="Stand: alle 11 Oberthemen sind als Entwurf gebaut, Felix' Durchsicht steht aus. Die Regionen stehen in der Vergleichstabelle unten und in den einzelnen Oberthemen (Gesundheit: ein Wert für ganz Neuseeland).";
+})();
+</script>
+<script src="../einstellungen.js?v=20261130"></script>
+<script src="../hintergrund.js?v=20261021"></script>
+</body>
+</html>

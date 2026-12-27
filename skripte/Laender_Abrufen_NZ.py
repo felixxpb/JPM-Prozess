@@ -1,0 +1,671 @@
+# -*- coding: utf-8 -*-
+"""
+Laender_Abrufen_NZ.py - Datenabruf fuer die Laenderanalyse Neuseeland (Stand 2026-12-22, Grundgeruest).
+
+Quellen (am 2026-12-20/21 vom PC und vom GitHub-Server geprueft, ohne Zugangsschluessel):
+  - Stats NZ "CSV files for download" (https://www.stats.govt.nz/large-datasets/csv-files-for-download/):
+    Die Seite listet die aktuellen Dateien mit Link (Quartal/Monat steht im Dateinamen). Das Skript liest die Seite
+    und waehlt die Datei ueber einen Titelanfang (csv_link), damit neue Veroeffentlichungen automatisch gefunden werden.
+NICHT erreichbar (auch vom Server): RBNZ, Treasury, MBIE, elections.nz. Stats-NZ-Daten-API braucht Schluessel (Registrierung scheitert).
+Jeder Teil ist einzeln abgesichert: faellt eine Quelle aus, bleibt der letzte gute Stand stehen.
+Schreibt laender/daten/nz.js (window.NZ_DATEN = {...}).
+Aufruf: python -X utf8 Laender_Abrufen_NZ.py [teil ...]   (ohne Teil: alles; LAENDER_DATEN setzt den Zielordner)
+"""
+import json, os, sys, csv, io, re, time, zipfile, html, urllib.request
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+ZIEL = os.environ.get("LAENDER_DATEN") or os.path.normpath(os.path.join(HIER, "..", "laender", "daten"))
+DATEI = os.path.join(ZIEL, "nz.js")
+UA = {"User-Agent": "Mozilla/5.0 (JPM-Prozess Laenderanalyse)"}
+SNZ = "https://www.stats.govt.nz"
+_LISTE = {}
+
+
+def get_bytes(url, wiederholen=3, timeout=180):
+    letzte = None
+    for i in range(wiederholen):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout).read()
+        except Exception as e:
+            letzte = e
+            time.sleep(2 + i * 4)
+    raise letzte
+
+
+def csv_liste():
+    """{Titel: Link} aller Dateien der Stats-NZ-Seite 'CSV files for download'."""
+    if not _LISTE:
+        t = html.unescape(get_bytes(SNZ + "/large-datasets/csv-files-for-download/").decode("utf-8", "replace")).replace(chr(92) + "/", "/")
+        for m in re.finditer(r'"Title":"([^"]+)".{0,500}?"DocumentLink":"([^"]+)"', t):
+            titel = json.loads('"' + m.group(1) + '"')
+            _LISTE.setdefault(titel, m.group(2))
+    return _LISTE
+
+
+def csv_link(titelanfang, enthaelt=""):
+    """Link der Datei, deren Titel mit titelanfang beginnt und enthaelt (Quartal/Monat im Titel darf wechseln)."""
+    for t, l in csv_liste().items():
+        if t.startswith(titelanfang) and enthaelt in t:
+            return t, SNZ + l
+    raise KeyError("Keine Stats-NZ-Datei mit Titelanfang: " + titelanfang)
+
+
+def csv_zeilen(titelanfang, enthaelt="", innen=None):
+    """Liest eine Stats-NZ-CSV (direkt oder in ZIP; innen = Teil des Dateinamens im ZIP). Rueckgabe: (Titel, Zeilen als Dicts)."""
+    titel, url = csv_link(titelanfang, enthaelt)
+    roh = get_bytes(url, timeout=300)
+    if url.lower().endswith(".zip"):
+        z = zipfile.ZipFile(io.BytesIO(roh))
+        namen = [n for n in z.namelist() if n.lower().endswith(".csv") and (innen is None or innen.lower() in n.lower())]
+        roh = z.read(namen[0])
+    txt = roh.decode("utf-8-sig", "replace")
+    return titel, list(csv.DictReader(io.StringIO(txt)))
+
+
+def quartal(p):
+    """'2026.09' -> '2026-09' (Stats NZ: Periode JJJJ.MM)"""
+    return p.replace(".", "-")
+
+
+def zahl(v):
+    try:
+        return round(float(v), 4)
+    except (TypeError, ValueError):
+        return None
+
+
+# CPI-Gewichte (relative importance je Gruppe, Dezember-2024-Quartal, Ausgaben Jahr bis Juni 2023), statisch.
+# Quelle: Stats NZ, "Consumers price index review: 2024", Abschnitte je Gruppe (PDF
+# https://www.stats.govt.nz/assets/Methods/Consumers-price-indexes-review-2024/consumers-price-index-review-2024-report.pdf, abgerufen 2026-12-26).
+# Neu pruefen, sobald Stats NZ neue Gewichte veroeffentlicht (Gewichte werden bei Basis-Ueberpruefungen erneuert).
+CPI_GEWICHTE = {"Food": 18.45, "Alcoholic beverages and tobacco": 5.31, "Clothing and footwear": 4.45,
+                "Housing and household utilities": 29.41, "Household contents and services": 3.58, "Health": 3.47,
+                "Transport": 14.34, "Communication": 2.69, "Recreation and culture": 9.73, "Education": 1.43,
+                "Miscellaneous goods and services": 7.15}
+
+
+# ---------------- Teil: inflation ----------------
+def inflation(alt=None):
+    """CPI (Stats NZ, Quartal). 'reihen': Indexreihen Gesamt + 11 Hauptgruppen (Datei 'index numbers');
+    'beitrag': Beitrag in Prozentpunkten zur Jahresrate je Position (Infoshare-Datei, letzter Wert, mit Ebene Group/Subgroup/Class);
+    'handelbar': Indexreihen handelbar/nicht handelbar (Datei 'tradeables and non-tradeables'). Jahresraten rechnet die Seite aus dem Index."""
+    t, zl = csv_zeilen("Consumers price index: ", "index numbers")
+    out = {"quelle": t, "reihen": {}, "gewichte": CPI_GEWICHTE,
+           "gewichte_quelle": "Stats NZ, Consumers price index review 2024 (relative importance, Dezember-2024-Quartal, Ausgaben Jahr bis Juni 2023)"}
+    for r in zl:
+        if r["Group"] not in ("CPI All Groups for New Zealand", "CPI Level 1 Groups for New Zealand"):
+            continue
+        v = zahl(r["Data_value"])
+        if v is None or r["Period"] < "1990":
+            continue
+        out["reihen"].setdefault(r["Series_title_1"], []).append([quartal(r["Period"]), v])
+    t2, inf = csv_zeilen("Consumers price index: ", "Infoshare")
+    out["quelle_infoshare"] = t2
+    bt = {}
+    for r in inf:
+        if r["Type"] == "Percentage points contribution annual" and r["Group"] in ("Group", "Subgroup", "Class"):
+            bt.setdefault((r["Group"], r["Description"]), []).append((r["Period"], zahl(r["Data_Value"])))
+    out["beitrag"] = [{"ebene": g, "n": n, "p": max(v)[0].replace(".", "-"), "v": max(v)[1]} for (g, n), v in bt.items()]
+    t3, th = csv_zeilen("Consumers price index: ", "tradeables")
+    out["quelle_handelbar"] = t3
+    hb = {}
+    for r in th:
+        if r["Group"] == "CPI All Groups for New Zealand" or r["Series_title_1"] in ("Tradable All Groups", "Non-Tradable All Groups"):
+            v = zahl(r["Data_value"])
+            if v is not None and r["Period"] >= "1990":
+                hb.setdefault(r["Series_title_1"], []).append([quartal(r["Period"]), v])
+    out["handelbar"] = hb
+    return out
+
+
+# ---------------- Hilfen: FRED ----------------
+def fred(serie, ab="1990-01-01"):
+    """FRED-Reihe [[Datum, Wert]] (Schluessel aus Umgebungsvariable FRED_API_KEY oder lokaler Zugangsdatei)."""
+    key = os.environ.get("FRED_API_KEY")
+    if not key:
+        pfad = os.path.normpath(os.path.join(HIER, "..", "..", "05_Dashboard", "02_Datenskripte", "zugangsdaten.txt"))
+        key = re.search(r"FRED_API_KEY=(\S+)", open(pfad, encoding="utf-8").read()).group(1)
+    d = json.loads(get_bytes("https://api.stlouisfed.org/fred/series/observations?series_id=%s&api_key=%s&file_type=json&observation_start=%s" % (serie, key, ab)).decode("utf-8"))
+    return [[o["date"][:7] if len(o["date"]) == 10 else o["date"], float(o["value"])] for o in d["observations"] if o["value"] not in (".", "")]
+
+
+def jmq(q):
+    """'2026Q3' -> '2026-09'"""
+    return q[:4] + "-" + {"1": "03", "2": "06", "3": "09", "4": "12"}[q[5]]
+
+
+# ---------------- Teil: wirtschaft ----------------
+def sne_reihe(zeilen, gruppe, t1, t2=None, t3=None, prefix="SNEQ"):
+    out = []
+    for r in zeilen:
+        if r["Group"] == gruppe and r["Series_title_1"] == t1 and (t2 is None or r["Series_title_2"] == t2) and (t3 is None or r["Series_title_3"] == t3) and r["Series_reference"].startswith(prefix):
+            v = zahl(r["Data_value"])
+            if v is not None:
+                out.append([quartal(r["Period"]), v])
+    return sorted(out)
+
+
+def wirtschaft(alt=None):
+    out = {}
+    t, z = csv_zeilen("Gross domestic product: ", "September 2026 quarter")
+    out["quelle"] = t
+    out["bip_real"] = sne_reihe(z, "Series, GDP(P), Chain volume, Seasonally adjusted, Total", "Gross Domestic Product - production measure", "")
+    G = "Series, GDP(E), Nominal, Actual, Total"
+    out["ausgaben"] = {
+        "bip": [x for x in sne_reihe(z, G, "Gross Domestic Product - expenditure measure", "Total All Institutional Sectors") ][-0:],
+        "konsum": sne_reihe(z, G, "Final Consumption Expenditure", "Total All Institutional Sectors"),
+        "investitionen": sne_reihe(z, G, "Gross Fixed Capital Formation", "Total All Institutional Sectors"),
+        "lager": sne_reihe(z, G, "Changes in Inventories", "Total All Institutional Sectors"),
+        "exporte": sne_reihe(z, "Series, External account, Nominal, Actual, Total", "Exports of Goods and Services"),
+        "importe": sne_reihe(z, "Series, External account, Nominal, Actual, Total", "Imports of Goods and Services")}
+    # Quartalsreihen (SNEQ) sind die mit Periode im Quartalsabstand: nur Zeilen der Quartalsreihen behalten
+    for k, v in out["ausgaben"].items():
+        out["ausgaben"][k] = [p for p in v if p[0][5:7] in ("03", "06", "09", "12")]
+    t2, v = csv_zeilen("Gross domestic product: ", "visualisation")
+    q_max = max(r["Quarter"] for r in v)
+    ind = {}
+    for r in v:
+        if r["Level"] in ("High level industry groups", "Industry aggregates"):
+            e = ind.setdefault(r["Description"], {"ebene": r["Level"], "r": [], "w": None})
+            a = zahl(r["Amount"])
+            if a is not None:
+                e["r"].append([jmq(r["Quarter"]), a])
+            if r["Quarter"] == q_max:
+                e["w"] = zahl(r["Weight"])
+    for e in ind.values():
+        e["r"].sort()
+    out["branchen"] = ind
+    out["branchen_quartal"] = jmq(q_max)
+    out["branchen_quelle"] = t2
+    # Regionen: BIP und BIP je Person (jaehrlich bis Maerz 2025)
+    t3, rg = csv_zeilen("Regional gross domestic product: ", "")
+    regs = {}
+    for r in rg:
+        t1 = r["Series_title_2"]
+        if r["Group"] == "Gross domestic product, by region and industry" and r["Series_title_3"] == "Gross Domestic Product":
+            regs.setdefault(t1, {})["bip"] = regs.get(t1, {}).get("bip", []) + [[r["Period"][:4], zahl(r["Data_value"])]]
+        if r["Group"] == "Gross domestic product per person, by region":
+            regs.setdefault(t1, {})["je_person"] = regs.get(t1, {}).get("je_person", []) + [[r["Period"][:4], zahl(r["Data_value"])]]
+    out["regionen"] = {k: {kk: sorted(x for x in vv if x[1] is not None) for kk, vv in d.items()} for k, d in regs.items()}
+    out["regionen_quelle"] = t3
+    # Produktivitaet (jaehrlich, Messbereich)
+    t4, pr = csv_zeilen("Productivity statistics: ", "")
+    out["produktivitaet"] = {"quelle": t4}
+    for r in pr:
+        if r["Group"] == "Productivity Indexes (ANZSIC06)" and r["Series_title_1"].startswith("Annual percentage change, labour product"):
+            out["produktivitaet"].setdefault("arbeit_jahresrate", []).append([r["Period"][:4], zahl(r["Data_value"])])
+    for k in list(out["produktivitaet"]):
+        if isinstance(out["produktivitaet"][k], list):
+            out["produktivitaet"][k] = sorted(x for x in out["produktivitaet"][k] if x[1] is not None)
+    # NZD (FRED) und Milchexporte (Stats NZ Overseas trade indexes)
+    try:
+        out["nzd_usd"] = fred("EXUSNZ")
+    except Exception as e:
+        print("  NZD (FRED) uebersprungen:", repr(e)[:100])
+        out["nzd_usd"] = (alt or {}).get("nzd_usd")
+    try:
+        t5, ot = csv_zeilen("Overseas trade indexes: ", "")
+        out["milch_quelle"] = t5
+        out["milch"] = {}
+        for nm, key in (("DAIRY AND CASEIN PRODUCTS", "milchprodukte"), ("WHOLE MILK POWDER", "vollmilchpulver"), ("ALL PASTORAL AND DAIRY PRODUCTS", "weide_milch")):
+            refs = {}
+            for r in ot:
+                if r["Series_title_2"] == nm and r["Group"] == "Export volume indexes and values - analytical" and r["Series_title_1"].startswith("Value") and zahl(r["Data_value"]) is not None:
+                    refs.setdefault(r["Series_reference"], []).append([quartal(r["Period"]), zahl(r["Data_value"])])
+            # Quartalsreihe = Reihe mit den meisten Punkten (die Datei enthaelt daneben Jahresreihen mit Periode Juni)
+            out["milch"][key] = sorted(max(refs.values(), key=len)) if refs else []
+    except Exception as e:
+        print("  Milchexporte uebersprungen:", repr(e)[:100])
+        out["milch"] = (alt or {}).get("milch")
+    return out
+
+
+# ---------------- Teil: handel ----------------
+MFAT = "https://www.mfat.govt.nz"
+
+
+def mfat_abkommen():
+    """Liste der Freihandelsabkommen von der MFAT-Seite (in Kraft / abgeschlossen, nicht in Kraft / in Verhandlung): [[Name, Link]]"""
+    res = {}
+    for schluessel, seite in (("in_kraft", "free-trade-agreements-in-force"), ("abgeschlossen", "free-trade-agreements-concluded-but-not-in-force"), ("verhandlung", "free-trade-agreements-under-negotiation")):
+        t = get_bytes(MFAT + "/en/trade/free-trade-agreements/" + seite).decode("utf-8", "replace")
+        out, gesehen = [], set()
+        for m in re.finditer(r'<a[^>]+href="(/en/trade/free-trade-agreements/' + seite + r'/[^"/]+)"[^>]*>(.*?)</a>', t, re.S):
+            name = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", m.group(2)))).strip()
+            if name and m.group(1) not in gesehen:
+                gesehen.add(m.group(1))
+                out.append([name, MFAT + m.group(1)])
+        res[schluessel] = out
+    return res
+
+
+def handel(alt=None):
+    out = {}
+    t, u = csv_link("International trade: ", "")
+    z = zipfile.ZipFile(io.BytesIO(get_bytes(u, timeout=600)))
+    laender = {r["country_code"]: r["country_label"] for r in csv.DictReader(io.StringIO(z.read("country_classification.csv").decode("utf-8-sig")))}
+    agg = {}
+    with z.open("output_csv_full.csv") as f:
+        for r in csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig")):
+            if r["time_ref"] < "201906":
+                continue
+            if (r["product_type"] == "Goods" and r["code"] == "00") or (r["product_type"] == "Services" and r["code"] == "A12"):
+                art = "waren" if r["product_type"] == "Goods" else "dienste"
+                k = (r["account"], art, r["country_code"], r["time_ref"])
+                agg[k] = agg.get(k, 0.0) + (zahl(r["value"]) or 0.0)
+    out["quelle"] = t
+    qs = sorted({k[3] for k in agg})
+    out["quartale"] = [q[:4] + "-" + q[4:] for q in qs]
+    # Summen je Quartal
+    out["summe"] = {}
+    for konto in ("Exports", "Imports"):
+        for art in ("waren", "dienste"):
+            out["summe"][konto.lower() + "_" + art] = [[q[:4] + "-" + q[4:], round(sum(v for k, v in agg.items() if k[0] == konto and k[1] == art and k[3] == q))] for q in qs]
+    # Partner: Summe der letzten vier Quartale, dazu Quartalsreihen der wichtigsten
+    letzte4 = qs[-4:]
+    partner = {}
+    for (konto, art, land, q), v in agg.items():
+        d = partner.setdefault(land, {"name": laender.get(land, land), "exporte_waren": 0, "importe_waren": 0, "exporte_dienste": 0, "importe_dienste": 0, "reihe": {}})
+        if q in letzte4:
+            d[{"Exports": "exporte", "Imports": "importe"}[konto] + "_" + art] += v
+        if art == "waren":
+            d["reihe"].setdefault(konto.lower(), {})[q[:4] + "-" + q[4:]] = v
+    top = sorted(partner, key=lambda c: -(partner[c]["exporte_waren"] + partner[c]["importe_waren"]))[:15]
+    out["partner"] = {c: {"name": partner[c]["name"], "exporte_waren": round(partner[c]["exporte_waren"]), "importe_waren": round(partner[c]["importe_waren"]),
+                           "exporte_dienste": round(partner[c]["exporte_dienste"]), "importe_dienste": round(partner[c]["importe_dienste"]),
+                           "reihe_exporte": sorted([k, round(v)] for k, v in partner[c]["reihe"].get("exports", {}).items()),
+                           "reihe_importe": sorted([k, round(v)] for k, v in partner[c]["reihe"].get("imports", {}).items())} for c in top}
+    out["letzte4"] = [q[:4] + "-" + q[4:] for q in letzte4]
+    # Warengruppen (Exportwerte, Stats NZ Overseas trade indexes)
+    t2, ot = csv_zeilen("Overseas trade indexes: ", "")
+    out["warengruppen_quelle"] = t2
+    G = {"DAIRY AND CASEIN PRODUCTS": "Milchprodukte und Kasein", "MEAT, WOOL AND BY-PRODUCTS": "Fleisch, Wolle und Nebenprodukte", "FORESTRY PRODUCTS": "Forstprodukte",
+         "FRUIT AND VEGETABLES (FRESH OR PREPARED)": "Obst und Gemüse", "FISH AND FISH PREPARATIONS": "Fisch", "ALCOHOLIC BEVERAGES": "Alkoholische Getränke",
+         "MACHINERY AND TRANSPORT EQUIPMENT": "Maschinen und Fahrzeuge", "ALUMINIUM": "Aluminium", "IRON AND STEEL": "Eisen und Stahl", "TOTAL EXPORTS": "Exporte insgesamt"}
+    out["warengruppen"] = {}
+    for nm, de in G.items():
+        refs = {}
+        for r in ot:
+            if r["Series_title_2"] == nm and r["Group"] == "Export volume indexes and values - analytical" and r["Series_title_1"].startswith("Value") and zahl(r["Data_value"]) is not None:
+                refs.setdefault(r["Series_reference"], []).append([quartal(r["Period"]), zahl(r["Data_value"])])
+        if refs:
+            out["warengruppen"][nm] = {"de": de, "r": sorted(max(refs.values(), key=len))}
+    try:
+        out["abkommen"] = mfat_abkommen()
+    except Exception as e:
+        print("  MFAT uebersprungen:", repr(e)[:100])
+        out["abkommen"] = (alt or {}).get("abkommen")
+    return out
+
+
+# ---------------- Teil: verbraucher ----------------
+def verbraucher(alt=None):
+    out = {}
+    t, z = csv_zeilen("Electronic card transactions: ", "")
+    out["quelle_karten"] = t
+    ECT = {}
+    for r in z:
+        v = zahl(r["Data_value"])
+        if v is None or r["UNITS"] != "Dollars":
+            continue
+        if r["Group"].startswith("Total values") and r["Series_title_2"] in ("RTS total industries", "RTS core industries", "Total", "Credit", "Debit"):
+            ECT.setdefault(("gesamt", r["Series_title_1"], r["Series_title_2"]), []).append([quartal(r["Period"]), v])
+        elif r["Group"].startswith("Values - Electronic card transactions A/S/T by industry group"):
+            ECT.setdefault(("kategorie", r["Series_title_1"], r["Series_title_2"]), []).append([quartal(r["Period"]), v])
+    out["karten"] = {"|".join(k): sorted(v) for k, v in ECT.items() if k[1] in ("Actual", "Seasonally adjusted")}
+    t2, z2 = csv_zeilen("Retail trade survey: ", "")
+    out["quelle_handel"] = t2
+    ind, reg = {}, {}
+    for r in z2:
+        v = zahl(r["Data_value"])
+        if v is None or r["UNITS"] != "Dollars" or r["Series_title_3"] != "Current" or r["Series_title_4"] != "Actual":
+            continue
+        if r["Group"].startswith("Sales and stocks by industry") and r["Series_title_2"].startswith("Sales"):
+            ind.setdefault(r["Series_title_1"], []).append([quartal(r["Period"]), v])
+        elif r["Group"].startswith("Sales by region") and r["Series_title_1"] == "All industries total":
+            reg.setdefault(r["Series_title_2"], []).append([quartal(r["Period"]), v])
+    out["handel_branchen"] = {k: sorted(v) for k, v in ind.items()}
+    out["handel_regionen"] = {k: sorted(v) for k, v in reg.items()}
+    try:
+        t3, sz = csv_zeilen("National accounts (income, saving, assets, and liabilities): ", "institutional sector accounts")
+        out["quelle_haushalte"] = t3
+        hh = {}
+        for r in sz:
+            if r["Sector"] != "5" or zahl(r["value"]) is None:
+                continue
+            if r["seasonality"] == "S" and r["Transaction_Label"] in ("Net disposable income", "Net saving", "Final consumption expenditure"):
+                hh.setdefault("fluss|" + r["Transaction_Label"], []).append([quartal(r["period"]), zahl(r["value"])])
+            if r["seasonality"] == "A" and r["SNA_Account"] == "Balance sheet" and r["Transaction_Label"] == "Closing balance sheet":
+                hh.setdefault("bilanz|" + r["Asset_type_label"], []).append([quartal(r["period"]), zahl(r["value"])])
+        out["haushalte"] = {k: sorted({x[0]: x for x in v}.values()) for k, v in hh.items()}
+        out["haushalte_status"] = sorted({r["Status"] for r in sz if r["Sector"] == "5"})
+    except Exception as e:
+        print("  Haushaltskonten uebersprungen:", repr(e)[:100])
+        out["haushalte"] = (alt or {}).get("haushalte")
+    return out
+
+
+# ---------------- Teil: immobilien ----------------
+def immobilien(alt=None):
+    out = {}
+    # Hauspreise (BIS ueber FRED, Index, Quartal)
+    for key, serie in (("preis_nominal", "QNZN628BIS"), ("preis_real", "QNZR628BIS")):
+        try:
+            out[key] = fred(serie)
+        except Exception as e:
+            print("  FRED", serie, "uebersprungen:", repr(e)[:80])
+            out[key] = (alt or {}).get(key)
+    # Mieten (CPI monatlich, Stats NZ Selected price indexes)
+    t, z = csv_zeilen("Selected price indexes: ", "")
+    out["quelle_mieten"] = t
+    mi = {}
+    for r in z:
+        if r["Group"] in ("CPI Monthly Rents (National)", "CPI Monthly Rents (Broad Regions)") and r["Series_title_2"].startswith("Actual rentals"):
+            v = zahl(r["Data_value"])
+            if v is not None:
+                mi.setdefault(r["Series_title_1"], {})[quartal(r["Period"])] = v
+    out["mieten"] = {k: sorted([p, v] for p, v in d.items()) for k, d in mi.items()}
+    # Baugenehmigungen je Region (Quartal) und je 1000 Einwohner (Jahr)
+    t2, u2 = csv_link("Building consents issued: ", "")
+    zz = zipfile.ZipFile(io.BytesIO(get_bytes(u2, timeout=600)))
+    out["quelle_bau"] = t2
+    bau, ref = {}, {}
+    with zz.open("Building consents by region (Quarterly).csv") as f:
+        for r in csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig")):
+            if r["Series_title_2"] == "Dwelling units" and r["Series_title_3"] == "New" and r["Series_title_4"] == "Number" and r["Period"] >= "2000":
+                v = zahl(r["Data_value"])
+                if v is not None:
+                    bau.setdefault(r["Series_title_1"], []).append([quartal(r["Period"]), v])
+    out["baugenehmigungen"] = {k: sorted(v) for k, v in bau.items()}
+    je = {}
+    with zz.open("New dwellings consented per 1000 residents by region (Annual).csv") as f:
+        rd = csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig"))
+        out["je1000_felder"] = rd.fieldnames
+        for r in rd:
+            v = zahl(r["Data_value"])
+            if v is not None:
+                je.setdefault(r["Series_title_1"], []).append([r["Period"][:4], v])
+    out["je1000"] = {k: sorted(v) for k, v in je.items()}
+    return out
+
+
+# ---------------- Teil: umwelt ----------------
+EMI = "https://www.emi.ea.govt.nz"
+BRENNSTOFF = {"Hydro": "Wasserkraft", "HYD": "Wasserkraft", "Wind": "Wind", "WIN": "Wind", "Geo": "Geothermie", "GEO": "Geothermie", "Solar": "Solar", "SOL": "Solar", "Gas": "Erdgas",
+              "Coal": "Kohle", "Wood": "Holz (Biomasse)", "Diesel": "Diesel"}
+
+
+def strom(monate=36):
+    """Stromerzeugung je Monat und Brennstoff in GWh aus den EMI-Dateien der Electricity Authority (Generation_MD, je Erzeuger und Tag in kWh je Halbstunde)."""
+    seite = get_bytes(EMI + "/Wholesale/Datasets/Generation/Generation_MD").decode("utf-8", "replace")
+    dateien = sorted(set(re.findall(r'href="(/Wholesale/Datasets/Generation/Generation_MD/\d{6}_Generation_MD\.csv)"', seite)))[-monate:]
+    res = {}
+    for d in dateien:
+        mon = d.split("/")[-1][:6]
+        mk = mon[:4] + "-" + mon[4:]
+        txt = get_bytes(EMI + d, timeout=300).decode("utf-8-sig", "replace")
+        for r in csv.DictReader(io.StringIO(txt)):
+            f = BRENNSTOFF.get(r["Fuel_Code"])
+            if f is None:
+                f = "Batterien" if r["Fuel_Code"] == "ELE" else "Sonstige"
+            kwh = 0.0
+            for i in range(1, 51):
+                v = r.get("TP%d" % i)
+                if v:
+                    try:
+                        kwh += float(v)
+                    except ValueError:
+                        pass
+            res.setdefault(f, {})[mk] = res.get(f, {}).get(mk, 0.0) + kwh / 1e6
+    return {f: [[m, round(v, 1)] for m, v in sorted(d.items())] for f, d in res.items()}
+
+
+def umwelt(alt=None):
+    out = {}
+    t, z = csv_zeilen("Greenhouse gas emissions (industry and household): ", "June 2026 quarter")
+    if "intensity" in t:
+        t, z = csv_zeilen("Greenhouse gas emissions (industry and household): ", "quarter – CSV")
+    out["quelle_thg"] = t
+    sek = {}
+    gas = {}
+    for r in z:
+        if r["Variable"] != "Actual" or zahl(r["Data_value"]) is None:
+            continue
+        if r["Gas"] == "Carbon dioxide equivalents":
+            sek.setdefault(r["Anzsic"], {"name": r["Anzsic_descriptor"], "r": []})["r"].append([quartal(r["Period"]), zahl(r["Data_value"])])
+        if r["Anzsic"] == "ZZZ":
+            gas.setdefault(r["Gas"], []).append([quartal(r["Period"]), zahl(r["Data_value"])])
+    out["thg_sektoren"] = {k: {"name": v["name"], "r": sorted(v["r"])} for k, v in sek.items()}
+    out["thg_gase"] = {k: sorted(v) for k, v in gas.items()}
+    try:
+        out["strom"] = strom()
+        out["strom_quelle"] = "Electricity Authority (EMI), Generation_MD, kWh je Halbstunde, Summe je Monat"
+    except Exception as e:
+        print("  Strom (EMI) uebersprungen:", repr(e)[:100])
+        out["strom"] = (alt or {}).get("strom")
+    return out
+
+
+# ---------------- Teil: finanz ----------------
+def finanz(alt=None):
+    out = {}
+    # Kredit im Verhaeltnis zum BIP (BIS ueber FRED) und Zinsen (OECD ueber FRED)
+    for key, serie in (("kredit_haushalte", "QNZHAM770A"), ("kredit_unternehmen", "QNZNAM770A"), ("kredit_privat", "QNZPAM770A"), ("zins_3m", "IR3TIB01NZM156N"), ("rendite_10j", "IRLTLT01NZM156N")):
+        try:
+            out[key] = fred(serie)
+        except Exception as e:
+            print("  FRED", serie, "uebersprungen:", repr(e)[:80])
+            out[key] = (alt or {}).get(key)
+    # Staatsfinanzen (Stats NZ, Government finance statistics: general government, Jahr bis Juni)
+    t, z = csv_zeilen("Government finance statistics (general government): ", "")
+    out["quelle_staat"] = t
+    def g(gruppe_beginn, t1, t2=""):
+        return sorted([r["Period"][:4], zahl(r["Data_value"])] for r in z if r["Group"].startswith(gruppe_beginn) and r["Series_title_1"] == t1 and r["Series_title_2"] == t2 and zahl(r["Data_value"]) is not None)
+    OP = "General Government, Operating Statement"
+    out["staat"] = {"nettosaldo": g(OP, "Net operating balance"), "kreditaufnahme": g(OP, "Net lending/borrowing"), "steuern": g(OP, "Taxation revenue"),
+                    "sozialbeitraege": g(OP, "Social security contributions"), "verkaeufe": g(OP, "Sales of goods and services"), "dividenden": g(OP, "Dividend income"),
+                    "zinsertraege": g(OP, "Interest income"), "sonst_einnahmen": g(OP, "Other income"),
+                    "personal": g(OP, "Employee expenses"), "einkauf": g(OP, "Purchases of goods and services"), "zinsen": g(OP, "Interest expense"),
+                    "sozialleistungen": g(OP, "Social benefits"), "subventionen": g(OP, "Subsidies"), "sonst_ausgaben": g(OP, "Other expenses"),
+                    "bruttoschulden": g("General Government, Balance Sheet, Net B", "Gross debt"), "nettoschulden": g("General Government, Balance Sheet, Net B", "Net debt"),
+                    "nettovermoegen": g("General Government, Balance Sheet, Net B", "Net worth"), "acc_schuld": g("General Government, Balance Sheet, Net B", "ACC outstanding claims liability")}
+    FN = {}
+    for r in z:
+        if r["Group"].startswith("General Government, Expenses by Function") and r["Series_title_1"] == "Total" and r["Series_title_2"] not in ("", "Total") and zahl(r["Data_value"]) is not None:
+            FN.setdefault(r["Series_title_2"], []).append([r["Period"][:4], zahl(r["Data_value"])])
+    out["staat_funktion"] = {k: sorted(v) for k, v in FN.items()}
+    # Verbindlichkeiten nach Sektor (Sektorkonten, Bilanz, Quartal, Status experimentell)
+    try:
+        t2, sz = csv_zeilen("National accounts (income, saving, assets, and liabilities): ", "institutional sector accounts")
+        out["quelle_sektoren"] = t2
+        sek = {}
+        for r in sz:
+            if r["seasonality"] == "A" and r["SNA_Account"] == "Balance sheet" and r["Transaction_Label"] == "Closing balance sheet" and r["Asset_type_label"] == "Total financial liabilities" and zahl(r["value"]) is not None:
+                sek.setdefault(r["Sector_name"], {})[quartal(r["period"])] = zahl(r["value"])
+        out["sektoren"] = {k: sorted([p, v] for p, v in d.items()) for k, d in sek.items()}
+    except Exception as e:
+        print("  Sektorkonten uebersprungen:", repr(e)[:100])
+        out["sektoren"] = (alt or {}).get("sektoren")
+    return out
+
+
+# ---------------- Teil: politik ----------------
+WP = "https://en.wikipedia.org"
+
+
+def wp_json(url):
+    return json.loads(get_bytes(url).decode("utf-8"))
+
+
+def wp_zusammenfassung(titel):
+    d = wp_json(WP + "/api/rest_v1/page/summary/" + titel)
+    return {"titel": d.get("title"), "text": d.get("extract"), "url": d.get("content_urls", {}).get("desktop", {}).get("page", WP + "/wiki/" + titel)}
+
+
+def politik(alt=None):
+    out = {}
+    seite = "2026_New_Zealand_general_election"
+    html_ = wp_json(WP + "/w/api.php?action=parse&page=%s&prop=text&format=json&formatversion=2" % seite)["parse"]["text"]
+    tabelle = None
+    for tb in re.findall(r"<table.*?</table>", html_, re.S):
+        kopf = re.sub(r"<[^>]+>", " ", tb)
+        if "Results of the" in kopf[:400] and "Party vote" in kopf:
+            tabelle = tb
+            break
+    erg = []
+    if tabelle:
+        for tr in re.findall(r"<tr.*?</tr>", tabelle, re.S):
+            zellen = [html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c))).strip() for c in re.findall(r"<t[hd].*?</t[hd]>", tr, re.S)]
+            zellen = [z_ for z_ in zellen if z_ != ""]
+            if len(zellen) >= 9 and re.fullmatch(r"[\d,]+", zellen[1] or "x"):
+                try:
+                    erg.append({"partei": zellen[0], "stimmen": int(zellen[1].replace(",", "")), "prozent": float(zellen[2]), "sitze": int(zellen[-2]) if len(zellen) >= 10 else int(zellen[-1])})
+                except ValueError:
+                    pass
+    out["wahl"] = {"datum": "2026-11-07", "ergebnis": [e for e in erg if e["sitze"] > 0 and e["partei"] != "Total"], "quelle": "Wikipedia, 2026 New Zealand general election (Tabelle der amtlichen Ergebnisse)", "url": WP + "/wiki/" + seite}
+    ex = wp_json(WP + "/w/api.php?action=query&prop=extracts&explaintext=1&titles=%s&format=json&exsectionformat=plain" % seite)
+    txt = list(ex["query"]["pages"].values())[0]["extract"]
+    out["wahl"]["einleitung"] = [a.strip() for a in txt.split("\n\n\n")[0].split("\n") if a.strip()]
+    i = txt.find("\nPost-election negotiations\n")
+    out["wahl"]["verhandlungen"] = [a.strip() for a in txt[i + 28:].split("\n") if a.strip() and not a.startswith("Notes")][:6] if i > 0 else []
+    out["seiten"] = {}
+    for key, titel in (("parlament", "Parliament_of_New_Zealand"), ("premier", "Prime_Minister_of_New_Zealand"), ("generalgouverneur", "Governor-General_of_New_Zealand"), ("waitangi", "Treaty_of_Waitangi"), ("maori", "M%C4%81ori_electorates")):
+        try:
+            out["seiten"][key] = wp_zusammenfassung(titel)
+        except Exception as e:
+            print("  Wikipedia", titel, "uebersprungen:", repr(e)[:80])
+            out["seiten"][key] = ((alt or {}).get("seiten") or {}).get(key)
+    return out
+
+
+# ---------------- Teil: zentralbank ----------------
+def zentralbank(alt=None):
+    """RBNZ-Webseiten sind fuer Skripte gesperrt (403). Ersatz: Marktzinsen (OECD ueber FRED), NZD (FRED) und Textabschnitte aus dem Wikipedia-Artikel (Sekundaerquelle)."""
+    out = {}
+    for key, serie in (("zins_3m", "IR3TIB01NZM156N"), ("rendite_10j", "IRLTLT01NZM156N"), ("nzd_usd", "EXUSNZ")):
+        try:
+            out[key] = fred(serie)
+        except Exception as e:
+            print("  FRED", serie, "uebersprungen:", repr(e)[:80])
+            out[key] = (alt or {}).get(key)
+    ex = wp_json(WP + "/w/api.php?action=query&prop=extracts&explaintext=1&titles=Reserve_Bank_of_New_Zealand&format=json&exsectionformat=plain")
+    txt = list(ex["query"]["pages"].values())[0]["extract"]
+    absaetze = [a.strip() for a in txt.split("\n\n\n")[0].split("\n") if a.strip()]
+    i = txt.find("\nMonetary policy committee\n")
+    j = txt.find("\nOfficial Cash Rate\n", i)
+    mpc = [a.strip() for a in txt[i + 27:j].split("\n") if a.strip()] if i > 0 and j > i else []
+    msi = txt.find("\nMaximum sustainable employment\n")
+    mse = [a.strip() for a in txt[msi + 32:].split("\n") if a.strip()][:1] if msi > 0 else []
+    out["wiki"] = {"einleitung": absaetze, "mpc": mpc, "mse": mse, "url": WP + "/wiki/Reserve_Bank_of_New_Zealand", "quelle": "Wikipedia, Reserve Bank of New Zealand"}
+    return out
+
+
+# ---------------- Teil: arbeitsmarkt ----------------
+_LMS = {}
+
+
+def lms_zeilen():
+    """Alle Zeilen der Stats-NZ-Datei 'lms-...-tables.csv' (Labour market statistics, ZIP ca. 19 MB) und der QES/LCI-Dateien."""
+    if not _LMS:
+        t, u = csv_link("Labour market statistics: ", "")
+        z = zipfile.ZipFile(io.BytesIO(get_bytes(u, timeout=600)))
+        f = [i.filename for i in z.infolist() if i.filename.endswith("-tables.csv")][0]
+        _LMS["quelle"] = t
+        _LMS["zeilen"] = list(csv.DictReader(io.TextIOWrapper(z.open(f), encoding="utf-8-sig")))
+    return _LMS["zeilen"]
+
+
+def lms_reihe(gruppe, t1, t2=None, t3=None, ab="1990"):
+    """Reihe [[Periode, Wert]] aus der LMS-Datei; Werte mit MAGNTUDE (Zehnerpotenz) auf Grundeinheit umgerechnet NICHT, Rohwert wie in der Datei."""
+    out = []
+    for r in lms_zeilen():
+        if r["Group"] == gruppe and r["Series_title_1"] == t1 and (t2 is None or r["Series_title_2"] == t2) and (t3 is None or r["Series_title_3"] == t3):
+            v = zahl(r["Data_value"])
+            if v is not None and r["Period"] >= ab:
+                out.append([quartal(r["Period"]), v])
+    return sorted(out)
+
+
+def arbeitsmarkt(alt=None):
+    G = "Labour Force Status by Sex: Seasonally Adjusted"
+    out = {"quelle": "Stats NZ, Labour market statistics (CSV, Haushaltsbefragung HLFS, QES, LCI)"}
+    ges = "Total Both Sexes"
+    out["haupt"] = {k: lms_reihe(G, t, ges) for k, t in (("arbeitslos", "Unemployment Rate"), ("erwerbsq", "Employment Rate"), ("teilnahme", "Labour Force Participation Rate"),
+                    ("erwerbstaetige", "Persons Employed in Labour Force"), ("arbeitslose", "Persons Unemployed in Labour Force"), ("bevoelkerung", "Working Age Population"))}
+    out["haupt_einheit"] = "Erwerbstaetige/Arbeitslose/Bevoelkerung in Tausend (Stats NZ MAGNTUDE 3), Raten in Prozent"
+    # Regionen (Regional Council), Gesamt beide Geschlechter, nicht saisonbereinigt
+    RG = "Labour Force Status by Sex by Regional Council"
+    regs = sorted({r["Series_title_3"] for r in lms_zeilen() if r["Group"] == RG and r["Series_title_2"] == ges})
+    out["regionen"] = {}
+    for rg in regs:
+        arb = lms_reihe(RG, "Unemployment Rate", ges, rg)
+        if arb and arb[-1][0] == max(x[0] for x in out["haupt"]["arbeitslos"]):
+            out["regionen"][rg] = {"arbeitslos": arb, "erwerbstaetige": lms_reihe(RG, "Persons Employed in Labour Force", ges, rg),
+                                   "erwerbsq": lms_reihe(RG, "Employment Rate", ges, rg)}
+    # Branchen (Beschaeftigte nach Geschlecht)
+    IG = "Persons Employed by Sex by Industry, ANZSIC06"
+    br = sorted({r["Series_title_2"] for r in lms_zeilen() if r["Group"] == IG})
+    out["branchen"] = {b: {sx: lms_reihe(IG, sx, b, ab="2003") for sx in ("Male", "Female", ges)} for b in br if b}
+    # Alter (Arbeitslosenquote und Erwerbstaetige, Gesamt)
+    AG = "Labour Force Status by Sex by Age Group"
+    alt_g = sorted({r["Series_title_3"] for r in lms_zeilen() if r["Group"] == AG and r["Series_title_2"] == ges})
+    out["alter"] = {a: {"arbeitslos": lms_reihe(AG, "Unemployment Rate", ges, a), "erwerbstaetige": lms_reihe(AG, "Persons Employed in Labour Force", ges, a)} for a in alt_g}
+    # Unterbeschaeftigung / Unterauslastung (saisonbereinigt)
+    UG = "Underutilisation by Sex: Seasonally Adjusted"
+    out["unterauslastung"] = lms_reihe(UG, ges, "Underutilisation rate")
+    # Loehne
+    out["loehne"] = {"wochenverdienst": lms_reihe("Average Weekly Earnings (Employees) Total All Ind. & Both Sexes - Seasonally Adj", "Total All Industries", ges, "Total - Seasonally Adjusted"),
+                     "lohnindex_jahr": lms_reihe("All Sectors Combined and Industry Group (ANZSIC06) Percentage Change", "All Salary and Wage Rates", "All Industries Combined", "Percentage change from same period previous year"),
+                     "lohnindex_ordentlich_jahr": lms_reihe("All Sectors Combined and Industry Group (ANZSIC06) Percentage Change", "Salary and Ordinary Time Wage Rates", "All Industries Combined", "Percentage change from same period previous year")}
+    out["quelle_lms"] = _LMS.get("quelle")
+    try:
+        out["migration"] = migration()
+    except Exception as e:
+        print("  Migration uebersprungen:", repr(e)[:120])
+        out["migration"] = (alt or {}).get("migration")
+    return out
+
+
+def migration():
+    """Langzeit-Migration (Stats NZ, 'International migration', monatlich, geschaetzt, letzte Monate vorlaeufig): Zuzug, Wegzug, Saldo (alle) + Saldo letzte 12 Monate je Altersgruppe."""
+    t, z = csv_zeilen("International migration: ", "estimated migration by age")
+    res = {"quelle": t, "monat": {}, "alter_12m": {}}
+    for r in z:
+        if r["sex"] == "TOTAL" and r["age"] == "TOTAL":
+            res["monat"].setdefault({"Arrivals": "zuzug", "Departures": "wegzug", "Net": "saldo"}[r["direction"]], []).append([r["year_month"], zahl(r["estimate"])])
+    for k in res["monat"]:
+        res["monat"][k].sort()
+    letzte = sorted({r["year_month"] for r in z})[-12:]
+    for r in z:
+        if r["sex"] == "TOTAL" and r["age"] != "TOTAL" and r["direction"] == "Net" and r["year_month"] in letzte:
+            res["alter_12m"][r["age"]] = round(res["alter_12m"].get(r["age"], 0) + (zahl(r["estimate"]) or 0))
+    res["zeitraum_12m"] = [letzte[0], letzte[-1]]
+    return res
+
+
+TEILE = {"inflation": inflation, "arbeitsmarkt": arbeitsmarkt, "wirtschaft": wirtschaft, "handel": handel, "verbraucher": verbraucher, "immobilien": immobilien, "umwelt": umwelt, "finanz": finanz, "politik": politik, "zentralbank": zentralbank}
+
+
+def lade_alt():
+    try:
+        s = open(DATEI, encoding="utf-8").read()
+        return json.loads(s[s.index("=") + 1:].rstrip().rstrip(";"))
+    except Exception:
+        return {}
+
+
+def main():
+    teile = sys.argv[1:] or list(TEILE)
+    d = lade_alt()
+    for n in teile:
+        try:
+            d[n] = TEILE[n](d.get(n))
+            print("OK ", n)
+        except Exception as e:
+            print("FEHLER", n, repr(e)[:200])
+    os.makedirs(ZIEL, exist_ok=True)
+    open(DATEI, "w", encoding="utf-8").write("window.NZ_DATEN = " + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ";\n")
+
+
+if __name__ == "__main__":
+    main()
