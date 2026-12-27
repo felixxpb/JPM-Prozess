@@ -286,6 +286,7 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 </div>
 
 <h2 style="font-size:15px;margin:18px 0 6px">2 · BIP nach Verwendung</h2>
+<div id="bt"></div>
 <div class="struktur" id="verw-box">
   <div class="kuchenkopf"><h3>Verwendung des BIP, <span id="verw-meta"></span></h3><span>Statistics Canada, Tabelle 36-10-0104</span></div>
   <div class="tab" style="overflow:auto"><table class="vgl" id="verw-tab"></table></div>
@@ -331,6 +332,7 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 <div id="schatten"></div>
 <aside id="drawer" aria-hidden="true"></aside>
 
+<script src="wirtschaft-beitrag.js?v=1"></script>
 <script src="daten/can.js?v=1"></script>
 <script>
 "use strict";
@@ -480,13 +482,22 @@ function branchenBauen(){
  $("#bes-hin").textContent=WI.branchen.hinweis+". Der Energiesektor ("+pf(bl["Energy sector"].w,1)+" %) und der öffentliche Sektor ("+pf(bl["Public sector"].w,1)+" %) sind Querschnitte durch mehrere Branchen und im Kuchen nicht eigens ausgewiesen.";
 }
 /* ---------- Verwendung ---------- */
+function beitragChart(){
+ const V=WI.verwendung,get=en=>{const v=V.find(x=>x.en===en);return v?v.beitrag:[]};
+ const neg=a=>a.map(p=>[p[0],-p[1]]);
+ wirtschaftBeitrag({host:"bt",titel:"Beiträge zum BIP-Wachstum (zum Vorquartal)",unter:"in Prozentpunkten, preisbereinigt (Kettenvolumen 2017), saisonbereinigt, letzte 12 Quartale",n:12,lab:qlab,kurz:q=>qlab(q).replace(" 20","/"),
+  komp:[["h","Konsum Haushalte","var(--c1)"],["s","Konsum Staat","var(--c2)"],["ib","Investitionen Unternehmen","var(--c3)"],["is","Investitionen Staat","var(--c4)"],["l","Lager","var(--stumm)"],["x","Exporte","#c95f9d"],["m","Importe (abgezogen)","#d9453a"]],
+  daten:{h:get("Household final consumption expenditure"),s:get("General governments final consumption expenditure"),ib:get("Business gross fixed capital formation"),is:get("General governments gross fixed capital formation"),l:get("Investment in inventories"),x:get("Exports of goods and services"),m:neg(get("Less: imports of goods and services"))},
+  bip:WI.bip.qoq,
+  fuss:"Quelle: Statistics Canada, Tabelle 36-10-0104 („Contributions to percent change“, Kettenvolumen, saisonbereinigt). Der Beitrag der Importe ist mit umgekehrtem Vorzeichen gezeichnet, weil Importe das BIP abziehen. Die Balken ergeben zusammen nicht genau das BIP-Wachstum (Punkt), weil kleine Posten wie Organisationen ohne Erwerbszweck und die statistische Abweichung nicht gezeigt sind."});
+}
 function verwendungBauen(){
  const V=WI.verwendung,bn=WI.bip.nominal,lq=letzte(bn)[0];
  $("#verw-meta").textContent=qlab(lq);
  const nom=bn.find(p=>p[0]===lq)[1];
  $("#verw-tab").innerHTML='<tr><th>Komponente</th><th class="z">laufende Preise (Mrd. CAD, Jahresrate)</th><th class="z">Anteil am BIP</th><th class="z">Beitrag zum BIP-Wachstum (Pp., Vorquartal)</th></tr>'+V.map(v=>{const n=v.nominal.find(p=>p[0]===lq),b=v.beitrag.find(p=>p[0]===lq),sgn=v.en==="Less: imports of goods and services"?-1:1;
-  return '<tr><td>'+esc(v.n)+'</td><td class="z">'+(n?nf(sgn*n[1]/1000,0):"–")+'</td><td class="z">'+(n?pf(sgn*n[1]/nom*100,1)+" %":"–")+'</td><td class="z">'+(b?plus(b[1],2):"–")+'</td></tr>'}).join("")+'<tr><td><b>BIP zu Marktpreisen</b></td><td class="z"><b>'+nf(nom/1000,0)+'</b></td><td class="z"><b>100 %</b></td><td class="z"><b>'+(letzte(WI.bip.qoq)?plus(letzte(WI.bip.qoq)[1],1)+" % (real)":"–")+'</b></td></tr>';
- $("#verw-hin").textContent="Importe sind als Abzug dargestellt. Anteile ergeben zusammen nicht genau 100 %, weil die statistische Abweichung und weitere Posten nicht gezeigt sind. Quelle: Statistics Canada, Tabelle 36-10-0104.";
+  return '<tr><td>'+esc(v.n)+'</td><td class="z">'+(n?nf(sgn*n[1]/1000,0):"–")+'</td><td class="z">'+(n?pf(sgn*n[1]/nom*100,1)+" %":"–")+'</td><td class="z">'+(b?plus(sgn===-1?-b[1]:b[1],2):"–")+'</td></tr>'}).join("")+'<tr><td><b>BIP zu Marktpreisen</b></td><td class="z"><b>'+nf(nom/1000,0)+'</b></td><td class="z"><b>100 %</b></td><td class="z"><b>'+(letzte(WI.bip.qoq)?plus(letzte(WI.bip.qoq)[1],1)+" % (real)":"–")+'</b></td></tr>';
+ $("#verw-hin").textContent="Importe sind als Abzug dargestellt; ihr Beitrag zum Wachstum ist negativ, wenn die Importe steigen (Statistics Canada liefert die Reihe mit dem Vorzeichen der Importveränderung, hier umgedreht). Anteile ergeben zusammen nicht genau 100 %, weil die statistische Abweichung und weitere Posten nicht gezeigt sind. Quelle: Statistics Canada, Tabelle 36-10-0104.";
 }
 /* ---------- Provinzen ---------- */
 function provinzenBauen(){
@@ -601,7 +612,7 @@ function sicher(f,name){try{f()}catch(e){console.error(name,e);const d=document.
 if(WI){
  $("#unter").innerHTML+=" · Stand der Daten: BIP "+qlab(letzte(WI.bip.nominal)[0])+(DATA.stand?", Datenabruf "+dts(DATA.stand):"");
  sicher(kachelnDef,"Kennzahlen");sicher(()=>{["bip_yoy","bip_qoq","bip_nom","br_All industries","br_Goods-producing industries","br_Services-producing industries","br_Energy sector","br_Public sector"].forEach(i=>byId[i]||0);KACH.forEach(k=>{if(["wcs","wti","diff","usdcad"].indexOf(k.id)<0)kachelBauen($("#b1"),k);else byId[k.id]=k})},"Kacheln");
- sicher(infokasten0,"Infokasten");sicher(branchenBauen,"Branchen");sicher(verwendungBauen,"Verwendung");sicher(provinzenBauen,"Provinzen");sicher(oelBauen,"Öl");sicher(staatBauen,"Staat");sicher(energieBauen,"Energie");sicher(kreislauf,"Kreislauf");
+ sicher(infokasten0,"Infokasten");sicher(branchenBauen,"Branchen");sicher(beitragChart,"Beitraege");sicher(verwendungBauen,"Verwendung");sicher(provinzenBauen,"Provinzen");sicher(oelBauen,"Öl");sicher(staatBauen,"Staat");sicher(energieBauen,"Energie");sicher(kreislauf,"Kreislauf");
 }else{
  document.body.insertAdjacentHTML("afterbegin","<p style='padding:20px'>Noch keine Wirtschaftsdaten (wartet auf den Datenabruf).</p>");
 }

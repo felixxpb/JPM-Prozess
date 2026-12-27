@@ -223,6 +223,8 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
     <p style="font-size:12.5px;color:var(--text2);margin:8px 0 0">Die Wirkung auf Märkte und Währungen wird hier bewusst nicht beschrieben. Sie folgt später in der Ableitung.</p></div>
   </details>
 </section>
+<h2 style="font-size:15px;margin:18px 0 6px">Wer das Wachstum trägt</h2>
+<div id="bt"></div>
 <h2 style="font-size:15px;margin:18px 0 6px">Die Daten dazu</h2>
 <div class="struktur">
   <div class="bandkopf">Größe und Struktur: Wer erzeugt die Wirtschaftsleistung? (Anteile an der Wertschöpfung, Klick für Verlauf)</div>
@@ -238,6 +240,7 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 <div id="schatten"></div>
 <aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="dt" tabindex="-1"></aside>
 
+<script src="wirtschaft-beitrag.js?v=1"></script>
 <script src="daten/usa.js?v=1"></script>
 <script>
 try{const g=localStorage.getItem("dashboard-thema");document.documentElement.dataset.theme=g||"dark"}catch(e){document.documentElement.dataset.theme="dark"}
@@ -647,7 +650,17 @@ function kuchenBauen(){
 flussBauen();
 
 $("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-thema",r.dataset.theme)}catch(e){}if(aktiv)oeffnen(aktiv)});
-bauen();kuchenBauen();
+
+function beitragBauen(){
+ const g=id=>DATA[id]||[];
+ const ql=q=>"Q"+(Math.floor((+q.slice(5,7)-1)/3)+1)+" "+q.slice(0,4);
+ wirtschaftBeitrag({host:"bt",titel:"Beiträge zum BIP-Wachstum (zum Vorquartal, annualisiert)",unter:"in Prozentpunkten, preisbereinigt, auf das Jahr hochgerechnet wie von der BEA veröffentlicht, letzte 12 Quartale",n:12,lab:ql,kurz:q=>ql(q).replace(" 20","/"),
+  komp:[["c","Konsum Haushalte","var(--c1)"],["i","Anlageinvestitionen","var(--c3)"],["l","Lager","var(--stumm)"],["s","Staat (Konsum und Investitionen)","var(--c2)"],["x","Exporte","#c95f9d"],["m","Importe (abgezogen)","#d9453a"]],
+  daten:{c:g("DPCERY2Q224SBEA"),i:g("A007RY2Q224SBEA"),l:g("A014RY2Q224SBEA"),s:g("A822RY2Q224SBEA"),x:g("A020RY2Q224SBEA"),m:g("A021RY2Q224SBEA")},
+  bip:g("A191RL1Q225SBEA"),
+  fuss:"Quelle: BEA, National Income and Product Accounts, Tabelle 1.1.2 („Contributions to Percent Change in Real GDP“, über FRED: DPCERY2Q224SBEA, A007RY2Q224SBEA, A014RY2Q224SBEA, A822RY2Q224SBEA, A020RY2Q224SBEA, A021RY2Q224SBEA) und A191RL1Q225SBEA (reales BIP). Die BEA nennt Quartalswerte als Jahresrate; ein Wert von 4 % entspricht rund 1 % im Quartal. Der Beitrag der Importe ist negativ, wenn die Importe steigen."});
+}
+bauen();kuchenBauen();try{beitragBauen()}catch(e){console.error(e)}
 const hh=/#(\w+)/.exec(location.hash);if(hh&&byId[hh[1]])oeffnen(hh[1]);
 </script>
 <script src="seitenhintergrund.js?v=20261023"></script>

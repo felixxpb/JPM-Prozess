@@ -161,6 +161,20 @@ def wirtschaft(alt=None):
     # Quartalsreihen (SNEQ) sind die mit Periode im Quartalsabstand: nur Zeilen der Quartalsreihen behalten
     for k, v in out["ausgaben"].items():
         out["ausgaben"][k] = [p for p in v if p[0][5:7] in ("03", "06", "09", "12")]
+    # Preisbereinigte Verwendung (Kettenvolumen, saisonbereinigt) fuer die Beitraege zum BIP-Wachstum
+    CH = "Series, GDP(E), Chain volume, Seasonally adjusted, Total"
+    FCE = "Series, GDP(E), Chain volume, SA, Institutional sector, FCE"
+    SO = "Series, GDP(E), Chain volume, Seasonally adjusted, Sector of ownership"
+    EX = "Series, External account, Chain volume, Seasonally adjusted, Total"
+    out["real"] = {
+        "bip": sne_reihe(z, CH, "Gross Domestic Product - expenditure measure", ""),
+        "lager": sne_reihe(z, CH, "Changes in Inventories", ""),
+        "konsum_h": sne_reihe(z, FCE, "Final Consumption Expenditure", "Private Non Profit Organisations and Households Combined"),
+        "konsum_staat": sne_reihe(z, FCE, "Final Consumption Expenditure", "General Government"),
+        "invest_priv": sne_reihe(z, SO, "Gross Fixed Capital Formation", "Total Market and Non-Market", "Private"),
+        "invest_oeff": sne_reihe(z, SO, "Gross Fixed Capital Formation", "Total Market and Non-Market", "General Government"),
+        "export": sne_reihe(z, EX, "Exports of Goods and Services"),
+        "import": sne_reihe(z, EX, "Imports of Goods and Services")}
     t2, v = csv_zeilen("Gross domestic product: ", "visualisation")
     q_max = max(r["Quarter"] for r in v)
     ind = {}

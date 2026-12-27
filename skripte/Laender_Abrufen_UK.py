@@ -467,6 +467,11 @@ WI_REIHEN = [
  ["leistung", "Leistungsbilanz (Mio. £ pro Quartal)", "/economy/nationalaccounts/balanceofpayments/timeseries/hbop/ukea", "Mio. £", "aussen"],
  ["leistung_bip", "Leistungsbilanz (% des BIP)", "/economy/nationalaccounts/balanceofpayments/timeseries/aa6h/ukea", "%", "aussen"],
 ]
+# Preisbereinigte Verwendung (Kettenvolumen, saisonbereinigt, Mio. Pfund) fuer die Beitraege zum BIP-Wachstum (selbst gerechnet)
+WI_REAL = [["konsum_h", "/economy/nationalaccounts/satelliteaccounts/timeseries/abjr/ukea"], ["konsum_npo", "/economy/grossdomesticproductgdp/timeseries/hayo/pn2"],
+           ["konsum_staat", "/economy/grossdomesticproductgdp/timeseries/nmry/qna"], ["anlage", "/economy/grossdomesticproductgdp/timeseries/npqt/qna"],
+           ["lager", "/economy/grossdomesticproductgdp/timeseries/cafu/qna"], ["export", "/economy/grossdomesticproductgdp/timeseries/ikbk/qna"],
+           ["import", "/economy/grossdomesticproductgdp/timeseries/ikbl/qna"], ["bip", "/economy/grossdomesticproductgdp/timeseries/abmi/qna"]]
 LLA_JSON = ONS_BASIS + "/economy/grossdomesticproductgdp/datasets/ukgdpolowlevelaggregates/current/data"
 ET_API = "https://www.gov.uk/api/content/government/statistics/electricity-section-5-energy-trends"
 WI_BRANCHEN = [["A","Land- und Forstwirtschaft, Fischerei","d"],["B","Bergbau","g"],["C","Verarbeitendes Gewerbe","g"],["D","Energieversorgung","g"],
@@ -595,13 +600,17 @@ def wirtschaft():
                                   "qurl": ONS_BASIS + "/economy/grossdomesticproductgdp/timeseries/npel/ukea", "r": [x for x in jahresrate(b, 4) if x[0] >= "2000-01-01"]}
     except Exception as e:
         fehler.append("bip_j: " + str(e)[:70])
+    real = {}
+    for k, pfad in WI_REAL:
+        try: real[k] = [x for x in ons_pfad(pfad) if x[0] >= "2015-01-01"]
+        except Exception as e: fehler.append("real " + k + ": " + str(e)[:70]); print("FEHLER Wirtschaft real", k, e)
     kuchen = mix = None
     try: kuchen = branchen_gewichte()
     except Exception as e: fehler.append("branchen: " + str(e)[:80]); print("FEHLER Branchen", e)
     try: mix = strommix()
     except Exception as e: fehler.append("strommix: " + str(e)[:80]); print("FEHLER Strommix", e)
     if len(reihen) < 10 or not kuchen: raise ValueError("Wirtschaft unvollstaendig: " + "; ".join(fehler))
-    return {"reihen": reihen, "kuchen": kuchen, "strommix": mix, "fehler": fehler,
+    return {"reihen": reihen, "kuchen": kuchen, "strommix": mix, "real": real, "fehler": fehler,
             "stand": max(x["r"][-1][0] for x in reihen.values())}
 
 

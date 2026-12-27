@@ -216,6 +216,23 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 .fluss .pf{fill:none;stroke:var(--achse);stroke-width:1.8}
 .k.offen{border-style:dashed;opacity:.85;cursor:default}
 
+.chip{display:inline-block;font-size:11.5px;border:1px solid var(--rand);border-radius:99px;padding:0 9px;margin:2px 3px 0 0;background:var(--ebene);cursor:pointer;color:var(--text)}
+.chip:hover{border-color:var(--text)}
+.fl2k{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.fl2k svg{width:100%;height:auto;display:block}
+.fl2-leg{font-size:12.5px;color:#9fb0c8;margin:2px 6px 4px}
+.fl2k text{font-family:inherit}.fl2k .ebt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.fl2k .nd-t{font-size:13px;font-weight:700;fill:#0b1620}.fl2k .nd-s{font-size:11px;fill:#16303f}
+.fl2k .fl-t{font-size:10.5px;font-weight:500;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:4px;stroke-linejoin:round}
+.fl2k .std-knopf{float:right;margin:2px 4px 6px 10px;background:#18233a;color:#cfe0f5;border:1px solid #3a4d70;border-radius:999px;padding:5px 13px;font:600 12.5px system-ui;cursor:pointer}.fl2k .std-knopf:hover{border-color:#fff;color:#fff}
+.fl2k .flz,.fl2k .ndz{cursor:pointer;outline:none}.fl2k .flz:hover .fl-l,.fl2k .flz:focus-visible .fl-l{stroke-width:6}.fl2k .ndz:hover rect,.fl2k .ndz:focus-visible rect{stroke:#fff;stroke-width:3.5}
+.fl2k .kl-liste{display:none}
+@media (max-width:760px){.fl2k .kl-liste{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}}
+.sb{display:grid;grid-template-columns:minmax(150px,330px) 1fr 70px;gap:8px;align-items:center;font-size:13.5px;padding:3px 6px;cursor:pointer;border-radius:6px}
+.sb:hover,.sb:focus-visible{background:var(--hb);outline:none}
+.sb .ax{height:14px;background:var(--hb);border-radius:4px;overflow:hidden}.sb .ax i{display:block;height:100%;border-radius:4px}
+.sb .zz{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+.hinw{font-size:12px;color:var(--stumm);margin-top:6px}
 
 .hinw{font-size:12px;color:var(--stumm);margin-top:6px}
 .kdia svg{width:100%;height:auto;display:block}
@@ -283,31 +300,36 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
     </ul><div class="fuss">Quellen: Stats NZ (Gross domestic product, Regional gross domestic product, Productivity statistics).</div></div>
   </details>
   <details open>
-    <summary>2 · Der Wirtschaftskreislauf</summary>
+    <summary>2 · Der Wirtschaftskreislauf (Bausteine und Pfeile anklicken)</summary>
     <div class="inh">
-      <p class="lead">Das Schaubild zeigt, wie die Verwendungsseite des BIP zusammenhängt. Die Zahlen sind das letzte Quartal in laufenden Preisen. Eine Aufteilung der Konsumausgaben in Haushalte und Staat zeigt diese Datei nicht, deshalb steht der Konsum als Ganzes da.</p>
-      <div class="kdia"><svg id="kreis" viewBox="0 0 1100 340" role="group" aria-label="Schaubild Wirtschaftskreislauf"></svg>
-      <div class="info" id="ikreis">Baustein anklicken für die Erklärung.</div></div>
-      <div class="fuss">Quelle: Stats NZ, Gross domestic product (Verwendungsansatz, nominal).</div>
+      <div class="fl2k" id="fluss"></div>
+      <p style="font-size:12.5px;color:var(--text2);margin:6px 0 0">Lesart: Links die Binnenwirtschaft (Haushalte, Arbeitsmarkt, Dienstleister, Bau, Immobilien, Banken, Sparfonds), rechts Landwirtschaft und Milch sowie das Ausland. Staat, Zentralbank, Energie und Infrastruktur verbinden beide Seiten. Blau und durchgezogen sind reale Ströme, gold und gestrichelt ist Geld. Der Knopf oben rechts zeigt den allgemeinen Standard-Wirtschaftskreislauf. Die Texte der Bausteine sind Erklärungen; Zahlen und Quellen stehen in den Oberthemen, auf die sie verweisen.</p>
     </div>
   </details>
   <details>
     <summary>3 · Was noch fehlt</summary>
-    <div class="inh"><ul><li>Infrastruktur (Häfen, Flughäfen, Strom, Straßen), Erdbebenrisiko und Wiederaufbau, der Milchpreis aus der Global-Dairy-Trade-Auktion (die Webseite lässt sich nicht automatisch lesen) und die Staatsschuld stehen noch nicht auf der Seite. Dafür suche ich zugängliche Quellen. Die Staatsfinanzen kommen bei Finanz und Kredit (Oberthema 2).</li></ul></div>
+    <div class="inh"><ul><li>Erdbebenrisiko und Wiederaufbau, der Milchpreis aus der Global-Dairy-Trade-Auktion (die Webseite lässt sich nicht automatisch lesen) und Verkehrsmengen der Häfen stehen noch nicht auf der Seite. Die Staatsfinanzen stehen bei Finanz und Kredit (Oberthema 2).</li></ul></div>
   </details>
 </section>
 
 <h2 style="font-size:15px;margin:18px 0 6px">Woraus die Wirtschaftsleistung besteht</h2>
 <div class="struktur">
-  <div class="kuchenkopf"><h3>Wertschöpfung nach Branche, <span id="br-meta"></span></h3><span>Anteil am BIP in %, Klick für den Verlauf</span></div>
-  <svg class="pie" id="br-pie" viewBox="-110 0 1320 640" role="img" aria-label="Kuchendiagramm der Wertschöpfung nach Branche"></svg>
-  <div class="bhin" id="br-hin"></div>
+  <div class="kuchenkopf"><h3>Wertschöpfung nach Branchen, <span id="br-meta"></span></h3><span>Anteil am BIP in %, Klick für den Verlauf</span></div>
+  <div class="balken2" id="br-gruppen" role="group" aria-label="Primärsektor, Industrie, Dienstleistungen, Gütersteuern"></div>
+  <div class="hinw" id="br-gh"></div>
+  <div id="br-liste" style="margin-top:8px"></div>
 </div>
+<div id="bt"></div>
 <div class="struktur">
   <div class="kuchenkopf"><h3>Verwendung des BIP, <span id="vw-meta"></span></h3><span>Anteil am nominalen BIP in %, Klick für den Verlauf</span></div>
   <div id="vw-liste"></div>
   <div class="bhin" id="vw-hin"></div>
 </div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Landwirtschaft und Milch <i class="pkt man"></i></h2>
+<div class="band"><div class="bandkopf">Milchwirtschaft (Stats NZ automatisch, Fonterra von Hand, Quelle in der Kachel)</div><div class="bandinhalt" id="ml-k"></div></div>
+<h2 style="font-size:15px;margin:18px 0 6px">Infrastruktur <i class="pkt man"></i></h2>
+<div class="band"><div class="bandkopf">Verkehr, Häfen, Flughäfen, Plan (von Hand, Quelle in der Kachel)</div><div class="bandinhalt" id="if-k"></div></div>
 
 <h2 style="font-size:15px;margin:18px 0 6px">Dollar und Milch</h2>
 <div class="panel" id="zs">
@@ -334,6 +356,7 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 <div id="schatten"></div>
 <aside id="drawer" aria-hidden="true"></aside>
 
+<script src="wirtschaft-beitrag.js?v=1"></script>
 <script src="daten/nz.js?v=1"></script>
 <script>
 
@@ -399,9 +422,9 @@ const SCT=id=>"https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid="+id+"01";
 let Q={},GRNAME={};
 function add(id,band,c,n,r,einh,d,was,q){if(!r||r.length<2||!Q[q])return;S[id]={id:id,band:band,c:c,n:n,r:r,einh:einh,d:d,was:was,qn:Q[q][0],qu:Q[q][1]};byId[id]=S[id]}
 function yoy(r,st){const o=[];for(let i=st;i<r.length;i++){if(r[i-st][1])o.push([r[i][0],Math.round((r[i][1]/r[i-st][1]-1)*1000)/10])}return o}
-function zahl(s,v,d){const e=s.einh;d=d===undefined?s.d:d;if(e==="%")return pf(v,d)+" %";if(e==="CAD")return pf(v,0)+" CAD";if(e==="NZD")return pf(v,0)+" NZD";if(e==="Pers.")return pf(v,0)+" Pers.";if(e==="Tsd.")return pf(v,d)+" Tsd.";if(e==="Mio.")return pf(v/1e6,d)+" Mio.";
+function zahl(s,v,d){const e=s.einh;d=d===undefined?s.d:d;if(e==="%")return pf(v,d)+" %";if(e==="CAD")return pf(v,0)+" CAD";if(e==="NZD")return pf(v,0)+" NZD";if(e==="Pers.")return pf(v,0)+" Pers.";if(e==="Einh.")return pf(v,0)+" Einh.";if(e==="GWh")return pf(v,0)+" GWh";if(e==="kt")return pf(v,0)+" kt CO2e";if(e==="Tsd.")return pf(v,d)+" Tsd.";if(e==="Mio.")return pf(v/1e6,d)+" Mio.";
  if(e==="Mrd. NZD (aus Mio.)")return pf(v/1000,d)+" Mrd. NZD";if(e==="TWh (aus MWh)")return pf(v/1e6,d)+" TWh";if(e==="Mt (aus kt)")return pf(v/1000,d)+" Mt";if(e==="Mrd. NZD (aus Tsd.)")return pf(v/1e6,d)+" Mrd. NZD";if(e==="Mio. (aus Anzahl)")return pf(v/1e6,d)+" Mio.";if(e==="Index"||!e)return pf(v,d);return pf(v,d)+" "+e}
-function einhSuffix(s){const e=s.einh;return e==="%"?" %":e==="CAD"?" CAD":e==="NZD"?" NZD":e==="Pers."?" Pers.":e==="Tsd."?" Tsd.":e==="Index"||!e?"":e==="Mrd. NZD (aus Mio.)"||e==="Mrd. NZD (aus Tsd.)"?" Mrd. NZD":e==="Mio. (aus Anzahl)"?" Mio.":e==="TWh (aus MWh)"?" TWh":e==="Mt (aus kt)"?" Mt":" "+e}
+function einhSuffix(s){const e=s.einh;return e==="%"?" %":e==="CAD"?" CAD":e==="NZD"?" NZD":e==="Pers."?" Pers.":e==="Einh."?" Einh.":e==="GWh"?" GWh":e==="kt"?" kt":e==="Tsd."?" Tsd.":e==="Index"||!e?"":e==="Mrd. NZD (aus Mio.)"||e==="Mrd. NZD (aus Tsd.)"?" Mrd. NZD":e==="Mio. (aus Anzahl)"?" Mio.":e==="TWh (aus MWh)"?" TWh":e==="Mt (aus kt)"?" Mt":" "+e}
 function reihe(s){return s.einh==="TWh (aus MWh)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mt (aus kt)"?s.r.map(p=>[p[0],p[1]/1000]): s.einh==="Mrd. NZD (aus Tsd.)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mio. (aus Anzahl)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mrd. NZD (aus Mio.)"?s.r.map(p=>[p[0],p[1]/1000]):s.einh==="Mio."?s.r.map(p=>[p[0],p[1]/1e6]):s.r}
 function spark2(a){const n=a.slice(-48);const sv=el("svg",{class:"spark",viewBox:"0 0 100 30",preserveAspectRatio:"none"});
  const v=n.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;let d="";
@@ -537,10 +560,27 @@ function reihenBauen(){
 function brKuchen(){
  const B=F.branchen||{};
  const L=Object.keys(BNM).filter(k=>B[k]&&B[k].w).map(k=>({k:k,n:BNM[k],w:B[k].w*100,id:"bx"+Object.keys(BNM).indexOf(k)}));
- L.sort((a,b)=>b.w-a.w);L.forEach((x,i)=>{x.c=KPAL[i%KPAL.length];const b=B[x.k];S[x.id]={id:x.id,band:"b9",c:"c1",n:x.n,r:b.r,einh:"Index",d:0,was:"Wertschöpfung der Branche „"+x.k+"“ im Zeitverlauf (Stats NZ, Visualisierungsdatei, Spalte Amount, Quartal). Anteil am BIP aktuell: "+pf(x.w,1)+" %.",qn:Q.br[0],qu:Q.br[1]};byId[x.id]=S[x.id]});
- kuchen("br-pie",L,{klick:id=>oeffneReihe(id),R:215,cy:320,H:640});
+ L.sort((a,b)=>b.w-a.w);
+ const FARB={g:"#7aa0d8",p:"#c98a5a",d:"#5aa9e6",s:"#9aa7b5"};
+ const GR={"Agriculture, forestry, and fishing":"p","Mining":"p","Manufacturing":"g","Electricity, gas, water, and waste services":"g","Construction":"g","GST, import duties, stamp duty":"s"};
+ L.forEach(x=>{const b=B[x.k];x.g=GR[x.k]||"d";S[x.id]={id:x.id,band:"b9",c:"c1",n:x.n,r:b.r,einh:"Index",d:0,was:"Wertschöpfung der Branche „"+x.k+"“ im Zeitverlauf (Stats NZ, Visualisierungsdatei, Spalte Amount, Quartal). Anteil am BIP aktuell: "+pf(x.w,1)+" %.",qn:Q.br[0],qu:Q.br[1]};byId[x.id]=S[x.id]});
  $("#br-meta").textContent=perL(F.branchen_quartal,[["2026-06",0],["2026-09",0]]);
- $("#br-hin").textContent="Anteile der Branchen am BIP laut Stats NZ (Weight), Summe "+pf(L.reduce((a,x)=>a+x.w,0),1)+" % einschließlich Gütersteuern. Die Wertschöpfungsreihe im Verlauf (Amount) ist die von Stats NZ gelieferte Quartalsreihe der Visualisierungsdatei; Einheit der Datei ist nicht angegeben, daher als Index dargestellt.";
+ const g=k=>L.filter(x=>x.g===k).reduce((s,x)=>s+x.w,0);
+ $("#br-gruppen").innerHTML=[["p","Land, Forst, Fischerei, Bergbau",g("p")],["g","Industrie, Strom, Bau",g("g")],["d","Dienstleistungen (inkl. Wohnen)",g("d")],["s","Gütersteuern",g("s")]].map(t=>'<div style="width:'+t[2]+'%;background:'+FARB[t[0]]+'">'+(t[2]>7?esc(t[1])+" ":"")+pf(t[2],1)+' %</div>').join("");
+ $("#br-gh").textContent="Anteile der Branchen am BIP laut Stats NZ (Weight), Summe "+pf(L.reduce((a,x)=>a+x.w,0),1)+" % einschließlich Gütersteuern. Dienstleistungen enthalten auch das Wohnen im Eigenheim (unterstellte Miete) unter „Vermietung und Immobilien“. Der Verlauf ist die Quartalsreihe der Visualisierungsdatei; ihre Einheit ist nicht angegeben, daher als Index dargestellt.";
+ const mx=Math.max(...L.map(x=>x.w));
+ $("#br-liste").innerHTML=L.map(x=>'<div class="sb" tabindex="0" role="button" data-id="'+x.id+'"><span>'+esc(x.n)+'</span><div class="ax"><i style="width:'+(x.w/mx*100).toFixed(1)+'%;background:'+FARB[x.g]+'"></i></div><span class="zz">'+pf(x.w,1)+' %</span></div>').join("");
+ $("#br-liste").querySelectorAll(".sb").forEach(e=>{const f=()=>oeffneReihe(e.dataset.id);e.addEventListener("click",f);e.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();f()}})});
+}
+function beitraege(){
+ const R=F.real;if(!R||!R.bip||!R.bip.length)return;
+ const keys=["konsum_h","konsum_staat","invest_priv","invest_oeff","lager","export","import"];
+ const r=wirtschaftBeitragAusNiveau(R,keys,{"import":-1},"rest");
+ const ql=q=>"Q"+(Math.floor((+q.slice(5,7)-1)/3)+1)+" "+q.slice(0,4);
+ wirtschaftBeitrag({host:"bt",titel:"Beiträge zum BIP-Wachstum (zum Vorquartal)",unter:"in Prozentpunkten, preisbereinigt und saisonbereinigt, letzte 12 Quartale",n:12,lab:ql,kurz:q=>ql(q).replace(" 20","/"),
+  komp:[["konsum_h","Konsum Haushalte","var(--c1)"],["konsum_staat","Konsum Staat","var(--c2)"],["invest_priv","Investitionen privat","var(--c3)"],["invest_oeff","Investitionen öffentlich","var(--c4)"],["lager","Lager","var(--stumm)"],["export","Exporte","#c95f9d"],["import","Importe (abgezogen)","#d9453a"],["rest","Statistische Differenz und Kettung","#8d99a6"]],
+  daten:r.beitrag,bip:r.bip,
+  fuss:"Quelle: Stats NZ, Gross domestic product (Verwendungsansatz, Kettenvolumen, saisonbereinigt), selbst gerechnet: Veränderung der Komponente zum Vorquartal geteilt durch das BIP des Vorquartals. Kettenvolumen sind nicht additiv, und das BIP nach Verwendung enthält eine statistische Differenz; der graue Balken ist die Rest-Größe, damit die Balken zum BIP-Punkt aufgehen. Haushalte einschließlich Organisationen ohne Erwerbszweck; Staat und öffentliche Investitionen: General Government. Der BIP-Punkt gehört zum Verwendungsansatz und weicht leicht vom Produktionsansatz in den Kacheln ab."});
 }
 function verwendung(){
  const A=F.ausgaben||{};if(!A.bip||!A.bip.length)return;
@@ -560,6 +600,45 @@ function verwendung(){
    prod:{x:830,y:20,w:240,h:70,t:"Wertschöpfung",s:"Branchen (Kuchen oben)",c:"blau",x2:"Die Herstellungsseite des BIP: Welche Branchen wie viel erzeugen, steht im Kuchen oben (Stats NZ, Weight je Branche)."}};
   schaubild("kreis","ikreis",N,[["hh","bip",0],["unt","bip",0],["aus_e","bip",0],["bip","aus_i",0],["bip","prod",0]]);
  });
+}
+
+function handKacheln(hostId,L,gr){
+ const host=$("#"+hostId);if(!host)return;
+ L.forEach(o=>{const b=document.createElement("button");b.type="button";b.className="k "+o.c;
+  b.innerHTML='<div class="kt"><span class="kn">'+esc(o.n)+'</span><span class="kd">'+esc(o.datum)+'</span></div><div class="kw">'+esc(o.wert)+'</div><div class="ks">'+esc(o.sub)+'</div>';
+  b.onclick=()=>zeigen(kopf(gr,o.n,"var(--"+o.c+")")+'<div class="db"><div class="gross">'+esc(o.wert)+'</div><div class="gsub">'+esc(o.sub)+' · '+esc(o.datum)+' · <i class="pkt '+(o.auto?"auto":"man")+'"></i>'+(o.auto?"automatisch":"von Hand")+'</div><h3>Was ist das?</h3><p>'+esc(o.was)+'</p><h3>Einzelheiten</h3><table>'+o.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join("")+'</table>'+(o.hin?'<h3>Hinweis</h3><div class="hin">'+esc(o.hin)+'</div>':'')+'<h3>Quelle</h3><table><tr><td>Dokument</td><td>'+esc(o.q)+'</td></tr><tr><td>Link</td><td><a href="'+esc(o.u)+'" target="_blank" rel="noopener">'+esc(o.u)+'</a></td></tr></table></div>');
+  host.appendChild(b)});
+}
+function milchKacheln(){
+ const M=(F.milch||{}).milchprodukte||[],H=DATA.handel||{},WG=(H.warengruppen||{}),DA=(WG["DAIRY AND CASEIN PRODUCTS"]||{}).r||[],TO=(WG["TOTAL EXPORTS"]||{}).r||[];
+ const s4=a=>a.slice(-4).reduce((x,p)=>x+p[1],0);
+ const L=[];
+ if(M.length>=4){const v=s4(M.map(p=>[p[0],p[1]*1000]));
+  const anteil=(DA.length>=4&&TO.length>=4)?s4(DA)/s4(TO)*100:null;
+  L.push({n:"Exportwert Milchprodukte und Kasein",wert:pf(v/1e9,1)+" Mrd. NZD",sub:"Summe der letzten 4 Quartale"+(anteil!==null?" · "+pf(anteil,0)+" % der Warenexporte":""),datum:perL(letzte(M)[0],M),c:"c1",auto:true,
+   was:"Wert der Exporte von Milchprodukten und Kasein (Milchpulver, Butter, Käse, Kasein) in den letzten vier Quartalen zusammen. Die Summe über vier Quartale glättet die Milchsaison. Der Wert enthält Preis und Menge; der Auktionspreis von Global Dairy Trade ist noch nicht angebunden.",
+   rows:[["Exportwert, 4 Quartale",pf(v/1e9,2)+" Mrd. NZD"]].concat(anteil!==null?[["Anteil an den Warenexporten (4 Quartale)",pf(anteil,1)+" %"]]:[]).concat([["Letztes Quartal",pf(letzte(M)[1]*1000/1e9,2)+" Mrd. NZD ("+perL(letzte(M)[0],M)+")"]]),
+   hin:"Der Anteil an den Warenexporten ist aus den Reihen „Dairy and casein products“ und „Total exports“ (Stats NZ, Overseas trade indexes, Exportwerte) gerechnet; Details und Partnerländer stehen bei Handel (5).",q:"Stats NZ, Overseas trade indexes (Exportwert)",u:"https://www.stats.govt.nz/topics/overseas-trade-indexes"})}
+ L.push({n:"Fonterra: Milchmenge 2025/26 (Prognose)",wert:"1.545 Mio. kg MS",sub:"Milchfeststoffe, Sammelmenge der Genossenschaft",datum:"Nov. 2025",c:"c2",
+  was:"Fonterra, die größte Molkereigenossenschaft des Landes, rechnet für die Saison 2025/26 mit einer Sammelmenge von 1.545 Millionen Kilogramm Milchfeststoffen (kg MS). Das ist die Menge, die Fonterra einsammelt, nicht die gesamte Milchproduktion des Landes.",
+  rows:[["Prognose Sammelmenge 2025/26","1.545 Mio. kg MS (vorher 1.525 Mio.)"],["Lieferung der Aktionärs-Landwirte (Prognose Dez. 2025)","1.512 Mio. kg MS (Vorschau Sept. 2025: 1.456 Mio.; nicht direkt vergleichbar)"]],
+  hin:"Aus Fonterra-Mitteilungen laut Suchergebnissen (Update November 2025, Notiz vom 18.12.2025); die aktuelle Saison 2026/27 ist nicht eingetragen.",q:"Fonterra, 2025/26 season Farmgate Milk Price and collections",u:"https://www.fonterra.com/jp/en/our-stories/media/fonterra-updates-2025-26-season-farmgate-milk-price-and-collections.html"});
+ L.push({n:"Fonterra: Auszahlungspreis 2025/26 (Prognose)",wert:"9,50 NZD je kg MS",sub:"Mitte der Spanne 9,20 bis 9,80",datum:"2025/26",c:"c3",
+  was:"Der Farmgate Milk Price ist der Preis, den Fonterra seinen Landwirten je Kilogramm Milchfeststoffe zahlt. Im November 2025 grenzte Fonterra die Spanne auf 9,00 bis 10,00 NZD ein (Mitte 9,50), ein späteres Update nennt 9,20 bis 9,80 NZD (Mitte 9,50).",
+  rows:[["Spanne November 2025","9,00 bis 10,00 NZD je kg MS, Mitte 9,50"],["späteres Update (Datum nicht belegt)","9,20 bis 9,80 NZD, Mitte 9,50"]],
+  hin:"Aus Fonterra-Mitteilungen und RNZ laut Suchergebnissen; Fonterra warnt, dass das weltweite Milchangebot über der Saisonnorm liegt und die Preise schwanken können. Die Auktionspreise (Global Dairy Trade) sind nicht angebunden.",q:"Fonterra, Farmgate Milk Price and earnings update; RNZ, 25.11.2025",u:"https://www.rnz.co.nz/news/country/579921/fonterra-narrows-farmgate-milk-price-point-to-between-9-and-10"});
+ handKacheln("ml-k",L,"Landwirtschaft und Milch");
+}
+function infraKacheln(){
+ const U="https://tewaihanga.govt.nz/national-infrastructure-plan-online/sector-summaries/";
+ handKacheln("if-k",[
+  {n:"Straßen",wert:"ca. 11.000 km",sub:"Staatsstraßen, dazu ca. 83.000 km kommunale Straßen",datum:"2023",c:"c1",was:"Das Straßennetz besteht aus Staatsstraßen, die die NZ Transport Agency (NZTA) verwaltet, und kommunalen Straßen.",rows:[["Staatsstraßen","ca. 11.000 km"],["Kommunale Straßen","ca. 83.000 km"],["Zuständig","NZTA (Staatsstraßen), Kommunen (lokale Straßen)"]],hin:"Zahlen aus einem Anhang des Rechnungshofs (2023) laut Suchergebnis, nicht auf den heutigen Stand geprüft.",q:"Office of the Auditor-General, The transport system (2023); Te Waihanga, Land transport",u:"https://oag.parliament.nz/2023/transport-sector/appendices/transport-system"},
+  {n:"Schiene",wert:"ca. 3.700 km",sub:"Netz von KiwiRail",datum:"2023",c:"c2",was:"Das nationale Schienennetz betreibt KiwiRail.",rows:[["Länge","ca. 3.700 km"],["Betreiber","KiwiRail"]],hin:"Zahl aus einem Anhang des Rechnungshofs (2023) laut Suchergebnis, nicht auf den heutigen Stand geprüft.",q:"Office of the Auditor-General, The transport system (2023)",u:"https://oag.parliament.nz/2023/transport-sector/appendices/transport-system"},
+  {n:"Seehäfen",wert:"Auckland, Tauranga",sub:"große Seehäfen, Binnenhäfen wachsen",datum:"2026",c:"c3",was:"Neuseelands Außenhandel läuft zum größten Teil über See. Auckland und Tauranga sind große Seehäfen; Binnenhäfen (Inland Ports) wachsen als Weg, den Druck auf den Straßen vor den Seehäfen zu mindern. Der Hafen Tauranga ist teilweise börsennotiert (NZX), manche Kommunen besitzen ihre Häfen vollständig.",rows:[["Große Seehäfen","Auckland, Tauranga"],["Eigentum","Tauranga: teilweise börsennotiert; einige Häfen gehören Kommunen"],["Investitionen Tauranga (Pipeline)","ca. 67 Mio. NZD 2026, ca. 29 Mio. 2027 (Te Waihanga)"]],hin:"Aus der Sektorübersicht Häfen von Te Waihanga (laut Suchergebnis). Umschlagsmengen sind nicht eingetragen.",q:"Te Waihanga (Infrastructure Commission), Sector summary: Ports",u:U+"ports"},
+  {n:"Flughäfen",wert:"26",sub:"mit Linienverkehr, davon 6 international",datum:"2026",c:"c4",was:"26 Flughäfen haben planmäßigen Linienverkehr, sechs davon internationale Flüge (darunter Auckland). Die Commerce Commission führt die Offenlegungsregeln für die drei größten Flughäfen.",rows:[["Flughäfen mit Linienverkehr","26"],["Davon international","6"],["Aufsicht Offenlegung","Commerce Commission (die drei größten Flughäfen)"]],hin:"Aus der Sektorübersicht Flughäfen von Te Waihanga (laut Suchergebnis).",q:"Te Waihanga, Sector summary: Airports",u:U+"airports"},
+  {n:"Nationaler Infrastrukturplan",wert:"30 Jahre",sub:"10 Schwerpunkte für das nächste Jahrzehnt",datum:"17.02.2026",c:"c1",was:"Die Infrastrukturkommission Te Waihanga veröffentlichte am 17.02.2026 den Nationalen Infrastrukturplan mit einem 30-Jahres-Rahmen und zehn Schwerpunkten für das kommende Jahrzehnt.",rows:[["Veröffentlicht","17.02.2026 (Te Waihanga)"],["Zeitraum","30 Jahre"],["Schwerpunkte","10 Prioritäten für das nächste Jahrzehnt"],["Antwort der Regierung","Quellen nennen Juni 2026 (Treasury-Seite) und August 2026 (Kabinettspapier); nicht geklärt"]],hin:"Aus Suchergebnissen zu Te Waihanga und Treasury; die Pläne selbst sind nicht gelesen.",q:"Te Waihanga, National Infrastructure Plan; Treasury",u:"https://tewaihanga.govt.nz/news-events/national-infrastructure-plan-sets-path-for-next-30-years/"},
+  {n:"Strom",wert:"95 % erneuerbar",sub:"letzte 12 Monate",datum:"siehe Umwelt",c:"c2",auto:true,was:"Der größte Teil des Stroms stammt aus Wasserkraft, Geothermie, Wind und Solar. Die Erzeugung nach Brennstoff, Emissionen und die Energiebilanz stehen in Oberthema 9 (Umwelt und Klima).",rows:[["Anteil erneuerbar (12 Monate)","95 % laut Oberthema 9, Electricity Authority (EMI)"]],hin:"Die Zahl stammt aus dem automatischen Abruf bei Oberthema 9; eine Netzkarte (Transpower) ist noch nicht eingebaut.",q:"Electricity Authority, EMI (siehe Oberthema 9)",u:"https://www.emi.ea.govt.nz/"}
+ ],"Infrastruktur");
 }
 function dollarMilch(){
  const nz=(F.nzd_usd||[]).filter(p=>["03","06","09","12"].indexOf(p[0].slice(5,7))>=0),m0=(F.milch||{}).milchprodukte||[],m=m0.map((p,i)=>i>=3?[p[0],m0[i][1]+m0[i-1][1]+m0[i-2][1]+m0[i-3][1]]:null).filter(x=>x);
@@ -585,10 +664,139 @@ function infokasten0(){
   kacheln:[[g("bip_y"),"BIP real zum Vorjahr ("+(byId.bip_y?perL(letzte(byId.bip_y.r)[0],byId.bip_y.r):"")+")"],[g("bip_n"),"BIP nominal im Quartal"],[g("nzd"),"NZD in US-Dollar (Monat)"]],
   quelle:"Quellen: Stats NZ (Gross domestic product), FRED. Die Zahlen werden mit dem Datenabruf aktualisiert, der Text ist von Hand verfasst."});
 }
+const GELD="#ffd166",REAL="#6cb8f2";
+const D={
+G:{haushalte:"#f2a65a",arbeit:"#e8c25a",dienst:"#5aa9e6",land:"#c98a5a",bau:"#7aa0d8",energie:"#4fd1c5",infra:"#9aa7b5",staat:"#b48ae6",banken:"#4cc38a",kiwi:"#8fd18a",rbnz:"#2fa37a",immo:"#e58a7a",ausland:"#ef7fb0"},
+N:{
+ haushalte:{t:"Haushalte",s:"Konsum, Wohnen, Sparen",was:"Haushalte arbeiten, konsumieren, zahlen Steuern, Miete oder Hypothekenzinsen und zahlen in KiwiSaver ein. Details: Oberthema 8 (Verbraucher)."},
+ arbeit:{t:"Arbeitsmarkt",s:"Beschäftigte, Zuwanderung",was:"Hier treffen Arbeitsangebot und Nachfrage zusammen. Das Arbeitsangebot hängt auch von der Wanderung ab, nach Neuseeland und aus Neuseeland heraus. Details: Oberthema 7."},
+ dienst:{t:"Dienstleister",s:"Handel, Gesundheit, Reisen",was:"Der Dienstleistungssektor (Handel, Gesundheit, Bildung, Finanz- und Unternehmensdienste, Tourismus) erzeugt den größten Teil der Wertschöpfung (siehe Balken der Branchen oben)."},
+ land:{t:"Landwirtschaft, Milch",s:"Milch, Fleisch, Holz",was:"Milchprodukte, Fleisch und Holz sind große Exportgüter; die Milchwirtschaft hängt am Weltmarktpreis und am Wechselkurs des NZD. Die Daten zur Milch stehen bei den Milch-Kacheln unten, Preise, Partner und Abkommen bei Handel (5)."},
+ bau:{t:"Bau & Industrie",s:"Wohnbau, Anlagen",was:"Wohnungsbau, Gewerbe- und Infrastrukturbau sowie die verarbeitende Industrie. Der Wohnungsbau hängt an Zinsen, Migration und Baukosten (Details: Oberthema 11)."},
+ energie:{t:"Energie",s:"Strom, überwiegend erneuerbar",was:"Strom kommt zum größten Teil aus erneuerbaren Quellen (Wasserkraft, Geothermie, Wind, Solar). Energie ist ein Kostenfaktor für alle Branchen und Teil der Inflation (Oberthema 6) und des Umweltthemas (Oberthema 9)."},
+ infra:{t:"Infrastruktur",s:"Straße, Schiene, Häfen, Netze",was:"Straßen, Schiene, Häfen, Flughäfen, Strom- und Wassernetze verbinden Erzeuger, Märkte und Ausland. Zahlen und Pläne stehen in den Infrastruktur-Kacheln unten; die Infrastrukturkommission Te Waihanga veröffentlichte am 17.02.2026 einen Nationalen Infrastrukturplan für 30 Jahre."},
+ staat:{t:"Staat, Kommunen",s:"Steuern, Ausgaben",was:"Der Staat erhebt Steuern, zahlt Sozialleistungen (zum Beispiel die staatliche Rente für alle ab 65), finanziert Gesundheit und Bildung und investiert in Infrastruktur. Kommunen sind unter anderem für Straßen, Baugenehmigungen und Wasser zuständig. Details: Oberthema 2 (Staatsfinanzen) und 10 (Gesundheit)."},
+ banken:{t:"Banken",s:"Vier australische Großbanken",was:"Vier Großbanken in australischem Besitz vergeben rund 84 % der Bankkredite (laut RBNZ); dazu kommt das staatseigene Kiwibank. Sie vergeben vor allem Hypotheken. Details: Oberthema 2 (Finanz und Kredit)."},
+ kiwi:{t:"KiwiSaver, Super Fund",s:"Sparprogramm, Staatsfonds",was:"KiwiSaver ist ein Sparprogramm der Arbeitnehmer (138,8 Mrd. NZD verwaltetes Vermögen am 31.03.2026), der NZ Super Fund ein Staatsfonds, der die künftigen Kosten der staatlichen Rente teilweise im Voraus finanziert. Details: Oberthema 2."},
+ rbnz:{t:"RBNZ",s:"OCR, Ziel 1 bis 3 %",was:"Die Reserve Bank of New Zealand legt über das Monetary Policy Committee die Official Cash Rate fest (Inflationsziel 1 bis 3 %, Schwerpunkt 2 %). Sie wirkt über Banken und Hypothekenzinsen auf die Haushalte. Details: Oberthema 3."},
+ immo:{t:"Immobilien",s:"Eigenheim, Miete, Hypothek",was:"Wohnungsmarkt mit hohen Preisen und überwiegend kurz fest verzinsten Hypotheken. Zinsänderungen erreichen die Haushalte dadurch mit den nächsten Zinsbindungen. Details: Oberthema 11."},
+ ausland:{t:"Ausland",s:"China, Australien, USA",was:"Abnehmer der Exporte (China, Australien, USA sind die größten Partner), Lieferant von Maschinen, Fahrzeugen und Treibstoff, Ziel und Herkunft von Migranten, Eigentümer der großen Banken und Geber von Kapital. Details: Oberthema 5 (Handel)."}},
+F:[
+["haushalte","arbeit","Arbeitskraft","Haushalte bieten ihre Arbeit an."],
+["arbeit","dienst","Beschäftigte","Arbeitskräfte für die Dienstleister."],
+["arbeit","bau","Beschäftigte","Arbeitskräfte für Bau und Industrie."],
+["dienst","arbeit","Löhne","Löhne der Dienstleister.",1],
+["bau","arbeit","Löhne","Löhne in Bau und Industrie.",1],
+["arbeit","haushalte","Lohneinkommen","Einkommen der Haushalte aus Arbeit.",1],
+["dienst","haushalte","Dienstleistungen","Haushalte beziehen vor allem Dienstleistungen."],
+["haushalte","dienst","Konsum","Konsumausgaben werden zum Umsatz der Dienstleister.",1],
+["haushalte","kiwi","KiwiSaver-Beiträge","Ein Teil des Lohns fließt in das Sparprogramm KiwiSaver.",1],
+["kiwi","dienst","Anlagen","KiwiSaver-Anbieter und der Super Fund legen das Geld an den Finanzmärkten an.",1],
+["haushalte","staat","Steuern","Einkommensteuer, Mehrwertsteuer (GST) und weitere Abgaben.",1],
+["staat","haushalte","Transfers","Staatliche Rente (NZ Superannuation) und andere Sozialleistungen.",1],
+["staat","dienst","Gesundheit, Bildung","Der Staat finanziert den größten Teil der Gesundheitsausgaben (80,6 % laut Oberthema 10) und fragt dadurch Dienstleistungen nach.",1],
+["staat","infra","Investitionen","Der Staat plant und finanziert einen Teil der Infrastruktur; Kommunen betreiben Straßen und Wasser.",1],
+["infra","land","Transport, Häfen","Straßen, Schiene und Häfen bringen Milch, Fleisch und Holz zu den Exportkunden."],
+["infra","ausland","Häfen, Flughäfen","Seehäfen und Flughäfen verbinden das Land mit dem Ausland."],
+["energie","haushalte","Strom","Haushalte beziehen Energie, die Energierechnung geht in die Inflation ein.",1],
+["energie","land","Strom","Molkereien und Landwirtschaft brauchen Energie."],
+["haushalte","immo","Miete, Hypothekenzins","Wohnkosten der Haushalte.",1],
+["bau","immo","Wohnungsbau","Neue Wohnungen entstehen.",0],
+["banken","immo","Hypotheken","Banken finanzieren den Wohnungsmarkt, meist mit kurzen Zinsbindungen.",1],
+["rbnz","banken","OCR","Die Official Cash Rate steuert Zinsen im Finanzsystem, vor allem die Hypothekenzinsen.",1],
+["ausland","banken","Auslandseigentümer","Die vier großen Banken gehören australischen Konzernen; Banken finanzieren sich zum Teil im Ausland.",1],
+["land","ausland","Milch, Fleisch, Holz","Milchprodukte, Fleisch und Holz gehen vor allem nach China, Australien und in die USA (Oberthema 5)."],
+["ausland","land","Exporterlöse","Das Ausland bezahlt die Waren; der Betrag hängt an Menge, Weltmarktpreis und NZD.",1],
+["dienst","ausland","Reisen, Bildung","Dienstleistungsexporte, zum Beispiel Touristen und ausländische Studierende."],
+["ausland","bau","Importe","Maschinen, Fahrzeuge, Treibstoff und andere Importe."],
+["ausland","arbeit","Wanderung","Migration verändert das Arbeitsangebot (nach Neuseeland und nach Australien)."],
+]};
+const LP={"Wanderung":.25,"Beschäftigte":.5};
+const STD={
+G:{haushalte:"#f2a65a",unternehmen:"#5aa9e6",gueter:"#9aa7b5",faktor:"#9aa7b5",staat:"#b48ae6",finanz:"#4cc38a",ausland:"#ef7fb0"},
+N:{haushalte:{t:"Haushalte",s:"Konsum, Arbeit, Sparen",was:"Bieten Arbeit, Kapital und Boden an, erhalten Einkommen, konsumieren, zahlen Steuern und sparen."},
+ unternehmen:{t:"Unternehmen",s:"Produktion, Investition",was:"Erzeugen Güter und Dienstleistungen und setzen dafür Arbeit, Kapital und Boden ein."},
+ gueter:{t:"Gütermarkt",s:"Angebot trifft Nachfrage",was:"Hier treffen Angebot der Unternehmen und Nachfrage der Haushalte, des Staates und des Auslands aufeinander."},
+ faktor:{t:"Faktormärkte",s:"Arbeit, Kapital, Boden",was:"Hier werden Produktionsfaktoren gegen Löhne, Zinsen, Gewinne und Pachten getauscht."},
+ staat:{t:"Staat",s:"Steuern, Ausgaben",was:"Erhebt Steuern, zahlt Transfers und fragt Güter nach."},
+ finanz:{t:"Finanzsektor",s:"Sparen wird Kredit",was:"Sammelt Ersparnisse und leitet sie als Kredit und Beteiligung weiter."},
+ ausland:{t:"Ausland",s:"Exporte, Importe",was:"Handel mit Gütern und grenzüberschreitende Kapitalströme."}},
+F:[["unternehmen","gueter","Güter, Dienste","Unternehmen bieten ihre Produktion an."],["gueter","haushalte","Güter, Dienste","Haushalte erhalten die Güter."],
+["haushalte","gueter","Konsumausgaben","Haushalte bezahlen ihre Käufe.",1],["gueter","unternehmen","Umsatz","Das Geld wird zum Umsatz der Unternehmen.",1],
+["haushalte","faktor","Arbeit, Kapital","Haushalte bieten Produktionsfaktoren an."],["faktor","unternehmen","Arbeit, Kapital","Unternehmen setzen sie in der Produktion ein."],
+["unternehmen","faktor","Löhne, Zinsen, Gewinne","Bezahlung der Faktoren.",1],["faktor","haushalte","Einkommen","Einkommen der Haushalte.",1],
+["haushalte","staat","Steuern","Abgaben der Haushalte.",1],["staat","haushalte","Transfers","Sozialleistungen und mehr.",1],
+["haushalte","finanz","Ersparnisse","Was nicht ausgegeben wird, wird angelegt.",1],["finanz","unternehmen","Kredit, Kapital","Aus Sparen wird Kredit für Investitionen.",1],
+["unternehmen","ausland","Exporte","Güter für das Ausland."],["ausland","unternehmen","Importe","Güter aus dem Ausland."]]};
+const FARBE=Object.assign({},STD.G,D.G);
+const SUB={};Object.keys(STD.N).forEach(k=>SUB[k]=STD.N[k].s);Object.keys(D.N).forEach(k=>SUB[k]=D.N[k].s);
+const POS={kiwi:[110,40],haushalte:[110,200],dienst:[380,170],arbeit:[250,380],bau:[250,550],immo:[110,700],energie:[640,40],infra:[640,190],staat:[640,340],banken:[640,600],rbnz:[640,720],land:[920,110],ausland:[1000,420]};
+const POSSTD={gueter:[430,95],faktor:[430,455],haushalte:[130,275],unternehmen:[730,275],staat:[430,275],finanz:[130,455],ausland:[730,455]};
+const FL=D.F;
+const NK=[];
+Object.keys(STD.N).forEach(k=>NK.push({id:k,t:STD.N[k].t,s:STD.N[k].s,was:STD.N[k].was,zus:""}));
+Object.keys(D.N).forEach(k=>{const n={id:k,t:D.N[k].t,s:D.N[k].s,was:D.N[k].was,zus:""};const i=NK.findIndex(x=>x.id===k);if(i>=0)NK[i]=n;else NK.push(n)});
+function svgEl(n,a,p){const e=document.createElementNS("http://www.w3.org/2000/svg",n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function netzBauen(box,pos,F,vb,pre,ring,titel){
+  const W=150,H=54;const labs=[];
+  const svg=svgEl("svg",{viewBox:vb,role:"group","aria-label":titel});
+  box.appendChild(svg);
+  const defs=svgEl("defs",{},svg);
+  [["geld",GELD],["real",REAL]].forEach(k=>{const m=svgEl("marker",{id:pre+k[0],viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},defs);svgEl("path",{d:"M0 0L10 5L0 10z",fill:k[1]},m)});
+  if(ring){ringeZeichnen(svg,svgEl)}
+  F.forEach(f=>{const a=pos[f[0]],b=pos[f[1]];if(!a||!b)return;
+    const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+    const hasRev=F.some(q=>q[0]===f[1]&&q[1]===f[0]);const o=hasRev?17:0,px=-uy*o,py=ux*o;
+    const t=Math.min(Math.abs(ux)<1e-6?1e9:(W/2+5)/Math.abs(ux),Math.abs(uy)<1e-6?1e9:(H/2+5)/Math.abs(uy));
+    const x1=a[0]+px+ux*t,y1=a[1]+py+uy*t,x2=b[0]+px-ux*t,y2=b[1]+py-uy*t;
+    const g=svgEl("g",{class:"flz",tabindex:0,role:"button","aria-label":f[2]},svg);
+    svgEl("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:"transparent","stroke-width":16},g);
+    const ln={class:"fl-l",x1:x1,y1:y1,x2:x2,y2:y2,stroke:f[4]?GELD:REAL,"stroke-width":2.4,opacity:.95,"marker-end":"url(#"+pre+(f[4]?"geld":"real")+")"};if(f[4])ln["stroke-dasharray"]="8 5";svgEl("line",ln,g);
+    let ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI,flip=false;if(ang>90){ang-=180;flip=true}if(ang<-90){ang+=180;flip=true}
+    const fr=(pre==="pf-"&&LP[f[2]])||.5;const ty=hasRev?(flip?-4:12):11;
+    const tx=svgEl("text",{class:"fl-t",x:0,y:ty,"text-anchor":"middle",transform:"translate("+(x1+(x2-x1)*fr)+","+(y1+(y2-y1)*fr)+") rotate("+ang+")"},g);tx.textContent=f[2];labs.push(tx);
+    const op=()=>geldfluss(f);g.addEventListener("click",op);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();op()}})});
+  Object.keys(pos).forEach(id=>{const n=NK.find(x=>x.id===id);if(!n)return;const p=pos[id],g=svgEl("g",{class:"ndz",tabindex:0,role:"button","aria-label":n.t},svg);
+    svgEl("rect",{x:p[0]-W/2,y:p[1]-H/2,width:W,height:H,rx:H/2,fill:FARBE[id],stroke:"#0c1220","stroke-width":2},g);
+    const a=svgEl("text",{class:"nd-t",x:p[0],y:p[1]-3,"text-anchor":"middle"},g);a.textContent=n.t;
+    const b=svgEl("text",{class:"nd-s",x:p[0],y:p[1]+14,"text-anchor":"middle"},g);b.textContent=SUB[id]||n.s;
+    const op=()=>knoten(id);g.addEventListener("click",op);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();op()}})});
+  const top=svgEl("g",{style:"pointer-events:none"},svg);labs.forEach(x=>top.appendChild(x));
+  return svg}
+
+function flussBauen(){
+  const box=document.getElementById("fluss");if(!box)return;
+  const leg=document.createElement("p");leg.className="fl2-leg";leg.innerHTML='Durchgezogen, <b style="color:'+REAL+'">blau: reale Ströme</b> (Güter, Arbeit, Kapital) · gestrichelt, <b style="color:'+GELD+'">gold: Geld</b>. Oben rechts öffnet der Knopf den Standard-Wirtschaftskreislauf.';
+  const bt=document.createElement("button");bt.type="button";bt.className="std-knopf";bt.textContent="Standard-Kreislauf ▸";
+  const hauptBox=document.createElement("div"),stdBox=document.createElement("div");stdBox.style.display="none";
+  box.appendChild(bt);box.appendChild(hauptBox);box.appendChild(stdBox);hauptBox.appendChild(leg);
+  netzBauen(hauptBox,POS,FL,"0 0 1100 760","pf-","ringe","Wirtschaftskreislauf Neuseelands");
+  const sl=document.createElement("p");sl.className="fl2-leg";sl.textContent="Das allgemeine Lehrbuch-Modell, auf dem der Neuseeland-Kreislauf aufbaut. Pfeile und Bausteine anklicken.";stdBox.appendChild(sl);
+  netzBauen(stdBox,POSSTD,STD.F,"0 0 860 560","ps-","","Standard-Wirtschaftskreislauf");
+  bt.addEventListener("click",()=>{const an=stdBox.style.display==="none";stdBox.style.display=an?"":"none";hauptBox.style.display=an?"none":"";bt.textContent=an?"◂ zurück zum Neuseeland-Kreislauf":"Standard-Kreislauf ▸"});
+  const li=document.createElement("div");li.className="kl-liste";li.innerHTML=NK.map(n=>'<button type="button" class="chip" data-id="'+n.id+'">'+esc(n.t)+'</button>').join("");
+  li.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>knoten(b.dataset.id)));box.appendChild(li);
+}
+
+
+
+function offenK(farbe,kopfT,titel,inh){zeigen(kopf(kopfT,titel,farbe)+'<div class="db">'+inh+'</div>')}
+function ringeZeichnen(svg,svgEl){
+ svgEl("ellipse",{cx:250,cy:375,rx:235,ry:365,fill:"rgba(90,169,230,.05)",stroke:"#2b3b58","stroke-dasharray":"7 6"},svg);
+ svgEl("ellipse",{cx:960,cy:290,rx:130,ry:310,fill:"rgba(201,138,90,.06)",stroke:"#5a4630","stroke-dasharray":"7 6"},svg);
+ [[250,754,"Binnenwirtschaft"],[960,628,"Landwirtschaft, Ausland"],[640,395,"Verbindung"]].forEach(t=>{const a=svgEl("text",{class:"ebt",x:t[0],y:t[1],"text-anchor":"middle"},svg);a.textContent=t[2]})}
+function geldfluss(f){const von=NK.find(x=>x.id===f[0]),nach=NK.find(x=>x.id===f[1]);
+ offenK(f[4]?GELD:REAL,f[4]?"Geldstrom":"Realer Strom",f[2],'<h3>Von wem zu wem?</h3><p>'+esc(von.t)+' → '+esc(nach.t)+'</p><h3>Was passiert?</h3><p>'+esc(f[3])+'</p><h3>Beteiligte Bausteine</h3><p><button class="chip" type="button" data-k="'+von.id+'">'+esc(von.t)+'</button><button class="chip" type="button" data-k="'+nach.id+'">'+esc(nach.t)+'</button></p>');
+ document.querySelectorAll("#drawer .chip").forEach(c=>c.addEventListener("click",()=>knoten(c.dataset.k)))}
+const WISO={dienst:"Balken der Branchen und Beiträge zum Wachstum (auf dieser Seite oben).",land:"Milch-Kacheln und Dollar und Milch (auf dieser Seite); Preise, Partner und Abkommen: Oberthema 5.",bau:"Branchenbalken (oben); Wohnungsbau: Oberthema 11.",energie:"Strom: Oberthema 9; Energiepreise in der Inflation: Oberthema 6.",infra:"Infrastruktur-Kacheln (auf dieser Seite); Strom: Oberthema 9.",staat:"Staatsfinanzen: Oberthema 2; Gesundheit: Oberthema 10.",ausland:"Außenwirtschaft: Oberthema 5.",arbeit:"Oberthema 7 (Arbeitsmarkt); Arbeitsproduktivität: Kachel auf dieser Seite.",haushalte:"Konsum im BIP (Verwendung oben); Details: Oberthema 8 (Verbraucher).",banken:"Oberthema 2 (Finanz und Kredit).",kiwi:"Oberthema 2 (Finanz und Kredit).",rbnz:"Oberthema 3 (RBNZ).",immo:"Oberthema 11 (Immobilien)."};
+function knoten(id){const n=NK.find(x=>x.id===id);
+ const aus=FL.filter(f=>f[0]===id).map(f=>f[2]),ein=FL.filter(f=>f[1]===id).map(f=>f[2]);
+ offenK(FARBE[id],"Baustein des Systems",n.t,'<h3>Was ist das?</h3><p>'+esc(n.was)+'</p><h3>Wie hängt es zusammen?</h3><p>Gibt ab: '+esc(aus.join(", ")||"nichts")+'.<br>Bekommt: '+esc(ein.join(", ")||"nichts")+'.</p><h3>Wo sieht man es in den Daten?</h3><p>'+(WISO[id]||"Verwandte Oberthemen: 2, 3, 5, 6, 7, 11.")+'</p>')}
+
 if(F&&F.bip_real){
- sicher("Reihen",reihenBauen);sicher("Infokasten",infokasten0);
+ sicher("Reihen",reihenBauen);sicher("Infokasten",infokasten0);sicher("Fluss",()=>{const n=NK.find(x=>x.id==="land"),M=(F.milch||{}).milchprodukte||[];if(n&&M.length>=4){const v=M.slice(-4).reduce((x,p)=>x+p[1]*1000,0);n.was+=" Exportwert Milchprodukte und Kasein, letzte vier Quartale: "+pf(v/1e9,1)+" Mrd. NZD (Stats NZ, Overseas trade indexes)."}flussBauen()});
  sicher("Kacheln",()=>{Object.keys(S).forEach(id=>{if(S[id].band!=="b9")kachelBauen(S[id])})});
- sicher("Branchen",brKuchen);sicher("Verwendung",verwendung);sicher("Dollar",dollarMilch);sicher("Regionen",regionTabelle);
+ sicher("Branchen",brKuchen);sicher("Beitraege",beitraege);sicher("Verwendung",verwendung);sicher("Milch",milchKacheln);sicher("Infra",infraKacheln);sicher("Dollar",dollarMilch);sicher("Regionen",regionTabelle);
  const l=byId.bip_y&&letzte(byId.bip_y.r);
  $("#unter").innerHTML+=" · Stand der Daten: "+(l?perL(l[0],byId.bip_y.r):"–")+(DATA.stand?", Datenabruf "+dts(DATA.stand):"");
  $("#stand").textContent="Datenstand: BIP "+(l?perL(l[0],byId.bip_y.r):"–")+", NZD "+(byId.nzd?mon(datumOK(letzte(byId.nzd.r)[0])):"–");

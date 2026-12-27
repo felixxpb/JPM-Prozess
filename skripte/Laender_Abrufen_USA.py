@@ -52,6 +52,8 @@ FRED = {
     "ICSA": "2024-10-01", "CCSA": "2024-10-01",
     # Oberthema 4 (Wirtschaft und Infrastruktur)
     "A191RL1Q225SBEA": "2015-01-01", "GDPC1": "2015-01-01",
+    # Beitraege zum BIP-Wachstum (BEA Tabelle 1.1.2, annualisiert, Prozentpunkte): Konsum, Anlageinvestitionen, Lager, Staat, Exporte, Importe
+    "DPCERY2Q224SBEA": "2015-01-01", "A007RY2Q224SBEA": "2015-01-01", "A014RY2Q224SBEA": "2015-01-01", "A822RY2Q224SBEA": "2015-01-01", "A020RY2Q224SBEA": "2015-01-01", "A021RY2Q224SBEA": "2015-01-01",
     "GDP": "2015-01-01", "PCEC": "2015-01-01", "GPDI": "2015-01-01", "GCE": "2015-01-01", "NETEXP": "2015-01-01",
     "INDPRO": "2022-01-01", "TCU": "2022-01-01",
     "A679RC1Q027SBEA": "2015-01-01",
