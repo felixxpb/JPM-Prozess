@@ -217,6 +217,33 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 .k.offen{border-style:dashed;opacity:.85;cursor:default}
 
 
+.nzdia svg{width:100%;height:auto;display:block}
+.nzdia .nzinfo{margin-top:8px;padding:10px 12px;background:var(--raster);border-radius:8px;font-size:14px;min-height:44px}
+.nzn rect{cursor:pointer;stroke-width:1.6}.nzn:hover rect,.nzn:focus-visible rect{stroke:var(--text);stroke-width:3}.nzn:focus-visible{outline:none}
+.nzn text{pointer-events:none;font-size:13px;fill:#fff;font-weight:700}.nzn text.s{font-size:11px;font-weight:400;fill:rgba(255,255,255,.9)}
+.knz{fill:none;stroke-width:2;marker-end:url(#pfn)}
+.nzl{font-size:11px;fill:var(--text2);paint-order:stroke;stroke:var(--flaeche);stroke-width:4px;stroke-linejoin:round}
+.nzleg{font-size:12.5px;color:var(--text2);margin:4px 2px 8px}.nzleg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px 0 10px;vertical-align:middle}
+.mwahl{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.mwahl button{all:unset;cursor:pointer;padding:5px 12px;border-radius:99px;border:1px solid var(--rand);font-size:13px;background:var(--flaeche)}
+.mwahl button.an{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+.mwahl button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.karte svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.karte .land{fill:var(--raster);stroke:var(--flaeche);stroke-width:.5}
+.karte .land.pt{fill:var(--achse)}
+.karte .land.aus{fill:var(--c1);opacity:.7}
+.karte .bg{fill:none;stroke-linecap:round;pointer-events:none}
+.karte .bg.imp{stroke:#2e9e5b}.karte .bg.exp{stroke:#d63b3b}
+.karte .hit{fill:none;stroke:transparent;stroke-width:10;cursor:pointer;pointer-events:stroke}
+.karte g.bogen{opacity:.85}.karte g.bogen:hover{opacity:1}.karte g.bogen:hover .bg{stroke-width:var(--bw2)}
+.karte .pn{font-size:11px;fill:var(--text);paint-order:stroke;stroke:var(--flaeche);stroke-width:3px;pointer-events:none}
+.kleg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--text2);margin:6px 2px}
+.kleg i{display:inline-block;width:22px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.rang2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}@media (max-width:980px){.rang2{grid-template-columns:1fr}}
+.rang2 table{width:100%;border-collapse:collapse;font-size:13px}.rang2 th{text-align:left;font-size:12px;color:var(--text2);border-bottom:1px solid var(--rand);padding:4px 6px}.rang2 td{padding:4px 6px;border-bottom:1px solid var(--rand)}.rang2 td+td,.rang2 th+th{text-align:right;font-variant-numeric:tabular-nums}
+.rang2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}@media (max-width:980px){.rang2{grid-template-columns:1fr}}
+.karte .land.nz{fill:var(--c1);opacity:.7}
+
 .hinw{font-size:12px;color:var(--stumm);margin-top:6px}
 .kdia svg{width:100%;height:auto;display:block}
 .kdia .info{margin-top:8px;padding:10px 12px;background:var(--raster);border-radius:8px;font-size:14px;min-height:44px}
@@ -257,7 +284,7 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
   <div>
     <a href="neuseeland.html" class="zurueck-knopf">← Neuseeland</a>
     <h1>Neuseeland – Handel</h1>
-    <div class="unter" id="unter">Länderanalyse, Oberthema 5 · Daten und Fakten, keine Bewertung · Warenexporte und -importe nach Land, Dienstleistungen, Warengruppen und Abkommen (Stats NZ, MFAT)</div>
+    <div class="unter" id="unter">Länderanalyse, Oberthema 5 · Daten und Fakten, keine Bewertung · Warenhandel nach Partnerland und Warenart, Weltkarte, Dienstleistungen, Abkommen (Stats NZ, MFAT)</div>
   </div>
   <button class="tool" id="theme" type="button">Dunkel / Hell</button>
 </header>
@@ -270,42 +297,67 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 <div id="ik1"></div>
 
 <section class="versteh" aria-labelledby="vt">
-  <h2 id="vt">Zuerst verstehen: Womit Neuseeland handelt und mit wem</h2>
-  <p class="lead">Stats NZ weist Waren- und Dienstleistungshandel quartalsweise je Partnerland aus. Die Warengruppen der Exporte kommen aus einer eigenen Statistik (Overseas trade indexes), die Abkommen von der Seite des Außenministeriums (MFAT).</p>
+  <h2 id="vt">Zuerst verstehen: Wie der neuseeländische Handel gemessen wird und wie er funktioniert</h2>
+  <p class="lead" id="hlead">Stats NZ weist Waren- und Dienstleistungshandel quartalsweise je Partnerland aus.</p>
+  <div class="nzdia">
+    <div class="nzleg"><b style="background:#a63a2a"></b>Welt, Preise und Abkommen<b style="background:#2a6590"></b>Außenhandel<b style="background:#337350"></b>Einkommen und Preise im Inland<b style="background:#8f5f00"></b>Bilanz und Wechselkurs</div>
+    <svg id="kreis" viewBox="0 0 1320 480" role="group" aria-label="Wie Weltnachfrage und Preise in den neuseeländischen Handel wirken"></svg>
+    <div class="nzinfo" id="ikreis">Baustein anklicken für die Erklärung. Die Pfeile zeigen die Richtung der Wirkung. Das Schaubild ist eine Modellvorstellung, die Zahlen in den Bausteinen kommen aus den Daten von Stats NZ.</div>
+  </div>
   <details open>
-    <summary>1 · Welche Zahl misst was</summary>
+    <summary>Welche Zahl misst was</summary>
     <div class="inh"><ul>
-      <li><b>Waren und Dienste je Partnerland (Stats NZ, International trade):</b> Exporte und Importe in NZD, je Quartal und Land. Die Seite zeigt die Summe der letzten vier Quartale, damit Saisoneffekte (Milch, Obst) herausfallen.</li>
-      <li><b>Warengruppen der Exporte (Stats NZ, Overseas trade indexes):</b> Exportwert je Warengruppe und Quartal. Die Gruppen sind analytische Gruppen von Stats NZ und decken nicht alle Exporte ab (Rest siehe Tabelle).</li>
-      <li><b>Abkommen (MFAT):</b> Das Außenministerium führt Abkommen in Kraft, abgeschlossene, noch nicht in Kraft getretene sowie in Verhandlung befindliche. Die Liste wird mit dem Datenabruf von dort gelesen.</li>
-    </ul><div class="fuss">Quellen: Stats NZ (International trade, Overseas trade indexes), MFAT (free trade agreements).</div></div>
-  </details>
-  <details>
-    <summary>2 · Was noch fehlt</summary>
-    <div class="inh"><ul><li>Weltkarte mit Handelsbögen, Häfen und Seewege, Zölle der Handelspartner (USA, China) und ein Zeitstrahl der Abkommen stehen noch nicht auf der Seite. Dafür brauche ich geprüfte Quellen. Die Daten zum Milchpreis der Global-Dairy-Trade-Auktion fehlen ebenfalls (Webseite lässt sich nicht automatisch lesen).</li></ul></div>
+      <li><b>Warenhandel je Partnerland (Stats NZ, International trade):</b> Exporte und Importe in NZD je Quartal und Land. Die Seite zeigt meist die Summe der letzten vier Quartale („zwölf Monate“), damit Saisoneffekte (Milch, Obst) herausfallen.</li>
+      <li><b>Abgrenzung der Warenwerte:</b> Die Datei von Stats NZ weist die Waren-Gesamtwerte in drei Abgrenzungen aus (frei an Bord, einschließlich Fracht und Versicherung, Zahlungsbilanzbasis). Die Summen der Länder und Warenarten auf dieser Seite stimmen bei den Exporten mit dem Wert „frei an Bord“ und bei den Importen mit dem Zollwert („value for duty“) überein: <span id="m-abgr"></span></li>
+      <li><b>Warenarten:</b> Einteilung nach dem Harmonisierten System (neuseeländische Fassung, NZHSC): HS-Kapitel (zweistellig, etwa 04 Milchprodukte) und HS-Positionen (vierstellig, etwa 0402 Milchpulver und Kondensmilch). Die Bezeichnungen sind ins Deutsche übertragen, der Originalname steht jeweils im Detailfeld.</li>
+      <li><b>Dienstleistungen:</b> Stats NZ weist Dienstleistungsexporte und -importe getrennt aus. Die Werte je Land sind zum Teil vertraulich oder nur teilweise zugeordnet, die Summe steht in den Kacheln unten.</li>
+      <li><b>Exportgruppen (Stats NZ, Overseas trade indexes):</b> Exportwert je Warengruppe und Quartal. Die Gruppen sind analytische Gruppen von Stats NZ und decken nicht alle Exporte ab.</li>
+      <li><b>Abkommen (MFAT):</b> Das Außenministerium führt Abkommen in Kraft, abgeschlossene, noch nicht in Kraft getretene sowie in Verhandlung befindliche.</li>
+    </ul><div class="fuss">Quellen: Stats NZ (International trade: Dateien „output_csv_full“, „country_classification“, „goods_classification“; Overseas trade indexes), MFAT (free trade agreements). Die Aussagen im Schaubild sind einzeln im Baustein belegt.</div></div>
   </details>
 </section>
 
-<h2 style="font-size:15px;margin:18px 0 6px">Mit wem Neuseeland handelt</h2>
+<h2 style="font-size:15px;margin:18px 0 6px">Handelspartner auf der Weltkarte</h2>
+<div class="struktur karte" id="karte">
+  <div class="kuchenkopf"><h3>Warenhandel mit den wichtigsten Partnern, <span id="k-meta"></span></h3><span>Liniendicke = Warenwert. Klick auf eine Linie für Details.</span></div>
+  <div class="mwahl" id="ktabs" role="group" aria-label="Warenart"></div>
+  <svg id="welt" viewBox="0 30 1000 380" role="img" aria-label="Weltkarte mit den Handelsbeziehungen Neuseelands"></svg>
+  <div class="kleg"><span><i style="background:#2e9e5b"></i>Importe nach Neuseeland</span><span><i style="background:#d63b3b"></i>Exporte aus Neuseeland</span><span id="kstand"></span></div>
+  <div class="rang2" id="rang"></div>
+  <div class="bhin" id="khin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Die Handelspartner nach Anteilen</h2>
 <div class="struktur">
-  <div class="kuchenkopf"><h3>Warenexporte nach Land, <span id="pe-meta"></span></h3><span>Anteil an den Warenexporten (letzte 4 Quartale), Klick für den Verlauf</span></div>
-  <svg class="pie" id="pe-pie" viewBox="-110 0 1320 640" role="img" aria-label="Kuchendiagramm der Warenexporte nach Land"></svg>
-  <div class="bhin" id="pe-hin"></div>
+  <div class="kuchenkopf"><h3>Anteile am Warenhandel nach Partnerland, <span id="pk-meta"></span></h3><span>Anteil an den Waren in %, Klick für den Verlauf</span></div>
+  <div class="mwahl" id="pk-wahl" role="group" aria-label="Richtung"></div>
+  <svg class="pie" id="pk-pie" viewBox="-110 0 1320 640" role="img" aria-label="Kuchendiagramm der Handelspartner"></svg>
+  <div class="bhin" id="pk-hin"></div>
+</div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Womit Neuseeland handelt (Waren)</h2>
+<div class="struktur">
+  <div class="kuchenkopf"><h3>Wichtigste Warenarten (HS-Kapitel), <span id="wa-meta"></span></h3><span>Anteil an den Waren in %, Klick für Partner und Verlauf</span></div>
+  <div class="mwahl" id="wa-wahl" role="group" aria-label="Richtung"></div>
+  <svg class="pie" id="wa-pie" viewBox="-110 0 1320 640" role="img" aria-label="Kuchendiagramm der Warenarten"></svg>
+  <div class="bhin" id="wa-hin"></div>
 </div>
 <div class="struktur">
-  <div class="kuchenkopf"><h3>Warenimporte nach Land, <span id="pi-meta"></span></h3><span>Anteil an den Warenimporten (letzte 4 Quartale), Klick für den Verlauf</span></div>
-  <svg class="pie" id="pi-pie" viewBox="-110 0 1320 640" role="img" aria-label="Kuchendiagramm der Warenimporte nach Land"></svg>
-  <div class="bhin" id="pi-hin"></div>
+  <div class="kuchenkopf"><h3>Die wichtigsten Einzelwaren (HS-Position, vierstellig)</h3><span id="ew-meta">Zeile anklicken für Einordnung</span></div>
+  <div class="tab" style="overflow:auto"><table class="vtab" id="ew-tab"></table></div>
+  <div class="bhin" id="ew-hin"></div>
 </div>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Die größten Partnerländer</h2>
 <div class="struktur">
   <div class="kuchenkopf"><h3>Die 15 größten Partner</h3><span>Waren und Dienste, letzte 4 Quartale, Zeile anklicken für den Verlauf</span></div>
   <div class="tab" style="overflow:auto"><table class="vtab" id="pt-tab"></table></div>
   <div class="bhin" id="pt-hin"></div>
 </div>
 
-<h2 style="font-size:15px;margin:18px 0 6px">Was Neuseeland ausführt</h2>
+<h2 style="font-size:15px;margin:18px 0 6px">Exportgruppen laut Stats NZ</h2>
 <div class="struktur">
-  <div class="kuchenkopf"><h3>Exporte nach Warengruppe</h3><span>Summe der letzten 4 Quartale, Zeile anklicken für den Verlauf</span></div>
+  <div class="kuchenkopf"><h3>Exporte nach Warengruppe (Overseas trade indexes)</h3><span>Summe der letzten 4 Quartale, Zeile anklicken für den Verlauf</span></div>
   <div class="tab" style="overflow:auto"><table class="vtab" id="wg-tab"></table></div>
   <div class="bhin" id="wg-hin"></div>
 </div>
@@ -320,11 +372,13 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 <h2 style="font-size:15px;margin:18px 0 6px">Die Daten dazu</h2>
 <div class="band"><div class="bandkopf">Handel insgesamt (Quartal, Mrd. NZD)</div><div class="bandinhalt" id="b1"></div></div>
 <div class="fuss" id="stand"></div>
+<div class="hinw" style="margin-top:6px">Noch nicht auf der Seite: Häfen und Seewege, Zölle der Handelspartner (USA, China), Zeitstrahl der Abkommen, Dienstleistungen nach Art, Milchpreis der Global-Dairy-Trade-Auktion (Webseite lässt sich nicht automatisch lesen).</div>
 <div class="fuss">Quellen: Stats NZ (International trade, Overseas trade indexes), MFAT (New Zealand Ministry of Foreign Affairs and Trade).</div>
 
 <div id="schatten"></div>
 <aside id="drawer" aria-hidden="true"></aside>
 
+<script src="welt-karte.js?v=1"></script>
 <script src="daten/nz.js?v=1"></script>
 <script>
 
@@ -390,9 +444,9 @@ const SCT=id=>"https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid="+id+"01";
 let Q={},GRNAME={};
 function add(id,band,c,n,r,einh,d,was,q){if(!r||r.length<2||!Q[q])return;S[id]={id:id,band:band,c:c,n:n,r:r,einh:einh,d:d,was:was,qn:Q[q][0],qu:Q[q][1]};byId[id]=S[id]}
 function yoy(r,st){const o=[];for(let i=st;i<r.length;i++){if(r[i-st][1])o.push([r[i][0],Math.round((r[i][1]/r[i-st][1]-1)*1000)/10])}return o}
-function zahl(s,v,d){const e=s.einh;d=d===undefined?s.d:d;if(e==="%")return pf(v,d)+" %";if(e==="CAD")return pf(v,0)+" CAD";if(e==="NZD")return pf(v,0)+" NZD";if(e==="Pers.")return pf(v,0)+" Pers.";if(e==="Tsd.")return pf(v,d)+" Tsd.";if(e==="Mio.")return pf(v/1e6,d)+" Mio.";
+function zahl(s,v,d){const e=s.einh;d=d===undefined?s.d:d;if(e==="%")return pf(v,d)+" %";if(e==="CAD")return pf(v,0)+" CAD";if(e==="NZD")return pf(v,0)+" NZD";if(e==="Pers.")return pf(v,0)+" Pers.";if(e==="Einh.")return pf(v,0)+" Einh.";if(e==="GWh")return pf(v,0)+" GWh";if(e==="kt")return pf(v,0)+" kt CO2e";if(e==="Tsd.")return pf(v,d)+" Tsd.";if(e==="Mio.")return pf(v/1e6,d)+" Mio.";
  if(e==="Mrd. NZD (aus Mio.)")return pf(v/1000,d)+" Mrd. NZD";if(e==="TWh (aus MWh)")return pf(v/1e6,d)+" TWh";if(e==="Mt (aus kt)")return pf(v/1000,d)+" Mt";if(e==="Mrd. NZD (aus Tsd.)")return pf(v/1e6,d)+" Mrd. NZD";if(e==="Mio. (aus Anzahl)")return pf(v/1e6,d)+" Mio.";if(e==="Index"||!e)return pf(v,d);return pf(v,d)+" "+e}
-function einhSuffix(s){const e=s.einh;return e==="%"?" %":e==="CAD"?" CAD":e==="NZD"?" NZD":e==="Pers."?" Pers.":e==="Tsd."?" Tsd.":e==="Index"||!e?"":e==="Mrd. NZD (aus Mio.)"||e==="Mrd. NZD (aus Tsd.)"?" Mrd. NZD":e==="Mio. (aus Anzahl)"?" Mio.":e==="TWh (aus MWh)"?" TWh":e==="Mt (aus kt)"?" Mt":" "+e}
+function einhSuffix(s){const e=s.einh;return e==="%"?" %":e==="CAD"?" CAD":e==="NZD"?" NZD":e==="Pers."?" Pers.":e==="Einh."?" Einh.":e==="GWh"?" GWh":e==="kt"?" kt":e==="Tsd."?" Tsd.":e==="Index"||!e?"":e==="Mrd. NZD (aus Mio.)"||e==="Mrd. NZD (aus Tsd.)"?" Mrd. NZD":e==="Mio. (aus Anzahl)"?" Mio.":e==="TWh (aus MWh)"?" TWh":e==="Mt (aus kt)"?" Mt":" "+e}
 function reihe(s){return s.einh==="TWh (aus MWh)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mt (aus kt)"?s.r.map(p=>[p[0],p[1]/1000]): s.einh==="Mrd. NZD (aus Tsd.)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mio. (aus Anzahl)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mrd. NZD (aus Mio.)"?s.r.map(p=>[p[0],p[1]/1000]):s.einh==="Mio."?s.r.map(p=>[p[0],p[1]/1e6]):s.r}
 function spark2(a){const n=a.slice(-48);const sv=el("svg",{class:"spark",viewBox:"0 0 100 30",preserveAspectRatio:"none"});
  const v=n.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;let d="";
@@ -488,16 +542,56 @@ $("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dat
 try{const t=localStorage.getItem("dashboard-thema");if(t)document.documentElement.dataset.theme=t}catch(e){}
 
 
+const NZNS="http://www.w3.org/2000/svg",NZC={rot:"#a63a2a",blau:"#2a6590",gruen:"#337350",gold:"#8f5f00"};
+function netzBauen(svgId,infoId,N,pos0,kanten){
+ const W=168,H=48,SX=1.2;
+ const el2=(n,a,p)=>{const e=document.createElementNS(NZNS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+ const anker=(p,s)=>s==="r"?[p[0]+W/2,p[1]]:s==="l"?[p[0]-W/2,p[1]]:s==="t"?[p[0],p[1]-H/2]:[p[0],p[1]+H/2];
+ const weg=(A,sa,B,sb,via)=>{
+  if(via)return [A].concat(via).concat([B]);
+  const ha=sa==="l"||sa==="r",hb=sb==="l"||sb==="r";
+  if(ha&&hb){const m=(A[0]+B[0])/2;return [A,[m,A[1]],[m,B[1]],B]}
+  if(!ha&&!hb){const m=(A[1]+B[1])/2;return [A,[A[0],m],[B[0],m],B]}
+  if(ha&&!hb)return [A,[B[0],A[1]],B];
+  return [A,[A[0],B[1]],B]};
+ const mitte=P=>{let seg=[];for(let i=0;i<P.length-1;i++)seg.push(Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]));
+  let best=0;seg.forEach((l,i)=>{if(l>seg[best])best=i});return [(P[best][0]+P[best+1][0])/2,(P[best][1]+P[best+1][1])/2]};
+ const pos={};for(const k in pos0)pos[k]=[pos0[k][0]*SX,pos0[k][1]];
+ const svg=document.getElementById(svgId),box=document.getElementById(infoId);svg.innerHTML="";
+ const d=el2("defs",{},svg),m=el2("marker",{id:"pfn",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},d);
+ el2("path",{d:"M0,0 L10,5 L0,10 z",fill:"#898781"},m);
+ kanten.forEach(k=>{const a=k[0],sa=k[1],b=k[2],sb=k[3],txt=k[4],op=Object.assign({},k[5]||{});
+  if(op.via)op.via=op.via.map(q=>[q[0]*SX,q[1]]);if(op.lab)op.lab=[op.lab[0]*SX,op.lab[1]];
+  const P=weg(anker(pos[a],sa),sa,anker(pos[b],sb),sb,op.via);
+  el2("path",{d:P.map((q,i)=>(i?"L":"M")+q[0]+","+q[1]).join(" "),class:"knz",stroke:op.gold?"#8f5f00":"#898781","stroke-dasharray":op.dash?"6 4":"none"},svg);
+  if(txt){const mm=op.lab||mitte(P),t=el2("text",{x:mm[0],y:mm[1]-5,"text-anchor":"middle",class:"nzl"},svg);t.textContent=txt}});
+ Object.keys(pos).forEach(k=>{const n=N[k],p=pos[k];if(!n)return;
+  const g=el2("g",{class:"nzn",tabindex:0,role:"button","aria-label":n.t},svg);
+  el2("rect",{x:p[0]-W/2,y:p[1]-H/2,width:W,height:H,rx:10,stroke:NZC[n.c],fill:NZC[n.c]},g);
+  el2("text",{x:p[0],y:p[1]-1,"text-anchor":"middle"},g).textContent=n.t;
+  el2("text",{x:p[0],y:p[1]+15,"text-anchor":"middle",class:"s"},g).textContent=n.s;
+  const f=()=>{box.innerHTML="<b>"+esc(n.t)+":</b> "+esc(n.x)};g.addEventListener("click",f);g.addEventListener("keydown",e=>{if(e.key==="Enter")f()})});
+}
+
 const F=DATA.handel||{};
 const QT="https://www.stats.govt.nz/topics/international-trade";
 Q={ges:["Stats NZ, International trade (Summe aller Länder, Quartal)",QT],
    par:["Stats NZ, International trade (je Land, Quartal)",QT],
+   hs:["Stats NZ, International trade (Waren nach HS-Kapitel, Quartal)",QT],
    wg:["Stats NZ, Overseas trade indexes (Exportwert je Warengruppe, Quartal)","https://www.stats.govt.nz/topics/overseas-trade-indexes"]};
 GRNAME={b1:"Handel insgesamt",b9:"Partner und Warengruppen"};
-const LN={"CN":"China","AU":"Australien","US":"USA","KR":"Südkorea","JP":"Japan","SG":"Singapur","TH":"Thailand","MY":"Malaysia","GB":"Vereinigtes Königreich","DE":"Deutschland","ID":"Indonesien","TW":"Taiwan","IN":"Indien","VN":"Vietnam","HK":"Hongkong","CA":"Kanada","FR":"Frankreich","NL":"Niederlande","IT":"Italien","PH":"Philippinen","SA":"Saudi-Arabien","AE":"Vereinigte Arabische Emirate","NZ":"Neuseeland","FJ":"Fidschi","CL":"Chile","BR":"Brasilien","MX":"Mexiko"};
-function nm(c,v){return LN[c]||v.name}
+const LN={"CN":"China","AU":"Australien","US":"USA","KR":"Südkorea","JP":"Japan","SG":"Singapur","TH":"Thailand","MY":"Malaysia","GB":"Vereinigtes Königreich","DE":"Deutschland","ID":"Indonesien","TW":"Taiwan","IN":"Indien","VN":"Vietnam","HK":"Hongkong","CA":"Kanada","FR":"Frankreich","NL":"Niederlande","IT":"Italien","PH":"Philippinen","SA":"Saudi-Arabien","AE":"Vereinigte Arabische Emirate","NZ":"Neuseeland","FJ":"Fidschi","CL":"Chile","BR":"Brasilien","MX":"Mexiko","ES":"Spanien","BD":"Bangladesch","PL":"Polen","AR":"Argentinien","CH":"Schweiz","SE":"Schweden","DK":"Dänemark","BN":"Brunei","KH":"Kambodscha","NP":"Nepal","PG":"Papua-Neuguinea","CK":"Cookinseln","ZE":"Ziel unbekannt (EU)","ZB":"Schiffsbunker","ZP":"Reisegepäck"};
+const ISO={"AU":"036","CN":"156","US":"840","KR":"410","JP":"392","TH":"764","MY":"458","DE":"276","GB":"826","ID":"360","VN":"704","TW":"158","NL":"528","CA":"124","IN":"356","SA":"682","AE":"784","FR":"250","IT":"380","ES":"724","BD":"050","PL":"616","AR":"032","CH":"756","SE":"752","DK":"208","BN":"096","KH":"116","NP":"524","MX":"484","BR":"076","FJ":"242","PG":"598"};
+function lname(c){return LN[c]||((F.laender_namen||{})[c])||c}
+function nm(c,v){return LN[c]||(v&&v.name)||c}
 const M=v=>v/1e6;
 function m1(r){return r.map(p=>[p[0],M(p[1])])}
+const mrd=v=>pf(v/1e9,1)+" Mrd. NZD";
+const HSDE={"04":"Milchprodukte, Eier, Honig","02":"Fleisch","08":"Obst und Nüsse","44":"Holz und Holzwaren","19":"Backwaren, Getreide-/Milchzubereitungen","71":"Edelmetalle, Perlen, Edelsteine","22":"Getränke und Spirituosen","84":"Maschinen und mechanische Geräte","35":"Eiweißstoffe, Stärken, Leime","76":"Aluminium","03":"Fisch und Meeresfrüchte","85":"Elektrische Maschinen und Geräte","21":"Sonstige Nahrungsmittelzubereitungen","90":"Optische, Mess- und medizinische Geräte","98":"Neuseeländische Sonderpositionen","47":"Zellstoff","27":"Mineralöl und Brennstoffe","30":"Pharmazeutische Erzeugnisse","05":"Tierische Erzeugnisse (a. n. g.)","51":"Wolle und Tierhaare","87":"Fahrzeuge (ohne Schienenfahrzeuge)","23":"Futtermittel und Rückstände der Nahrungsmittelindustrie","72":"Eisen und Stahl","39":"Kunststoffe","07":"Gemüse","94":"Möbel, Bettwaren, Lampen","48":"Papier und Pappe","73":"Eisen- und Stahlwaren","31":"Düngemittel","33":"Kosmetik und ätherische Öle","61":"Bekleidung (gestrickt)","88":"Luftfahrzeuge","95":"Spielzeug und Sportartikel","62":"Bekleidung (nicht gestrickt)","40":"Gummi","38":"Chemische Erzeugnisse (a. n. g.)"};
+const H4DE={"0402":"Milchpulver und Kondensmilch","0405":"Butter und Milchfette","0204":"Schaf- und Ziegenfleisch","0202":"Rindfleisch, gefroren","0810":"Frisches Obst (a. n. g.)","0406":"Käse und Quark","4403":"Rundholz","1901":"Malzextrakt, Mehl- und Milchzubereitungen","7108":"Gold (unverarbeitet oder Halbzeug)","2204":"Wein","0401":"Milch und Sahne, nicht konzentriert","7601":"Aluminium, unbearbeitet","2106":"Nahrungsmittelzubereitungen (a. n. g.)","0808":"Äpfel und Birnen","0404":"Molke und Milchbestandteile","3501":"Kasein","4407":"Schnittholz","9019":"Therapiegeräte (Massage, Beatmung u. a.)","0201":"Rindfleisch, frisch oder gekühlt","3502":"Albumine (Molkeneiweiß)","2710":"Erdölerzeugnisse (Benzin, Diesel u. a.)","8703":"Personenkraftwagen","8411":"Turbinen (Strahl-, Propellerturbinen)","8517":"Telefone, Smartphones, Netzwerkgeräte","8471":"Datenverarbeitungsmaschinen (Computer)","3004":"Arzneimittel (dosiert)","8704":"Lastkraftwagen und Transporter","9018":"Medizinische Instrumente und Geräte","9809":"Vertrauliche Positionen","9021":"Orthopädische Hilfsmittel, Hörgeräte","2306":"Ölkuchen und Rückstände (Futtermittel)","8504":"Transformatoren, Stromrichter","8708":"Fahrzeugteile","3102":"Stickstoffdünger","3002":"Blutprodukte, Impfstoffe","2309":"Tierfutter","8544":"Kabel und Leitungen","8807":"Flugzeugteile","8429":"Planierraupen, Bagger, Straßenwalzen"};
+const hsName=k=>HSDE[k.c]||k.n.split(";")[0];
+const h4Name=p=>H4DE[p.c]||p.n.split(";")[0];
+function summe4(key){return ((F.summe||{})[key]||[]).slice(-4).reduce((a,p)=>a+p[1],0)}
 function reihenBauen(){
  const S0=F.summe||{};
  add("e_w","b1","c1","Warenexporte",m1(S0.exports_waren||[]),"Mrd. NZD (aus Mio.)",1,"Wert der Warenexporte im Quartal, alle Länder zusammen (Stats NZ, International trade, nicht saisonbereinigt).","ges");
@@ -510,25 +604,115 @@ function reihenBauen(){
  Object.keys(F.partner||{}).forEach(c=>{const v=F.partner[c];
   add("pe_"+c,"b9","c1","Warenexporte nach "+nm(c,v),m1(v.reihe_exporte),"Mrd. NZD (aus Mio.)",2,"Wert der Warenexporte nach "+nm(c,v)+" im Quartal (Stats NZ, International trade).","par");
   add("pi_"+c,"b9","c2","Warenimporte aus "+nm(c,v),m1(v.reihe_importe),"Mrd. NZD (aus Mio.)",2,"Wert der Warenimporte aus "+nm(c,v)+" im Quartal (Stats NZ, International trade).","par")});
+ const P=F.produkte||{};
+ [["e","exporte","Waren-Export"],["i","importe","Waren-Import"]].forEach(a=>{((P[a[1]]||{}).kapitel||[]).forEach(k=>{
+  add("hs"+a[0]+"_"+k.c,"b9",a[0]==="e"?"c1":"c2",hsName(k)+" ("+(a[0]==="e"?"Export":"Import")+")",m1(k.r),"Mrd. NZD (aus Mio.)",2,"Wert der Waren in HS-Kapitel "+k.c+" („"+k.n+"“) im Quartal, "+(a[0]==="e"?"Exporte":"Importe")+" (Stats NZ, International trade).","hs")})});
  Object.keys(F.warengruppen||{}).forEach((k,i)=>{const v=F.warengruppen[k];
   add("wg"+i,"b9","c3",v.de,v.r.map(p=>[p[0],p[1]/1000]),"Mrd. NZD (aus Mio.)",2,"Exportwert der Warengruppe „"+k+"“ im Quartal (Stats NZ, Overseas trade indexes; Werte in tausend NZD, hier in Milliarden).","wg")});
 }
-function partnerKuchen(art,svg,meta,hin){
+/* ---------- Umschalter ---------- */
+function umschalter(id,opt,start,cb){const h=$("#"+id);h.innerHTML="";let akt=start;
+ opt.forEach(o=>{const b=document.createElement("button");b.type="button";b.textContent=o[1];b.dataset.k=o[0];b.className=o[0]===akt?"an":"";b.onclick=()=>{akt=o[0];[...h.children].forEach(c=>c.className=c.dataset.k===akt?"an":"");cb(akt)};h.appendChild(b)});cb(akt)}
+/* ---------- Karte ---------- */
+let KG="alle";
+const SGPUNKT={"SG":[790,246]};
+function partnerPunkt(c){const W=window.WELT;if(SGPUNKT[c])return SGPUNKT[c];const id=ISO[c];return id&&W.punkte[id]?W.punkte[id]:null}
+function kapListe(r){return ((F.produkte||{})[r==="e"?"exporte":"importe"]||{}).kapitel||[]}
+function karteDaten(r){
+ if(KG==="alle"){const P=F.partner||{};return Object.keys(P).map(c=>({c:c,n:nm(c,P[c]),w:P[c][r==="e"?"exporte_waren":"importe_waren"]})).filter(x=>x.w>0).sort((a,b)=>b.w-a.w).slice(0,15)}
+ const k=kapListe(r).find(x=>x.c===KG);return k?k.land.map(l=>({c:l[0],n:lname(l[0]),w:l[1]})).filter(x=>x.w>0):[]}
+function karteGesamt(r){if(KG==="alle")return summe4(r==="e"?"exports_waren":"imports_waren");const k=kapListe(r).find(x=>x.c===KG);return k?k.v:0}
+function karteBauen(){
+ const W=window.WELT,box=$("#karte");if(!W){box.style.display="none";return}
+ const P=F.produkte||{};
+ const kand=[];[...kapListe("e").slice(0,6),...kapListe("i").slice(0,6)].forEach(k=>{if(!kand.find(x=>x.c===k.c))kand.push(k)});
+ const svg=$("#welt");
+ let h='<defs><marker id="ai" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2e9e5b"/></marker><marker id="ae" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d63b3b"/></marker></defs>';
+ W.laender.forEach(l=>{h+='<path class="land'+(l.id==="554"?" nz":"")+'" data-id="'+l.id+'" d="'+l.d+'"><title>'+esc(l.id==="554"?"Neuseeland":l.n)+'</title></path>'});
+ h+='<g id="bogen"></g><g id="pn"></g>';svg.innerHTML=h;
+ umschalter("ktabs",[["alle","Alle Waren"]].concat(kand.map(k=>[k.c,hsName(k)])),"alle",g=>{KG=g;karteZeichnen()});
+}
+function karteZeichnen(){
+ const W=window.WELT,svg=$("#welt"),U=W.punkte["554"];
+ const daten=[];["i","e"].forEach(r=>karteDaten(r).forEach(d=>{const p=partnerPunkt(d.c);if(p&&d.c!=="NZ"){d.r=r;d.p=p;daten.push(d)}}));
+ const mx0=Math.max(...daten.map(d=>d.w),1);
+ svg.querySelectorAll(".land").forEach(p=>p.classList.toggle("pt",daten.some(d=>ISO[d.c]===p.dataset.id)));
+ let s="",ns="";const seen={},plac=[];
+ daten.forEach((d,idx)=>{const imp=d.r==="i",A=imp?d.p:U,B=imp?U:d.p;
+  const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy)||1;
+  let nx=-dy/len,ny=dx/len;const bul=Math.min(len*.28,110);
+  if(imp&&ny>0){nx=-nx;ny=-ny}if(!imp&&ny<0){nx=-nx;ny=-ny}
+  const cx=mx+nx*bul,cy=my+ny*bul,br=1+5*Math.sqrt(d.w/mx0);
+  const dp="M"+A[0]+","+A[1]+" Q"+cx.toFixed(1)+","+cy.toFixed(1)+" "+B[0]+","+B[1];
+  s+='<g class="bogen" data-i="'+idx+'" style="--bw2:'+(br+1.8).toFixed(1)+'"><path class="bg '+(imp?"imp":"exp")+'" d="'+dp+'" stroke-width="'+br.toFixed(1)+'" marker-end="url(#'+(imp?"ai":"ae")+')"/><path class="hit" d="'+dp+'"/><title>'+esc((imp?d.n+" → Neuseeland (Import)":"Neuseeland → "+d.n+" (Export)")+": "+mrd(d.w))+'</title></g>';
+  if(!seen[d.c]){seen[d.c]=1;let lx=d.p[0]+5,ly=d.p[1]+14;while(plac.some(q=>Math.abs(q[0]-lx)<60&&Math.abs(q[1]-ly)<12))ly+=12;plac.push([lx,ly]);ns+='<text class="pn" x="'+lx+'" y="'+ly+'">'+esc(d.n)+'</text>'}});
+ $("#bogen").innerHTML=s;$("#pn").innerHTML=ns;
+ svg.querySelectorAll("g.bogen").forEach(g=>{const d=daten[+g.dataset.i];g.addEventListener("click",()=>linieDetail(d))});
+ $("#k-meta").textContent=F.letzte4[0]+" bis "+F.letzte4[3];
+ const kk=kapListe("e").concat(kapListe("i")).find(x=>x.c===KG);
+ $("#kstand").textContent="Stand: zwölf Monate bis "+F.letzte4[3]+", "+(KG==="alle"?"alle Waren":hsName(kk||{c:KG,n:KG}));
+ rangBauen();
+ $("#khin").textContent="Gezeigt sind bis zu 15 Partner je Richtung (bei einer Warenart die sechs größten Länder laut Stats NZ). Die Linien verbinden die Länder schematisch, sie zeigen keine Transportwege. Singapur hat keine eigene Fläche auf der Karte (Punkt von Hand gesetzt). Posten ohne Länderzuordnung (Schiffsbunker, unbekanntes Ziel, Reisegepäck) stehen nur in den Ranglisten. Quelle: Stats NZ, International trade ("+F.quelle+").";
+}
+function rangBauen(){
+ const sp=(r,titel)=>{const ges=karteGesamt(r);
+  const L=karteDaten(r).slice(0,8);
+  return '<div><table><tr><th>'+titel+'</th><th>Mrd. NZD</th><th>Anteil</th></tr>'+L.map(a=>'<tr><td>'+esc(a.n)+'</td><td>'+pf(a.w/1e9,1)+'</td><td>'+(ges?pf(a.w/ges*100,1)+" %":"")+'</td></tr>').join("")+'</table></div>'};
+ $("#rang").innerHTML=sp("i","Größte Lieferländer (Import)")+sp("e","Größte Abnehmerländer (Export)")}
+function linieDetail(d){const imp=d.r==="i",ges=karteGesamt(d.r);
+ if(KG==="alle"&&F.partner&&F.partner[d.c]){regionDrawer(d.n,["pe_"+d.c,"pi_"+d.c],"Handelspartner");return}
+ const kk=kapListe(d.r).find(x=>x.c===KG);
+ zeigen(kopf("Warenhandel · "+hsName(kk||{c:KG,n:KG}),(imp?d.n+" → Neuseeland (Import)":"Neuseeland → "+d.n+" (Export)"),imp?"#2e9e5b":"#d63b3b")+'<div class="db"><div class="gross">'+mrd(d.w)+'</div><div class="gsub">zwölf Monate bis '+F.letzte4[3]+' · <i class="pkt auto"></i>automatisch</div><table class="zt"><tr><td>Anteil an den '+(imp?"Importen":"Exporten")+' dieser Warenart</td><td class="z">'+pf(d.w/ges*100,1)+' %</td></tr></table><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">Stats NZ, International trade (HS-Kapitel '+esc(KG)+'; je Warenart nur die sechs größten Länder). Zahlen in laufenden NZD.</p></div>')}
+/* ---------- Partner nach Anteilen ---------- */
+function partnerKuchen(art){
  const P=F.partner||{};
  const L=Object.keys(P).map(c=>({id:(art==="e"?"pe_":"pi_")+c,n:nm(c,P[c]),abs:P[c][art==="e"?"exporte_waren":"importe_waren"]})).sort((a,b)=>b.abs-a.abs);
- const tot=((F.summe||{})[art==="e"?"exports_waren":"imports_waren"]||[]).slice(-4).reduce((a,p)=>a+p[1],0);
+ const tot=summe4(art==="e"?"exports_waren":"imports_waren");
  const top=L.slice(0,9),rest=tot-top.reduce((a,x)=>a+x.abs,0);
  const T=top.map((x,i)=>({id:x.id,n:x.n,w:x.abs/tot*100,c:KPAL[i%KPAL.length]}));
  T.push({id:art==="e"?"e_w":"i_w",n:"übrige Länder",w:rest/tot*100,c:"hsl(210,10%,60%)"});
- kuchen(svg,T,{klick:id=>oeffneReihe(id),R:215,cy:320,H:640});
- $("#"+meta).textContent=F.letzte4[0]+" bis "+F.letzte4[3]+", "+pf(tot/1e9,1)+" Mrd. NZD";
- $("#"+hin).textContent="Anteile an der Summe der letzten vier Quartale ("+pf(tot/1e9,1)+" Mrd. NZD, Stats NZ, International trade, nicht saisonbereinigt). „Übrige Länder“ ist die Summe aller Länder außerhalb der neun gezeigten.";
+ kuchen("pk-pie",T,{klick:id=>oeffneReihe(id),R:215,cy:320,H:640});
+ $("#pk-meta").textContent=(art==="e"?"Exporte, ":"Importe, ")+F.letzte4[0]+" bis "+F.letzte4[3]+", "+pf(tot/1e9,1)+" Mrd. NZD";
+ $("#pk-hin").textContent="Anteile an der Summe der letzten vier Quartale ("+pf(tot/1e9,1)+" Mrd. NZD, Stats NZ, International trade, nicht saisonbereinigt). „Übrige Länder“ ist die Summe aller Länder außerhalb der neun gezeigten.";
 }
 function partnerTabelle(){
  const P=F.partner||{};
  const rows=Object.keys(P).map(c=>({k:c,c:["<b>"+nm(c,P[c])+"</b>",fz(P[c].exporte_waren/1e9,1," Mrd."),fz(P[c].importe_waren/1e9,1," Mrd."),fz(P[c].exporte_dienste/1e9,1," Mrd."),fz(P[c].importe_dienste/1e9,1," Mrd."),fz((P[c].exporte_waren+P[c].exporte_dienste-P[c].importe_waren-P[c].importe_dienste)/1e9,1," Mrd.")]}));
  tabelle($("#pt-tab"),["Land","Warenexporte","Warenimporte","Dienstexporte","Dienstimporte","Saldo (Waren + Dienste)"],rows,c=>regionDrawer(nm(c,P[c]),["pe_"+c,"pi_"+c],"Handelspartner"));
  $("#pt-hin").textContent="Summe der letzten vier Quartale in Mrd. NZD (Stats NZ, International trade). Sortierung nach dem Warenhandelsvolumen. Die Dienstleistungswerte je Land sind zum Teil vertraulich oder nur teilweise zugeordnet; die Summe über alle Länder steht in den Kacheln unten.";
+}
+/* ---------- Waren ---------- */
+function warenKuchen(art){
+ const K=(F.produkte||{})[art==="e"?"exporte":"importe"];if(!K)return;
+ const tot=K.gesamt_kapitel,top=K.kapitel.slice(0,10),rest=tot-top.reduce((a,x)=>a+x.v,0);
+ const T=top.map((x,i)=>({id:art+"|"+x.c,n:hsName(x),w:x.v/tot*100,c:KPAL[i%KPAL.length]}));
+ T.push({id:art+"|rest",n:"übrige Warenarten",w:rest/tot*100,c:"hsl(210,10%,60%)"});
+ kuchen("wa-pie",T,{klick:id=>warenDrawer(id),R:215,cy:320,H:640});
+ $("#wa-meta").textContent=(art==="e"?"Exporte, ":"Importe, ")+F.letzte4[0]+" bis "+F.letzte4[3]+", "+pf(tot/1e9,1)+" Mrd. NZD";
+ $("#wa-hin").textContent="Anteile an den Warenexporten bzw. -importen der letzten vier Quartale ("+pf(tot/1e9,1)+" Mrd. NZD, Stats NZ, International trade, HS-Kapitel). Die Zehn größten Kapitel sind einzeln gezeigt, der Rest ist zusammengefasst.";
+ einzelwaren(art);
+}
+function warenDrawer(id){
+ const a=id.split("|")[0],c=id.split("|")[1],K=(F.produkte||{})[a==="e"?"exporte":"importe"];
+ if(c==="rest"){zeigen(kopf("Warenarten",(a==="e"?"Übrige Exporte":"Übrige Importe"),"var(--c3)")+'<div class="db"><p>Alle HS-Kapitel außerhalb der zehn größten. Die 25 größten Kapitel liefert der Datenabruf, die Gesamtsumme stammt aus allen Kapiteln.</p><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">Stats NZ, International trade.</p></div>');return}
+ const k=K.kapitel.find(x=>x.c===c),tot=K.gesamt_kapitel,vj=k.vj?(k.v/k.vj-1)*100:null;
+ const land=k.land.map(l=>"<tr><td>"+esc(lname(l[0]))+"</td><td class='z'>"+mrd(l[1])+"</td><td class='z'>"+pf(l[1]/k.v*100,1)+" %</td></tr>").join("");
+ const pos=(K.positionen||[]).filter(p=>p.k===c).map(p=>"<tr><td>"+esc(h4Name(p))+" ("+p.c+")</td><td class='z'>"+mrd(p.v)+"</td><td class='z'>"+pf(p.v/k.v*100,1)+" %</td></tr>").join("");
+ zeigen(kopf("Warenart · "+(a==="e"?"Exporte":"Importe"),hsName(k),"var(--c"+(a==="e"?1:2)+")")+'<div class="db"><div class="gross">'+mrd(k.v)+'</div><div class="gsub">zwölf Monate bis '+F.letzte4[3]+' · Anteil an allen Waren '+pf(k.v/tot*100,1)+' %'+(vj!==null?' · zu den zwölf Monaten davor '+(vj>=0?"+":"")+pf(vj,1)+' %':'')+' · <i class="pkt auto"></i>automatisch</div>'
+  +'<h3>Was ist enthalten?</h3><p style="font-size:13.5px">HS-Kapitel '+esc(k.c)+': '+esc(k.n)+' (Originalbezeichnung von Stats NZ).</p>'
+  +'<h3>Größte Partnerländer ('+(a==="e"?"Bestimmungsland":"Herkunftsland")+')</h3><table class="zt"><tr><th>Land</th><th class="z">Wert</th><th class="z">Anteil</th></tr>'+land+'</table>'
+  +(pos?'<h3>Größte Einzelwaren darin (HS-Position)</h3><table class="zt"><tr><th>Ware</th><th class="z">Wert</th><th class="z">Anteil</th></tr>'+pos+'</table>':'')
+  +'<h3>Verlauf (Quartal)</h3><div class="btns" id="db-b"></div><div class="tip" id="db-t"></div><div id="db-c"></div><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">Stats NZ, International trade (Waren nach HS-Kapitel und Land). Zahlen in laufenden NZD, nicht saisonbereinigt.</p></div>');
+ const s=byId["hs"+a+"_"+c];if(s)bereichChart($("#db-b"),$("#db-c"),$("#db-t"),s);
+}
+function einzelwaren(art){
+ const K=(F.produkte||{})[art==="e"?"exporte":"importe"],tot=K.gesamt_kapitel;
+ const rows=(K.positionen||[]).slice(0,15).map((p,i)=>({k:p.c,c:["<b>"+esc(h4Name(p))+"</b> <span style='color:var(--stumm)'>("+p.c+")</span>",fz(p.v/1e9,2," Mrd. NZD"),fz(p.v/tot*100,1," %")]}));
+ tabelle($("#ew-tab"),["Ware (HS-Position)","Wert (4 Quartale)","Anteil an allen Waren"],rows,c=>{const p=K.positionen.find(x=>x.c===c),kap=K.kapitel.find(x=>x.c===p.k);
+  zeigen(kopf("Einzelware · "+(art==="e"?"Exporte":"Importe"),h4Name(p),"var(--c"+(art==="e"?1:2)+")")+'<div class="db"><div class="gross">'+mrd(p.v)+'</div><div class="gsub">zwölf Monate bis '+F.letzte4[3]+' · Anteil an allen Waren '+pf(p.v/tot*100,1)+' % · <i class="pkt auto"></i>automatisch</div><h3>Was ist enthalten?</h3><p style="font-size:13.5px">HS-Position '+esc(p.c)+': '+esc(p.n)+' (Originalbezeichnung von Stats NZ).</p>'+(kap?'<p style="font-size:13.5px">Gehört zum HS-Kapitel '+esc(kap.c)+' ('+esc(hsName(kap))+'), das zusammen '+mrd(kap.v)+' ausmacht. <button class="chip" type="button" id="zk">Kapitel öffnen</button></p>':'')+'<h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">Stats NZ, International trade (Waren nach HS-Position, alle Länder zusammen).</p></div>');
+  const z=$("#zk");if(z)z.onclick=()=>warenDrawer(art+"|"+p.k)});
+ $("#ew-meta").textContent=(art==="e"?"Exporte, ":"Importe, ")+"Zeile anklicken für Einordnung";
+ $("#ew-hin").textContent="Die 15 größten HS-Positionen (vierstellig) der letzten vier Quartale, alle Länder zusammen (Stats NZ, International trade). Einige Positionen sind Sammelposten („a. n. g.“ = anderweitig nicht genannt).";
 }
 function warenTabelle(){
  const W=F.warengruppen||{},T=W["TOTAL EXPORTS"];if(!T)return;
@@ -546,18 +730,52 @@ function abkommen(){
  $("#ab-box").innerHTML=Object.keys(T).map(k=>"<h3 style='font-size:14px;margin:10px 0 4px'>"+T[k]+" ("+(A[k]||[]).length+")</h3><ul style='margin:0 0 6px 18px;font-size:13.5px;line-height:1.6'>"+(A[k]||[]).map(a=>"<li><a href='"+esc(a[1])+"' target='_blank' rel='noopener'>"+esc(a[0])+"</a></li>").join("")+"</ul>").join("");
  $("#ab-hin").textContent="Die Liste stammt von den Seiten des Außenministeriums (MFAT) und führt auch Rahmenabkommen (z. B. IPEF, DEPA) auf. MFAT selbst nennt auf der Übersichtsseite „17 Freihandelsabkommen, die über 70 % des Außenhandels abdecken“. Welche Abkommen genau dazu zählen, geht aus der Übersicht nicht hervor.";
 }
+/* ---------- Schaubild ---------- */
+function schaubildBauen(){
+ const P=F.partner||{},K=F.produkte||{};
+ const top=(art,n)=>Object.keys(P).map(c=>[c,P[c][art]]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>nm(x[0],P[x[0]])+" "+mrd(x[1])).join(", ");
+ const kap=(art,n)=>((K[art]||{}).kapitel||[]).slice(0,n).map(k=>hsName(k)+" "+pf(k.v/(K[art].gesamt_kapitel)*100,1)+" %").join(", ");
+ const ew=summe4("exports_waren"),iw=summe4("imports_waren"),ed=summe4("exports_dienste"),id_=summe4("imports_dienste");
+ const sal=ew+ed-iw-id_;
+ const A=F.abkommen||{};
+ const N={
+  nachf:{t:"Weltnachfrage",s:"China, Australien, USA",c:"rot",x:"Die Nachfrage der Handelspartner nach neuseeländischen Waren. Größte Abnehmer der Warenexporte in den letzten vier Quartalen (Stats NZ): "+top("exporte_waren",5)+"."},
+  exportp:{t:"Exportpreise",s:"Milch, Fleisch, Holz",c:"rot",x:"Der Exportwert einer Warenart hängt von Menge und Preis ab; Stats NZ weist Exportwerte und Mengenindizes je Warengruppe aus (Overseas trade indexes). Größte Warenarten der Exporte (Anteil an allen Warenexporten, letzte vier Quartale): "+kap("exporte",4)+"."},
+  abk:{t:"Handelsabkommen",s:"MFAT",c:"rot",x:"Das Außenministerium (MFAT) führt "+((A.in_kraft||[]).length)+" Abkommen in Kraft, "+((A.abgeschlossen||[]).length)+" abgeschlossene (noch nicht in Kraft) und "+((A.verhandlung||[]).length)+" in Verhandlung (Liste weiter unten). MFAT nennt „17 Freihandelsabkommen, die über 70 % des Außenhandels abdecken“."},
+  exp:{t:"Warenexporte",s:"Agrar- und Forstprodukte",c:"blau",x:"Warenexporte der letzten vier Quartale: "+mrd(ew)+". Anteile der größten Warenarten: "+kap("exporte",5)+"."},
+  nzd:{t:"NZD-Wechselkurs",s:"Preise der Importe",c:"gold",x:"Der Kurs des neuseeländischen Dollars bestimmt, was Importe in NZD kosten und was Exporte in fremder Währung einbringen. Modellvorstellung: Die Seite zeigt keine Wechselkursreihe (die RBNZ-Webseite ist für Skripte gesperrt)."},
+  eink:{t:"Erlöse der Exporteure",s:"Einkommen im Inland",c:"gruen",x:"Exporterlöse sind Einkommen der exportierenden Betriebe. Modellvorstellung des Schaubilds; die Wirtschaftsstruktur (Landwirtschaft, Milch) steht in Oberthema 4."},
+  imp:{t:"Warenimporte",s:"Maschinen, Brennstoffe, Fahrzeuge",c:"blau",x:"Warenimporte der letzten vier Quartale: "+mrd(iw)+". Größte Warenarten (Anteil an allen Warenimporten): "+kap("importe",5)+". Größte Lieferländer: "+top("importe_waren",5)+"."},
+  dienste:{t:"Dienstleistungshandel",s:"Exporte und Importe",c:"blau",x:"Dienstleistungsexporte der letzten vier Quartale: "+mrd(ed)+", Dienstleistungsimporte: "+mrd(id_)+" (Stats NZ, International trade). Die Aufteilung nach Art (zum Beispiel Reisen) fehlt noch auf der Seite."},
+  preise:{t:"Importpreise, Inflation",s:"Oberthema 6",c:"gruen",x:"Preise importierter Waren gehören zu den handelbaren Preisen im CPI. Stats NZ weist handelbare und nicht handelbare Preise getrennt aus, siehe Oberthema 6 (Inflation)."},
+  saldo:{t:"Handelsbilanz",s:"Waren plus Dienste",c:"gold",x:"Waren- und Dienstleistungsexporte minus Waren- und Dienstleistungsimporte der letzten vier Quartale: "+(sal>=0?"+":"")+mrd(sal)+" (Waren: "+((ew-iw)>=0?"+":"")+mrd(ew-iw)+", Dienste: "+((ed-id_)>=0?"+":"")+mrd(ed-id_)+"). Negativ bedeutet Importüberschuss."}
+ };
+ netzBauen("kreis","ikreis",N,
+  {nachf:[375,50],exportp:[715,50],abk:[910,50],exp:[375,170],nzd:[715,170],eink:[200,290],dienste:[550,290],imp:[715,290],preise:[910,290],saldo:[375,410]},
+  [["nachf","b","exp","t","Nachfrage"],["exportp","l","exp","r","Preise"],["abk","l","exportp","r",""],["exp","b","eink","t","Erlöse"],["nzd","b","imp","t","Kurs"],["imp","r","preise","l",""],
+   ["exp","b","saldo","t","Saldo"],["imp","b","saldo","t","",{via:[[715,360],[375,360]]}],["dienste","b","saldo","t","",{via:[[550,360],[375,360]]}]]);
+}
 function infokasten0(){
  const g=id=>{const s=byId[id];return s?zahl(s,letzte(s.r)[1]):"–"};
  infokasten("#ik1",{titel:"Charakter des neuseeländischen Außenhandels",
-  satz:"Der Warenhandel läuft vor allem mit China, Australien und den USA. Stats NZ weist Waren und Dienste je Partnerland aus, MFAT führt die Abkommen.",
+  satz:"Der Warenhandel läuft vor allem mit China, Australien und den USA. Neuseeland führt vor allem Milchprodukte, Fleisch, Obst und Holz aus und kauft Maschinen, Brennstoffe, Fahrzeuge und Elektrogeräte. Stats NZ weist Waren und Dienste je Partnerland aus, MFAT führt die Abkommen.",
   kacheln:[[g("b_w"),"Handelsbilanz Waren im Quartal ("+(byId.b_w?perL(letzte(byId.b_w.r)[0],byId.b_w.r):"")+")"],[g("e_w"),"Warenexporte im Quartal"],[g("i_w"),"Warenimporte im Quartal"]],
   quelle:"Quellen: Stats NZ (International trade), MFAT. Die Zahlen werden mit dem Datenabruf aktualisiert, der Text ist von Hand verfasst."});
 }
+function leadText(){
+ const K=F.produkte||{},kap=(art,n)=>((K[art]||{}).kapitel||[]).slice(0,n).map(k=>hsName(k)+" ("+pf(k.v/K[art].gesamt_kapitel*100,0)+" %)").join(", ");
+ $("#hlead").textContent="Neuseeland verkauft vor allem "+kap("exporte",4)+" und kauft vor allem "+kap("importe",4)+" (Anteile an den Warenexporten bzw. -importen der letzten vier Quartale, Stats NZ). Wie viel dabei verdient wird, hängt an Preisen, Nachfrage der Partner und am Wechselkurs.";
+ const ew=summe4("exports_waren"),iw=summe4("imports_waren");
+ $("#m-abgr").textContent="Exporte "+mrd(ew)+", Importe "+mrd(iw)+" in den letzten vier Quartalen.";
+}
 if(F&&F.summe){
- sicher("Reihen",reihenBauen);sicher("Infokasten",infokasten0);
+ sicher("Reihen",reihenBauen);sicher("Infokasten",infokasten0);sicher("Lead",leadText);
  sicher("Kacheln",()=>{Object.keys(S).forEach(id=>{if(S[id].band!=="b9")kachelBauen(S[id])})});
- sicher("Exporte",()=>partnerKuchen("e","pe-pie","pe-meta","pe-hin"));sicher("Importe",()=>partnerKuchen("i","pi-pie","pi-meta","pi-hin"));
- sicher("Partner",partnerTabelle);sicher("Waren",warenTabelle);sicher("Abkommen",abkommen);
+ sicher("Schaubild",schaubildBauen);
+ sicher("Karte",karteBauen);
+ sicher("Partner",()=>umschalter("pk-wahl",[["e","Exporte"],["i","Importe"]],"e",partnerKuchen));
+ sicher("Waren",()=>{if(!F.produkte){$("#wa-hin").textContent="Die Warenarten werden mit dem nächsten Datenabruf geladen.";return}umschalter("wa-wahl",[["e","Exporte"],["i","Importe"]],"e",warenKuchen)});
+ sicher("Partnertabelle",partnerTabelle);sicher("Exportgruppen",warenTabelle);sicher("Abkommen",abkommen);
  const l=byId.e_w&&letzte(byId.e_w.r);
  $("#unter").innerHTML+=" · Stand der Daten: "+(l?perL(l[0],byId.e_w.r):"–")+(DATA.stand?", Datenabruf "+dts(DATA.stand):"");
  $("#stand").textContent="Datenstand: International trade "+(l?perL(l[0],byId.e_w.r):"–");

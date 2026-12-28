@@ -259,12 +259,28 @@ def handel(alt=None):
     z = zipfile.ZipFile(io.BytesIO(get_bytes(u, timeout=600)))
     laender = {r["country_code"]: r["country_label"] for r in csv.DictReader(io.StringIO(z.read("country_classification.csv").decode("utf-8-sig")))}
     agg = {}
+    tot_d = {}   # Gesamtwert der Dienste je Konto und Quartal (Zeile TOT der Datei)
+    hs2 = {}   # (Konto, HS2-Kapitel, Land, Quartal) -> Wert (nur Waren)
+    hs4 = {}   # (Konto, HS4-Position, Quartal) -> Wert, alle Laender zusammen
     with z.open("output_csv_full.csv") as f:
         for r in csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig")):
             if r["time_ref"] < "201906":
                 continue
+            if r["product_type"] == "Goods" and r["code"] not in ("00", "XX") and not r["country_code"].startswith(("TOT", "BoP")) and zahl(r["value"]) is not None:
+                if len(r["code"]) == 2:
+                    kk = (r["account"], r["code"], r["country_code"], r["time_ref"])
+                    hs2[kk] = hs2.get(kk, 0.0) + zahl(r["value"])
+                elif len(r["code"]) == 4 and r["time_ref"] >= "202409":
+                    kk = (r["account"], r["code"], r["time_ref"])
+                    hs4[kk] = hs4.get(kk, 0.0) + zahl(r["value"])
             if (r["product_type"] == "Goods" and r["code"] == "00") or (r["product_type"] == "Services" and r["code"] == "A12"):
                 art = "waren" if r["product_type"] == "Goods" else "dienste"
+                if r["country_code"] == "TOT":
+                    # Gesamtzeile der Dienste (die Datei fuehrt neben den Laendern eine Zeile "TOT"; sie darf nicht zu den Laendern addiert werden)
+                    tot_d[(r["account"], r["time_ref"])] = tot_d.get((r["account"], r["time_ref"]), 0.0) + (zahl(r["value"]) or 0.0)
+                    continue
+                if r["country_code"].startswith("BoP"):
+                    continue
                 k = (r["account"], art, r["country_code"], r["time_ref"])
                 agg[k] = agg.get(k, 0.0) + (zahl(r["value"]) or 0.0)
     out["quelle"] = t
@@ -275,6 +291,11 @@ def handel(alt=None):
     for konto in ("Exports", "Imports"):
         for art in ("waren", "dienste"):
             out["summe"][konto.lower() + "_" + art] = [[q[:4] + "-" + q[4:], round(sum(v for k, v in agg.items() if k[0] == konto and k[1] == art and k[3] == q))] for q in qs]
+    # Dienste: offizielle Gesamtzeile statt Summe der Laender (enthaelt auch nicht zugeordnete Posten)
+    for konto in ("Exports", "Imports"):
+        L = [[q[:4] + "-" + q[4:], round(tot_d[(konto, q)])] for q in qs if (konto, q) in tot_d]
+        if L:
+            out["summe"][konto.lower() + "_dienste"] = L
     # Partner: Summe der letzten vier Quartale, dazu Quartalsreihen der wichtigsten
     letzte4 = qs[-4:]
     partner = {}
@@ -290,6 +311,35 @@ def handel(alt=None):
                            "reihe_exporte": sorted([k, round(v)] for k, v in partner[c]["reihe"].get("exports", {}).items()),
                            "reihe_importe": sorted([k, round(v)] for k, v in partner[c]["reihe"].get("imports", {}).items())} for c in top}
     out["letzte4"] = [q[:4] + "-" + q[4:] for q in letzte4]
+    # Warenarten nach HS-Kapitel (2-stellig) und HS-Position (4-stellig), Exporte und Importe (Stats NZ, International trade)
+    kl = list(csv.DictReader(io.StringIO(z.read("goods_classification.csv").decode("utf-8-sig"))))
+    n2 = {r["NZHSC_Level_1_Code_HS2"]: r["NZHSC_Level_1"] for r in kl}
+    n4 = {r["NZHSC_Level_2_Code_HS4"]: r["NZHSC_Level_2"] for r in kl}
+    vj4 = qs[-8:-4]
+    prod = {"quelle": t, "letzte4": out["letzte4"], "vorher4": [q[:4] + "-" + q[4:] for q in vj4]}
+    for konto, key in (("Exports", "exporte"), ("Imports", "importe")):
+        kap = {}
+        for (k, c, land, q), v in hs2.items():
+            if k == konto:
+                d = kap.setdefault(c, {"v": 0.0, "vj": 0.0, "r": {}, "land": {}})
+                d["r"][q] = d["r"].get(q, 0.0) + v
+                if q in letzte4:
+                    d["v"] += v
+                    d["land"][land] = d["land"].get(land, 0.0) + v
+                elif q in vj4:
+                    d["vj"] += v
+        top = sorted(kap, key=lambda c: -kap[c]["v"])[:25]
+        gesamt = sum(d["v"] for d in kap.values())
+        prod[key] = {"gesamt_kapitel": round(gesamt), "kapitel": [{"c": c, "n": n2.get(c, c), "v": round(kap[c]["v"]), "vj": round(kap[c]["vj"]),
+                     "r": sorted([q[:4] + "-" + q[4:], round(v)] for q, v in kap[c]["r"].items()),
+                     "land": [[lc, round(lv)] for lc, lv in sorted(kap[c]["land"].items(), key=lambda x: -x[1])[:6]]} for c in top]}
+        pos = {}
+        for (k, c, q), v in hs4.items():
+            if k == konto and q in letzte4:
+                pos[c] = pos.get(c, 0.0) + v
+        prod[key]["positionen"] = [{"c": c, "n": n4.get(c, c), "k": next((x for x in n2 if c.startswith(x)), ""), "v": round(v)} for c, v in sorted(pos.items(), key=lambda x: -x[1])[:20]]
+    out["produkte"] = prod
+    out["laender_namen"] = {c: laender.get(c, c) for c in {l for d in prod["exporte"]["kapitel"] + prod["importe"]["kapitel"] for l, _ in d["land"]}}
     # Warengruppen (Exportwerte, Stats NZ Overseas trade indexes)
     t2, ot = csv_zeilen("Overseas trade indexes: ", "")
     out["warengruppen_quelle"] = t2

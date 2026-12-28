@@ -217,6 +217,18 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 .k.offen{border-style:dashed;opacity:.85;cursor:default}
 
 
+.nzdia svg{width:100%;height:auto;display:block}
+.nzdia .nzinfo{margin-top:8px;padding:10px 12px;background:var(--raster);border-radius:8px;font-size:14px;min-height:44px}
+.nzn rect{cursor:pointer;stroke-width:1.6}.nzn:hover rect,.nzn:focus-visible rect{stroke:var(--text);stroke-width:3}.nzn:focus-visible{outline:none}
+.nzn text{pointer-events:none;font-size:13px;fill:#fff;font-weight:700}.nzn text.s{font-size:11px;font-weight:400;fill:rgba(255,255,255,.9)}
+.knz{fill:none;stroke-width:2;marker-end:url(#pfn)}
+.nzl{font-size:11px;fill:var(--text2);paint-order:stroke;stroke:var(--flaeche);stroke-width:4px;stroke-linejoin:round}
+.nzleg{font-size:12.5px;color:var(--text2);margin:4px 2px 8px}.nzleg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 4px 0 10px;vertical-align:middle}
+
+.beit{display:grid;grid-template-columns:minmax(150px,260px) 1fr 120px;gap:8px;align-items:center;font-size:13.5px;padding:3px 6px;cursor:pointer;border-radius:6px}.beit:hover{background:var(--raster)}
+.beit .ax{position:relative;height:16px;background:var(--hb,var(--raster));border-radius:4px}.beit .ax i{position:absolute;top:0;height:100%;border-radius:3px}.beit .ax b{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--achse,var(--text2))}
+.beit .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:middle}
+
 .hinw{font-size:12px;color:var(--stumm);margin-top:6px}
 .kdia svg{width:100%;height:auto;display:block}
 .kdia .info{margin-top:8px;padding:10px 12px;background:var(--raster);border-radius:8px;font-size:14px;min-height:44px}
@@ -289,14 +301,15 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
     </ul></div>
   </details>
   <details open>
-    <summary>3 · Der Preiskreislauf: wie sich Preise im Warenkorb zusammensetzen</summary>
+    <summary>3 · Der Preiskreislauf: vom Weltmarkt zum Leitzins</summary>
     <div class="inh">
-      <p class="lead">Das Schaubild ordnet die Messgrößen dieser Seite: Preise am Weltmarkt, die beiden Hälften des Warenkorbs (handelbar und nicht handelbar), das Wohnen als größte Gruppe, die Löhne und die Zentralbank. Es ist eine Modellvorstellung, die Zahlen in den Bausteinen kommen aus den Daten von Stats NZ.</p>
-      <div class="kdia">
-        <svg id="kreis" viewBox="0 0 1100 340" role="group" aria-label="Schaubild Preiskreislauf"></svg>
-        <div class="info" id="ikreis">Baustein anklicken für die Erklärung. Durchgezogene graue Pfeile zeigen den Preiseinfluss, der gestrichelte goldene Pfeil die Verbindung zur Zentralbank.</div>
+      <p class="lead">Das Schaubild ordnet die Messgrößen dieser Seite: Weltmarkt und Wechselkurs, die handelbaren und nicht handelbaren Preise, die größten Gruppen des Warenkorbs, Löhne und Erwartungen sowie die Zentralbank. Es ist eine Modellvorstellung. Die Zahlen in den Bausteinen kommen aus den Daten von Stats NZ.</p>
+      <div class="nzdia">
+        <div class="nzleg"><b style="background:#a63a2a"></b>Welt, Wechselkurs und Energie<b style="background:#2a6590"></b>Preise und Warenkorb<b style="background:#337350"></b>Haushalte, Löhne, Erwartungen<b style="background:#8f5f00"></b>Zentralbank (RBNZ)</div>
+        <svg id="kreis" viewBox="0 0 1320 730" role="group" aria-label="Schaubild Preiskreislauf"></svg>
+        <div class="nzinfo" id="ikreis">Baustein anklicken für die Erklärung. Durchgezogene graue Pfeile zeigen den Preiseinfluss, der gestrichelte goldene Pfeil die Rückwirkung des Leitzinses auf die Nachfrage.</div>
       </div>
-      <div class="fuss">Quellen: Stats NZ (Consumers price index, Dateien „index numbers“, „Infoshare“, „tradeables and non-tradeables“; Gewichte: Consumers price index review 2024).</div>
+      <div class="fuss">Quellen: Stats NZ (Consumers price index, Dateien „index numbers“, „Infoshare“, „tradeables and non-tradeables“; Gewichte: Consumers price index review 2024), RBNZ (Inflationsziel laut Remit, siehe Oberthema 3). Löhne: Details in Oberthema 7.</div>
     </div>
   </details>
   <details>
@@ -309,12 +322,16 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 <div class="struktur">
   <div class="kuchenkopf"><h3>Gewicht der 11 CPI-Gruppen im Warenkorb</h3><span>Anteil an den Ausgaben in %, Dezember-2024-Quartal, Klick für den Verlauf der Jahresrate</span></div>
   <svg class="pie" id="w-pie" viewBox="-110 0 1320 640" role="img" aria-label="Kuchendiagramm der Gewichte der CPI-Gruppen"></svg>
+  <div class="bandkopf">Zusammengefasst: Hauptkategorien</div>
+  <div class="balken2" id="w-hk" role="group" aria-label="Hauptkategorien des Warenkorbs"></div>
+  <div class="bhin" id="w-hkl" style="display:flex;gap:6px 16px;flex-wrap:wrap"></div>
   <div class="bhin" id="w-hin"></div>
+  <div class="bhin">Klick auf Kuchenstück oder Balken öffnet die Gruppe. Die Hauptkategorien sind eine Zusammenfassung der 11 Stats-NZ-Gruppen nach ihrem Inhalt (Wohnen und Haushalt, Nahrung und Genussmittel, Verkehr, Gesundheit, Bildung und Kommunikation, Freizeit, Kleidung und Sonstiges). Die Gewichte sind die Summen der Gruppengewichte.</div>
 </div>
 
 <h2 style="font-size:15px;margin:18px 0 6px">Was die Jahresrate treibt</h2>
 <div class="struktur">
-  <div class="kuchenkopf"><h3>Beitrag der Gruppen zur Jahresrate, <span id="b-meta"></span></h3><span>in Prozentpunkten, Summe = Gesamtrate</span></div>
+  <div class="kuchenkopf"><h3>Beiträge zur Inflation nach Gruppe, <span id="b-meta"></span></h3><span>in Prozentpunkten, Summe = Gesamtrate · Farben wie im Kuchen oben</span></div>
   <div id="b-liste"></div>
   <div class="bhin" id="b-hin"></div>
 </div>
@@ -327,7 +344,7 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 <div class="band"><div class="bandkopf">Gesamtinflation und handelbare/nicht handelbare Preise (Jahresrate, Quartal)</div><div class="bandinhalt" id="b1"></div></div>
 <div class="band"><div class="bandkopf">Jahresrate der 11 Gruppen (Quartal)</div><div class="bandinhalt" id="b2"></div></div>
 <div class="fuss" id="stand"></div>
-<div class="hinw" style="margin-top:6px">Noch in Arbeit: Kerninflation und Inflationserwartungen (Quelle RBNZ gesperrt, Ersatzquelle wird geprüft), Mieten und Versicherungen als eigene Kennzahlen.</div>
+<div class="hinw" style="margin-top:6px">Inflationserwartungen: Die Umfrage der RBNZ (Survey of Expectations) ist für Skripte gesperrt, deshalb fehlen Erwartungen und Kerninflation vorerst. Sobald eine Datei vorliegt, kommen sie als Kacheln dazu.</div>
 <div class="fuss">Quellen: Stats NZ (Consumers price index, Dateien auf stats.govt.nz/large-datasets/csv-files-for-download), Gewichte: Stats NZ, Consumers price index review: 2024.</div>
 
 <div id="schatten"></div>
@@ -398,10 +415,10 @@ const SCT=id=>"https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid="+id+"01";
 let Q={},GRNAME={};
 function add(id,band,c,n,r,einh,d,was,q){if(!r||r.length<2||!Q[q])return;S[id]={id:id,band:band,c:c,n:n,r:r,einh:einh,d:d,was:was,qn:Q[q][0],qu:Q[q][1]};byId[id]=S[id]}
 function yoy(r,st){const o=[];for(let i=st;i<r.length;i++){if(r[i-st][1])o.push([r[i][0],Math.round((r[i][1]/r[i-st][1]-1)*1000)/10])}return o}
-function zahl(s,v,d){const e=s.einh;d=d===undefined?s.d:d;if(e==="%")return pf(v,d)+" %";if(e==="CAD")return pf(v,0)+" CAD";if(e==="Tsd.")return pf(v,d)+" Tsd.";if(e==="Mio.")return pf(v/1e6,d)+" Mio.";
- if(e==="Mrd. CAD (aus Mio.)")return pf(v/1000,d)+" Mrd. CAD";if(e==="TWh (aus MWh)")return pf(v/1e6,d)+" TWh";if(e==="Mt (aus kt)")return pf(v/1000,d)+" Mt";if(e==="Mrd. CAD (aus Tsd.)")return pf(v/1e6,d)+" Mrd. CAD";if(e==="Mio. (aus Anzahl)")return pf(v/1e6,d)+" Mio.";if(e==="Index"||!e)return pf(v,d);return pf(v,d)+" "+e}
-function einhSuffix(s){const e=s.einh;return e==="%"?" %":e==="CAD"?" CAD":e==="Tsd."?" Tsd.":e==="Index"||!e?"":e==="Mrd. CAD (aus Mio.)"||e==="Mrd. CAD (aus Tsd.)"?" Mrd. CAD":e==="Mio. (aus Anzahl)"?" Mio.":e==="TWh (aus MWh)"?" TWh":e==="Mt (aus kt)"?" Mt":" "+e}
-function reihe(s){return s.einh==="TWh (aus MWh)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mt (aus kt)"?s.r.map(p=>[p[0],p[1]/1000]): s.einh==="Mrd. CAD (aus Tsd.)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mio. (aus Anzahl)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mrd. CAD (aus Mio.)"?s.r.map(p=>[p[0],p[1]/1000]):s.einh==="Mio."?s.r.map(p=>[p[0],p[1]/1e6]):s.r}
+function zahl(s,v,d){const e=s.einh;d=d===undefined?s.d:d;if(e==="%")return pf(v,d)+" %";if(e==="CAD")return pf(v,0)+" CAD";if(e==="NZD")return pf(v,0)+" NZD";if(e==="Pers.")return pf(v,0)+" Pers.";if(e==="Einh.")return pf(v,0)+" Einh.";if(e==="GWh")return pf(v,0)+" GWh";if(e==="kt")return pf(v,0)+" kt CO2e";if(e==="Tsd.")return pf(v,d)+" Tsd.";if(e==="Mio.")return pf(v/1e6,d)+" Mio.";
+ if(e==="Mrd. NZD (aus Mio.)")return pf(v/1000,d)+" Mrd. NZD";if(e==="TWh (aus MWh)")return pf(v/1e6,d)+" TWh";if(e==="Mt (aus kt)")return pf(v/1000,d)+" Mt";if(e==="Mrd. NZD (aus Tsd.)")return pf(v/1e6,d)+" Mrd. NZD";if(e==="Mio. (aus Anzahl)")return pf(v/1e6,d)+" Mio.";if(e==="Index"||!e)return pf(v,d);return pf(v,d)+" "+e}
+function einhSuffix(s){const e=s.einh;return e==="%"?" %":e==="CAD"?" CAD":e==="NZD"?" NZD":e==="Pers."?" Pers.":e==="Einh."?" Einh.":e==="GWh"?" GWh":e==="kt"?" kt":e==="Tsd."?" Tsd.":e==="Index"||!e?"":e==="Mrd. NZD (aus Mio.)"||e==="Mrd. NZD (aus Tsd.)"?" Mrd. NZD":e==="Mio. (aus Anzahl)"?" Mio.":e==="TWh (aus MWh)"?" TWh":e==="Mt (aus kt)"?" Mt":" "+e}
+function reihe(s){return s.einh==="TWh (aus MWh)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mt (aus kt)"?s.r.map(p=>[p[0],p[1]/1000]): s.einh==="Mrd. NZD (aus Tsd.)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mio. (aus Anzahl)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mrd. NZD (aus Mio.)"?s.r.map(p=>[p[0],p[1]/1000]):s.einh==="Mio."?s.r.map(p=>[p[0],p[1]/1e6]):s.r}
 function spark2(a){const n=a.slice(-48);const sv=el("svg",{class:"spark",viewBox:"0 0 100 30",preserveAspectRatio:"none"});
  const v=n.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;let d="";
  n.forEach((p,i)=>{const x=i/(n.length-1||1)*100,y=28-(p[1]-mn)/sp*26;d+=(i?" L":"M")+x.toFixed(1)+","+y.toFixed(1)});
@@ -496,6 +513,37 @@ $("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dat
 try{const t=localStorage.getItem("dashboard-thema");if(t)document.documentElement.dataset.theme=t}catch(e){}
 
 
+const NZNS="http://www.w3.org/2000/svg",NZC={rot:"#a63a2a",blau:"#2a6590",gruen:"#337350",gold:"#8f5f00"};
+function netzBauen(svgId,infoId,N,pos0,kanten){
+ const W=168,H=48,SX=1.2;
+ const el2=(n,a,p)=>{const e=document.createElementNS(NZNS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+ const anker=(p,s)=>s==="r"?[p[0]+W/2,p[1]]:s==="l"?[p[0]-W/2,p[1]]:s==="t"?[p[0],p[1]-H/2]:[p[0],p[1]+H/2];
+ const weg=(A,sa,B,sb,via)=>{
+  if(via)return [A].concat(via).concat([B]);
+  const ha=sa==="l"||sa==="r",hb=sb==="l"||sb==="r";
+  if(ha&&hb){const m=(A[0]+B[0])/2;return [A,[m,A[1]],[m,B[1]],B]}
+  if(!ha&&!hb){const m=(A[1]+B[1])/2;return [A,[A[0],m],[B[0],m],B]}
+  if(ha&&!hb)return [A,[B[0],A[1]],B];
+  return [A,[A[0],B[1]],B]};
+ const mitte=P=>{let seg=[];for(let i=0;i<P.length-1;i++)seg.push(Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]));
+  let best=0;seg.forEach((l,i)=>{if(l>seg[best])best=i});return [(P[best][0]+P[best+1][0])/2,(P[best][1]+P[best+1][1])/2]};
+ const pos={};for(const k in pos0)pos[k]=[pos0[k][0]*SX,pos0[k][1]];
+ const svg=document.getElementById(svgId),box=document.getElementById(infoId);svg.innerHTML="";
+ const d=el2("defs",{},svg),m=el2("marker",{id:"pfn",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},d);
+ el2("path",{d:"M0,0 L10,5 L0,10 z",fill:"#898781"},m);
+ kanten.forEach(k=>{const a=k[0],sa=k[1],b=k[2],sb=k[3],txt=k[4],op=Object.assign({},k[5]||{});
+  if(op.via)op.via=op.via.map(q=>[q[0]*SX,q[1]]);if(op.lab)op.lab=[op.lab[0]*SX,op.lab[1]];
+  const P=weg(anker(pos[a],sa),sa,anker(pos[b],sb),sb,op.via);
+  el2("path",{d:P.map((q,i)=>(i?"L":"M")+q[0]+","+q[1]).join(" "),class:"knz",stroke:op.gold?"#8f5f00":"#898781","stroke-dasharray":op.dash?"6 4":"none"},svg);
+  if(txt){const mm=op.lab||mitte(P),t=el2("text",{x:mm[0],y:mm[1]-5,"text-anchor":"middle",class:"nzl"},svg);t.textContent=txt}});
+ Object.keys(pos).forEach(k=>{const n=N[k],p=pos[k];if(!n)return;
+  const g=el2("g",{class:"nzn",tabindex:0,role:"button","aria-label":n.t},svg);
+  el2("rect",{x:p[0]-W/2,y:p[1]-H/2,width:W,height:H,rx:10,stroke:NZC[n.c],fill:NZC[n.c]},g);
+  el2("text",{x:p[0],y:p[1]-1,"text-anchor":"middle"},g).textContent=n.t;
+  el2("text",{x:p[0],y:p[1]+15,"text-anchor":"middle",class:"s"},g).textContent=n.s;
+  const f=()=>{box.innerHTML="<b>"+esc(n.t)+":</b> "+esc(n.x)};g.addEventListener("click",f);g.addEventListener("keydown",e=>{if(e.key==="Enter")f()})});
+}
+
 const F=DATA.inflation||{};
 const QU="https://www.stats.govt.nz/topics/consumers-price-index";
 Q={cpi:["Stats NZ, Consumers price index (Index-Datei, Jahresrate selbst berechnet)",QU],
@@ -514,10 +562,27 @@ function reihenBauen(){
  add("ntrad","b1","c4","Nicht handelbare Preise (Non-tradeables)",yoy(H["Non-Tradable All Groups"]||[],4),"%",1,"Jahresrate des Index der nicht handelbaren Waren und Dienste („Non-Tradable All Groups“), aus dem Index von Stats NZ berechnet.","hb");
  Object.keys(GN).forEach((k,i)=>{if(R[k])add(GID[k],"b2","c"+(i%4+1),GN[k],yoy(R[k],4),"%",1,"Jahresrate der CPI-Gruppe „"+k+"“, aus dem Index von Stats NZ berechnet. Gewicht im Warenkorb: "+pf((F.gewichte||{})[k],2)+" %.","cpi")});
 }
+const COL={};
+const HK=[{id:"hk1",n:"Wohnen und Haushalt",g:["Housing and household utilities","Household contents and services"],c:"hsl(210,55%,42%)",t:"Wohnkosten (Miete, Eigentümerkosten, Gemeindeabgaben, Energie, Instandhaltung) sowie Hausrat und Haushaltsdienste."},
+ {id:"hk2",n:"Nahrung und Genussmittel",g:["Food","Alcoholic beverages and tobacco"],c:"hsl(95,48%,34%)",t:"Nahrungsmittel (einschließlich Restaurantmahlzeiten laut Stats-NZ-Untergruppe) sowie Alkohol und Tabak."},
+ {id:"hk3",n:"Verkehr",g:["Transport"],c:"hsl(28,72%,46%)",t:"Kauf und Betrieb privater Fahrzeuge (einschließlich Treibstoff) und Personenverkehr."},
+ {id:"hk4",n:"Gesundheit, Bildung, Kommunikation",g:["Health","Education","Communication"],c:"hsl(265,40%,50%)",t:"Gesundheitsdienste und -produkte, Bildung vom Kindergarten bis zur Hochschule, Telekommunikation und Post."},
+ {id:"hk5",n:"Freizeit, Kleidung, Sonstiges",g:["Recreation and culture","Clothing and footwear","Miscellaneous goods and services"],c:"hsl(0,55%,45%)",t:"Freizeit und Kultur, Kleidung und Schuhe sowie sonstige Waren und Dienste (zum Beispiel Versicherungen, Körperpflege)."}];
+function hkBeitrag(h){const B=(F.beitrag||[]).filter(b=>b.ebene==="Group");return h.g.reduce((a,g)=>{const b=B.find(x=>x.n===g);return a+(b?b.v:0)},0)}
+function hauptKat(){
+ const W=F.gewichte||{};
+ const T=HK.map(h=>({id:h.id,n:h.n,c:h.c,w:h.g.reduce((a,g)=>a+(W[g]||0),0)}));
+ $("#w-hkl").innerHTML=T.map(x=>'<span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:middle;background:'+x.c+'"></i>'+esc(x.n)+" "+pf(x.w,1)+" %</span>").join("");
+ pillenBalken("w-hk",T,id=>{const h=HK.find(x=>x.id===id),x=T.find(y=>y.id===id);
+  const B=(F.beitrag||[]).filter(b=>b.ebene==="Group"),R=F.reihen||{};
+  const zeilen=h.g.map(g=>{const bb=B.find(b=>b.n===g),rr=R[g]?yoy(R[g],4):[];const l=rr.length?letzte(rr):null;return "<tr><td>"+esc(GN[g])+"</td><td>"+pf(W[g]||0,2)+" %</td><td>"+(l?pf(l[1],1)+" %":"–")+"</td><td>"+(bb?(bb.v>=0?"+":"")+pf(bb.v,3):"–")+"</td></tr>"}).join("");
+  zeigen(kopf("Warenkorb, zusammengefasst",h.n,h.c)+'<div class="db"><div class="gross">'+pf(x.w,1)+' %</div><div class="gsub">Anteil am CPI-Warenkorb, Dezember-2024-Quartal · Beitrag zur Jahresrate '+(hkBeitrag(h)>=0?"+":"")+pf(hkBeitrag(h),2)+' Prozentpunkte</div><h3>Was ist enthalten?</h3><p>'+esc(h.t)+'</p><h3>Bestandteile (Stats-NZ-Gruppen)</h3><table class="zt"><tr><th>Gruppe</th><th>Gewicht</th><th>Jahresrate</th><th>Beitrag (Pp)</th></tr>'+zeilen+'</table><div class="hinw">Zusammenfassung der Seite, keine Kategorie von Stats NZ. Gewicht und Beitrag sind die Summen der Gruppenwerte.</div><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">Stats NZ, Consumers price index (Gewichte: review 2024; Beiträge: Infoshare-Datei, „Percentage points contribution annual“).</p></div>')});
+}
 function gewichtKuchen(){
  const W=F.gewichte||{};
  const L=Object.keys(GN).filter(k=>W[k]!==undefined&&byId[GID[k]]).map(k=>({id:GID[k],n:GN[k],w:W[k]})).sort((a,b)=>b.w-a.w);
  L.forEach((x,i)=>{x.c=KPAL[i%KPAL.length]});
+ Object.keys(GN).forEach(k=>{const x=L.find(y=>y.id===GID[k]);if(x)COL[k]=x.c});
  kuchen("w-pie",L,{klick:id=>oeffneReihe(id),R:215,cy:320,H:640});
  $("#w-hin").textContent="Gewichte („relative importance“) der 11 Gruppen, Dezember-2024-Quartal, auf Basis der Haushaltsausgaben im Jahr bis Juni 2023 (Quelle: "+(F.gewichte_quelle||"Stats NZ")+"). Summe der veröffentlichten Werte: "+pf(L.reduce((a,x)=>a+x.w,0),2)+" % (Rundung).";
 }
@@ -525,27 +590,43 @@ function beitraege(){
  const B=(F.beitrag||[]);const gr=B.filter(b=>b.ebene==="Group");
  if(!gr.length){$("#b-liste").innerHTML="<div class='leer'>Beiträge noch nicht abgerufen.</div>";return}
  const p=gr[0].p;$("#b-meta").textContent=perL(p,[["2026-06",0],["2026-09",0]]);
- const z=gr.filter(b=>GN[b.n]).sort((a,b)=>b.v-a.v).map(b=>[GN[b.n]+" ("+(b.v>=0?"+":"")+pf(b.v,3)+" Pp)",Math.abs(b.v),b.v>=0?"c4":"c3"]);
- balkenListe($("#b-liste"),z,(v)=>pf(v,3)+" Pp");
- const sum=gr.filter(b=>GN[b.n]).reduce((a,b)=>a+b.v,0);
- $("#b-hin").textContent="Summe der 11 Gruppen: "+pf(sum,2)+" Prozentpunkte (Stats NZ, Infoshare-Datei, „Percentage points contribution annual“). Rote Balken erhöhen die Jahresrate, grüne senken sie. Die Prozentzahl rechts ist der Anteil an der Summe der Beträge.";
- const top=B.filter(b=>b.ebene!=="Group").sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,12);
+ const L=gr.filter(b=>GN[b.n]).sort((a,b)=>b.v-a.v);
+ const mx=Math.max(...L.map(x=>Math.abs(x.v)),0.01),host=$("#b-liste");host.innerHTML="";
+ L.forEach(x=>{const d=document.createElement("div");d.className="beit";d.tabIndex=0;d.setAttribute("role","button");const w=Math.abs(x.v)/mx*50,links=x.v<0,c=COL[x.n]||"var(--c1)";
+  d.innerHTML='<span><i class="sw" style="background:'+c+'"></i>'+esc(GN[x.n])+'</span><span class="ax"><b></b><i style="background:'+c+';'+(links?'right:50%':'left:50%')+';width:'+w+'%"></i></span><span style="text-align:right;font-weight:650">'+(x.v>=0?"+":"")+pf(x.v,3)+' Pp</span>';
+  d.onclick=()=>oeffneReihe(GID[x.n]);d.onkeydown=e=>{if(e.key==="Enter")oeffneReihe(GID[x.n])};host.appendChild(d)});
+ const sum=L.reduce((a,b)=>a+b.v,0);
+ $("#b-hin").textContent="Summe der 11 Gruppen: "+pf(sum,2)+" Prozentpunkte (Stats NZ, Infoshare-Datei, „Percentage points contribution annual“). Balken nach rechts erhöhen die Jahresrate, Balken nach links senken sie. Klick öffnet die Jahresrate der Gruppe.";
+ const top=B.filter(b=>b.ebene!=="Group"&&b.v!==null&&b.v!==undefined).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,12);
  const h="<tr><th>Position (Bezeichnung wie bei Stats NZ)</th><th>Ebene</th><th>Beitrag (Pp)</th></tr>"+top.map(b=>"<tr><td><b>"+esc(b.n)+"</b></td><td>"+(b.ebene==="Subgroup"?"Untergruppe":"Klasse")+"</td><td>"+(b.v>=0?"+":"")+pf(b.v,3)+"</td></tr>").join("");
  $("#b-top").innerHTML=h;
 }
 function kreislauf(){
  const j=id=>{const b=byId[id];return b?pf(letzte(b.r)[1],1)+" % zum Vorjahr ("+perL(letzte(b.r)[0],b.r)+")":"keine Daten"};
- const W=(F.gewichte||{}),bw=(F.beitrag||[]).find(b=>b.ebene==="Group"&&b.n==="Housing and household utilities");
+ const W=F.gewichte||{},BG=F.beitrag||[];
+ const bg=n=>{const b=BG.find(x=>x.ebene==="Group"&&x.n===n);return b?pf(b.v,3)+" Prozentpunkte":"keine Daten"};
+ const bs=n=>{const b=BG.find(x=>x.ebene==="Subgroup"&&x.n===n);return b?(b.v>=0?"+":"")+pf(b.v,3)+" Prozentpunkte":"keine Daten"};
+ const gw=n=>pf(W[n]||0,2)+" %";
  const N={
-  welt:{x:10,y:20,w:230,h:70,t:"Weltmarkt",s:"Importpreise, Rohstoffe",c:"rot",x2:"Preise am Weltmarkt wirken auf die handelbaren Waren und Dienste. Dieser Baustein ist eine Modellvorstellung des Schaubilds, keine eigene Messgröße."},
-  loehne:{x:10,y:240,w:230,h:70,t:"Löhne und Beschäftigung",s:"Details im Arbeitsmarkt",c:"gruen",x2:"Die Lohnentwicklung und der Arbeitsmarkt stehen in Oberthema 7. Der Baustein ist eine Modellvorstellung des Schaubilds, keine eigene Messgröße."},
-  trad:{x:380,y:20,w:240,h:70,t:"Handelbare Preise",s:"Tradeables",c:"blau",x2:"Stats NZ weist den CPI-Index der handelbaren Waren und Dienste („Tradable All Groups“) aus. Jahresrate aktuell: "+j("trad")+"."},
-  wohnen:{x:380,y:130,w:240,h:70,t:"Wohnen und Haushaltsenergie",s:"größte Gruppe im Warenkorb",c:"blau",x2:"Die Gruppe „Housing and household utilities“ hat ein Gewicht von "+pf(W["Housing and household utilities"]||0,2)+" % im Warenkorb (Dezember-2024-Quartal)"+(bw?" und trägt "+pf(bw.v,3)+" Prozentpunkte zur Jahresrate bei ("+perL(bw.p,[["2026-06",0],["2026-09",0]])+")":"")+". Jahresrate der Gruppe: "+j(GID["Housing and household utilities"])+"."},
-  ntrad:{x:380,y:240,w:240,h:70,t:"Nicht handelbare Preise",s:"Non-tradeables",c:"blau",x2:"Stats NZ weist den CPI-Index der nicht handelbaren Waren und Dienste („Non-Tradable All Groups“) aus. Jahresrate aktuell: "+j("ntrad")+"."},
-  cpi:{x:800,y:130,w:260,h:70,t:"Verbraucherpreise (CPI)",s:"Warenkorb, 11 Gruppen",c:"blau",x2:"Der CPI fasst die Preise des Warenkorbs zusammen. Jahresrate aktuell: "+j("cpi")+"; zum Vorquartal "+(byId.cpiq?pf(letzte(byId.cpiq.r)[1],1)+" %":"keine Daten")+"."},
-  zb:{x:800,y:240,w:260,h:70,t:"Zentralbank (RBNZ)",s:"Mandat und Zinsen: Oberthema 3",c:"gold",x2:"Die Zentralbank steht in Oberthema 3 (folgt). Dort kommen Mandat und Entscheidungen mit Quelle, sobald eine zugängliche Quelle vorliegt (die RBNZ-Webseite blockiert automatische Abrufe)."}
+  welt:{t:"Weltmarkt",s:"Öl, Rohstoffe, Importpreise",c:"rot",x:"Preise am Weltmarkt wirken auf die handelbaren Waren und Dienste. Dieser Baustein ist eine Modellvorstellung des Schaubilds, keine eigene Messgröße von Stats NZ."},
+  nzd:{t:"NZD-Wechselkurs",s:"Preis der Importe",c:"rot",x:"Importierte Waren werden in fremder Währung bezahlt, ein schwächerer neuseeländischer Dollar verteuert sie in NZD. Modellvorstellung: Die Seite zeigt keine Wechselkursreihe (die RBNZ-Webseite ist für Skripte gesperrt)."},
+  erwart:{t:"Inflationserwartungen",s:"Haushalte, Firmen, Märkte",c:"gruen",x:"Was Haushalte, Firmen und Marktökonomen für die Zukunft erwarten, kann in Lohn- und Preisentscheidungen eingehen. Die Daten der RBNZ-Umfrage fehlen noch (Webseite für Skripte gesperrt)."},
+  verkehr:{t:"Verkehr",s:"Treibstoff, Fahrzeuge",c:"blau",x:"Gruppe „Transport“: Gewicht "+gw("Transport")+" im Warenkorb, Beitrag zur Jahresrate "+bg("Transport")+" ("+(BG.length?perL(BG[0].p,[["2026-06",0],["2026-09",0]]):"")+"). Größte Untergruppe: „Private transport supplies and services“ (Treibstoff und Zubehör, laut Stats-NZ-Bezeichnung) mit "+bs("Private transport supplies and services")+". Jahresrate der Gruppe: "+j(GID["Transport"])+"."},
+  energie:{t:"Haushaltsenergie",s:"Strom, Gas, Brennstoffe",c:"rot",x:"Untergruppe „Household energy“ (Teil der Gruppe Wohnen und Haushaltsenergie): Beitrag zur Jahresrate "+bs("Household energy")+". Stats NZ weist die Untergruppe im Beitragsdatensatz aus."},
+  nahrung:{t:"Nahrung",s:"Lebensmittel, Restaurant",c:"blau",x:"Gruppe „Food“: Gewicht "+gw("Food")+", Beitrag zur Jahresrate "+bg("Food")+". Untergruppen: „Grocery food“ "+bs("Grocery food")+", „Restaurant meals and ready-to-eat food“ "+bs("Restaurant meals and ready-to-eat food")+". Jahresrate der Gruppe: "+j(GID["Food"])+"."},
+  wohnen:{t:"Wohnen",s:"Eigentum, Abgaben, Miete",c:"blau",x:"Gruppe „Housing and household utilities“: Gewicht "+gw("Housing and household utilities")+" (größte Gruppe), Beitrag zur Jahresrate "+bg("Housing and household utilities")+". Untergruppen: „Home ownership“ "+bs("Home ownership")+", „Property rates and related services“ (Gemeindeabgaben) "+bs("Property rates and related services")+", „Actual rentals for housing“ (tatsächliche Mieten) "+bs("Actual rentals for housing")+". Jahresrate der Gruppe: "+j(GID["Housing and household utilities"])+"."},
+  handelb:{t:"Handelbare Preise",s:"Tradeables",c:"blau",x:"Stats NZ weist den CPI-Index der handelbaren Waren und Dienste („Tradable All Groups“) aus. Jahresrate aktuell: "+j("trad")+"."},
+  nichthandelb:{t:"Nicht handelbare Preise",s:"Non-tradeables",c:"blau",x:"Stats NZ weist den CPI-Index der nicht handelbaren Waren und Dienste („Non-Tradable All Groups“) aus. Jahresrate aktuell: "+j("ntrad")+"."},
+  loehne:{t:"Löhne und Beschäftigung",s:"Details im Arbeitsmarkt",c:"gruen",x:"Die Lohnentwicklung und der Arbeitsmarkt stehen in Oberthema 7. Der Baustein ist eine Modellvorstellung des Schaubilds, keine eigene Messgröße dieser Seite."},
+  cpi:{t:"Verbraucherpreise",s:"CPI, 11 Gruppen",c:"blau",x:"Der CPI fasst die Preise des Warenkorbs zusammen. Jahresrate aktuell: "+j("cpi")+"; zum Vorquartal "+(byId.cpiq?pf(letzte(byId.cpiq.r)[1],1)+" %":"keine Daten")+"."},
+  zb:{t:"Zentralbank (RBNZ)",s:"OCR, Ziel 1 bis 3 %",c:"gold",x:"Das Inflationsziel der RBNZ liegt laut Remit bei 1 bis 3 Prozent über die mittlere Frist, mit Schwerpunkt auf dem Mittelpunkt von 2 Prozent. Mandat und Entscheidungen stehen in Oberthema 3 (Zentralbank)."},
+  nachfrage:{t:"Nachfrage, Hypotheken",s:"kurze Zinsbindung",c:"gruen",x:"Der Leitzins (OCR) wirkt über Kredit- und Hypothekenzinsen auf die Ausgaben. Neuseeländische Hypotheken laufen überwiegend mit kurzen Zinsbindungen, deshalb wirkt eine OCR-Änderung schnell auf die Haushalte (siehe Oberthema 3 und 11)."}
  };
- schaubild("kreis","ikreis",N,[["welt","trad",0],["loehne","ntrad",0],["trad","cpi",0],["wohnen","cpi",0],["ntrad","cpi",0],["cpi","zb",1]]);
+ netzBauen("kreis","ikreis",N,
+  {welt:[375,50],nzd:[715,50],erwart:[910,50],verkehr:[200,170],handelb:[550,170],loehne:[910,170],energie:[200,290],nichthandelb:[910,290],nahrung:[200,410],wohnen:[200,530],cpi:[550,530],zb:[550,650],nachfrage:[910,650]},
+  [["welt","l","verkehr","t","Treibstoff"],["welt","r","handelb","t","Weltmarktpreise"],["nzd","b","handelb","r","Importe"],["erwart","b","loehne","t","Löhne"],["loehne","b","nichthandelb","t","Personal"],
+   ["verkehr","r","cpi","l",""],["energie","r","cpi","l",""],["nahrung","r","cpi","l",""],["wohnen","r","cpi","l","Warenkorb"],["handelb","b","cpi","t","Warenkorb"],["nichthandelb","b","cpi","r","Warenkorb"],
+   ["cpi","b","zb","t","Datenlage"],["zb","r","nachfrage","l","OCR",{gold:1}],["nachfrage","r","nichthandelb","r","Nachfrage",{dash:1,gold:1,via:[[1060,650],[1060,290]],lab:[1060,470]}]]);
 }
 function infokasten0(){
  const g=id=>{const s=byId[id];return s?pf(letzte(s.r)[1],1)+" %":"–"};
@@ -556,7 +637,7 @@ function infokasten0(){
 }
 if(F&&F.reihen){
  sicher("Reihen",reihenBauen);sicher("Infokasten",infokasten0);
- sicher("Kacheln",kacheln);sicher("Kreislauf",kreislauf);sicher("Gewichte",gewichtKuchen);sicher("Beiträge",beitraege);
+ sicher("Kacheln",kacheln);sicher("Gewichte",gewichtKuchen);sicher("Hauptkategorien",hauptKat);sicher("Beiträge",beitraege);sicher("Kreislauf",kreislauf);
  const l=byId.cpi&&letzte(byId.cpi.r);
  $("#unter").innerHTML+=" · Stand der Daten: "+(l?perL(l[0],byId.cpi.r):"–")+(DATA.stand?", Datenabruf "+dts(DATA.stand):"");
  $("#stand").textContent="Datenstand: CPI "+(l?perL(l[0],byId.cpi.r):"–")+" · Quelle der Index-Datei: "+(F.quelle||"");
