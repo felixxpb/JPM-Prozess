@@ -599,7 +599,34 @@ def umwelt(alt=None):
     except Exception as e:
         print("  Strom (EMI) uebersprungen:", repr(e)[:100])
         out["strom"] = (alt or {}).get("strom")
+    try:
+        out["energie"] = um_energie()
+    except Exception as e:
+        print("  Energie (OWID/Weltbank) uebersprungen:", repr(e)[:120])
+        out["energie"] = (alt or {}).get("energie")
     return out
+
+
+def um_energie():
+    """Primaerenergie nach Energietraeger (Our World in Data auf Basis Energy Institute, TWh) und Netto-Energieimporte in % des Energieverbrauchs (Weltbank EG.IMP.CONS.ZS)."""
+    txt = get_bytes("https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv", timeout=400).decode("utf-8")
+    rows = [r for r in csv.DictReader(io.StringIO(txt)) if r["iso_code"] == "NZL"]
+    spalten = {"Öl": "oil_consumption", "Erdgas": "gas_consumption", "Kohle": "coal_consumption", "Wasserkraft": "hydro_consumption", "Wind": "wind_consumption", "Solar": "solar_consumption",
+               "Biokraftstoffe": "biofuel_consumption", "Geothermie und andere Erneuerbare": "other_renewable_consumption"}
+    reihen = {}
+    for n, c in spalten.items():
+        reihen[n] = sorted([int(r["year"]), round(float(r[c]), 2)] for r in rows if int(r["year"]) >= 1990 and r.get(c) not in (None, ""))
+    gesamt = sorted([int(r["year"]), round(float(r["primary_energy_consumption"]), 2)] for r in rows if int(r["year"]) >= 1990 and r.get("primary_energy_consumption") not in (None, ""))
+    if not gesamt:
+        raise ValueError("Primaerenergie leer")
+    jahr = gesamt[-1][0]
+    url = "https://api.worldbank.org/v2/country/NZL/indicator/EG.IMP.CONS.ZS?format=json&per_page=100&date=1990:2030"
+    wb = json.loads(get_bytes(url, timeout=60).decode("utf-8"))
+    abh = sorted([int(x["date"]), round(x["value"], 1)] for x in (wb[1] or []) if x["value"] is not None)
+    return {"jahr": jahr, "einheit": "TWh", "reihen": {k: [[str(a), b] for a, b in v] for k, v in reihen.items()}, "gesamt": [[str(a), b] for a, b in gesamt],
+            "abh": [[str(a), b] for a, b in abh],
+            "quelle": "Our World in Data (Datensatz energy-data) auf Basis des Energy Institute, Statistical Review of World Energy: Primärenergieverbrauch je Energieträger",
+            "quelle_abh": "Weltbank, World Development Indicators, EG.IMP.CONS.ZS: Energy imports, net (% of energy use)"}
 
 
 # ---------------- Teil: finanz ----------------

@@ -217,6 +217,9 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 .k.offen{border-style:dashed;opacity:.85;cursor:default}
 
 
+.kartelink{display:inline-block;padding:12px 18px;border-radius:12px;border:1.5px solid var(--achse);background:var(--flaeche);font-weight:650;color:var(--text);text-decoration:none;margin:4px 0}
+.kartelink:hover{border-color:var(--text)}
+
 .hinw{font-size:12px;color:var(--stumm);margin-top:6px}
 .kdia svg{width:100%;height:auto;display:block}
 .kdia .info{margin-top:8px;padding:10px 12px;background:var(--raster);border-radius:8px;font-size:14px;min-height:44px}
@@ -281,9 +284,28 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
   </details>
   <details>
     <summary>2 · Was noch fehlt</summary>
-    <div class="inh"><ul><li>Energiekarte mit Kraftwerken, Energiebilanz (Eigenproduktion gegen Importe; die MBIE-Seite ist gesperrt), Emissionshandel und Klimaziele sowie Wetterextreme und Schäden (z. B. Zyklon Gabrielle). Dafür suche ich zugängliche, geprüfte Quellen. Bis dahin steht hier nichts dazu.</li></ul></div>
+    <div class="inh"><ul><li>Aufteilung der Eigenproduktion und der Importe je Energieträger (die MBIE-Seite ist gesperrt), Emissionshandel und Klimaziele sowie Wetterextreme und Schäden (z. B. Zyklon Gabrielle). Dafür suche ich zugängliche, geprüfte Quellen. Bis dahin steht hier nichts dazu.</li></ul></div>
   </details>
 </section>
+
+<h2 style="font-size:15px;margin:18px 0 6px">Woher die Energie kommt</h2>
+<div class="struktur">
+  <div class="kuchenkopf"><h3>Primärenergie nach Energieträger, <span id="en-meta"></span></h3><span>Anteil am Primärenergieverbrauch in %, Klick für den Verlauf seit 1990</span></div>
+  <div class="balken2" id="en-bal" role="group" aria-label="Energieträger"></div>
+  <div class="bhin" id="en-leg" style="display:flex;gap:6px 16px;flex-wrap:wrap"></div>
+  <div id="en-liste" style="margin-top:8px"></div>
+  <div class="bhin" id="en-hin"></div>
+</div>
+<div class="struktur">
+  <div class="kuchenkopf"><h3>Netto-Importabhängigkeit bei Energie, <span id="ab-meta"></span></h3><span>Netto-Energieimporte in % des Energieverbrauchs, Klick für den Verlauf</span></div>
+  <div class="bandinhalt" id="ab-kpi" style="grid-template-columns:repeat(3,1fr)"></div>
+  <div class="bhin" id="ab-hin"></div>
+</div>
+<div class="struktur">
+  <div class="kuchenkopf"><h3>Energiekarte</h3><span>Kraftwerke nach Energiequelle, Treibstoff-Importterminal und die Leitung zwischen den Inseln</span></div>
+  <a href="nz-umwelt-karte.html" class="kartelink">Karte öffnen: Wo der Strom erzeugt wird und wo Energie ins Land kommt →</a>
+  <div class="bhin">Die Karte zeigt die Kraftwerke ab 20 Megawatt (WRI Global Power Plant Database, Daten überwiegend 2019 bis 2021), das Importterminal Marsden Point und die Gleichstromverbindung zwischen Nord- und Südinsel.</div>
+</div>
 
 <h2 style="font-size:15px;margin:18px 0 6px">Woher der Strom kommt</h2>
 <div class="struktur">
@@ -478,7 +500,9 @@ try{const t=localStorage.getItem("dashboard-thema");if(t)document.documentElemen
 
 const F=DATA.umwelt||{};
 Q={st:["Electricity Authority, EMI, Generation_MD (Summe je Monat und Brennstoff)","https://www.emi.ea.govt.nz/Wholesale/Datasets/Generation/Generation_MD"],
-   em:["Stats NZ, Greenhouse gas emissions (industry and household)","https://www.stats.govt.nz/topics/greenhouse-gas-emissions"]};
+   em:["Stats NZ, Greenhouse gas emissions (industry and household)","https://www.stats.govt.nz/topics/greenhouse-gas-emissions"],
+   en:["Our World in Data (energy-data) auf Basis des Energy Institute, Primärenergieverbrauch je Energieträger","https://ourworldindata.org/energy"],
+   enab:["Weltbank, World Development Indicators, EG.IMP.CONS.ZS (Energy imports, net, % of energy use)","https://data.worldbank.org/indicator/EG.IMP.CONS.ZS?locations=NZ"]};
 GRNAME={b1:"Stromerzeugung",b2:"Treibhausgase",b9:"Details"};
 const SB=["Wasserkraft","Geothermie","Wind","Solar","Erdgas","Kohle","Holz (Biomasse)","Diesel","Batterien","Sonstige"];
 const SEK={"AA1":"Landwirtschaft","A23":"Forstwirtschaft, Fischerei und Dienste","BB1":"Bergbau","CCZ":"Industrie","DD1":"Strom, Gas, Wasser, Abfall","EE1":"Bau","II1":"Verkehr, Post, Lagerei","ZSX":"Übrige Dienstleistungen","HH1":"Haushalte: Verkehr","HH2":"Haushalte: Heizen und Kühlen","HH3":"Haushalte: Übriges"};
@@ -491,6 +515,35 @@ function reihenBauen(){
  Object.keys(SEK).forEach((k,i)=>{if(T[k])add("es"+i,"b2","c"+(i%4+1),SEK[k],T[k].r,"kt",0,"Emissionen der Gruppe „"+T[k].name+"“ im Quartal in Kilotonnen CO2-Äquivalent, nicht saisonbereinigt (Stats NZ).","em")});
  const G=F.thg_gase||{};
  Object.keys(GAS).forEach((k,i)=>{if(G[k])add("eg"+i,"b2","c"+(i%4+1),GAS[k],G[k],"kt",0,"Emissionen des Gases „"+k+"“ im Quartal in Kilotonnen CO2-Äquivalent, alle Branchen und Haushalte, nicht saisonbereinigt (Stats NZ).","em")});
+}
+
+const EN=["Öl","Erdgas","Kohle","Wasserkraft","Wind","Solar","Biokraftstoffe","Geothermie und andere Erneuerbare"];
+const ENF={"Öl":"hsl(28,72%,42%)","Erdgas":"hsl(40,85%,48%)","Kohle":"hsl(0,0%,38%)","Wasserkraft":"hsl(210,60%,44%)","Wind":"hsl(190,65%,42%)","Solar":"hsl(50,85%,48%)","Biokraftstoffe":"hsl(95,45%,38%)","Geothermie und andere Erneuerbare":"hsl(335,55%,48%)"};
+const ENT={"Öl":"Erdöl und Erdölprodukte (Benzin, Diesel, Flugtreibstoff u. a.).","Erdgas":"Erdgas.","Kohle":"Kohle.","Wasserkraft":"Wasserkraft, in Primärenergie umgerechnet.","Wind":"Windkraft, in Primärenergie umgerechnet.","Solar":"Sonnenenergie, in Primärenergie umgerechnet.","Biokraftstoffe":"Biokraftstoffe.","Geothermie und andere Erneuerbare":"Erdwärme und weitere erneuerbare Quellen (die Quelle weist Erdwärme nicht einzeln aus)."};
+function energieMix(){
+ const E=F.energie;if(!E||!E.reihen){$("#en-bal").parentNode.insertAdjacentHTML("afterbegin","<div class='leer'>Die Energiedaten werden mit dem nächsten Datenabruf geladen.</div>");return}
+ const lastv=r=>r&&r.length?letzte(r):null;
+ EN.forEach((k,i)=>{if(E.reihen[k]&&E.reihen[k].length)add("en"+i,"b9","c"+(i%4+1),"Primärenergie: "+k,E.reihen[k],"TWh",1,(ENT[k]||"")+" Primärenergieverbrauch in Terawattstunden pro Jahr (Our World in Data auf Basis des Energy Institute).","en")});
+ if(E.gesamt)add("en_ges","b9","c1","Primärenergieverbrauch insgesamt",E.gesamt,"TWh",0,"Primärenergieverbrauch aller Energieträger in Terawattstunden pro Jahr (Our World in Data auf Basis des Energy Institute).","en");
+ if(E.abh&&E.abh.length)add("en_abh","b9","c2","Netto-Energieimporte in % des Energieverbrauchs",E.abh,"%",1,"Weltbank-Kennzahl „Energy imports, net (% of energy use)“: Energieverbrauch minus Eigenproduktion, in Prozent des Verbrauchs. Negative Werte bedeuten Nettoexporteur.","enab");
+ const L=EN.map((k,i)=>({id:"en"+i,k:k,n:k,v:(lastv(E.reihen[k])||[0,0])[1]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+ const sum=L.reduce((a,x)=>a+x.v,0);
+ const T=L.map(x=>({id:x.id,n:x.n,c:ENF[x.k],w:x.v/sum*100}));
+ pillenBalken("en-bal",T,id=>oeffneReihe(id));
+ $("#en-leg").innerHTML=T.map(x=>'<span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:middle;background:'+x.c+'"></i>'+esc(x.n)+" "+pf(x.w,1)+" %</span>").join("");
+ const fos=["Öl","Erdgas","Kohle"].reduce((a,k)=>a+((L.find(x=>x.k===k)||{}).v||0),0);
+ $("#en-meta").textContent=E.jahr+", "+pf(sum,0)+" TWh";
+ balkenListe($("#en-liste"),L.map((x,i)=>[x.n,x.v,"c"+(i%4+1)]),v=>pf(v,0)+" TWh");
+ $("#en-hin").textContent="Primärenergieverbrauch nach Energieträger im Jahr "+E.jahr+" (Quelle: "+E.quelle+"). Fossile Energieträger (Öl, Erdgas, Kohle) zusammen: "+pf(fos/sum*100,1)+" %. Die Werte für Wasser, Wind, Sonne und die übrigen Erneuerbaren sind höher als die erzeugte Strommenge, weil die Quelle sie auf den Brennstoffeinsatz eines Wärmekraftwerks umrechnet (Substitutionsmethode laut Hinweis von Our World in Data). Anteile sind deshalb nicht mit dem Strommix unten vergleichbar. Klick auf einen Balken öffnet den Verlauf seit 1990.";
+ const ab=lastv(E.abh),vj=E.abh&&E.abh.length>1?E.abh[E.abh.length-2]:null,mx=E.abh?E.abh.reduce((a,p)=>p[1]>a[1]?p:a,E.abh[0]):null;
+ if(ab){
+  $("#ab-kpi").innerHTML='<button class="k c2" type="button" id="ab-k1"><div class="kt"><span class="kn">Netto-Importabhängigkeit</span><span class="kd">'+ab[0]+'</span></div><div class="kw">'+pf(ab[1],1)+' %</div><div class="ks">'+(vj?"Vorjahr "+pf(vj[1],1)+" %":"")+'</div></button>'
+   +'<div class="k c1" style="cursor:default"><div class="kt"><span class="kn">Anteil fossiler Energieträger</span><span class="kd">'+E.jahr+'</span></div><div class="kw">'+pf(fos/sum*100,1)+' %</div><div class="ks">Öl, Erdgas, Kohle am Primärenergieverbrauch</div></div>'
+   +(mx?'<div class="k c3" style="cursor:default"><div class="kt"><span class="kn">Höchster Wert der Reihe</span><span class="kd">'+mx[0]+'</span></div><div class="kw">'+pf(mx[1],1)+' %</div><div class="ks">Reihe der Weltbank (ab 1995)</div></div>':"");
+  $("#ab-k1").onclick=()=>oeffneReihe("en_abh");
+  $("#ab-meta").textContent=ab[0];
+ }
+ $("#ab-hin").textContent="Netto-Importabhängigkeit = (Energieverbrauch minus Eigenproduktion) geteilt durch den Energieverbrauch, laut Weltbank (World Development Indicators, EG.IMP.CONS.ZS). Neuseeland erzeugt selbst Strom aus Wasserkraft, Erdwärme und Wind (siehe Strommix unten); Erdölerzeugnisse sind laut Handelsseite (Oberthema 5) die größte Einzelware der Warenimporte. Eine Aufteilung der Eigenproduktion und der Importe je Energieträger liefert die Quelle nicht (die Energiebilanz des Wirtschaftsministeriums MBIE ist für Skripte gesperrt).";
 }
 function stromKuchen(){
  const S0=F.strom||{};const L=[];let d="";
@@ -527,7 +580,7 @@ function infokasten0(){
 if(F&&(F.strom||F.thg_sektoren)){
  sicher("Reihen",reihenBauen);sicher("Infokasten",infokasten0);
  sicher("Kacheln",()=>{Object.keys(S).forEach(id=>{if(S[id].band!=="b9")kachelBauen(S[id])})});
- sicher("Strom",stromKuchen);sicher("Emissionen",emKuchen);sicher("Gase",gasListe);
+ sicher("Energie",energieMix);sicher("Strom",stromKuchen);sicher("Emissionen",emKuchen);sicher("Gase",gasListe);
  const l=byId.sb0&&letzte(byId.sb0.r);
  $("#unter").innerHTML+=" · Stand der Daten: "+(l?mon(datumOK(l[0])):"–")+(DATA.stand?", Datenabruf "+dts(DATA.stand):"");
  $("#stand").textContent="Datenstand: Strom "+(l?mon(datumOK(l[0])):"–")+", Treibhausgase "+(byId.e_ges?perL(letzte(byId.e_ges.r)[0],byId.e_ges.r):"–");
