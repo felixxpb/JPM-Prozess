@@ -216,6 +216,24 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 .fluss .pf{fill:none;stroke:var(--achse);stroke-width:1.8}
 .k.offen{border-style:dashed;opacity:.85;cursor:default}
 
+.nbar{display:flex;height:26px;border-radius:7px;overflow:hidden;margin:6px 0;border:1px solid var(--rand)}
+.nbar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap}
+.dem4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){.dem4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.dem4{grid-template-columns:1fr}}
+.dem4 .dp{border:1px solid var(--rand);border-radius:10px;padding:8px 10px;background:var(--flaeche)}
+.dem4 h4{margin:0 0 2px;font-size:14px}.dem4 .ds{font-size:12px;color:var(--text2);margin-bottom:4px}
+.glist{margin:4px 0 2px}
+.glist .gz{display:grid;grid-template-columns:minmax(150px,300px) 1fr 100px 90px;gap:12px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer;outline:none}
+.glist .gz:hover,.glist .gz:focus-visible{background:var(--hb,rgba(128,128,128,.12))}
+.glist .gz b{font-size:14px}
+.glist .gb{height:13px;border-radius:7px;background:hsl(210,55%,45%);overflow:hidden}
+.glist .gb i{display:block;height:100%;background:hsl(335,55%,52%)}
+.glist .gp{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}.glist .gn{text-align:right;color:var(--text2);font-variant-numeric:tabular-nums;font-size:14px}
+@media(max-width:700px){.glist .gz{grid-template-columns:1fr 90px;grid-template-areas:"a a" "b c"}.glist .gz b{grid-area:a}.glist .gn{display:none}}
+.pyr{width:100%;max-width:860px;height:auto;display:block;margin:6px auto}
+.pyr text{font-size:12px;fill:var(--text)}.pyr .m{fill:hsl(210,55%,45%)}.pyr .f{fill:hsl(335,55%,52%)}.pyr .z{fill:var(--text2);font-size:11px}
+.dem4 .dp{border:1px solid var(--rand);border-radius:10px;padding:8px 10px;background:var(--flaeche)}
 
 .hinw{font-size:12px;color:var(--stumm);margin-top:6px}
 .kdia svg{width:100%;height:auto;display:block}
@@ -294,7 +312,25 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 <div class="struktur">
   <div class="kuchenkopf"><h3>Erwerbstätige nach Branche, <span id="br-meta"></span></h3><span>Anteil an den Erwerbstätigen in %, nicht saisonbereinigt, Klick für den Verlauf</span></div>
   <svg class="pie" id="br-pie" viewBox="-110 0 1320 640" role="img" aria-label="Kuchendiagramm der Erwerbstätigen nach Branche"></svg>
+  <div class="bandkopf" style="margin-top:12px">Zusammengefasst: Hauptbereiche</div>
+  <div class="balken2" id="br-hk" role="group" aria-label="Hauptbereiche"></div>
+  <div class="bhin" id="br-hkl" style="display:flex;gap:6px 16px;flex-wrap:wrap"></div>
+  <div class="bandkopf" style="margin-top:12px">Zusammengefasst: Güterproduktion, Dienstleistungen, öffentlich geprägte Bereiche</div>
+  <div class="balken2" id="br-bl" role="group" aria-label="Drei Blöcke"></div>
+  <div class="bhin" id="br-blt"></div>
   <div class="bhin" id="br-hin"></div>
+</div>
+<h2 style="font-size:15px;margin:18px 0 6px">Wer arbeitet wo? Alter und Geschlecht der Erwerbstätigen</h2>
+<div class="struktur">
+  <div class="kuchenkopf"><h3>Alter und Geschlecht der Erwerbstätigen, <span id="dm-meta"></span></h3><span>Erwerbstätige in Tausend, nicht saisonbereinigt</span></div>
+  <div class="bandkopf" style="margin-top:8px">Alterspyramide: Männer links, Frauen rechts</div>
+  <svg class="pyr" id="dm-pyr" viewBox="0 0 760 400" role="img" aria-label="Alterspyramide der Erwerbstätigen nach Geschlecht"></svg>
+  <div class="dem-kpi" id="dm-kpi" style="font-size:13px;color:var(--text2);margin:8px 2px"></div>
+  <div class="bandkopf" style="margin-top:14px">Männer und Frauen nach Bereich (Anteil an den Erwerbstätigen der Gruppe in %)</div>
+  <div class="dem4" id="dm-sex"></div>
+  <div class="bandkopf" style="margin-top:14px">Nach Branche: Anteil Frauen (rosa) und Männer (blau), Zeile anklicken für den Verlauf</div>
+  <div class="glist" id="dm-tab"></div>
+  <div class="bhin" id="dm-hin"></div>
 </div>
 <div class="struktur">
   <div class="kuchenkopf"><h3>Branchen mit Frauenanteil und Veränderung</h3><span>Zeile anklicken: Verlauf</span></div>
@@ -396,9 +432,9 @@ const SCT=id=>"https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid="+id+"01";
 let Q={},GRNAME={};
 function add(id,band,c,n,r,einh,d,was,q){if(!r||r.length<2||!Q[q])return;S[id]={id:id,band:band,c:c,n:n,r:r,einh:einh,d:d,was:was,qn:Q[q][0],qu:Q[q][1]};byId[id]=S[id]}
 function yoy(r,st){const o=[];for(let i=st;i<r.length;i++){if(r[i-st][1])o.push([r[i][0],Math.round((r[i][1]/r[i-st][1]-1)*1000)/10])}return o}
-function zahl(s,v,d){const e=s.einh;d=d===undefined?s.d:d;if(e==="%")return pf(v,d)+" %";if(e==="CAD")return pf(v,0)+" CAD";if(e==="NZD")return pf(v,0)+" NZD";if(e==="Pers.")return pf(v,0)+" Pers.";if(e==="Einh.")return pf(v,0)+" Einh.";if(e==="Tsd.")return pf(v,d)+" Tsd.";if(e==="Mio.")return pf(v/1e6,d)+" Mio.";
+function zahl(s,v,d){const e=s.einh;d=d===undefined?s.d:d;if(e==="%")return pf(v,d)+" %";if(e==="CAD")return pf(v,0)+" CAD";if(e==="NZD")return pf(v,0)+" NZD";if(e==="Pers.")return pf(v,0)+" Pers.";if(e==="Einh.")return pf(v,0)+" Einh.";if(e==="GWh")return pf(v,0)+" GWh";if(e==="kt")return pf(v,0)+" kt CO2e";if(e==="Tsd.")return pf(v,d)+" Tsd.";if(e==="Mio.")return pf(v/1e6,d)+" Mio.";
  if(e==="Mrd. NZD (aus Mio.)")return pf(v/1000,d)+" Mrd. NZD";if(e==="TWh (aus MWh)")return pf(v/1e6,d)+" TWh";if(e==="Mt (aus kt)")return pf(v/1000,d)+" Mt";if(e==="Mrd. NZD (aus Tsd.)")return pf(v/1e6,d)+" Mrd. NZD";if(e==="Mio. (aus Anzahl)")return pf(v/1e6,d)+" Mio.";if(e==="Index"||!e)return pf(v,d);return pf(v,d)+" "+e}
-function einhSuffix(s){const e=s.einh;return e==="%"?" %":e==="CAD"?" CAD":e==="NZD"?" NZD":e==="Pers."?" Pers.":e==="Einh."?" Einh.":e==="Tsd."?" Tsd.":e==="Index"||!e?"":e==="Mrd. NZD (aus Mio.)"||e==="Mrd. NZD (aus Tsd.)"?" Mrd. NZD":e==="Mio. (aus Anzahl)"?" Mio.":e==="TWh (aus MWh)"?" TWh":e==="Mt (aus kt)"?" Mt":" "+e}
+function einhSuffix(s){const e=s.einh;return e==="%"?" %":e==="CAD"?" CAD":e==="NZD"?" NZD":e==="Pers."?" Pers.":e==="Einh."?" Einh.":e==="GWh"?" GWh":e==="kt"?" kt":e==="Tsd."?" Tsd.":e==="Index"||!e?"":e==="Mrd. NZD (aus Mio.)"||e==="Mrd. NZD (aus Tsd.)"?" Mrd. NZD":e==="Mio. (aus Anzahl)"?" Mio.":e==="TWh (aus MWh)"?" TWh":e==="Mt (aus kt)"?" Mt":" "+e}
 function reihe(s){return s.einh==="TWh (aus MWh)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mt (aus kt)"?s.r.map(p=>[p[0],p[1]/1000]): s.einh==="Mrd. NZD (aus Tsd.)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mio. (aus Anzahl)"?s.r.map(p=>[p[0],p[1]/1e6]):s.einh==="Mrd. NZD (aus Mio.)"?s.r.map(p=>[p[0],p[1]/1000]):s.einh==="Mio."?s.r.map(p=>[p[0],p[1]/1e6]):s.r}
 function spark2(a){const n=a.slice(-48);const sv=el("svg",{class:"spark",viewBox:"0 0 100 30",preserveAspectRatio:"none"});
  const v=n.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;let d="";
@@ -501,7 +537,7 @@ Q={hlfs:["Stats NZ, Labour market statistics (Household Labour Force Survey, sai
    qes:["Stats NZ, Labour market statistics (Quarterly Employment Survey)",QU],
    lci:["Stats NZ, Labour market statistics (Salary and wage rates, Labour cost index)",QU],
    mig:["Stats NZ, International migration (Langzeit-Migranten, monatlich)","https://www.stats.govt.nz/topics/migration"]};
-GRNAME={b1:"Arbeitsmarkt",b2:"Verdienste und Löhne",b3:"Wanderung",b9:"Regionen"};
+GRNAME={b1:"Arbeitsmarkt",b2:"Verdienste und Löhne",b3:"Wanderung",b9:"Regionen, Branchen und Altersgruppen"};
 const BN={"Agriculture, Forestry and Fishing":"Land- und Forstwirtschaft, Fischerei","Arts, Recreation and Other Services":"Kunst, Freizeit und sonstige Dienste","Construction":"Bau",
  "Education and Training":"Bildung","Electricity, Gas, Water and Waste Services":"Strom, Gas, Wasser, Abfall","Financial and Insurance Services":"Finanz und Versicherung","Health Care and Social Assistance":"Gesundheit und Soziales",
  "Information Media and Telecommunications":"Medien und Telekommunikation","Manufacturing":"Industrie (verarbeitendes Gewerbe)","Mining":"Bergbau","Not Specified":"ohne Angabe",
@@ -540,7 +576,7 @@ function branchenKuchen(){
  const L=Object.keys(BN).map((k,i)=>({k:k,id:"br"+i,n:BN[k],w:byId["br"+i]?letzte(byId["br"+i].r)[1]:0})).filter(x=>x.w>0&&x.k!=="Not Specified");
  L.sort((a,b)=>b.w-a.w);L.forEach((x,i)=>{x.c=KPAL[i%KPAL.length]});
  const sum=L.reduce((a,x)=>a+x.w,0);
- kuchen("br-pie",L,{klick:id=>oeffneReihe(id),R:215,cy:320,H:640});
+ kuchen("br-pie",L.map(x=>Object.assign({},x,{w:x.w/sum*100})),{klick:id=>oeffneReihe(id),R:215,cy:320,H:640});
  const d=byId.br0?perL(letzte(byId.br0.r)[0],byId.br0.r):"";$("#br-meta").textContent=d+", "+pf(sum,0)+" Tsd. Erwerbstätige";
  $("#br-hin").textContent="Erwerbstätige nach Branche (ANZSIC06), beide Geschlechter, Haushaltsbefragung von Stats NZ, nicht saisonbereinigt. Anteile an der Summe der gezeigten Branchen ("+pf(sum,0)+" Tsd.); „ohne Angabe“ ist nicht enthalten.";
  const rows=Object.keys(BN).map((k,i)=>({k:k,i:i})).filter(x=>byId["br"+x.i]&&x.k!=="Not Specified").map(x=>{
@@ -548,6 +584,65 @@ function branchenKuchen(){
   return {k:"br"+x.i,c:["<b>"+BN[x.k]+"</b>",fz(wert("br"+x.i),1," Tsd."),fz(fa,0," %"),fp(yoyId("br"+x.i))]}});
  rows.sort((a,b)=>wert(b.k)-wert(a.k));
  tabelle($("#br-tab"),["Branche","Erwerbstätige","Frauenanteil","zum Vorjahr"],rows,id=>oeffneReihe(id));
+}
+const HK=[{id:"h1",n:"Land- und Forstwirtschaft, Fischerei",k:["Agriculture, Forestry and Fishing"],c:"hsl(95,45%,38%)"},
+ {id:"h2",n:"Bergbau",k:["Mining"],c:"hsl(28,72%,46%)"},
+ {id:"h3",n:"Industrie, Energie und Wasser",k:["Manufacturing","Electricity, Gas, Water and Waste Services"],c:"hsl(15,60%,42%)"},
+ {id:"h4",n:"Bau",k:["Construction"],c:"hsl(40,65%,44%)"},
+ {id:"h5",n:"Handel, Gastgewerbe, Verkehr",k:["Wholesale Trade","Retail Trade and Accommodation","Transport, Postal and Warehousing"],c:"hsl(205,55%,42%)"},
+ {id:"h6",n:"Medien und Kommunikation",k:["Information Media and Telecommunications"],c:"hsl(190,55%,38%)"},
+ {id:"h7",n:"Finanz- und Versicherungsdienste",k:["Financial and Insurance Services"],c:"hsl(245,40%,50%)"},
+ {id:"h8",n:"Immobilien",k:["Rental, Hiring and Real Estate Services"],c:"hsl(270,35%,50%)"},
+ {id:"h9",n:"Unternehmensdienste",k:["Professional, Scientific, Technical, Administrative and Support Services"],c:"hsl(300,35%,45%)"},
+ {id:"h10",n:"Verwaltung, Bildung, Gesundheit",k:["Public Administration and Safety","Education and Training","Health Care and Social Assistance"],c:"hsl(150,45%,34%)"},
+ {id:"h11",n:"Kunst und sonstige Dienste",k:["Arts, Recreation and Other Services"],c:"hsl(330,45%,48%)"}];
+const BLK={w:{n:"Güterproduktion",c:"hsl(28,72%,46%)",k:["Agriculture, Forestry and Fishing","Mining","Manufacturing","Electricity, Gas, Water and Waste Services","Construction"],t:"Land- und Forstwirtschaft, Fischerei, Bergbau, Industrie, Energie, Wasser, Abfall und Bau."},
+ d:{n:"Dienstleistungen",c:"hsl(205,55%,42%)",k:["Wholesale Trade","Retail Trade and Accommodation","Transport, Postal and Warehousing","Information Media and Telecommunications","Financial and Insurance Services","Rental, Hiring and Real Estate Services","Professional, Scientific, Technical, Administrative and Support Services","Arts, Recreation and Other Services"],t:"Groß- und Einzelhandel, Gastgewerbe, Verkehr, Medien, Finanzen, Immobilien, Unternehmensdienste, Kunst und sonstige Dienste."},
+ o:{n:"Öffentlich geprägte Bereiche",c:"hsl(150,45%,34%)",k:["Public Administration and Safety","Education and Training","Health Care and Social Assistance"],t:"Öffentliche Verwaltung und Sicherheit, Bildung sowie Gesundheits- und Sozialwesen. Der Begriff bedeutet nicht, dass alle Stellen beim Staat liegen: auch private Schulen, Kliniken und Pflegedienste gehören dazu."}};
+const bwert=k=>{const i=Object.keys(BN).indexOf(k),s=byId["br"+i];return s?letzte(s.r)[1]:0};
+const bsex=(k,sx)=>{const r=((F.branchen||{})[k]||{})[sx];return r&&r.length?letzte(r)[1]:0};
+function oeffneSummeBr(titel,gr,farbe,keys,text){
+ const lst=keys.map(k=>({k:k,n:BN[k],w:bwert(k),i:Object.keys(BN).indexOf(k)})).filter(x=>x.w>0).sort((a,b)=>b.w-a.w);
+ const tot=Object.keys(BN).filter(k=>k!=="Not Specified").reduce((a,k)=>a+bwert(k),0),sum=lst.reduce((a,x)=>a+x.w,0);
+ zeigen(kopf(gr,titel,farbe)+'<div class="db"><div class="gross">'+pf(sum/tot*100,1)+' %</div><div class="gsub">Anteil an allen Erwerbstätigen (ohne „ohne Angabe“), '+pf(sum,0)+' Tsd. Erwerbstätige</div><p>'+esc(text)+'</p><h3>Bestandteile</h3><table class="zt">'+lst.map(x=>'<tr class="klick" data-i="'+x.i+'"><td>'+esc(x.n)+'</td><td class="z">'+pf(x.w,0)+' Tsd.</td><td class="z"><b>'+pf(x.w/tot*100,1)+' %</b></td></tr>').join("")+'</table><div class="hinw">Zeile anklicken: Verlauf der Branche.</div><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">Stats NZ, Labour market statistics (Household Labour Force Survey, Erwerbstätige nach Branche ANZSIC06, nicht saisonbereinigt).</p></div>');
+ document.querySelectorAll("#drawer tr.klick").forEach(r=>r.addEventListener("click",()=>oeffneReihe("br"+r.dataset.i)));
+}
+function branchenGruppen(){
+ const alle=Object.keys(BN).filter(k=>k!=="Not Specified"),tot=alle.reduce((a,k)=>a+bwert(k),0);
+ const H=HK.map(h=>({id:h.id,n:h.n,c:h.c,w:h.k.reduce((a,k)=>a+bwert(k),0)/tot*100}));
+ pillenBalken("br-hk",H,id=>{const h=HK.find(x=>x.id===id);oeffneSummeBr(h.n,"Hauptbereich",h.c,h.k,"Zusammenfassung der Branchen: "+h.k.map(k=>BN[k]).join(", ")+".")});
+ $("#br-hkl").innerHTML=H.map(x=>'<span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:middle;background:'+x.c+'"></i>'+esc(x.n)+" "+pf(x.w,1)+" %</span>").join("");
+ const D=["w","d","o"].map(g=>({id:"g_"+g,n:BLK[g].n,c:BLK[g].c,g:g,w:BLK[g].k.reduce((a,k)=>a+bwert(k),0)/tot*100}));
+ pillenBalken("br-bl",D,id=>{const d=D.find(x=>x.id===id);oeffneSummeBr(d.n,"Zusammengefasst",d.c,BLK[d.g].k,BLK[d.g].t)});
+ $("#br-blt").textContent="Die drei Blöcke fassen die Stats-NZ-Branchen nach ihrer Art zusammen (Einteilung dieser Seite, keine Kategorie von Stats NZ). "+D.map(d=>d.n+": "+pf(d.w,1)+" %").join(" · ")+". Klick auf einen Balken öffnet die Bestandteile.";
+}
+const AGR=[["15 bis 19","Aged 15-19 Years"],["20 bis 24","Aged 20-24 Years"],["25 bis 29","Aged 25-29 Years"],["30 bis 34","Aged 30-34 Years"],["35 bis 39","Aged 35-39 Years"],["40 bis 44","Aged 40-44 Years"],["45 bis 49","Aged 45-49 Years"],["50 bis 54","Aged 50-54 Years"],["55 bis 59","Aged 55-59 Years"],["60 bis 64","Aged 60-64 Years"],["65 bis 69","Aged 65-69 Years"],["70 und älter","Aged 70 Years and Over"]];
+function sexBalken(m,f){const T=m+f,pm=m/T*100,pw=f/T*100;return '<div class="nbar" role="img" aria-label="Männer '+pf(pm,1)+' Prozent, Frauen '+pf(pw,1)+' Prozent"><i style="width:'+pm+'%;background:hsl(210,55%,45%)">'+(pm<28?"":"Männer ")+pf(pm,1)+' %</i><i style="width:'+pw+'%;background:hsl(335,55%,52%)">'+(pw<28?"":"Frauen ")+pf(pw,1)+' %</i></div>'}
+function demografie(){
+ const AGS=F.alter_geschlecht||{};
+ if(!AGS.Male){$("#dm-pyr").parentNode.insertAdjacentHTML("afterbegin","<div class='leer'>Die Altersverteilung wird mit dem nächsten Datenabruf geladen.</div>")}
+ else{
+  const val=(sx,a)=>{const r=(AGS[sx]||{})[a];return r&&r.length?letzte(r)[1]:0};
+  const st=(AGS.Male[AGR[0][1]]||[]).length?letzte(AGS.Male[AGR[0][1]])[0]:"";
+  const mx=Math.max(...AGR.map(g=>Math.max(val("Male",g[1]),val("Female",g[1]))),1),W=760,mid=W/2,lab=64,sc=(mid-lab-40)/mx,rh=29;
+  let h="";AGR.slice().reverse().forEach((g,j)=>{const y=6+j*rh,m=val("Male",g[1]),f=val("Female",g[1]);
+   h+='<rect class="m" x="'+(mid-lab-m*sc)+'" y="'+y+'" width="'+(m*sc)+'" height="22" rx="3"><title>Männer '+g[0]+': '+pf(m,1)+' Tsd.</title></rect><text class="z" text-anchor="end" x="'+(mid-lab-m*sc-4)+'" y="'+(y+16)+'">'+pf(m,0)+'</text>'
+    +'<rect class="f" x="'+(mid+lab)+'" y="'+y+'" width="'+(f*sc)+'" height="22" rx="3"><title>Frauen '+g[0]+': '+pf(f,1)+' Tsd.</title></rect><text class="z" x="'+(mid+lab+f*sc+4)+'" y="'+(y+16)+'">'+pf(f,0)+'</text>'
+    +'<text text-anchor="middle" x="'+mid+'" y="'+(y+16)+'">'+g[0]+'</text>'});
+  h+='<text x="'+(mid-lab-10)+'" y="'+(6+12*rh+12)+'" text-anchor="end" style="font-weight:700">Männer</text><text x="'+(mid+lab+10)+'" y="'+(6+12*rh+12)+'" style="font-weight:700">Frauen</text>';
+  $("#dm-pyr").setAttribute("viewBox","0 0 "+W+" "+(12*rh+30));$("#dm-pyr").innerHTML=h;
+  $("#dm-meta").textContent=perL(st,[["2026-06",0],["2026-09",0]]);
+  const tm=AGR.reduce((a,g)=>a+val("Male",g[1]),0),tf=AGR.reduce((a,g)=>a+val("Female",g[1]),0),j=AGR.slice(0,2).reduce((a,g)=>a+val("Male",g[1])+val("Female",g[1]),0),al=AGR.slice(8).reduce((a,g)=>a+val("Male",g[1])+val("Female",g[1]),0);
+  $("#dm-kpi").innerHTML="Erwerbstätige insgesamt (Summe der Altersgruppen): <b>"+pf(tm+tf,0)+" Tsd.</b> · Frauenanteil <b>"+pf(tf/(tm+tf)*100,1)+" %</b> · unter 25 Jahre <b>"+pf(j/(tm+tf)*100,1)+" %</b> · 55 Jahre und älter <b>"+pf(al/(tm+tf)*100,1)+" %</b>";
+ }
+ const alle=Object.keys(BN).filter(k=>k!=="Not Specified");
+ const mk=(de,s,keys)=>({de:de,s:s,m:keys.reduce((a,k)=>a+bsex(k,"Male"),0),f:keys.reduce((a,k)=>a+bsex(k,"Female"),0)});
+ const G=[mk("Insgesamt","Alle Branchen",alle),mk(BLK.w.n,"Land, Bergbau, Industrie, Energie, Bau",BLK.w.k),mk(BLK.d.n,"Handel, Verkehr, Finanzen, Unternehmen, Sonstige",BLK.d.k),mk(BLK.o.n,"Verwaltung, Bildung, Gesundheit",BLK.o.k)];
+ $("#dm-sex").innerHTML=G.map(g=>'<div class="dp"><h4>'+g.de+'</h4><div class="ds">'+g.s+'</div>'+sexBalken(g.m,g.f)+'<div class="ds">Männer '+pf(g.m,0)+' Tsd. · Frauen '+pf(g.f,0)+' Tsd.</div></div>').join("");
+ const T0=alle.map(k=>({k:k,i:Object.keys(BN).indexOf(k),m:bsex(k,"Male"),f:bsex(k,"Female")})).filter(x=>x.m+x.f>0).sort((a,b)=>(b.m+b.f)-(a.m+a.f));
+ $("#dm-tab").innerHTML=T0.map(x=>{const fa=x.f/(x.m+x.f)*100;return '<div class="gz" role="button" tabindex="0" data-i="'+x.i+'" aria-label="'+esc(BN[x.k])+', Frauenanteil '+pf(fa,0)+' Prozent"><b>'+esc(BN[x.k])+'</b><div class="gb"><i style="width:'+fa.toFixed(1)+'%"></i></div><span class="gp">'+pf(fa,0)+' % Frauen</span><span class="gn">'+pf(x.m+x.f,0)+' Tsd.</span></div>'}).join("");
+ document.querySelectorAll("#dm-tab .gz").forEach(r=>{const f=()=>oeffneReihe("br"+r.dataset.i);r.addEventListener("click",f);r.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}})});
+ $("#dm-hin").textContent="Quelle: Stats NZ, Labour market statistics (Household Labour Force Survey: Erwerbstätige nach Alter und Geschlecht, Erwerbstätige nach Geschlecht und Branche, nicht saisonbereinigt). Die Alters- und Branchenzahlen sind Stichprobenwerte und schwanken von Quartal zu Quartal. Eine Altersverteilung je Branche veröffentlicht Stats NZ in dieser Datei nicht (nur Geschlecht je Branche und Alter insgesamt); sie steht in der Volkszählung (Census) und in der Datenbank Aotearoa Data Explorer, die einen Zugangsschlüssel verlangt.";
 }
 function regionTabelle(){
  const R=F.regionen||{};
@@ -578,7 +673,7 @@ function infokasten0(){
 if(F&&F.haupt){
  sicher("Reihen",reihenBauen);sicher("Infokasten",infokasten0);
  sicher("Kacheln",()=>{Object.keys(S).forEach(id=>{if(S[id].band!=="b9")kachelBauen(S[id])})});
- sicher("Branchen",branchenKuchen);sicher("Regionen",regionTabelle);sicher("Alter",alterTabelle);sicher("Wanderung",wanderung);
+ sicher("Branchen",branchenKuchen);sicher("Gruppen",branchenGruppen);sicher("Demografie",demografie);sicher("Regionen",regionTabelle);sicher("Alter",alterTabelle);sicher("Wanderung",wanderung);
  const l=byId.alq&&letzte(byId.alq.r);
  $("#unter").innerHTML+=" · Stand der Daten: "+(l?perL(l[0],byId.alq.r):"–")+(DATA.stand?", Datenabruf "+dts(DATA.stand):"");
  $("#stand").textContent="Datenstand: Haushaltsbefragung "+(l?perL(l[0],byId.alq.r):"–")+", Verdienste "+(byId.wv?perL(letzte(byId.wv.r)[0],byId.wv.r):"–")+", Wanderung "+(byId.ms?perL(letzte(byId.ms.r)[0],byId.ms.r):"–");

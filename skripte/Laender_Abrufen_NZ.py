@@ -406,6 +406,98 @@ def verbraucher(alt=None):
     except Exception as e:
         print("  Haushaltskonten uebersprungen:", repr(e)[:100])
         out["haushalte"] = (alt or {}).get("haushalte")
+    for name, fn in (("ausgaben", hes_ausgaben), ("einkommen", hh_einkommen), ("vermoegen_umfrage", hh_vermoegen), ("bevoelkerung", bevoelkerung_regionen)):
+        try:
+            out[name] = fn()
+        except Exception as e:
+            print("  " + name + " uebersprungen:", repr(e)[:120])
+            out[name] = (alt or {}).get(name)
+    return out
+
+
+def zip_aus_liste(titel):
+    t, u = csv_link(titel, "")
+    return t, zipfile.ZipFile(io.BytesIO(get_bytes(u, timeout=400)))
+
+
+def hes_ausgaben():
+    """Durchschnittliche woechentliche Haushaltsausgaben nach Gruppe und Untergruppe (Stats NZ, Household expenditure statistics, Jahre bis Juni 2019 und 2023)."""
+    t, z = zip_aus_liste("Household expenditure statistics: ")
+    f = [n for n in z.namelist() if n.lower().endswith(".csv")][0]
+    rows = list(csv.DictReader(io.StringIO(z.read(f).decode("utf-8-sig"))))
+    out = {"quelle": t, "jahre": ["2019", "2023"], "gruppen": {}, "untergruppen": {}, "regionen": {}}
+    for r in rows:
+        if r["MsCode"] != "M001" or r["Year"] not in ("2019", "2023"):
+            continue
+        v = zahl(r["Estimate"].strip())
+        if v is None:
+            continue
+        c = r["HECCode"]
+        if r["Table"] == "T1" and r["CatCode"] == "C000A":
+            if len(c) == 2:
+                out["gruppen"].setdefault(c, {})[r["Year"]] = v
+            elif len(c) == 4:
+                out["untergruppen"].setdefault(c, {})[r["Year"]] = v
+        elif r["Table"] == "T2" and r["Year"] == "2023" and len(c) == 2:
+            out["regionen"].setdefault(r["CatCode"], {})[c] = v
+    return out
+
+
+def hh_einkommen():
+    """Einkommensquellen der Haushalte (Stats NZ, Household income and housing-cost statistics, Tabelle 6: durchschnittliches Jahreseinkommen je Haushalt)."""
+    t, z = zip_aus_liste("Household income and housing-cost statistics: ")
+    rows = list(csv.DictReader(io.StringIO(z.read("Table 6.csv").decode("utf-8-sig"))))
+    out = {"quelle": t, "reihen": {}}
+    for r in rows:
+        if r["MsCode"] == "M001" and zahl(r["Estimate"]) is not None and r["Flag"].strip() != "NA":
+            out["reihen"].setdefault(r["IncCode"], []).append([r["Year"], zahl(r["Estimate"])])
+    out["namen"] = {"V001": "Wages and salaries", "V002": "Self-employment", "V003": "Investments", "V004": "New Zealand Superannuation and Veteran's pension",
+                    "V005": "Other government benefits", "V006": "Other regular sources", "V007": "Total gross income", "V008": "Tax payable", "V009": "Total disposable income", "V010": "Irregular income"}
+    return out
+
+
+def hh_vermoegen():
+    """Vermoegen und Schulden der Haushalte nach Art (Stats NZ, Household net worth statistics, Tabelle 1.01: Gesamtwerte, Mio. NZD)."""
+    t, u = csv_link("Household net worth statistics: ", "CSV")
+    # der Link mit "dictionary" im Titel ist die Beschreibung, nicht die Daten
+    for tt, ll in csv_liste().items():
+        if tt.startswith("Household net worth statistics: ") and "dictionary" not in tt:
+            t, u = tt, SNZ + ll
+    rows = list(csv.DictReader(io.StringIO(get_bytes(u, timeout=300).decode("utf-8-sig"))))
+    out = {"quelle": t, "gesamt": {}, "median": {}, "quintil": {}}
+    for r in rows:
+        v = zahl(r["Estimate"])
+        if v is None:
+            continue
+        if r["Table"] == "T1.01" and (r.get("DemCode") or r.get("Demcode")) == "DEM99":
+            if r["EstCode"] == "E5":
+                out["gesamt"].setdefault(r["AsCode"], []).append([r["Year"], v])
+            elif r["EstCode"] == "E1":
+                out["median"].setdefault(r["AsCode"], []).append([r["Year"], v])
+        elif r["Table"] == "T2.03" and r["Year"] == "2024" and r["AsCode"] in ("W299", "W399", "W400"):
+            out["quintil"].setdefault(r["AsCode"], {})[(r.get("DemCode") or r.get("Demcode"))] = v
+    out["einheit"] = "Gesamtwerte in Mio. NZD, Medianwerte in NZD je Haushalt (Jahre bis 30. Juni 2015, 2018, 2021, 2024)"
+    return out
+
+
+def bevoelkerung_regionen():
+    """Einwohner je Region und Gebietskoerperschaft sowie breite Altersgruppen (Stats NZ, Subnational population estimates, Stand 30. Juni 2021)."""
+    t, z = zip_aus_liste("Subnational population estimates: ")
+    tab = list(csv.DictReader(io.StringIO(z.read("snpe-at30june21-population-table.csv").decode("utf-8-sig"))))
+    alt_g = list(csv.DictReader(io.StringIO(z.read("snpe-at30june21-population-by-broad-age-group.csv").decode("utf-8-sig"))))
+    out = {"quelle": t, "stand": "2021-06-30", "regionen": {}, "gebiete": {}}
+    for r in tab:
+        n = r["name"]
+        if n.endswith(" region") or n in ("New Zealand", "North Island regions", "South Island regions"):
+            out["regionen"][n] = {"erp": [zahl(r["erp18"]), zahl(r["erp19"]), zahl(r["erp20"]), zahl(r["erp21"])], "chg": zahl(r["chg2021per"])}
+        elif (n.endswith(" city") or n.endswith(" district")) and "local board" not in n:
+            out["gebiete"][n] = {"erp21": zahl(r["erp21"]), "chg": zahl(r["chg2021per"])}
+        elif n == "Auckland":
+            out["gebiete"]["Auckland"] = {"erp21": zahl(r["erp21"]), "chg": zahl(r["chg2021per"])}
+    out["alter"] = {}
+    for r in alt_g:
+        if r["year"] == "2021" and (r["name"].endswith(" region") or r["name"] == "New Zealand"):
+            out["alter"][r["name"]] = {"a0014": zahl(r["a0014"]), "a1539": zahl(r["a1539"]), "a4064": zahl(r["a4064"]), "a6500": zahl(r["a6500"]), "median": zahl(r["medage"])}
     return out
 
 
@@ -674,6 +766,8 @@ def arbeitsmarkt(alt=None):
     AG = "Labour Force Status by Sex by Age Group"
     alt_g = sorted({r["Series_title_3"] for r in lms_zeilen() if r["Group"] == AG and r["Series_title_2"] == ges})
     out["alter"] = {a: {"arbeitslos": lms_reihe(AG, "Unemployment Rate", ges, a), "erwerbstaetige": lms_reihe(AG, "Persons Employed in Labour Force", ges, a)} for a in alt_g}
+    # Erwerbstaetige nach Alter und Geschlecht (letzte 8 Quartale, nicht saisonbereinigt)
+    out["alter_geschlecht"] = {sx: {a: lms_reihe(AG, "Persons Employed in Labour Force", sx, a, ab=str(int(max(x[0] for x in out["haupt"]["arbeitslos"])[:4]) - 2)) for a in alt_g} for sx in ("Male", "Female")}
     # Unterbeschaeftigung / Unterauslastung (saisonbereinigt)
     UG = "Underutilisation by Sex: Seasonally Adjusted"
     out["unterauslastung"] = lms_reihe(UG, ges, "Underutilisation rate")
