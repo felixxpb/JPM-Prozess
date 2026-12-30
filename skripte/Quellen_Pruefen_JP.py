@@ -45,3 +45,17 @@ def pruefen(n, u):
         return "FEHLER %s" % str(e)[:80]
 for n, u in Q:
     print("%-48s %s" % (n, pruefen(n, u)), flush=True)
+
+# e-Stat mit appId (Secret ESTAT_APP_ID, wird nie ausgegeben)
+import os, json
+k = os.environ.get("ESTAT_APP_ID", "")
+print("ESTAT_APP_ID gesetzt:", bool(k), "Laenge:", len(k))
+if k:
+    for n, u in [("e-Stat Statistikliste CPI", "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsList?appId=%s&lang=E&searchWord=consumer%%20price%%20index&limit=3"),
+                 ("e-Stat Statistikliste Labour Force", "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsList?appId=%s&lang=E&searchWord=labour%%20force%%20survey&limit=3")]:
+        try:
+            d = json.loads(urllib.request.urlopen(urllib.request.Request(u % k, headers=UA), timeout=40).read().decode("utf-8"))
+            r = d.get("GET_STATS_LIST", {})
+            print("%-40s Status %s %s Treffer: %s" % (n, r.get("RESULT", {}).get("STATUS"), r.get("RESULT", {}).get("ERROR_MSG"), r.get("DATALIST_INF", {}).get("NUMBER")))
+        except Exception as e:
+            print(n, "FEHLER", str(e).replace(k, "***")[:100])
