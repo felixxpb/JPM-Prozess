@@ -187,6 +187,65 @@ def termine():
     return {"jahre": out, "url": BOJW + "/en/mopo/mpmsche_minu/index.htm", "quelle": "Bank of Japan, Schedule of Monetary Policy Meetings"}
 
 
+def fred_monat(serie):
+    """Monatsreihe aus FRED (Monatsdurchschnitt), ab 1990. Schluessel aus FRED_API_KEY (nie ausgeben)."""
+    k = os.environ.get("FRED_API_KEY", "")
+    if not k:
+        raise ValueError("FRED_API_KEY fehlt")
+    u = "https://api.stlouisfed.org/fred/series/observations?" + urllib.parse.urlencode({"series_id": serie, "api_key": k, "file_type": "json", "observation_start": "1990-01-01", "frequency": "m", "aggregation_method": "avg"})
+    d = json.loads(get_bytes(u).decode("utf-8"))
+    out = []
+    for o in d["observations"]:
+        try:
+            out.append([o["date"][:7], round(float(o["value"]), 3)])
+        except Exception:
+            pass
+    if len(out) < 100:
+        raise ValueError("FRED %s: zu wenige Werte" % serie)
+    return out
+
+
+def interventionen():
+    """Eingriffe am Devisenmarkt (Finanzministerium, Historical Data CSV): Tageseintraege und Quartalssummen, Betraege in 100 Mio. Yen."""
+    t = get_bytes("https://www.mof.go.jp/english/policy/international_policy/reference/feio/foreign_exchange_intervention_operations.csv", timeout=120).decode("cp932", "replace")
+    tage, quartale, jahr = [], [], None
+    mon = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6, "Jul": 7, "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12}
+    for z in csv.reader(io.StringIO(t)):
+        if len(z) < 9:
+            continue
+        betrag = z[6].replace(",", "").strip()
+        if re.fullmatch(r"(January|February|March|April|May|June|July|August|September|October|November|December|[A-Z][a-z]+) - [A-Za-z]+ \d{4}", z[3].strip()) and betrag.lstrip("-").isdigit():
+            quartale.append([z[3].strip(), int(betrag)])
+            continue
+        if z[3].strip().isdigit():
+            jahr = int(z[3])
+        if z[4].strip() in mon and z[5].strip().isdigit() and betrag.lstrip("-").isdigit() and jahr:
+            tage.append(["%04d-%02d-%02d" % (jahr, mon[z[4].strip()], int(z[5])), int(betrag), z[8].strip()])
+    if len(tage) < 30:
+        raise ValueError("Interventions-CSV unerwartet: %d Tage" % len(tage))
+    return {"tage": tage, "quartale": quartale, "einheit": "100 Mio. Yen", "url": "https://www.mof.go.jp/english/policy/international_policy/reference/feio/index.html", "quelle": "Finanzministerium Japan, Foreign Exchange Intervention Operations (Historical Data)"}
+
+
+FOF_SEKTOREN = [("zentralbank", "110"), ("banken", "120"), ("versicherung_pension", "130"), ("investmentfonds", "160"), ("staat", "420"), ("haushalte", "430"), ("ausland", "500"), ("gesamt", "700")]
+
+
+def staatsanleihen_halter():
+    """Flow of Funds (Bank of Japan, DB FF): Halter von 'Central government securities and FILP bonds', Bestand, Quartalsende, in Billionen Yen."""
+    codes = ["FOF_FFAS%sA311" % c for _, c in FOF_SEKTOREN]
+    d = boj_reihen("FF", codes, "199704", "Q")
+    out = {k: runden(d["FOF_FFAS%sA311" % c], 1e-4) for k, c in FOF_SEKTOREN}
+    if len(out["gesamt"]) < 40:
+        raise ValueError("Flow of Funds: zu wenige Werte")
+    return out
+
+
+def inflationserwartung():
+    """Tankan: Durchschnittliche Inflationserwartung der Unternehmen (allgemeine Preise, alle Unternehmen, alle Branchen), 1, 3 und 5 Jahre voraus."""
+    cs = ["TK99F0000204HCQ00000", "TK99F0000205HCQ00000", "TK99F0000206HCQ00000"]
+    d = boj_reihen("CO", cs, "200001", "Q")
+    return {"j1": d[cs[0]], "j3": d[cs[1]], "j5": d[cs[2]]}
+
+
 def zentralbank(alt=None):
     alt = alt or {}
     out = {}
@@ -219,6 +278,10 @@ def zentralbank(alt=None):
         d = boj_reihen("FM08", ["FXERM07"], "199001")
         return {"usdjpy": d["FXERM07"]}
     teil("yen", yen)
+    teil("halter", staatsanleihen_halter)
+    teil("erwartung", inflationserwartung)
+    teil("usa", lambda: {"fedfunds": fred_monat("FEDFUNDS"), "rendite10": fred_monat("GS10"), "quelle": "FRED (Federal Reserve Board): FEDFUNDS und GS10, Monatsdurchschnitte"})
+    teil("interventionen", interventionen)
     teil("zins", leitzins)
     teil("tankan", tankan)
     teil("bilanz", bilanz)
