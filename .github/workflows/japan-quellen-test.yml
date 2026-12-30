@@ -16,4 +16,4 @@ jobs:
       - name: Quellen pruefen
         env:
           ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
-        run: python3 -X utf8 skripte/Quellen_Pruefen_JP.py
+        run: python3 -X utf8 skripte/Quellen_Pruefen_JP.py "statsCode=00200573&searchWord=Consumer Price Index&limit=60" "statsCode=00200573&searchWord=2025-base&limit=40"
