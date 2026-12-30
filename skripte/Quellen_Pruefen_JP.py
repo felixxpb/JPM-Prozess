@@ -15,7 +15,22 @@ def liste(**p):
     for x in t:
         tit = x.get("TITLE"); tit = tit.get("$") if isinstance(tit, dict) else tit
         print(x["@id"], "|", x.get("STATISTICS_NAME"), "|", tit, "|", x.get("SURVEY_DATE"), "|", x.get("UPDATED_DATE"), "|", x.get("CYCLE"))
+def meta(i, mx=25):
+    d = api("getMetaInfo", statsDataId=i)["GET_META_INFO"]
+    print("Status", d["RESULT"]["STATUS"], d["RESULT"].get("ERROR_MSG"))
+    t = d["METADATA_INF"]["TABLE_INF"]; print("Tabelle:", json.dumps(t.get("TITLE"), ensure_ascii=False)[:150], "Zeitraum:", t.get("SURVEY_DATE"), t.get("OVERALL_TOTAL_NUMBER"))
+    co = d["METADATA_INF"]["CLASS_INF"]["CLASS_OBJ"]
+    if isinstance(co, dict): co = [co]
+    for c in co:
+        cl = c["CLASS"]
+        if isinstance(cl, dict): cl = [cl]
+        print("--", c["@id"], c["@name"], len(cl))
+        for x in cl[:mx]: print("   ", x["@code"], x["@name"], x.get("@unit", ""), x.get("@level", ""))
 for a in sys.argv[1:]:
     print("=====", a)
+    if a.startswith("meta:"):
+        try: meta(a[5:])
+        except Exception as e: print("FEHLER", str(e).replace(K, "***")[:200])
+        continue
     try: liste(**dict(kv.split("=", 1) for kv in a.split("&")))
     except Exception as e: print("FEHLER", str(e).replace(K, "***")[:200])
