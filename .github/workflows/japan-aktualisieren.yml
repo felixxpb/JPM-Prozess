@@ -1,0 +1,36 @@
+# Schneller Einzel-Workflow nur fuer Japan (wenige Minuten). Von Hand startbar.
+# Der normale Workflow "Daten aktualisieren" holt weiterhin alle Laender zweimal taeglich.
+name: Daten Japan
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  japan:
+    runs-on: ubuntu-latest
+    env:
+      LAENDER_DATEN: ${{ github.workspace }}/laender/daten
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
+    steps:
+      - name: Repository holen
+        uses: actions/checkout@v4
+
+      - name: Laenderanalyse Japan
+        run: python3 -X utf8 skripte/Laender_Abrufen_JP.py
+
+      - name: Aktualisierte Daten zurueckschreiben
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add laender/daten/jp.js
+          if git diff --cached --quiet; then
+            echo "Keine Aenderungen."
+          else
+            git commit -m "Daten Japan aktualisiert ($(date -u '+%Y-%m-%d %H:%M') UTC)"
+            git pull --rebase origin main
+            git push
+          fi
