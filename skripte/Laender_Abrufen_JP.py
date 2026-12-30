@@ -223,7 +223,19 @@ def interventionen():
             tage.append(["%04d-%02d-%02d" % (jahr, mon[z[4].strip()], int(z[5])), int(betrag), z[8].strip()])
     if len(tage) < 30:
         raise ValueError("Interventions-CSV unerwartet: %d Tage" % len(tage))
-    return {"tage": tage, "quartale": quartale, "einheit": "100 Mio. Yen", "url": "https://www.mof.go.jp/english/policy/international_policy/reference/feio/index.html", "quelle": "Finanzministerium Japan, Foreign Exchange Intervention Operations (Historical Data)"}
+    monat = None
+    try:
+        idx = get_bytes("https://www.mof.go.jp/english/policy/international_policy/reference/feio/index.html", timeout=60).decode("utf-8", "replace")
+        m = re.search(r'href="(?:https://www\.mof\.go\.jp/english/policy/international_policy/reference/feio/)?(monthly/\d+e\.html)"', idx)
+        if m:
+            u = "https://www.mof.go.jp/english/policy/international_policy/reference/feio/" + m.group(1)
+            tx = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", get_bytes(u, timeout=60).decode("utf-8", "replace"))))
+            mm = re.search(r"for the period from ([A-Z][a-z]+ \d+, \d{4}) through ([A-Z][a-z]+ \d+, \d{4})\s*[^\d¥￥]{0,6}[¥￥]\s*([\d,]+)", tx)
+            if mm:
+                monat = {"von": mm.group(1).strip(), "bis": mm.group(2).strip(), "betrag": int(mm.group(3).replace(",", "")), "url": u}
+    except Exception as e:
+        print("  Monatsmeldung uebersprungen:", repr(e)[:100])
+    return {"tage": tage, "quartale": quartale, "monat": monat, "einheit": "100 Mio. Yen", "url": "https://www.mof.go.jp/english/policy/international_policy/reference/feio/index.html", "quelle": "Finanzministerium Japan, Foreign Exchange Intervention Operations (Historical Data)"}
 
 
 FOF_SEKTOREN = [("zentralbank", "110"), ("banken", "120"), ("versicherung_pension", "130"), ("investmentfonds", "160"), ("staat", "420"), ("haushalte", "430"), ("ausland", "500"), ("gesamt", "700")]
