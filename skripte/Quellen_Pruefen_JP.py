@@ -26,8 +26,31 @@ def meta(i, mx=25):
         if isinstance(cl, dict): cl = [cl]
         print("--", c["@id"], c["@name"], len(cl))
         for x in cl[:mx]: print("   ", x["@code"], x["@name"], x.get("@unit", ""), x.get("@level", ""))
+def suche(i, text):
+    d = api("getMetaInfo", statsDataId=i)["GET_META_INFO"]["METADATA_INF"]["CLASS_INF"]["CLASS_OBJ"]
+    for c in d:
+        cl = c["CLASS"] if isinstance(c["CLASS"], list) else [c["CLASS"]]
+        if c["@id"] == "time": print("time von", cl[-1]["@code"], cl[-1]["@name"], "bis", cl[0]["@code"], cl[0]["@name"])
+        for x in cl:
+            if c["@id"] != "time" and text.lower() in x["@name"].lower(): print(c["@id"], x["@code"], x["@name"], x.get("@level", ""))
+def daten(i, **p):
+    d = api("getStatsData", statsDataId=i, **p)["GET_STATS_DATA"]
+    print("Status", d["RESULT"]["STATUS"], d["RESULT"].get("ERROR_MSG"), "Anzahl", d.get("STATISTICAL_DATA", {}).get("RESULT_INF", {}).get("TOTAL_NUMBER"))
+    v = d.get("STATISTICAL_DATA", {}).get("DATA_INF", {}).get("VALUE", [])
+    if isinstance(v, dict): v = [v]
+    for x in v[:3] + v[-3:]: print(x)
 for a in sys.argv[1:]:
     print("=====", a)
+    if a.startswith("suche:"):
+        _, i, t = a.split(":", 2)
+        try: suche(i, t)
+        except Exception as e: print("FEHLER", str(e).replace(K, "***")[:200])
+        continue
+    if a.startswith("daten:"):
+        _, i, q = a.split(":", 2)
+        try: daten(i, **dict(kv.split("=", 1) for kv in q.split("&")))
+        except Exception as e: print("FEHLER", str(e).replace(K, "***")[:200])
+        continue
     if a.startswith("meta:"):
         try: meta(a[5:])
         except Exception as e: print("FEHLER", str(e).replace(K, "***")[:200])
