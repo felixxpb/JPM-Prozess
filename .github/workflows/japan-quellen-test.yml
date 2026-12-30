@@ -1,0 +1,17 @@
+# Servertest Japan: prueft nur, welche Quellen vom GitHub-Server erreichbar sind (nur Log, keine Datenaenderung). Von Hand startbar.
+name: Test Japan Quellen
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository holen
+        uses: actions/checkout@v4
+      - name: Quellen pruefen
+        run: python3 -X utf8 skripte/Quellen_Pruefen_JP.py
