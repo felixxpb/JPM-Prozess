@@ -16,4 +16,4 @@ jobs:
       - name: Quellen pruefen
         env:
           ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
-        run: python3 -X utf8 skripte/Quellen_Pruefen_JP.py "meta:0004052037"
+        run: python3 -X utf8 skripte/Quellen_Pruefen_JP.py "suche:0004052037:fresh food" "suche:0004052037:All items" "suche:0004052037:energy" "daten:0004052037:cdTab=3&cdCat01=0001&cdArea=00000&cdTimeFrom=2026000101&limit=20"
