@@ -355,11 +355,125 @@ def handel(alt=None):
         if refs:
             out["warengruppen"][nm] = {"de": de, "r": sorted(max(refs.values(), key=len))}
     try:
+        out["milchpreis"] = gdt()
+    except Exception as e:
+        print("  GDT uebersprungen:", repr(e)[:100])
+        out["milchpreis"] = (alt or {}).get("milchpreis")
+    try:
         out["abkommen"] = mfat_abkommen()
     except Exception as e:
         print("  MFAT uebersprungen:", repr(e)[:100])
         out["abkommen"] = (alt or {}).get("abkommen")
     return out
+
+
+
+# ---------------- Hilfen: xlsx ohne Zusatzpakete, Figure.NZ, GDT, GeoNet ----------------
+def xlsx_blatt(daten, blattname):
+    """Liest ein Tabellenblatt einer xlsx-Datei (nur Standardbibliothek) -> Liste von Zeilen (Text, Zahl oder None)."""
+    import xml.etree.ElementTree as ET
+    z = zipfile.ZipFile(io.BytesIO(daten))
+    M = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+    wb = ET.fromstring(z.read("xl/workbook.xml"))
+    rid = next(x.get(R + "id") for x in wb.find(M + "sheets") if x.get("name") == blattname)
+    rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
+    ziel = next(r.get("Target") for r in rels if r.get("Id") == rid)
+    pfad = ziel.lstrip("/") if ziel.startswith("/") else "xl/" + ziel
+    ss = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall(M + "si"):
+            ss.append("".join(t.text or "" for t in si.iter(M + "t")))
+    zeilen = []
+    for _, e in ET.iterparse(z.open(pfad)):
+        if e.tag == M + "row":
+            zl = []
+            for c in e.findall(M + "c"):
+                col = re.match(r"[A-Z]+", c.get("r")).group(0)
+                idx = 0
+                for ch in col:
+                    idx = idx * 26 + ord(ch) - 64
+                while len(zl) < idx - 1:
+                    zl.append(None)
+                v = c.find(M + "v")
+                if v is None:
+                    zl.append(None)
+                elif c.get("t") == "s":
+                    zl.append(ss[int(v.text)])
+                elif c.get("t") in ("str", "inlineStr"):
+                    zl.append(v.text)
+                else:
+                    try:
+                        zl.append(float(v.text))
+                    except Exception:
+                        zl.append(v.text)
+            zeilen.append(zl)
+            e.clear()
+    return zeilen
+
+
+def figure_tabelle(chart_id, schluessel):
+    """Liest die Werte eines Figure.NZ-Diagramms (Anbieter: Tenancy Services/MBIE, Mietkautionsdaten) aus der Diagrammseite. Rueckgabe {monat:'2026-09', werte:{Name: Wert}}."""
+    t = html.unescape(get_bytes("https://figure.nz/chart/" + chart_id, timeout=90).decode("utf-8", "replace"))
+    if "This chart has been replaced" in t:
+        raise ValueError("Figure.NZ-Diagramm " + chart_id + " wurde ersetzt")
+    werte, monat = {}, None
+    for m in re.finditer(r'\{"value":([0-9.]+),[^{}]*?"' + schluessel + r'":"([^"]+)"[^{}]*?"Month":"([^"]+)"', t):
+        werte[m.group(2)] = float(m.group(1))
+        monat = m.group(3)
+    if not werte:
+        raise ValueError("Figure.NZ-Diagramm " + chart_id + ": keine Werte gefunden")
+    mo = {n: i + 1 for i, n in enumerate(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"])}
+    a, b = monat.split()
+    return {"monat": "%s-%02d" % (b, mo[a]), "werte": werte}
+
+
+def gdt():
+    """Ergebnisse der Global Dairy Trade Auktion (oeffentliche JSON-Dateien der GDT-Webseite): letztes Ereignis, Produktgruppen, Preisindex der letzten zehn Jahre, Vollmilchpulver."""
+    B = "https://s3.amazonaws.com/www-production.globaldairytrade.info/results"
+    def j(u):
+        return json.loads(get_bytes(u, timeout=60).decode("utf-8"))
+    eid = j(B + "/latest.json")["latestEvent"]
+    ev = j(B + "/%s/event_summary.json" % eid)["EventSummary"]
+    pg = j(B + "/%s/product_groups_summary.json" % eid)["ProductGroups"]["ProductGroupResult"]
+    if isinstance(pg, dict):
+        pg = [pg]
+    idx = j(B + "/%s/price_indices_ten_years.json" % eid)["PriceIndicesTenYears"]["Events"]["EventDetails"]
+    wmp = j(B + "/%s/product_group_winning_prices_5_years_WMP.json" % eid)["ProductGroup"]["Events"]["Event"]
+    def dat(x):
+        import datetime
+        for f in ("%B %d, %Y %H:%M:%S", "%Y-%m-%dT%H:%M:%SZ"):
+            try:
+                return datetime.datetime.strptime(x, f).strftime("%Y-%m-%d")
+            except Exception:
+                pass
+        return x[:10]
+    zahl2 = lambda v: float(v) if v not in ("", None) else None
+    return {"quelle": "Global Dairy Trade (globaldairytrade.info), oeffentliche Ergebnisdateien", "link": "https://www.globaldairytrade.info/en/product-results",
+            "ereignis": {"nr": int(float(ev["EventNumber"])), "datum": dat(ev["EventDate"]), "indexaenderung": zahl2(ev.get("ChangeInPriceIndex")), "durchschnittspreis_usd_t": zahl2(ev.get("AveragePublishedPrice")),
+                         "menge_t": zahl2(ev.get("QuantitySold")), "bieter_teilnehmend": zahl2(ev.get("ParticipatingBidders")), "bieter_gewinnend": zahl2(ev.get("WinningBidders"))},
+            "produkte": [{"code": x["ProductGroupCode"], "name": x["ProductGroupName"], "aenderung": zahl2(x.get("PriceIndexPercentageChange")), "preis_usd_t": zahl2(x.get("AveragePublishedPrice")),
+                          "menge_12m_t": zahl2(x.get("TwelveMonthQtySold")), "anteil_12m": zahl2(x.get("ProductGroup12MSalesSplit"))} for x in pg],
+            "index": [[dat(x["EventDate"]), zahl2(x["PriceIndex"])] for x in idx if x.get("PriceIndex")],
+            "wmp": [[dat(x["EventDate"]), zahl2(x["AveragePublishedPrice"])] for x in wmp if x.get("AveragePublishedPrice")]}
+
+
+def erdbeben():
+    """Erdbeben laut GeoNet (GNS Science): gespuerte Beben (MMI ab 3, letzte 100), staerker gespuerte (MMI ab 5), Zaehlung nach Staerke fuer 7 Tage, 28 Tage und 365 Tage."""
+    import datetime
+    def api(pfad, accept):
+        return json.loads(urllib.request.urlopen(urllib.request.Request("https://api.geonet.org.nz/" + pfad, headers={"Accept": accept, **UA}), timeout=60).read().decode("utf-8"))
+    def liste(mmi):
+        out = []
+        for f in api("quake?MMI=%d" % mmi, "application/vnd.geo+json;version=2")["features"]:
+            p = f["properties"]
+            if p.get("quality") == "deleted":
+                continue
+            out.append([round(f["geometry"]["coordinates"][0], 3), round(f["geometry"]["coordinates"][1], 3), round(p["magnitude"], 1), round(p["depth"]), p["mmi"], p["time"][:16], p["locality"]])
+        return out
+    st = api("quake/stats", "application/json")
+    return {"stand": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"), "gespuert": liste(3), "stark": liste(5), "zaehlung": st.get("magnitudeCount"), "rate_pro_tag": (st.get("rate") or {}).get("perDay"),
+            "quelle": "GeoNet (GNS Science, Earthquake Commission und LINZ), API api.geonet.org.nz", "link": "https://www.geonet.org.nz/earthquake"}
 
 
 # ---------------- Teil: verbraucher ----------------
@@ -480,7 +594,7 @@ def hh_vermoegen():
     return out
 
 
-def bevoelkerung_regionen():
+def bevoelkerung_2021():
     """Einwohner je Region und Gebietskoerperschaft sowie breite Altersgruppen (Stats NZ, Subnational population estimates, Stand 30. Juni 2021)."""
     t, z = zip_aus_liste("Subnational population estimates: ")
     tab = list(csv.DictReader(io.StringIO(z.read("snpe-at30june21-population-table.csv").decode("utf-8-sig"))))
@@ -542,6 +656,14 @@ def immobilien(alt=None):
             if v is not None:
                 je.setdefault(r["Series_title_1"], []).append([r["Period"][:4], v])
     out["je1000"] = {k: sorted(v) for k, v in je.items()}
+    for name, cid, sk in (("miete_region", "dXWorYJ6MvuD3096", "Region"), ("miete_ta", "P3B6huKtX0Uahyb5", "Territorial authority")):
+        try:
+            out[name] = figure_tabelle(cid, sk)
+            out[name]["quelle"] = "Tenancy Services (MBIE), Rental bond data: mittlere Wochenmiete neu abgeschlossener Mietverhaeltnisse (Median, auf der Seite von Figure.NZ ausgewiesen)"
+            out[name]["link"] = "https://figure.nz/chart/" + cid
+        except Exception as e:
+            print("  " + name + " uebersprungen:", repr(e)[:120])
+            out[name] = (alt or {}).get(name)
     return out
 
 
@@ -599,6 +721,11 @@ def umwelt(alt=None):
     except Exception as e:
         print("  Strom (EMI) uebersprungen:", repr(e)[:100])
         out["strom"] = (alt or {}).get("strom")
+    try:
+        out["erdbeben"] = erdbeben()
+    except Exception as e:
+        print("  Erdbeben (GeoNet) uebersprungen:", repr(e)[:100])
+        out["erdbeben"] = (alt or {}).get("erdbeben")
     try:
         out["energie"] = um_energie()
     except Exception as e:
@@ -850,6 +977,70 @@ def main():
             print("FEHLER", n, repr(e)[:200])
     os.makedirs(ZIEL, exist_ok=True)
     open(DATEI, "w", encoding="utf-8").write("window.NZ_DATEN = " + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ";\n")
+
+
+def bevoelkerung_neu():
+    """Neueste Schaetzung (Stats NZ, Subnational population estimates, Excel-Datei der jeweils jungsten Veroeffentlichung)."""
+    import datetime
+    url, jahr = None, None
+    for jr in range(datetime.date.today().year, 2021, -1):
+        try:
+            t = html.unescape(get_bytes(SNZ + "/information-releases/subnational-population-estimates-at-30-june-%d/" % jr, timeout=60).decode("utf-8", "replace")).replace(chr(92) + "/", "/")
+        except Exception:
+            continue
+        m = re.search(r'"DocumentLink":"(/assets/Uploads/Subnational-population-estimates/[^"]+\.xlsx)"', t)
+        if m:
+            url, jahr = SNZ + m.group(1), jr
+            break
+    if not url:
+        raise ValueError("keine neue Subnational-Datei gefunden")
+    b = get_bytes(url, timeout=120)
+    jj = lambda x: int(str(x)[:4])
+    t1 = xlsx_blatt(b, "Table 1")
+    t2 = xlsx_blatt(b, "Table 2")
+    t3 = xlsx_blatt(b, "Table 3")
+    t5 = xlsx_blatt(b, "Table 5")
+    kopf = next(r for r in t1 if r and r[0] is None and isinstance(r[1], float) and r[1] > 2015)
+    jahre = [jj(kopf[1]), jj(kopf[2]), jj(kopf[3])]
+    out = {"quelle": "Stats NZ, Subnational population estimates: At 30 June %d (Excel-Datei der Veroeffentlichung, vorlaeufig)" % jahr, "stand": "%d-06-30" % jahr, "jahre": jahre,
+           "datei": url, "regionen": {}, "gebiete": {}, "alter": {}}
+    for r in t1:
+        if r and len(r) > 7 and isinstance(r[0], str) and isinstance(r[1], float) and (r[0].endswith(" region") or r[0] in ("New Zealand", "North Island regions", "South Island regions") or r[0].startswith("Total")):
+            out["regionen"][re.sub(r"\(\d\)", "", r[0]).strip()] = {"erp": [[jahre[0], r[1]], [jahre[1], r[2]], [jahre[2], r[3]]], "chg": r[7]}
+    for r in t5:
+        if r and len(r) > 10 and isinstance(r[0], str) and re.sub(r"\(\d\)", "", r[0]).strip() in out["regionen"]:
+            n = re.sub(r"\(\d\)", "", r[0]).strip()
+            if isinstance(r[6], float):
+                out["regionen"][n].update({"natuerlich": r[6], "binnen": r[7], "ausland": r[8], "netto": r[9]})
+    for r in t2:
+        if r and len(r) > 8 and isinstance(r[0], str) and isinstance(r[2], float) and "local board" not in r[0] and (r[0].endswith((" city", " district", " territory")) or r[0].strip().startswith("Auckland")) and not r[0].startswith("Total"):
+            n = re.sub(r"\(\d\)", "", r[0]).strip()
+            if n in ("Auckland local board areas",):
+                continue
+            out["gebiete"][n] = {"erp": [[jahre[0], r[2]], [jahre[1], r[3]], [jahre[2], r[4]]], "chg": r[8]}
+    name = None
+    for r in t3:
+        if r and isinstance(r[0], str):
+            name = re.sub(r"\(\d\)", "", r[0]).strip()
+        if r and len(r) > 8 and r[2] is not None and isinstance(r[3], float) and name and jj(r[2]) == jahre[2] and (name.endswith(" region") or name == "New Zealand"):
+            out["alter"][name] = {"a0014": r[3], "a1539": r[4], "a4064": r[5], "a6500": r[6], "gesamt": r[7], "jahr": jahre[2]}
+    if len(out["regionen"]) < 16 or not out["alter"]:
+        raise ValueError("Excel-Struktur unerwartet")
+    return out
+
+
+def bevoelkerung_regionen():
+    try:
+        return bevoelkerung_neu()
+    except Exception as e:
+        print("  neue Bevoelkerungsschaetzung nicht lesbar, Rueckfall auf Stand 2021:", repr(e)[:120])
+        o = bevoelkerung_2021()
+        o["jahre"] = [2018, 2019, 2020, 2021]
+        for k, v in o["regionen"].items():
+            v["erp"] = [[2018 + i, x] for i, x in enumerate(v["erp"])]
+        for k, v in o["gebiete"].items():
+            v["erp"] = [[2021, v.pop("erp21")]]
+        return o
 
 
 if __name__ == "__main__":

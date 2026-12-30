@@ -362,6 +362,14 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
   <div class="bhin" id="wg-hin"></div>
 </div>
 
+<h2 style="font-size:15px;margin:18px 0 6px">Milchpreis: die Global-Dairy-Trade-Auktion</h2>
+<div class="struktur">
+  <div class="kuchenkopf"><h3>Letzte Auktion, <span id="gd-meta"></span></h3><span>Preise in US-Dollar je Tonne, Klick auf eine Kachel oder Zeile für den Verlauf</span></div>
+  <div class="bandinhalt" id="gd-kpi" style="grid-template-columns:repeat(4,1fr)"></div>
+  <div class="tab" style="overflow:auto;margin-top:10px"><table class="vtab" id="gd-tab"></table></div>
+  <div class="bhin" id="gd-hin"></div>
+</div>
+
 <h2 style="font-size:15px;margin:18px 0 6px">Handelsabkommen</h2>
 <div class="struktur">
   <div class="kuchenkopf"><h3>Abkommen laut Außenministerium (MFAT)</h3><span>Name anklicken öffnet die Seite des Abkommens bei MFAT</span></div>
@@ -371,8 +379,9 @@ svg.chart{width:100%;height:auto;display:block;touch-action:none}
 
 <h2 style="font-size:15px;margin:18px 0 6px">Die Daten dazu</h2>
 <div class="band"><div class="bandkopf">Handel insgesamt (Quartal, Mrd. NZD)</div><div class="bandinhalt" id="b1"></div></div>
+<div class="band"><div class="bandkopf">Milchpreis (Global Dairy Trade, alle zwei Wochen)</div><div class="bandinhalt" id="b2"></div></div>
 <div class="fuss" id="stand"></div>
-<div class="hinw" style="margin-top:6px">Noch nicht auf der Seite: Häfen und Seewege, Zölle der Handelspartner (USA, China), Zeitstrahl der Abkommen, Dienstleistungen nach Art, Milchpreis der Global-Dairy-Trade-Auktion (Webseite lässt sich nicht automatisch lesen).</div>
+<div class="hinw" style="margin-top:6px">Noch nicht auf der Seite: Häfen und Seewege, Zölle der Handelspartner (USA, China), Zeitstrahl der Abkommen, Dienstleistungen nach Art.</div>
 <div class="fuss">Quellen: Stats NZ (International trade, Overseas trade indexes), MFAT (New Zealand Ministry of Foreign Affairs and Trade).</div>
 
 <div id="schatten"></div>
@@ -578,8 +587,9 @@ const QT="https://www.stats.govt.nz/topics/international-trade";
 Q={ges:["Stats NZ, International trade (Summe aller Länder, Quartal)",QT],
    par:["Stats NZ, International trade (je Land, Quartal)",QT],
    hs:["Stats NZ, International trade (Waren nach HS-Kapitel, Quartal)",QT],
+   gdt:["Global Dairy Trade, Ergebnisse der Handelsereignisse (öffentliche Ergebnisdateien)","https://www.globaldairytrade.info/en/product-results"],
    wg:["Stats NZ, Overseas trade indexes (Exportwert je Warengruppe, Quartal)","https://www.stats.govt.nz/topics/overseas-trade-indexes"]};
-GRNAME={b1:"Handel insgesamt",b9:"Partner und Warengruppen"};
+GRNAME={b1:"Handel insgesamt",b2:"Milchpreis (Global Dairy Trade)",b9:"Partner und Warengruppen"};
 const LN={"CN":"China","AU":"Australien","US":"USA","KR":"Südkorea","JP":"Japan","SG":"Singapur","TH":"Thailand","MY":"Malaysia","GB":"Vereinigtes Königreich","DE":"Deutschland","ID":"Indonesien","TW":"Taiwan","IN":"Indien","VN":"Vietnam","HK":"Hongkong","CA":"Kanada","FR":"Frankreich","NL":"Niederlande","IT":"Italien","PH":"Philippinen","SA":"Saudi-Arabien","AE":"Vereinigte Arabische Emirate","NZ":"Neuseeland","FJ":"Fidschi","CL":"Chile","BR":"Brasilien","MX":"Mexiko","ES":"Spanien","BD":"Bangladesch","PL":"Polen","AR":"Argentinien","CH":"Schweiz","SE":"Schweden","DK":"Dänemark","BN":"Brunei","KH":"Kambodscha","NP":"Nepal","PG":"Papua-Neuguinea","CK":"Cookinseln","ZE":"Ziel unbekannt (EU)","ZB":"Schiffsbunker","ZP":"Reisegepäck"};
 const ISO={"AU":"036","CN":"156","US":"840","KR":"410","JP":"392","TH":"764","MY":"458","DE":"276","GB":"826","ID":"360","VN":"704","TW":"158","NL":"528","CA":"124","IN":"356","SA":"682","AE":"784","FR":"250","IT":"380","ES":"724","BD":"050","PL":"616","AR":"032","CH":"756","SE":"752","DK":"208","BN":"096","KH":"116","NP":"524","MX":"484","BR":"076","FJ":"242","PG":"598"};
 function lname(c){return LN[c]||((F.laender_namen||{})[c])||c}
@@ -755,6 +765,25 @@ function schaubildBauen(){
   [["nachf","b","exp","t","Nachfrage"],["exportp","l","exp","r","Preise"],["abk","l","exportp","r",""],["exp","b","eink","t","Erlöse"],["nzd","b","imp","t","Kurs"],["imp","r","preise","l",""],
    ["exp","b","saldo","t","Saldo"],["imp","b","saldo","t","",{via:[[715,360],[375,360]]}],["dienste","b","saldo","t","",{via:[[550,360],[375,360]]}]]);
 }
+
+const GDN={"AMF":"Milchfett (AMF)","Butter":"Butter","BMP":"Buttermilchpulver","Ched":"Cheddar","LAC":"Laktose","MOZZ":"Mozzarella","SMP":"Magermilchpulver","WMP":"Vollmilchpulver"};
+function milchpreis(){
+ const G=F.milchpreis;if(!G){$("#gd-kpi").innerHTML="<div class='leer'>Der Milchpreis wird mit dem nächsten Datenabruf geladen.</div>";return}
+ const E=G.ereignis,Z=DATA.zentralbank||{},nz=Z.nzd_usd&&Z.nzd_usd.length?Z.nzd_usd[Z.nzd_usd.length-1]:null;
+ add("gdt_i","b2","c1","GDT-Preisindex",G.index,"Index",0,"Preisindex der Global-Dairy-Trade-Auktion (Basis laut GDT), je Auktion, die letzten zehn Jahre.","gdt");
+ add("gdt_w","b2","c2","Vollmilchpulver, Durchschnittspreis",G.wmp,"USD/t",0,"Durchschnittlich veröffentlichter Preis für Vollmilchpulver (WMP) je Auktion in US-Dollar je Tonne, die letzten fünf Jahre.","gdt");
+ const pn=G.produkte.find(x=>x.code==="WMP");
+ $("#gd-meta").textContent="Ereignis "+E.nr+" am "+dts(E.datum);
+ const kp=(n,w,u,c,id)=>'<button class="k '+c+'" type="button"'+(id?' data-id="'+id+'"':'')+'><div class="kt"><span class="kn">'+n+'</span></div><div class="kw">'+w+'</div><div class="ks">'+u+'</div></button>';
+ $("#gd-kpi").innerHTML=kp("Änderung des Preisindex",(E.indexaenderung>=0?"+":"")+pf(E.indexaenderung,1)+" %","gegenüber der Auktion davor","c1","gdt_i")
+  +kp("Durchschnittspreis aller Produkte",pf(E.durchschnittspreis_usd_t,0)+" USD/t",nz?"≈ "+pf(E.durchschnittspreis_usd_t/nz[1],0)+" NZD/t (Kurs "+mon(datumOK(nz[0]))+": "+pf(nz[1],4)+")":"","c2")
+  +kp("Verkaufte Menge",pf(E.menge_t,0)+" t",E.bieter_gewinnend?pf(E.bieter_gewinnend,0)+" Gewinner von "+pf(E.bieter_teilnehmend,0)+" Bietern":"","c3")
+  +(pn?kp("Vollmilchpulver",pf(pn.preis_usd_t,0)+" USD/t",(pn.aenderung>=0?"+":"")+pf(pn.aenderung,1)+" % zur Auktion davor","c4","gdt_w"):"");
+ document.querySelectorAll("#gd-kpi button[data-id]").forEach(b=>b.onclick=()=>oeffneReihe(b.dataset.id));
+ const rows=G.produkte.filter(x=>x.preis_usd_t!==null&&x.preis_usd_t!==undefined).sort((a,b)=>(b.anteil_12m||0)-(a.anteil_12m||0)).map(x=>({k:x.code,c:["<b>"+(GDN[x.code]||x.name)+"</b>",fz(x.preis_usd_t,0," USD/t"),x.aenderung===null?"–":(x.aenderung>=0?"+":"")+pf(x.aenderung,1)+" %",fz(x.menge_12m_t,0," t"),fz(x.anteil_12m,1," %")]}));
+ tabelle($("#gd-tab"),["Produkt","Durchschnittspreis","Änderung zur Auktion davor","Menge letzte 12 Monate","Anteil an den Verkäufen"],rows,c=>{if(c==="WMP")oeffneReihe("gdt_w");else oeffneReihe("gdt_i")});
+ $("#gd-hin").textContent="Quelle: "+G.quelle+" (Datei latest.json und die Ergebnisdateien des jüngsten Ereignisses, der Abruf holt bei jedem Lauf die neueste Auktion). Die Auktion findet etwa alle zwei Wochen statt. Der NZD-Preis ist selbst gerechnet (US-Dollar-Preis geteilt durch den Monatskurs NZD/USD der Zentralbankseite) und nur eine Näherung. Die Milchprodukte machen den größten Teil der neuseeländischen Warenexporte aus (siehe Kuchen oben).";
+}
 function infokasten0(){
  const g=id=>{const s=byId[id];return s?zahl(s,letzte(s.r)[1]):"–"};
  infokasten("#ik1",{titel:"Charakter des neuseeländischen Außenhandels",
@@ -772,7 +801,7 @@ if(F&&F.summe){
  sicher("Reihen",reihenBauen);sicher("Infokasten",infokasten0);sicher("Lead",leadText);
  sicher("Kacheln",()=>{Object.keys(S).forEach(id=>{if(S[id].band!=="b9")kachelBauen(S[id])})});
  sicher("Schaubild",schaubildBauen);
- sicher("Karte",karteBauen);
+ sicher("Karte",karteBauen);sicher("Milchpreis",milchpreis);
  sicher("Partner",()=>umschalter("pk-wahl",[["e","Exporte"],["i","Importe"]],"e",partnerKuchen));
  sicher("Waren",()=>{if(!F.produkte){$("#wa-hin").textContent="Die Warenarten werden mit dem nächsten Datenabruf geladen.";return}umschalter("wa-wahl",[["e","Exporte"],["i","Importe"]],"e",warenKuchen)});
  sicher("Partnertabelle",partnerTabelle);sicher("Exportgruppen",warenTabelle);sicher("Abkommen",abkommen);

@@ -707,44 +707,54 @@ function infoKonsum(){}
 const STAD={"Auckland":"Auckland","Wellington":"Wellington city","Christchurch":"Christchurch city","Hamilton":"Hamilton city","Tauranga":"Tauranga city","Dunedin":"Dunedin city","Palmerston North":"Palmerston North city","Napier":"Napier city","Hastings":"Hastings district","Nelson":"Nelson city","Rotorua":"Rotorua district","New Plymouth":"New Plymouth district","Invercargill":"Invercargill city","Whangarei":"Whangārei district","Queenstown":"Queenstown-Lakes district","Gisborne":"Gisborne district","Whanganui":"Whanganui district","Lower Hutt":"Lower Hutt city","Porirua":"Porirua city","Timaru":"Timaru district","Blenheim":"Marlborough district"};
 const STN={"Whangarei":"Whangārei","Blenheim":"Blenheim (Bezirk Marlborough)","Queenstown":"Queenstown (Bezirk Queenstown-Lakes)"};
 let KM="erp";
+const NRM=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"");
+const ERPL=a=>a&&a.length?a[a.length-1][1]:null;
 function bevKarte(){
  const B=F.bevoelkerung,G=window.NZ_GEO;
  if(!B||!G){$("#bv-box").style.display="none";return}
- const reg=B.regionen,nmR=n=>n.replace(/ region$/,""),rows=Object.keys(reg).filter(n=>n.endsWith(" region")).map(n=>({k:nmR(n),erp:reg[n].erp[3],erp0:reg[n].erp[2],chg:reg[n].chg,alt:(B.alter||{})[n]||{}}));
- const tot=reg["New Zealand"].erp[3];
- const MOD={erp:{n:"Einwohner",f:r=>r.erp,fmt:v=>pf(v/1000,0)+" Tsd.",log:true},chg:{n:"Veränderung 2020 bis 2021",f:r=>r.chg,fmt:v=>(v>=0?"+":"")+pf(v,1)+" %"},med:{n:"Medianalter",f:r=>r.alt.median,fmt:v=>pf(v,1)+" Jahre"},alt65:{n:"Anteil 65 und älter",f:r=>r.alt.a6500/(r.alt.a0014+r.alt.a1539+r.alt.a4064+r.alt.a6500)*100,fmt:v=>pf(v,1)+" %"}};
+ const reg=B.regionen,nmR=n=>n.replace(/ region$/,""),gebN={};Object.keys(B.gebiete).forEach(k=>{gebN[NRM(k)]=k});
+ const GK={};Object.keys(G.regionen).forEach(k=>{GK[NRM(k)]=k});
+ const rows=Object.keys(reg).filter(n=>n.endsWith(" region")).map(n=>{const e=reg[n].erp,v=ERPL(e),vj=e.length>1?e[e.length-2][1]:null,a=(B.alter||{})[n]||{};
+  const T=a.a0014!==undefined?a.a0014+a.a1539+a.a4064+a.a6500:null;
+  return {k:nmR(n),n:n,erp:v,vj:vj,chg:reg[n].chg,alt:a,alt65:T?a.a6500/T*100:null,ausl:reg[n].ausland!==undefined&&v?reg[n].ausland/v*1000:null,binnen:reg[n].binnen!==undefined&&v?reg[n].binnen/v*1000:null,jahr:e.length?e[e.length-1][0]:null}});
+ const tot=reg["New Zealand"]?ERPL(reg["New Zealand"].erp):rows.reduce((x,r)=>x+r.erp,0),jahrT=rows[0].jahr,stand=B.stand?B.stand.slice(0,4):String(jahrT);
+ const MOD={erp:{n:"Einwohner",f:r=>r.erp,fmt:v=>pf(v/1000,0)+" Tsd.",log:true},chg:{n:"Veränderung zum Vorjahr",f:r=>r.chg,fmt:v=>(v>=0?"+":"")+pf(v,1)+" %"},alt65:{n:"Anteil 65 und älter",f:r=>r.alt65,fmt:v=>pf(v,1)+" %"},
+  ausl:{n:"Zuwanderung aus dem Ausland (netto) je 1.000 Einwohner",f:r=>r.ausl,fmt:v=>(v>=0?"+":"")+pf(v,1)},binnen:{n:"Binnenwanderung (netto) je 1.000 Einwohner",f:r=>r.binnen,fmt:v=>(v>=0?"+":"")+pf(v,1)}};
+ const mod=Object.keys(MOD).filter(k=>rows.some(r=>{const v=MOD[k].f(r);return v!==null&&v!==undefined&&isFinite(v)}));
  const svg=$("#bv-svg"),vb=G.viewBox;svg.setAttribute("viewBox",vb.join(" "));
- const mrow=Object.keys(MOD).map(k=>[k,MOD[k].n]);
  function zeichnen(){
-  const m=MOD[KM],vals=rows.map(r=>m.f(r)).filter(v=>v!==undefined&&isFinite(v)),mn=Math.min(...vals),mx=Math.max(...vals);
+  const m=MOD[KM],vals=rows.map(r=>m.f(r)).filter(v=>v!==null&&v!==undefined&&isFinite(v)),mn=Math.min(...vals),mx=Math.max(...vals);
   const sk=v=>{const t=m.log?(Math.log(v)-Math.log(mn))/((Math.log(mx)-Math.log(mn))||1):(v-mn)/((mx-mn)||1);return "hsl(210,"+(30+t*30)+"%,"+(86-t*52)+"%)"};
   let h="";
-  rows.forEach(r=>{const g=G.regionen[r.k];if(!g)return;const v=m.f(r);h+='<path class="rg" data-k="'+esc(r.k)+'" d="'+g.d+'" fill="'+(isFinite(v)?sk(v):"var(--raster)")+'" tabindex="0" role="button" aria-label="'+esc(r.k)+'"><title>'+esc(r.k)+': '+(isFinite(v)?m.fmt(v):"–")+'</title></path>'});
-  const ge=B.gebiete,mxp=Math.max(...Object.keys(STAD).map(c=>(ge[STAD[c]]||{}).erp21||0),1);
-  if(KM==="erp")Object.keys(G.staedte).forEach(c=>{const d=ge[STAD[c]];if(!d)return;const p=G.staedte[c],r=3+19*Math.sqrt(d.erp21/mxp);h+='<circle class="st" data-c="'+esc(c)+'" cx="'+p[0]+'" cy="'+p[1]+'" r="'+r.toFixed(1)+'" tabindex="0" role="button" aria-label="'+esc(STN[c]||c)+'"><title>'+esc(STN[c]||c)+': '+pf(d.erp21/1000,0)+' Tsd. (Gebietskörperschaft)</title></circle>'});
-  h+=rows.map(r=>{const g=G.regionen[r.k];if(!g)return"";const v=m.f(r);return '<text class="rl" x="'+g.c[0]+'" y="'+g.c[1]+'" text-anchor="middle">'+esc(r.k)+'</text><text class="rv" x="'+g.c[0]+'" y="'+(g.c[1]+11)+'" text-anchor="middle">'+(isFinite(v)?m.fmt(v):"")+'</text>'}).join("");
+  rows.forEach(r=>{const g=G.regionen[GK[NRM(r.k)]];if(!g)return;const v=m.f(r),ok=v!==null&&v!==undefined&&isFinite(v);h+='<path class="rg" data-k="'+esc(r.k)+'" d="'+g.d+'" fill="'+(ok?sk(v):"var(--raster)")+'" tabindex="0" role="button" aria-label="'+esc(r.k)+'"><title>'+esc(r.k)+': '+(ok?m.fmt(v):"–")+'</title></path>'});
+  const ge=B.gebiete,mxp=Math.max(...Object.keys(STAD).map(c=>ERPL((ge[gebN[NRM(STAD[c])]]||{}).erp)||0),1);
+  if(KM==="erp")Object.keys(G.staedte).forEach(c=>{const d=ge[gebN[NRM(STAD[c]||"")]];if(!d)return;const p=G.staedte[c],r=3+19*Math.sqrt(ERPL(d.erp)/mxp);h+='<circle class="st" data-c="'+esc(c)+'" cx="'+p[0]+'" cy="'+p[1]+'" r="'+r.toFixed(1)+'" tabindex="0" role="button" aria-label="'+esc(STN[c]||c)+'"><title>'+esc(STN[c]||c)+': '+pf(ERPL(d.erp)/1000,0)+' Tsd. (Gebietskörperschaft)</title></circle>'});
+  h+=rows.map(r=>{const g=G.regionen[GK[NRM(r.k)]];if(!g)return"";const v=m.f(r),ok=v!==null&&v!==undefined&&isFinite(v);return '<text class="rl" x="'+g.c[0]+'" y="'+g.c[1]+'" text-anchor="middle">'+esc(r.k)+'</text><text class="rv" x="'+g.c[0]+'" y="'+(g.c[1]+11)+'" text-anchor="middle">'+(ok?m.fmt(v):"")+'</text>'}).join("");
   svg.innerHTML=h;
   svg.querySelectorAll(".rg").forEach(p=>{const f=()=>regionBev(rows.find(x=>x.k===p.dataset.k),tot);p.addEventListener("click",f);p.addEventListener("keydown",e=>{if(e.key==="Enter")f()})});
   svg.querySelectorAll(".st").forEach(p=>{const f=()=>stadtBev(p.dataset.c,tot);p.addEventListener("click",f);p.addEventListener("keydown",e=>{if(e.key==="Enter")f()})});
   $("#bv-skala").textContent=m.n+": hell = niedrig ("+m.fmt(mn)+"), dunkel = hoch ("+m.fmt(mx)+")"+(KM==="erp"?" · Kreise: größte Gebietskörperschaften, Fläche = Einwohner":"");
  }
- umschalter("bv-wahl",mrow,"erp",k=>{KM=k;zeichnen()});
+ umschalter("bv-wahl",mod.map(k=>[k,MOD[k].n]),"erp",k=>{KM=k;zeichnen()});
  const srt=rows.slice().sort((a,b)=>b.erp-a.erp);
- tabelle($("#bv-tab"),["Region","Einwohner","Anteil","2020 bis 2021","Medianalter","65 und älter"],srt.map(r=>({k:r.k,c:["<b>"+esc(r.k)+"</b>",fz(r.erp/1000,0," Tsd."),fz(r.erp/tot*100,1," %"),fp(r.chg),fz(r.alt.median,1," J."),fz(r.alt.a6500/(r.alt.a0014+r.alt.a1539+r.alt.a4064+r.alt.a6500)*100,1," %")]})),k=>regionBev(rows.find(x=>x.k===k),tot));
- const top=Object.keys(B.gebiete).map(n=>[n,B.gebiete[n].erp21]).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ tabelle($("#bv-tab"),["Region","Einwohner","Anteil","Veränderung zum Vorjahr","65 und älter","Ausland (netto)"],srt.map(r=>({k:r.k,c:["<b>"+esc(r.k)+"</b>",fz(r.erp/1000,0," Tsd."),fz(r.erp/tot*100,1," %"),fp(r.chg),fz(r.alt65,1," %"),r.ausl===null?"–":(r.ausl>=0?"+":"")+pf(r.ausl,1)+" je 1.000"]})),k=>regionBev(rows.find(x=>x.k===k),tot));
+ const top=Object.keys(B.gebiete).map(n=>[n,ERPL(B.gebiete[n].erp)]).sort((a,b)=>b[1]-a[1]).slice(0,10);
  $("#bv-top").innerHTML="<tr><th>Größte Gebietskörperschaften</th><th>Einwohner</th><th>Anteil an Neuseeland</th></tr>"+top.map(x=>"<tr><td><b>"+esc(x[0].replace(/ (city|district)$/,""))+"</b></td><td>"+fz(x[1]/1000,0," Tsd.")+"</td><td>"+fz(x[1]/tot*100,1," %")+"</td></tr>").join("");
- $("#bv-meta").textContent="Stand 30. Juni 2021, Neuseeland gesamt "+pf(tot/1e6,2)+" Mio.";
+ const stT=B.stand?dts(B.stand):"Stand "+jahrT;
+ $("#bv-meta").textContent="Stand "+stT+", Neuseeland gesamt "+pf(tot/1e6,2)+" Mio.";
  const n1=reg["North Island regions"],s1=reg["South Island regions"];
- $("#bv-hin").textContent="Einwohner nach Regionen laut Stats NZ, Subnational population estimates, Stand 30. Juni 2021 (die jüngste Fassung als Datei zum Herunterladen; neuere Schätzungen stehen in der Datenbank Aotearoa Data Explorer, die einen Zugangsschlüssel verlangt). Nordinsel "+pf(n1.erp[3]/tot*100,0)+" % der Einwohner, Südinsel "+pf(s1.erp[3]/tot*100,0)+" %. Gebietskörperschaften (Städte und Bezirke) umfassen auch das ländliche Umland, die Kreise zeigen deshalb keine Stadtkerne. Umrisse: Natural Earth (Public Domain), ohne Chatham-Inseln und Außengebiete.";
+ $("#bv-hin").textContent="Einwohner nach Regionen laut Stats NZ, Subnational population estimates, Stand "+stT+" ("+(B.quelle||"")+"). Die Seite sucht beim Datenabruf selbst die jüngste Veröffentlichung von Stats NZ. Zahlen mit dem Zusatz „vorläufig“ werden später überarbeitet."+(n1&&s1?" Nordinsel "+pf(ERPL(n1.erp)/tot*100,0)+" % der Einwohner, Südinsel "+pf(ERPL(s1.erp)/tot*100,0)+" %.":"")+" Gebietskörperschaften (Städte und Bezirke) umfassen auch das ländliche Umland, die Kreise zeigen deshalb keine Stadtkerne. Wanderungszahlen: Veränderung durch Binnenwanderung und Zuwanderung aus dem Ausland im Jahr bis Juni (Stats NZ, vorläufig). Umrisse: Natural Earth (Public Domain), ohne Chatham-Inseln und Außengebiete.";
 }
 function regionBev(r,tot){
- const a=r.alt,T=a.a0014+a.a1539+a.a4064+a.a6500;
- const ge=Object.keys(F.bevoelkerung.gebiete);
- zeigen(kopf("Bevölkerung",r.k,"var(--c1)")+'<div class="db"><div class="gross">'+pf(r.erp/1000,1)+' Tsd.</div><div class="gsub">Einwohner am 30. Juni 2021 · Anteil an Neuseeland '+pf(r.erp/tot*100,1)+' % · Veränderung 2020 bis 2021 '+(r.chg>=0?"+":"")+pf(r.chg,1)+' % · <i class="pkt auto"></i>automatisch</div><h3>Alter</h3><table class="zt"><tr><td>Medianalter</td><td class="z">'+pf(a.median,1)+' Jahre</td></tr><tr><td>0 bis 14 Jahre</td><td class="z">'+pf(a.a0014/T*100,1)+' %</td></tr><tr><td>15 bis 39 Jahre</td><td class="z">'+pf(a.a1539/T*100,1)+' %</td></tr><tr><td>40 bis 64 Jahre</td><td class="z">'+pf(a.a4064/T*100,1)+' %</td></tr><tr><td>65 Jahre und älter</td><td class="z">'+pf(a.a6500/T*100,1)+' %</td></tr></table><h3>Verlauf der Einwohnerzahl</h3><table class="zt"><tr><td>2018</td><td class="z">'+pf(F.bevoelkerung.regionen[r.k+" region"].erp[0]/1000,1)+' Tsd.</td></tr><tr><td>2019</td><td class="z">'+pf(F.bevoelkerung.regionen[r.k+" region"].erp[1]/1000,1)+' Tsd.</td></tr><tr><td>2020</td><td class="z">'+pf(F.bevoelkerung.regionen[r.k+" region"].erp[2]/1000,1)+' Tsd.</td></tr><tr><td>2021</td><td class="z">'+pf(r.erp/1000,1)+' Tsd.</td></tr></table><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(F.bevoelkerung.quelle)+' (Stand 30. Juni 2021).</p></div>');
+ const R=F.bevoelkerung.regionen[r.n],a=r.alt,T=a.a0014!==undefined?a.a0014+a.a1539+a.a4064+a.a6500:null;
+ const verl=R.erp.map(p=>"<tr><td>"+p[0]+"</td><td class='z'>"+pf(p[1]/1000,1)+" Tsd.</td></tr>").join("");
+ const alt=T?'<h3>Alter</h3><table class="zt">'+(a.median?'<tr><td>Medianalter</td><td class="z">'+pf(a.median,1)+' Jahre</td></tr>':'')+'<tr><td>0 bis 14 Jahre</td><td class="z">'+pf(a.a0014/T*100,1)+' %</td></tr><tr><td>15 bis 39 Jahre</td><td class="z">'+pf(a.a1539/T*100,1)+' %</td></tr><tr><td>40 bis 64 Jahre</td><td class="z">'+pf(a.a4064/T*100,1)+' %</td></tr><tr><td>65 Jahre und älter</td><td class="z">'+pf(a.a6500/T*100,1)+' %</td></tr></table>':'';
+ const wd=R.natuerlich!==undefined?'<h3>Bevölkerungsveränderung im Jahr bis Juni</h3><table class="zt"><tr><td>Natürliche Zunahme (Geburten minus Sterbefälle)</td><td class="z">'+pf(R.natuerlich,0)+'</td></tr><tr><td>Binnenwanderung (netto)</td><td class="z">'+(R.binnen>=0?"+":"")+pf(R.binnen,0)+'</td></tr><tr><td>Zuwanderung aus dem Ausland (netto)</td><td class="z">'+(R.ausland>=0?"+":"")+pf(R.ausland,0)+'</td></tr></table>':'';
+ zeigen(kopf("Bevölkerung",r.k,"var(--c1)")+'<div class="db"><div class="gross">'+pf(r.erp/1000,1)+' Tsd.</div><div class="gsub">Einwohner, Stand '+(F.bevoelkerung.stand?dts(F.bevoelkerung.stand):r.jahr)+' · Anteil an Neuseeland '+pf(r.erp/tot*100,1)+' %'+(r.chg!==null&&r.chg!==undefined?' · Veränderung zum Vorjahr '+(r.chg>=0?"+":"")+pf(r.chg,1)+' %':'')+' · <i class="pkt auto"></i>automatisch</div>'+alt+wd+'<h3>Verlauf der Einwohnerzahl</h3><table class="zt">'+verl+'</table><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(F.bevoelkerung.quelle)+'.</p></div>');
 }
 function stadtBev(c,tot){
- const d=F.bevoelkerung.gebiete[STAD[c]];
- zeigen(kopf("Bevölkerung",STN[c]||c,"var(--c1)")+'<div class="db"><div class="gross">'+pf(d.erp21/1000,1)+' Tsd.</div><div class="gsub">Einwohner der Gebietskörperschaft „'+esc(STAD[c])+'“ am 30. Juni 2021 · Anteil an Neuseeland '+pf(d.erp21/tot*100,1)+' % · Veränderung 2020 bis 2021 '+(d.chg>=0?"+":"")+pf(d.chg,1)+' %</div><p style="font-size:13.5px">Die Zahl gilt für die ganze Gebietskörperschaft (Stadt oder Bezirk mit Umland), nicht für den Stadtkern.</p><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(F.bevoelkerung.quelle)+'.</p></div>');
+ const ge=F.bevoelkerung.gebiete,k=Object.keys(ge).find(x=>NRM(x)===NRM(STAD[c])),d=ge[k];
+ zeigen(kopf("Bevölkerung",STN[c]||c,"var(--c1)")+'<div class="db"><div class="gross">'+pf(ERPL(d.erp)/1000,1)+' Tsd.</div><div class="gsub">Einwohner der Gebietskörperschaft „'+esc(k)+'“, Stand '+(F.bevoelkerung.stand?dts(F.bevoelkerung.stand):"")+' · Anteil an Neuseeland '+pf(ERPL(d.erp)/tot*100,1)+' %'+(d.chg!==null&&d.chg!==undefined?' · Veränderung zum Vorjahr '+(d.chg>=0?"+":"")+pf(d.chg,1)+' %':'')+'</div><p style="font-size:13.5px">Die Zahl gilt für die ganze Gebietskörperschaft (Stadt oder Bezirk mit Umland), nicht für den Stadtkern.</p><h3>Verlauf</h3><table class="zt">'+d.erp.map(p=>"<tr><td>"+p[0]+"</td><td class='z'>"+pf(p[1]/1000,1)+" Tsd.</td></tr>").join("")+'</table><h3>Quelle</h3><p style="font-size:13px;color:var(--text2)">'+esc(F.bevoelkerung.quelle)+'.</p></div>');
 }
 function umschalter(id,opt,start,cb){const h=$("#"+id);h.innerHTML="";let akt=start;
  opt.forEach(o=>{const b=document.createElement("button");b.type="button";b.textContent=o[1];b.dataset.k=o[0];b.className=o[0]===akt?"an":"";b.onclick=()=>{akt=o[0];[...h.children].forEach(c=>c.className=c.dataset.k===akt?"an":"");cb(akt)};h.appendChild(b)});cb(akt)}

@@ -579,10 +579,9 @@ function umschalter(id,opt,start,cb){const h=$("#"+id);h.innerHTML="";let akt=st
 const NZR={"Northland":"Northland","Auckland":"Auckland","Waikato":"Waikato","Bay of Plenty":"Bay of Plenty","Gisborne":"Gisborne","Hawke's Bay":"Hawke's Bay","Taranaki":"Taranaki","Manawatū-Whanganui":"Manawatu-Whanganui","Wellington":"Wellington","Tasman":"Tasman","Nelson":"Nelson","Marlborough":"Marlborough","West Coast":"West Coast","Canterbury":"Canterbury","Otago":"Otago","Southland":"Southland"};
 /* Großregionen der Stats-NZ-Mietindizes: Auckland, Wellington, Canterbury einzeln, Rest der Nordinsel, Rest der Südinsel */
 const MIETGR={"Northland":"Rest of North Island","Auckland":"Auckland","Waikato":"Rest of North Island","Bay of Plenty":"Rest of North Island","Gisborne":"Rest of North Island","Hawke's Bay":"Rest of North Island","Taranaki":"Rest of North Island","Manawatū-Whanganui":"Rest of North Island","Wellington":"Wellington","Tasman":"Rest of South Island","Nelson":"Rest of South Island","Marlborough":"Rest of South Island","West Coast":"Rest of South Island","Canterbury":"Canterbury","Otago":"Rest of South Island","Southland":"Rest of South Island"};
-/* Von Hand eingetragen (Suchergebnisse zu Meldungen von REINZ bzw. zu den Mietkautionsdaten des MBIE; NICHT an den Originalen geprüft) */
-const HANDP={"Wellington":{preis:750000,vj:-5.1},"Canterbury":{preis:730000,vj:0.7},"Waikato":{preis:775000,vj:0.4}};
-const HANDM={"Auckland":640,"Wellington":580,"Canterbury":560};
-const HANDQ={preis:"REINZ-Meldung für November 2026 (laut Berichten: Auckland.Scoop, Asian Insider, Property Brokers): Median der Verkaufspreise. Der Median für ganz Neuseeland lag laut diesen Berichten bei 775.000 NZD (−3,4 % zum Vorjahr).",miete:"Neue Mietkautionen im September 2026 laut Figure.NZ (Auswertung der Mietkautionsdaten des MBIE): mittlere Wochenmiete; Zahlen aus Suchergebnissen."};
+/* Kaufpreise: von Hand eingetragen (REINZ-Monatsbericht November 2026, veröffentlicht am 15.12.2026, Median der Verkaufspreise und Veränderung zum Vorjahr je Region; Wiedergabe in der Meldung von Property Brokers, für den Landesmedian und mehrere Regionen durch Asian Insider und Property Noise bestätigt). Otago nennt die Meldung nicht (nur Dunedin 625.000 NZD). */
+const HANDP={"Northland":{preis:640000,vj:-5.9},"Auckland":{preis:1000000,vj:-2.9},"Waikato":{preis:775000,vj:0.4},"Bay of Plenty":{preis:820000,vj:-1.6},"Gisborne":{preis:610000,vj:-6.9},"Hawke's Bay":{preis:660000,vj:-5.7},"Taranaki":{preis:555000,vj:-9.3},"Manawatū-Whanganui":{preis:530000,vj:-0.9},"Wellington":{preis:750000,vj:-5.1},"Nelson":{preis:740000,vj:-0.7},"Tasman":{preis:745000,vj:-6.3},"Marlborough":{preis:635000,vj:-14.9},"West Coast":{preis:430000,vj:8.9},"Canterbury":{preis:730000,vj:0.7},"Southland":{preis:520000,vj:4.0}};
+const HANDQ={preis:"Kaufpreise: Median der Verkaufspreise im November 2026 laut REINZ (Monatsbericht vom 15.12.2026), nach der Meldung von Property Brokers; Landesmedian 775.000 NZD (−3,4 % zum Vorjahr), außerhalb Aucklands 715.000 NZD (−1,4 %). Von Hand eingetragen, bei einigen Regionen (Gisborne, Nelson, Tasman, Marlborough, West Coast) beruht der Median auf weniger als 100 Verkäufen. Für Otago nennt die Meldung keinen Regionswert.",miete:"Mieten: Median der Wochenmiete der im September 2026 neu eingereichten Mietverträge laut Tenancy Services (MBIE, Mietkautionsdaten), ausgewertet von Figure.NZ. Wird mit jedem Datenabruf automatisch erneuert."};
 function hypoKanal(){
  const ZB=DATA.zentralbank||{},FI=DATA.finanz||{};
  const lv=r=>r&&r.length?r[r.length-1]:null;
@@ -626,7 +625,8 @@ function regKarte(){
  const miete_vj=r=>{const m=M[MIETGR[r]];if(!m||m.length<13)return null;const y=yoy(m,12);return y.length?letzte(y)[1]:null};
  const bj=r=>{const k=RGK.find(x=>RG[x]===(NZR[r]||r));return k&&D[k]&&D[k].length?letzte(D[k])[1]:null};
  const reg=Object.keys(NZR);
- const rows=reg.map(r=>({k:r,preis:(HANDP[r]||{}).preis,pvj:(HANDP[r]||{}).vj,miete:HANDM[r],mvj:miete_vj(r),bau:bj(r)}));
+ const MRW=((F.miete_region||{}).werte)||{};
+ const rows=reg.map(r=>({k:r,preis:(HANDP[r]||{}).preis,pvj:(HANDP[r]||{}).vj,miete:MRW[r],mvj:miete_vj(r),bau:bj(r)}));
  const MOD={preis:{n:"Kaufpreis (Median)",f:r=>r.preis,fmt:v=>pf(v/1000,0)+" Tsd. NZD"},miete:{n:"Wochenmiete (Median)",f:r=>r.miete,fmt:v=>pf(v,0)+" NZD"},mvj:{n:"Mietveränderung zum Vorjahr",f:r=>r.mvj,fmt:v=>(v>=0?"+":"")+pf(v,1)+" %"},bau:{n:"Neue Wohneinheiten je 1.000 Einwohner",f:r=>r.bau,fmt:v=>pf(v,1)}};
  const svg=$("#rm-svg");svg.setAttribute("viewBox",G.viewBox.join(" "));
  function zeichnen(){
@@ -637,12 +637,12 @@ function regKarte(){
   h+=rows.map(r=>{const g=G.regionen[r.k];if(!g)return"";const v=m.f(r),ok=v!==undefined&&v!==null&&isFinite(v);return '<text class="rl" x="'+g.c[0]+'" y="'+g.c[1]+'" text-anchor="middle">'+esc(r.k)+'</text><text class="rv" x="'+g.c[0]+'" y="'+(g.c[1]+11)+'" text-anchor="middle">'+(ok?m.fmt(v):"")+'</text>'}).join("");
   svg.innerHTML=h;
   svg.querySelectorAll(".rg").forEach(p=>{const f=()=>regDetail(rows.find(x=>x.k===p.dataset.k));p.addEventListener("click",f);p.addEventListener("keydown",e=>{if(e.key==="Enter")f()})});
-  $("#rm-skala").textContent=vals.length?m.n+": hell = niedrig ("+m.fmt(mn)+"), dunkel = hoch ("+m.fmt(mx)+"); graue Regionen: keine Zahl"+(RM==="preis"||RM==="miete"?" (von Hand eingetragen, nur wenige Regionen)":""):m.n+": keine Zahlen";
+  $("#rm-skala").textContent=vals.length?m.n+": hell = niedrig ("+m.fmt(mn)+"), dunkel = hoch ("+m.fmt(mx)+"); graue Regionen: keine Zahl":m.n+": keine Zahlen";
  }
  umschalter("rm-wahl",Object.keys(MOD).map(k=>[k,MOD[k].n]),"preis",k=>{RM=k;zeichnen()});
  const fz2=(v,f)=>v===undefined||v===null||!isFinite(v)?"–":f(v);
  tabelle($("#rm-tab"),["Region","Kaufpreis (Median)","Wochenmiete (Median)","Mieten zum Vorjahr","Neue Wohneinheiten je 1.000"],rows.map(r=>({k:r.k,c:["<b>"+esc(r.k)+"</b>",fz2(r.preis,v=>pf(v/1000,0)+" Tsd. NZD"),fz2(r.miete,v=>pf(v,0)+" NZD"),fz2(r.mvj,v=>(v>=0?"+":"")+pf(v,1)+" %"),fz2(r.bau,v=>pf(v,1))]})),k=>regDetail(rows.find(x=>x.k===k)));
- $("#rm-hin").textContent="Kaufpreise: "+HANDQ.preis+" Mieten: "+HANDQ.miete+" Beide sind nur für wenige Regionen vorhanden und nicht an den Originalen geprüft; REINZ und die Mietkautionsdaten des MBIE blockieren automatische Abrufe. Mietveränderung: Mietindex von Stats NZ für fünf Großregionen (Auckland, Wellington, Canterbury, übrige Nordinsel, übrige Südinsel), alle Regionen einer Großregion zeigen denselben Wert. Neue Wohneinheiten je 1.000 Einwohner: Stats NZ, Building consents issued (Jahreswert). Umrisse: Natural Earth.";
+ $("#rm-hin").textContent=HANDQ.preis+" "+HANDQ.miete+" Mietveränderung: Mietindex von Stats NZ für fünf Großregionen (Auckland, Wellington, Canterbury, übrige Nordinsel, übrige Südinsel), alle Regionen einer Großregion zeigen denselben Wert. Neue Wohneinheiten je 1.000 Einwohner: Stats NZ, Building consents issued (Jahreswert). Umrisse: Natural Earth.";
 }
 function regDetail(r){
  const grp=MIETGR[r.k],mid=Object.keys(MR).find(k=>k===grp);
@@ -650,10 +650,10 @@ function regDetail(r){
  const z=(a,b)=>'<tr><td>'+a+'</td><td class="z">'+b+'</td></tr>';
  const f=(v,fn)=>v===undefined||v===null||!isFinite(v)?"keine Zahl":fn(v);
  zeigen(kopf("Wohnungsmarkt",r.k,"var(--c1)")+'<div class="db"><table class="zt">'
-  +z("Kaufpreis (Median, von Hand)",f(r.preis,v=>pf(v,0)+" NZD"+(r.pvj!==undefined?" ("+(r.pvj>=0?"+":"")+pf(r.pvj,1)+" % zum Vorjahr)":"")))
-  +z("Wochenmiete (Median, von Hand)",f(r.miete,v=>pf(v,0)+" NZD"))
+  +z("Kaufpreis (Median, REINZ, von Hand)",f(r.preis,v=>pf(v,0)+" NZD"+(r.pvj!==undefined?" ("+(r.pvj>=0?"+":"")+pf(r.pvj,1)+" % zum Vorjahr)":"")))
+  +z("Wochenmiete (Median, Tenancy Services)",f(r.miete,v=>pf(v,0)+" NZD"))
   +z("Mietindex zum Vorjahr (Großregion „"+(MR[grp]||grp)+"“)",f(r.mvj,v=>(v>=0?"+":"")+pf(v,1)+" %"))
-  +z("Neue Wohneinheiten je 1.000 Einwohner",f(r.bau,v=>pf(v,1)))+'</table><div class="hinw">Die Preis- und Mietzahlen stehen nur für wenige Regionen und sind aus Suchergebnissen übernommen (REINZ, Figure.NZ), nicht an den Originalen geprüft.</div>'
+  +z("Neue Wohneinheiten je 1.000 Einwohner",f(r.bau,v=>pf(v,1)))+'</table><div class="hinw">Kaufpreise: REINZ, von Hand eingetragen (Meldung vom 15.12.2026). Mieten: Tenancy Services (MBIE), automatisch.</div>'
   +(byId["miy"+i]?'<h3>Verlauf der Mieten in der Großregion</h3><div class="btns" id="db-b"></div><div class="tip" id="db-t"></div><div id="db-c"></div>':'')
   +'<h3>Quellen</h3><p style="font-size:13px;color:var(--text2)">'+esc(HANDQ.preis)+' '+esc(HANDQ.miete)+' Mietindex und Baugenehmigungen: Stats NZ.</p></div>');
  if(byId["miy"+i])bereichChart($("#db-b"),$("#db-c"),$("#db-t"),byId["miy"+i]);
