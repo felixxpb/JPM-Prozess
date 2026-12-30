@@ -1,0 +1,261 @@
+# -*- coding: utf-8 -*-
+"""
+Laender_Abrufen_JP.py - Datenabruf fuer die Laenderanalyse Japan (Stand 2026-12-30, Teil Zentralbank).
+
+Quellen (am 2026-12-30 vom PC und vom GitHub-Server geprueft):
+  - Bank of Japan, BOJ Time-Series Data Search API (https://www.stat-search.boj.or.jp/api/v1/, ohne Schluessel, Handbuch Stand 18.02.2026)
+  - Finanzministerium (MOF), Zinssaetze japanischer Staatsanleihen (CSV, taeglich)
+  - e-Stat API (Statistikamt, Verbraucherpreisindex 2025-Basis, Tabelle 0004052037); Schluessel aus der Umgebungsvariable ESTAT_APP_ID (nie ausgeben)
+  - BoJ-Webseiten (Mitglieder des Policy Board, Sitzungstermine) und Wikipedia (Textabschnitte)
+Jeder Teil ist einzeln abgesichert: faellt eine Quelle aus, bleibt der letzte gute Stand stehen.
+Schreibt laender/daten/jp.js (window.JP_DATEN = {...}).
+Aufruf: python -X utf8 Laender_Abrufen_JP.py [teil ...]   (ohne Teil: alles; LAENDER_DATEN setzt den Zielordner)
+"""
+import json, os, sys, re, io, csv, time, html, gzip, datetime, urllib.request, urllib.parse
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+ZIEL = os.environ.get("LAENDER_DATEN") or os.path.normpath(os.path.join(HIER, "..", "laender", "daten"))
+DATEI = os.path.join(ZIEL, "jp.js")
+UA = {"User-Agent": "Mozilla/5.0 (JPM-Prozess Laenderanalyse)", "Accept-Encoding": "gzip"}
+BOJ = "https://www.stat-search.boj.or.jp/api/v1/"
+BOJW = "https://www.boj.or.jp"
+WP = "https://en.wikipedia.org"
+
+
+def get_bytes(url, wiederholen=3, timeout=120):
+    letzte = None
+    for i in range(wiederholen):
+        try:
+            d = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout).read()
+            try:
+                d = gzip.decompress(d)
+            except Exception:
+                pass
+            return d
+        except Exception as e:
+            letzte = e
+            time.sleep(2 + i * 4)
+    raise letzte
+
+
+def datum(code, freq):
+    """BoJ-Datumscode -> ISO-Text (Monat 'JJJJ-MM', Tag 'JJJJ-MM-TT', Jahr 'JJJJ')."""
+    s = str(code)
+    if freq == "Q":
+        return "%s-%02d" % (s[:4], int(s[4:6]) * 3)
+    if freq == "D" or len(s) == 8:
+        return "%s-%s-%s" % (s[:4], s[4:6], s[6:8])
+    if len(s) == 6:
+        return "%s-%s" % (s[:4], s[4:6])
+    return s[:4]
+
+
+def boj_reihen(db, codes, start, freq="M"):
+    """Holt Zeitreihen der BoJ-API (gleiche Haeufigkeit je Aufruf). Rueckgabe {code: [[datum, wert], ...]} ohne leere Werte."""
+    out = {c: [] for c in codes}
+    pos = None
+    for _ in range(40):
+        u = BOJ + "getDataCode?format=json&lang=en&db=%s&code=%s&startDate=%s" % (db, urllib.parse.quote(",".join(codes), safe=",@"), start)
+        if pos:
+            u += "&startPosition=%s" % pos
+        d = json.loads(get_bytes(u).decode("utf-8"))
+        if d.get("STATUS") != 200:
+            raise ValueError("BoJ-API %s: %s" % (db, d.get("MESSAGE")))
+        for rs in d.get("RESULTSET", []):
+            v = rs["VALUES"]
+            for dt, w in zip(v["SURVEY_DATES"], v["VALUES"]):
+                if w is not None:
+                    out[rs["SERIES_CODE"]].append([datum(dt, freq), w])
+        pos = d.get("NEXTPOSITION")
+        if not pos:
+            break
+        time.sleep(1)
+    return out
+
+
+def runden(r, f=1.0, nd=3):
+    return [[a, round(b * f, nd)] for a, b in r]
+
+
+# ---------------- Teil: zentralbank ----------------
+def jgb_rendite():
+    """Monatsdurchschnitt der Renditen 2, 10 und 30 Jahre (Finanzministerium, taegliche CSV)."""
+    t = get_bytes("https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv", timeout=180).decode("utf-8", "replace")
+    zeilen = list(csv.reader(io.StringIO(t)))
+    kopf = next(z for z in zeilen if z and z[0] == "Date")
+    spalten = {n: kopf.index(n) for n in ("2Y", "10Y", "30Y")}
+    sums = {n: {} for n in spalten}
+    letzter = None
+    for z in zeilen:
+        if not z or not re.match(r"\d{4}/\d+/\d+$", z[0]):
+            continue
+        j, m, tg = [int(x) for x in z[0].split("/")]
+        if j < 1990:
+            continue
+        letzter = "%04d-%02d-%02d" % (j, m, tg)
+        for n, i in spalten.items():
+            try:
+                v = float(z[i])
+            except Exception:
+                continue
+            a = sums[n].setdefault("%04d-%02d" % (j, m), [0.0, 0])
+            a[0] += v
+            a[1] += 1
+    return {"r2": [[k, round(s / c, 3)] for k, (s, c) in sorted(sums["2Y"].items())],
+            "r10": [[k, round(s / c, 3)] for k, (s, c) in sorted(sums["10Y"].items())],
+            "r30": [[k, round(s / c, 3)] for k, (s, c) in sorted(sums["30Y"].items())], "letzter_tag": letzter}
+
+
+def estat_cpi():
+    """Verbraucherpreise Japan (2025-Basis, e-Stat 0004052037), Veraenderung zum Vorjahr in %, monatlich, ab 1991."""
+    k = os.environ.get("ESTAT_APP_ID", "")
+    if not k:
+        raise ValueError("ESTAT_APP_ID fehlt")
+    out = {}
+    for key, cat in (("gesamt", "0001"), ("kern", "0161"), ("kernkern", "0178")):
+        p = {"appId": k, "lang": "E", "statsDataId": "0004052037", "cdTab": "3", "cdCat01": cat, "cdArea": "00000", "cdTimeFrom": "1991000101", "limit": "100000", "metaGetFlg": "N", "annotationGetFlg": "N"}
+        u = "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData?" + urllib.parse.urlencode(p)
+        d = json.loads(get_bytes(u.replace(k, k)).decode("utf-8"))["GET_STATS_DATA"]
+        if d["RESULT"]["STATUS"] != 0:
+            raise ValueError("e-Stat: %s" % d["RESULT"].get("ERROR_MSG"))
+        v = d["STATISTICAL_DATA"]["DATA_INF"]["VALUE"]
+        if isinstance(v, dict):
+            v = [v]
+        reihe = []
+        for x in v:
+            c = x["@time"]
+            m = int(c[6:8])
+            if m == 0 or x["$"] in ("-", "***", "x"):
+                continue
+            reihe.append(["%s-%02d" % (c[:4], m), float(x["$"])])
+        reihe.sort()
+        out[key] = reihe
+    return out
+
+
+def wiki_text():
+    ex = json.loads(get_bytes(WP + "/w/api.php?action=query&prop=extracts&explaintext=1&titles=Bank_of_Japan&format=json&exsectionformat=plain").decode("utf-8"))
+    txt = list(ex["query"]["pages"].values())[0]["extract"]
+    absaetze = [a.strip() for a in txt.split("\n\n\n")[0].split("\n") if a.strip()]
+
+    def abschnitt(name):
+        i = txt.find("\n" + name + "\n")
+        if i < 0:
+            return []
+        j = txt.find("\n\n\n", i + len(name) + 2)
+        return [a.strip() for a in txt[i + len(name) + 2: j if j > 0 else None].split("\n") if a.strip()]
+    return {"einleitung": absaetze, "preisstabilitaet": abschnitt("Price stability"), "finanzsystem": abschnitt("Financial system stability"),
+            "url": WP + "/wiki/Bank_of_Japan", "quelle": "Wikipedia, Bank of Japan"}
+
+
+def mitglieder():
+    t = get_bytes(BOJW + "/en/about/organization/policyboard/index.htm").decode("utf-8", "replace")
+    s = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)))
+    i = s.find("Members of the Policy Board Governor")
+    j = s.find("Related Releases", i)
+    blk = s[i + len("Members of the Policy Board"): j]
+    out = []
+    for m in re.finditer(r"(Governor|Deputy Governor|Member of the Policy Board) ([A-Z]{2,}(?: [A-Z]{2,})*) ([A-Z][a-z]+)", blk):
+        out.append({"amt": m.group(1), "familie": m.group(2).title(), "vorname": m.group(3)})
+    if len(out) < 7:
+        raise ValueError("Mitgliederliste unerwartet: %d" % len(out))
+    return {"liste": out, "url": BOJW + "/en/about/organization/policyboard/index.htm", "quelle": "Bank of Japan, Policy Board (Members of the Policy Board)"}
+
+
+def termine():
+    t = get_bytes(BOJW + "/en/mopo/mpmsche_minu/index.htm").decode("utf-8", "replace")
+    s = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)))
+    s = re.sub(r"\[PDF [^\]]*\]", "", s)
+    s = re.sub(r"\s+", " ", s)
+    monate = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "June": 6, "July": 7, "Aug": 8, "Sept": 9, "Oct": 10, "Nov": 11, "Dec": 12}
+    out = {}
+    for m in re.finditer(r"(20\d\d) Table : \1 Date of MPM(.*?)(?=Note: The time of release|\d{4} Table :|$)", s):
+        jahr = int(m.group(1))
+        rest = m.group(2)
+        liste = []
+        for r in re.finditer(r"([A-Z][a-z]{2,4})\.? (\d+) \([A-Za-z.]+\), (\d+) \([A-Za-z.]+\)((?: [A-Z][a-z]{2,4}\.? \d+ \([A-Za-z.]+\)| -)?)", rest):
+            mo = monate.get(r.group(1))
+            if not mo:
+                continue
+            ende = int(r.group(3))
+            nach = r.group(4).strip()
+            outlook = bool(re.match(r"%s\.? %d \(" % (r.group(1), ende), nach))
+            liste.append({"d": "%04d-%02d-%02d" % (jahr, mo, ende), "von": "%04d-%02d-%02d" % (jahr, mo, int(r.group(2))), "outlook": outlook})
+        out[str(jahr)] = liste
+    if not out.get("2027"):
+        raise ValueError("keine Termine 2027 gefunden")
+    return {"jahre": out, "url": BOJW + "/en/mopo/mpmsche_minu/index.htm", "quelle": "Bank of Japan, Schedule of Monetary Policy Meetings"}
+
+
+def zentralbank(alt=None):
+    alt = alt or {}
+    out = {}
+
+    def teil(name, f):
+        try:
+            out[name] = f()
+        except Exception as e:
+            print("  Teil", name, "uebersprungen:", repr(e)[:160])
+            out[name] = alt.get(name)
+    BIO = 1e-4  # 100 Mio. Yen -> Billionen Yen
+    def leitzins():
+        r = boj_reihen("IR01", ["MADR1M"], "199001")
+        c = boj_reihen("FM02", ["STRACLUCON"], "199001")
+        t = boj_reihen("FM01", ["STRDCLUCON"], "202501", "D")
+        return {"basic_loan_m": r["MADR1M"], "call_m": c["STRACLUCON"], "call_tag": t["STRDCLUCON"][-120:]}
+    def bilanz():
+        cs = ["MABJMTA", "MABJMA5B", "MABJMA003", "MABJMA004", "MABJMA002", "MABJMA32", "MABJMA12", "MABJML1", "MABJML11"]
+        d = boj_reihen("BS01", cs, "199804")
+        return {"summe": runden(d["MABJMTA"], BIO), "jgb": runden(d["MABJMA5B"], BIO), "etf": runden(d["MABJMA003"], BIO), "jreit": runden(d["MABJMA004"], BIO),
+                "unternehmensanleihen": runden(d["MABJMA002"], BIO), "kredite": runden(d["MABJMA32"], BIO), "fremdwaehrung": runden(d["MABJMA12"], BIO),
+                "banknoten": runden(d["MABJML1"], BIO), "girokonten": runden(d["MABJML11"], BIO)}
+    def geldbasis():
+        d = boj_reihen("MD01", ["MABS1AN11", "MABS1AN11@"], "199001")
+        return {"niveau": runden(d["MABS1AN11"], BIO), "yoy": d["MABS1AN11@"]}
+    def tankan():
+        d = boj_reihen("CO", ["TK99F1000601GCQ01000", "TK99F2000601GCQ01000"], "199001", "Q")
+        return {"gross_industrie": d["TK99F1000601GCQ01000"], "gross_dienste": d["TK99F2000601GCQ01000"]}
+    def yen():
+        d = boj_reihen("FM08", ["FXERM07"], "199001")
+        return {"usdjpy": d["FXERM07"]}
+    teil("yen", yen)
+    teil("zins", leitzins)
+    teil("tankan", tankan)
+    teil("bilanz", bilanz)
+    teil("geldbasis", geldbasis)
+    teil("rendite", jgb_rendite)
+    teil("cpi", estat_cpi)
+    teil("wiki", wiki_text)
+    teil("mitglieder", mitglieder)
+    teil("termine", termine)
+    return out
+
+
+TEILE = {"zentralbank": zentralbank}
+
+
+def lade_alt():
+    try:
+        t = open(DATEI, encoding="utf-8").read()
+        return json.loads(t[t.index("{"):t.rindex("}") + 1])
+    except Exception:
+        return {}
+
+
+def main():
+    teile = sys.argv[1:] or list(TEILE)
+    d = lade_alt()
+    for n in teile:
+        try:
+            d[n] = TEILE[n](d.get(n))
+            fehl = [k for k, v in d[n].items() if v is None]
+            print("OK ", n, "(ohne Daten: %s)" % ", ".join(fehl) if fehl else "")
+        except Exception as e:
+            print("FEHLER", n, repr(e)[:200])
+    d["stand"] = datetime.date.today().isoformat()
+    os.makedirs(ZIEL, exist_ok=True)
+    open(DATEI, "w", encoding="utf-8").write("window.JP_DATEN = " + json.dumps(d, ensure_ascii=False, separators=(",", ":")) + ";\n")
+
+
+if __name__ == "__main__":
+    main()
