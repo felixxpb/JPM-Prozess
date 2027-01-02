@@ -306,7 +306,131 @@ def zentralbank(alt=None):
     return out
 
 
-TEILE = {"zentralbank": zentralbank}
+# ---------------- Hilfen: xlsx ohne Zusatzpakete ----------------
+def xlsx_blatt(daten, blattname):
+    """Liest ein Tabellenblatt einer xlsx-Datei (nur Standardbibliothek) -> Liste von Zeilen (Text, Zahl oder None)."""
+    import zipfile
+    import xml.etree.ElementTree as ET
+    z = zipfile.ZipFile(io.BytesIO(daten))
+    M = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+    wb = ET.fromstring(z.read("xl/workbook.xml"))
+    rid = next(x.get(R + "id") for x in wb.find(M + "sheets") if x.get("name") == blattname)
+    rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
+    ziel = next(r.get("Target") for r in rels if r.get("Id") == rid)
+    pfad = ziel.lstrip("/") if ziel.startswith("/") else "xl/" + ziel
+    ss = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall(M + "si"):
+            ss.append("".join(t.text or "" for t in si.iter(M + "t")))
+    zeilen = []
+    for _, e in ET.iterparse(z.open(pfad)):
+        if e.tag == M + "row":
+            zl = []
+            for c in e.findall(M + "c"):
+                col = re.match(r"[A-Z]+", c.get("r")).group(0)
+                idx = 0
+                for ch in col:
+                    idx = idx * 26 + ord(ch) - 64
+                while len(zl) < idx - 1:
+                    zl.append(None)
+                v = c.find(M + "v")
+                if v is None:
+                    zl.append(None)
+                elif c.get("t") == "s":
+                    zl.append(ss[int(v.text)])
+                elif c.get("t") in ("str", "inlineStr"):
+                    zl.append(v.text)
+                else:
+                    try:
+                        zl.append(float(v.text))
+                    except Exception:
+                        zl.append(v.text)
+            zeilen.append(zl)
+            e.clear()
+    return zeilen
+
+
+# ---------------- Teil: inflation ----------------
+INF_CODES = [("gesamt", "0001"), ("kern", "0161"), ("kernkern", "0178"), ("energie", "0167"), ("waren", "0202"), ("dienste", "0220"),
+             ("nahrung", "0002"), ("wohnen", "0045"), ("licht_wasser", "0054"), ("hausrat", "0060"), ("kleidung", "0082"), ("gesundheit", "0107"),
+             ("verkehr_komm", "0111"), ("bildung", "0118"), ("freizeit", "0122"), ("sonstiges", "0145"),
+             ("nahrung_ohne_frisch", "0172"), ("frisch", "0157"), ("reis", "0004"), ("strom", "0056"), ("gas", "0057"), ("benzin", "7301")]
+
+
+def estat_reihe(cat, area="00000", tab="3", von="1991000101"):
+    k = os.environ.get("ESTAT_APP_ID", "")
+    if not k:
+        raise ValueError("ESTAT_APP_ID fehlt")
+    p = {"appId": k, "lang": "E", "statsDataId": "0004052037", "cdTab": tab, "cdCat01": cat, "cdArea": area, "cdTimeFrom": von, "limit": "100000", "metaGetFlg": "N", "annotationGetFlg": "N"}
+    d = json.loads(get_bytes("https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData?" + urllib.parse.urlencode(p)).decode("utf-8"))["GET_STATS_DATA"]
+    if d["RESULT"]["STATUS"] != 0:
+        raise ValueError("e-Stat: %s" % d["RESULT"].get("ERROR_MSG"))
+    v = d["STATISTICAL_DATA"]["DATA_INF"]["VALUE"]
+    if isinstance(v, dict):
+        v = [v]
+    out = []
+    for x in v:
+        c = x["@time"]
+        m = int(c[6:8])
+        if m == 0 or x["$"] in ("-", "***", "x"):
+            continue
+        out.append(["%s-%02d" % (c[:4], m), float(x["$"])])
+    out.sort()
+    return out
+
+
+def cpi_gewichte():
+    """Gewichte (Japan, je 10.000) aus der Positionsliste des Statistikamts (2025-Basis)."""
+    b = get_bytes("https://www.stat.go.jp/english/data/cpi/zuhyou/2025base-list.xlsx", timeout=120)
+    zeilen = xlsx_blatt(b, "List")
+    out, namen = {}, {}
+    for r in zeilen[3:]:
+        if len(r) > 11 and isinstance(r[11], float):
+            code = (r[7] or r[8] or "")
+            if isinstance(code, float):
+                code = "%04d" % int(code)
+            name = next((x for x in r[:7] if isinstance(x, str) and x.strip()), "")
+            if code:
+                out.setdefault(code, r[11] / 100.0)
+                namen.setdefault(code, name.strip())
+    return out, namen
+
+
+def inflation(alt=None):
+    alt = alt or {}
+    out = {}
+
+    def teil(name, f):
+        try:
+            out[name] = f()
+        except Exception as e:
+            print("  Teil", name, "uebersprungen:", repr(e)[:160])
+            out[name] = alt.get(name)
+
+    def reihen():
+        return {k: estat_reihe(c) for k, c in INF_CODES}
+
+    def tokyo():
+        return {k: estat_reihe(c, "13100") for k, c in (("gesamt", "0001"), ("kern", "0161"), ("kernkern", "0178"))}
+
+    def gew():
+        w, n = cpi_gewichte()
+        return {"prozent": {k: round(w[c], 2) for k, c in INF_CODES if c in w}, "namen": {k: n.get(c, "") for k, c in INF_CODES}}
+
+    def erzeuger():
+        d = boj_reihen("PR01", ["PRCG20_2200000000%", "PRCG20_2600000000%"], "199101")
+        return {"erzeuger": d["PRCG20_2200000000%"], "import_yen": d["PRCG20_2600000000%"]}
+    teil("reihen", reihen)
+    teil("tokyo", tokyo)
+    teil("gewichte", gew)
+    teil("preise_bank", erzeuger)
+    out["quelle"] = "e-Stat, 2025-Base Consumer Price Index (Tabelle 0004052037, Jahresrate); Statistikamt, Positionsliste 2025-Basis (Gewichte); Bank of Japan, PR01 (Erzeuger- und Importpreise)"
+    out["url"] = "https://www.e-stat.go.jp/en/stat-search/files?stat_infid=000040520370"
+    return out
+
+
+TEILE = {"zentralbank": zentralbank, "inflation": inflation}
 
 
 def lade_alt():
