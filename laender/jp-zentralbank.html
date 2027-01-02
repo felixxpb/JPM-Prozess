@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPM Prozess · Länderanalyse Japan · Zentralbank (Bank of Japan)</title>
+<script src="infokasten.js?v=1"></script>
+<style>
+:root{
+  --flaeche:#fcfcfb; --ebene:#f9f9f7; --text:#0b0b0b; --text2:#52514e; --stumm:#898781;
+  --raster:#e1e0d9; --achse:#c3c2b7; --rand:rgba(11,11,11,.10);
+  --c1:#2f6f9f; --c2:#6b4f8a; --c3:#3d7a56; --c4:#8a5a2b; --cb:#52514e;
+  --h1:#e6f0f7; --hb:#efeee9;
+  --gut:#006300; --warn:#b97a00; --schatten:0 1px 2px rgba(11,11,11,.04),0 4px 16px rgba(11,11,11,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --flaeche:#1a1a19; --ebene:#0d0d0d; --text:#fff; --text2:#c3c2b7; --stumm:#898781;
+  --raster:#2c2c2a; --achse:#383835; --rand:rgba(255,255,255,.12);
+  --c1:#5fa0d3; --c2:#ab8fd0; --c3:#56b27d; --c4:#d39a5a; --cb:#c3c2b7;
+  --h1:#16222c; --hb:#232321;
+  --gut:#0ca30c; --warn:#fab219; --schatten:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0 20px 56px;background:var(--ebene);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto}
+header{padding:20px 0 6px;display:flex;gap:16px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-size:21px;font-weight:650}
+.unter{color:var(--text2);font-size:13px}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.tool{font:inherit;font-size:13px;background:var(--flaeche);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 12px;cursor:pointer}
+.zurueck-knopf{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--text);text-decoration:none;background:var(--flaeche);border:1.5px solid var(--achse);border-radius:12px;padding:8px 16px;margin-bottom:10px;box-shadow:var(--schatten)}
+.zurueck-knopf:hover{border-color:var(--text)}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:6px 0 12px}
+.pkt{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}.pkt.auto{background:var(--gut)}.pkt.man{background:var(--stumm)}
+/* Wichtig-Kasten */
+.wichtig{display:flex;gap:12px;background:var(--flaeche);border:1px solid var(--rand);border-left:6px solid var(--warn);border-radius:10px;padding:10px 14px;margin:10px 0 14px;box-shadow:var(--schatten)}
+.wichtig .wi{flex:none;width:26px;height:26px;border-radius:50%;background:var(--warn);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+:root[data-theme="dark"] .wichtig .wi{color:#111}
+.wichtig b.wt{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--warn);margin-bottom:2px}
+.wichtig p{margin:0;font-size:14px}
+.wichtig .qq{font-size:11.5px;color:var(--stumm);margin-top:3px}
+/* Kacheln */
+.k{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-radius:9px;padding:9px 11px 8px;box-shadow:var(--schatten);transition:transform .15s,border-color .15s}
+.k:hover{transform:translateY(-1px);border-color:var(--c)}.k:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.kt{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kn{font-size:12.5px;color:var(--text2);font-weight:600}
+.kd{font-size:11px;color:var(--stumm);white-space:nowrap}
+.kw{font-size:23px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;margin-top:1px}
+.ks{font-size:11.8px;color:var(--text2);margin-top:1px}
+.spark{display:block;width:100%;height:30px;margin-top:3px}
+.k.offen{opacity:.8;border-style:dashed;cursor:default}.k.offen .kw{font-size:15px;color:var(--stumm)}
+.c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.cb{--c:var(--cb)}
+.band{background:var(--hb);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 10px;margin-bottom:14px}
+.bandkopf{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin:2px 2px 6px}
+.bandinhalt{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+/* Verstaendnis */
+.versteh{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:6px 18px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.versteh>h2{margin:12px 0 2px;font-size:17px}
+.versteh .lead{margin:0 0 8px;color:var(--text2);font-size:13.5px}
+.versteh details{border-top:1px solid var(--raster);padding:6px 0}
+.versteh details:first-of-type{border-top:0}
+.versteh summary{cursor:pointer;font-weight:650;font-size:14.5px;padding:4px 0;list-style:none}
+.versteh summary::-webkit-details-marker{display:none}
+.versteh summary:before{content:"▸";display:inline-block;width:18px;color:var(--text2);transition:transform .15s}
+.versteh details[open]>summary:before{transform:rotate(90deg)}
+.versteh summary:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:4px}
+.versteh .inh{padding:2px 0 6px 18px;font-size:14px}
+.versteh ul{margin:4px 0;padding-left:20px}.versteh li{margin:3px 0}
+.dia{background:#0c1220;border:1px solid #26334b;border-radius:14px;padding:8px;margin:8px 0 4px}
+.dia svg{width:100%;height:auto;display:block}
+.dia text{font-family:inherit}
+.dia .nt{font-size:13px;font-weight:700;fill:#0b1620}.dia .ns{font-size:11px;fill:#16303f}
+.dia .lab{font-size:11.5px;fill:#eaf0fb;paint-order:stroke;stroke:#0c1220;stroke-width:5px;stroke-linejoin:round}
+.dia .zt{font-size:12px;fill:#9fb0c8;letter-spacing:.08em;text-transform:uppercase}
+.dia .nd,.dia .fl{cursor:pointer;outline:none}
+.dia .nd:hover rect,.dia .nd:hover polygon,.dia .nd:focus-visible rect,.dia .nd.on rect,.dia .nd.on polygon{stroke:#fff;stroke-width:3.5}
+.dia .fl:hover .l,.dia .fl.on .l{stroke-width:6}
+.leg{font-size:12.5px;color:var(--text2);margin:2px 0 4px}
+.info{background:var(--ebene);border:1px solid var(--rand);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;font-size:13.5px;min-height:44px;margin-top:6px}
+/* Unterthemen */
+.ut{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+.ut section{background:var(--flaeche);border:1px solid var(--rand);border-top:4px solid var(--c);border-radius:10px;padding:10px 14px 12px;box-shadow:var(--schatten)}
+.ut h3{margin:0 0 4px;font-size:15px}.ut h3 span{color:var(--c);margin-right:6px}
+.ut p,.ut li{font-size:13.5px;margin:3px 0}.ut ul{margin:4px 0;padding-left:18px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11.5px;color:var(--text2);border-bottom:1px solid var(--rand);padding:3px 6px 3px 0}.tb td{padding:4px 6px 4px 0;border-bottom:1px solid var(--raster)}.tb td.hk{font-weight:700;color:var(--warn)}
+.ut .offenhin{font-size:12.5px;color:var(--warn);border-left:3px solid var(--warn);padding:2px 8px;margin-top:6px}
+.ut .wichtig{margin:8px 0 2px;padding:7px 10px}.ut .wichtig p{font-size:13px}
+/* Gilt-Kachel */
+.gilt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--flaeche);border:1px solid var(--rand);border-left:8px solid var(--c4);border-radius:12px;padding:16px 20px;box-shadow:var(--schatten);margin-bottom:14px;transition:transform .15s,border-color .15s}
+.gilt:hover{transform:translateY(-1px);border-color:var(--c4)}.gilt:focus-visible{outline:2px solid var(--c4);outline-offset:2px}
+.gilt h2{margin:0 0 2px;font-size:19px}.gilt .gs{color:var(--text2);font-size:13.5px}
+.gilt .gz{display:flex;gap:28px;flex-wrap:wrap;margin:10px 0 6px}
+.gilt .gz div b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.gilt .gz div span{font-size:12px;color:var(--text2)}
+.gilt .oeffnen{display:inline-block;background:var(--text);color:var(--flaeche);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:650}
+/* Zeitstrahl */
+.panel{background:var(--flaeche);border:1px solid var(--rand);border-radius:12px;padding:10px 16px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.panel h2{margin:4px 0 2px;font-size:17px}
+.ev{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--raster);font-size:13px}
+.ev:first-of-type{border-top:0}.ev .d{width:92px;font-weight:650;flex:none}
+.termine{background:var(--flaeche);border:1px solid var(--rand);border-radius:10px;padding:10px 14px;box-shadow:var(--schatten);margin-bottom:14px}
+.termine h2{margin:0 0 4px;font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.fuss{margin-top:6px;font-size:11.5px;color:var(--stumm)}
+/* Drawer + Overlay */
+#schatten{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#schatten.offen{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:var(--flaeche);border-left:1px solid var(--rand);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s ease;z-index:21;overflow-y:auto}
+#drawer.offen{transform:none}
+#gp{position:fixed;inset:3vh 3vw;background:var(--flaeche);border:1px solid var(--rand);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4);z-index:22;overflow-y:auto;display:none}
+#gp.offen{display:block}
+.dk{position:sticky;top:0;background:var(--flaeche);border-bottom:1px solid var(--rand);border-top:4px solid var(--c,var(--c1));padding:14px 18px 10px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start;z-index:2}
+.dk h2{margin:0;font-size:18px}.dk .gr{font-size:12px;color:var(--c,var(--c1));text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.zu{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 10px;border-radius:6px;color:var(--text2)}.zu:hover{background:var(--raster)}.zu:focus-visible{outline:2px solid var(--text)}
+.db{padding:14px 18px 40px}
+.gross{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.gsub{font-size:13px;color:var(--text2);margin-bottom:8px}
+.btns{display:flex;gap:6px;margin:6px 0 4px;flex-wrap:wrap}
+.btn{font:inherit;font-size:12px;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:7px;padding:3px 10px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--flaeche);border-color:var(--text)}
+svg.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{font-size:12.5px;color:var(--text2);min-height:18px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.db h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text2);margin:18px 0 4px}
+.db p{margin:0 0 8px;font-size:14px}
+.db table{width:100%;border-collapse:collapse;font-size:13px}
+.db td{padding:5px 8px 5px 0;border-bottom:1px solid var(--raster);vertical-align:top}
+.db .hin{background:var(--ebene);border-left:3px solid var(--warn);border-radius:4px;padding:6px 10px;font-size:13px;color:var(--text2)}
+.db a{color:inherit}
+.tabs{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tab{font:inherit;font-size:13.5px;font-weight:600;background:var(--ebene);color:var(--text);border:1px solid var(--rand);border-radius:8px;padding:6px 14px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--text);color:var(--flaeche)}
+.schritt{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;background:var(--ebene);border:1px solid var(--rand);border-left:5px solid var(--c4);border-radius:9px;padding:8px 12px;margin:8px 0}
+.schritt:hover,.schritt[aria-expanded="true"]{border-color:var(--c4)}
+.schritt b{display:block;font-size:14px}.schritt .sd{font-size:12px;color:var(--c4);font-weight:700}
+.schritt .st{display:none;font-size:13.5px;margin-top:4px;color:var(--text2)}.schritt[aria-expanded="true"] .st{display:block}
+@media (max-width:980px){.bandinhalt{grid-template-columns:repeat(2,1fr)}.ut{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#drawer,#schatten,.k{transition:none}}
+.entwurf{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;border:1px solid var(--warn);color:var(--warn);font-size:12px;font-weight:600;vertical-align:middle}
+.leer{color:var(--stumm);font-size:12.5px;border-left:3px solid var(--warn);padding:2px 8px;margin:6px 0}
+.zit{font-size:12.5px;color:var(--text2);border-left:3px solid var(--rand);padding:2px 10px;margin:6px 0;font-style:italic}
+</style>
+</head>
+<body data-flagge="../bilder/flaggen/japan.jpg">
+<div class="wrap">
+<header>
+  <div>
+    <a href="japan.html" class="zurueck-knopf">← Japan</a>
+    <h1>Japan – Zentralbank (Bank of Japan)</h1>
+    <div class="unter" id="unter">Länderanalyse, Oberthema 3 · Daten und Fakten, keine Bewertung · Zinsen, Bilanz, Geldbasis, Tankan, Flow of Funds und Wechselkurs kommen automatisch aus der Zeitreihen-Datenbank der Bank of Japan (API), Anleiherenditen und Interventionen vom Finanzministerium, Preise von e-Stat, US-Zinsen von FRED; Beschlüsse und Abstimmungen sind aus den Mitteilungen der Bank von Hand übernommen (Quelle je Zeile)</div>
+  </div>
+  <button class="tool" id="theme" type="button">Dunkel / Hell</button>
+</header>
+<div class="legende">
+  <span><i class="pkt auto"></i>aus Abruf (BoJ-API, Finanzministerium, e-Stat, FRED), Datum in jeder Kachel</span>
+  <span><i class="pkt man"></i>von Hand eingetragen (Quelle in der Kachel) oder noch offen</span>
+  <span>Bausteine, Pfeile und Kacheln anklicken: Erklärung, Chart mit Historie, Quellen</span>
+</div>
+
+<div id="ik1"></div>
+<script>infokasten("#ik1",{
+ titel:"Charakter Japans",
+ satz:"Das Policy Board der Bank of Japan steuert den unbesicherten Tagesgeldsatz über einen Zielwert (Leitlinie für Geldmarktoperationen). Nach den Jahren mit negativen Zinsen und Zinskurvensteuerung hat die Bank im März 2024 den Kurs geändert und den Zielwert seitdem schrittweise angehoben. Gleichzeitig verkleinert sie ihre Bestände an Staatsanleihen, ETFs und J-REITs.",
+ kacheln:[["1,5 %","Zielwert Tagesgeldsatz, gültig seit 21.12.2026 (Beschluss 18.12.2026)"],["2 %","Preisstabilitätsziel der Bank"],["9","Mitglieder im Policy Board: 1 Governor, 2 Deputy Governors, 6 Mitglieder"]],
+ quelle:"Quellen: Bank of Japan, Mitteilung „Change in the Guideline for Money Market Operations“ vom 18.12.2026; Bank of Japan, Seite Policy Board; Mitteilung „Changes in the Monetary Policy Framework“ vom 19.03.2024; Seite „Price Stability Target of 2 Percent“. Der Text ist von Hand verfasst."
+});</script>
+
+<section class="versteh" aria-labelledby="vt">
+  <h2 id="vt">Zuerst verstehen: Wie die Bank of Japan aufgebaut ist und wirkt</h2>
+  <p class="lead">Zwei Schaubilder: die Institutionen mit ihren Beziehungen und der Weg vom Datenbild zum Zinsentscheid. Alles ist anklickbar. Nur Beziehungen mit Quelle sind eingezeichnet. Die Bank veröffentlicht zu jedem Beschluss, wer wie abgestimmt hat und warum Gegenstimmen abgegeben wurden; diese Angaben sind in der Tabelle der Beschlüsse unten übernommen.</p>
+  <details open>
+    <summary>1 · Die Institutionen: wer setzt was, wer prüft wen</summary>
+    <div class="inh">
+      <p class="leg"><b style="color:#6cb8f2">Blau</b>: Ernennung, Aufsicht, Berichte · <b style="color:#ffd166">Gold</b>: Zinsziel, Anleihen, Devisen · <b style="color:#b48ae6">Lila</b>: Wirkung auf Haushalte und Firmen</p>
+      <div class="dia"><svg id="b" viewBox="0 0 1100 600" role="group" aria-label="Institutionen-Landkarte der Bank of Japan"></svg></div>
+      <div class="info" id="bi">Klicke auf einen Baustein oder einen Pfeil.</div>
+      <div class="fuss">Quellen: Bank of Japan (Seiten Policy Board, Outline of Monetary Policy, Menüpunkte „Reports to the Diet“, „Coordination with the Financial Services Agency“, „The Bank's Transactions with the Government“, Ankündigungen der Kabinettsbeschlüsse zu Governor und Deputy Governors), Finanzministerium (Seite „Foreign Exchange Intervention Operations“).</div>
+    </div>
+  </details>
+  <details open>
+    <summary>2 · Der Weg eines Zinsentscheids (Prozessdiagramm)</summary>
+    <div class="inh">
+      <p class="leg">Rechtecke sind Schritte, Kapseln sind Ergebnisse, die Raute ist eine Entscheidung. <b style="color:#5aa9e6">Blau</b>: Bank of Japan · <b style="color:#9aa7b5">Grau</b>: Märkte · <b style="color:#4cc38a">Grün</b>: Haushalte, Firmen, Preise</p>
+      <div class="dia"><svg id="a" viewBox="0 0 1100 800" role="group" aria-label="Prozessdiagramm: Weg eines Zinsentscheids der Bank of Japan"></svg></div>
+      <div class="info" id="ai">Klicke auf einen Schritt.</div>
+    </div>
+  </details>
+  <details>
+    <summary>3 · Rahmenwerk: Auftrag und Aufgaben der Bank</summary>
+    <div class="inh" id="rahmen"></div>
+  </details>
+</section>
+
+<div class="band"><div class="bandkopf">Kennzahlen (Klick öffnet Chart und Quelle)</div><div class="bandinhalt" id="kachel"></div></div>
+
+<div class="ut" id="ut"></div>
+
+<button class="gilt" id="giltk" type="button" aria-label="Staatsanleihen öffnen">
+  <h2>Staatsanleihen und Staatsfinanzen</h2>
+  <div class="gs">Rendite japanischer Staatsanleihen mit 2, 10 und 30 Jahren Laufzeit, der Bestand der Bank of Japan an Staatsanleihen und wer die Staatsanleihen hält (Bank of Japan, Banken, Versicherungen, Ausland, Haushalte). Die Staatsfinanzen stehen in Oberthema 2 und 4.</div>
+  <div class="gz" id="giltz"></div>
+  <span class="oeffnen">Öffnen: Renditen, Bestand der Bank und Halter</span>
+</button>
+
+<div class="panel" id="zs">
+  <h2>Zeitstrahl seit 1990: Tagesgeldsatz, Inflation und Beschlüsse</h2>
+  <p class="leg">Ereignisse unter dem Chart anklicken oder die Linien mit der Maus verfolgen. Unbesicherter Tagesgeldsatz im Monatsdurchschnitt in Prozent (Bank of Japan), Verbraucherpreise ohne frische Nahrungsmittel zum Vorjahr in Prozent (e-Stat), Zielwert der Bank ab Juli 2024 (von Hand aus den Mitteilungen). Gestrichelt: Preisstabilitätsziel von 2 Prozent. Die Ereignisse stammen aus den Mitteilungen der Bank (ab 2024) und aus Wikipedia (früher, Jahr genau, Tag nicht belegt).</p>
+  <div class="btns" id="zsb"></div>
+  <div class="tip" id="zst"></div>
+  <div id="zsc"></div>
+  <div id="zse"></div>
+</div>
+
+<div class="termine"><h2>Termine: geldpolitische Sitzungen der Bank of Japan 2027 (acht Sitzungen)</h2><div id="trm"></div><div class="fuss">Quelle: Bank of Japan, „Schedule of Monetary Policy Meetings“ (Abruf bei jedem Datenabruf). Die Sitzungen dauern zwei Tage, der Beschluss fällt am zweiten Tag. Zu den Sitzungen im Januar, April, Juli und Oktober erscheint der Outlook Report (Prognose der Bank). Die Uhrzeit des Beschlusses steht in der Terminseite nicht; das Protokoll (Minutes) erscheint 8:50 Uhr, die Zusammenfassung der Meinungen (Summary of Opinions) ebenfalls 8:50 Uhr (Quelle: dieselbe Seite).</div></div>
+
+<div class="fuss">Die Präfekturen werden bei Politik (1), Gesundheit (10) und Immobilien (11) einzeln ausgewiesen, nicht bei der Zentralbank. Quellen: Bank of Japan (Time-Series Data Search, Mitteilungen), Finanzministerium Japan, e-Stat (Statistikamt), Wikipedia. Alle Angaben ohne Bewertung.</div>
+</div>
+
+<div id="schatten"></div>
+<aside id="drawer" aria-hidden="true"></aside>
+<div id="gp" role="dialog" aria-modal="true" aria-label="Staatsanleihen"></div>
+
+<script src="daten/jp.js?v=1"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+const nf=(v,d)=>v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const dts=iso=>{const p=iso.slice(0,10).split("-");return p[2]+"."+p[1]+"."+p[0]};
+const mon=iso=>{const M=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];return M[+iso.slice(5,7)-1]+" "+iso.slice(0,4)};
+const last=a=>a[a.length-1];
+const stufe=(a,iso)=>{let v=null;for(const p of a){if(p[0]<=iso)v=p[1];else break}return v};
+
+/* ---------- Chart ---------- */
+function chart(host,serien,opt){
+ opt=opt||{};const W=640,H=opt.h||280,L=46,R=10,T=10,B=24;
+ const svg=el("svg",{class:"chart",viewBox:"0 0 "+W+" "+H,role:"img","aria-label":opt.label||"Chart"});host.innerHTML="";host.appendChild(svg);
+ let von=opt.von?Date.parse(opt.von):Math.min(...serien.map(s=>Date.parse(s.pts[0][0])));
+ const bis=Math.max(...serien.map(s=>Date.parse(last(s.pts)[0])));
+ let vals=[];serien.forEach(s=>s.pts.forEach(p=>{if(Date.parse(p[0])>=von)vals.push(p[1])}));
+ if(!vals.length)return;
+ let mn=Math.min(...vals),mx=Math.max(...vals);if(opt.nullAn&&mn>0)mn=0;if(mn===mx){mn-=1;mx+=1}
+ const span=mx-mn,roh=span/5,pot=Math.pow(10,Math.floor(Math.log10(roh))),f=roh/pot,stp=(f<=1?1:f<=2?2:f<=5?5:10)*pot;
+ mn=Math.floor(mn/stp)*stp;mx=Math.ceil(mx/stp)*stp;
+ const X=t=>L+(t-von)/(bis-von||1)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+ for(let v=mn;v<=mx+stp/2;v+=stp){el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--raster)"},svg);const t=el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=nf(v,stp<1?1:0)}
+ const j0=new Date(von).getUTCFullYear(),j1=new Date(bis).getUTCFullYear(),sj=Math.max(1,Math.ceil((j1-j0)/8));
+ for(let j=j0+1;j<=j1;j+=sj){const x=X(Date.UTC(j,0,1));if(x<L||x>W-R)continue;const t=el("text",{x:x,y:H-7,"text-anchor":"middle","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=j}
+ (opt.ziele||[]).forEach(z=>{if(z>=mn&&z<=mx)el("line",{x1:L,x2:W-R,y1:Y(z),y2:Y(z),stroke:"var(--stumm)","stroke-dasharray":"5 4"},svg)});
+ if(opt.ziel!==undefined&&opt.ziel>=mn&&opt.ziel<=mx){el("line",{x1:L,x2:W-R,y1:Y(opt.ziel),y2:Y(opt.ziel),stroke:"var(--stumm)","stroke-dasharray":"5 4"},svg);const t=el("text",{x:W-R,y:Y(opt.ziel)-4,"text-anchor":"end","font-size":10.5,fill:"var(--stumm)"},svg);t.textContent=opt.zielName||"Ziel"}
+ serien.forEach(s=>{let d="",p0=null;s.pts.forEach(p=>{const t=Date.parse(p[0]);if(t<von)return;const x=X(t),y=Y(p[1]);
+   if(d==="")d="M"+x+","+y;else if(s.step)d+=" L"+x+","+Y(p0[1])+" L"+x+","+y;else d+=" L"+x+","+y;p0=p});
+  if(d&&s.step&&p0)d+=" L"+X(bis)+","+Y(p0[1]);
+  el("path",{d:d,fill:"none",stroke:s.farbe,"stroke-width":2.2,"stroke-linejoin":"round"},svg)});
+ (opt.marken||[]).forEach(m=>{const t=Date.parse(m);if(t<von||t>bis)return;el("line",{x1:X(t),x2:X(t),y1:T,y2:H-B,stroke:"var(--warn)","stroke-dasharray":"2 3",opacity:.7},svg)});
+ const cur=el("line",{y1:T,y2:H-B,stroke:"var(--text)","stroke-width":1,opacity:0},svg);
+ const ov=el("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent"},svg);
+ const tip=opt.tip;
+ function zeig(ev){const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;let t=von+(x-L)/(W-L-R)*(bis-von);t=Math.max(von,Math.min(bis,t));
+   const iso=new Date(t).toISOString().slice(0,10);cur.setAttribute("x1",X(t));cur.setAttribute("x2",X(t));cur.setAttribute("opacity",.6);
+   if(tip)tip.textContent=dts(iso)+" · "+serien.map(s=>{const v=stufe(s.pts,iso);return s.n+": "+(v===null?"–":nf(v,s.dez===undefined?2:s.dez)+(s.einh||""))}).join(" · ")}
+ ov.addEventListener("pointermove",zeig);ov.addEventListener("pointerdown",zeig);
+ ov.addEventListener("pointerleave",()=>{cur.setAttribute("opacity",0)});
+}
+function bereich(btnHost,haupt,opts){ // opts: [[label,jahre|0]]
+ btnHost.innerHTML="";let aktiv=opts.length-1;
+ const bs=opts.map((o,i)=>{const b=document.createElement("button");b.className="btn";b.type="button";b.textContent=o[0];b.setAttribute("aria-pressed",i===aktiv);b.onclick=()=>{aktiv=i;bs.forEach((x,j)=>x.setAttribute("aria-pressed",j===i));draw()};btnHost.appendChild(b);return b});
+ function draw(){const j=opts[aktiv][1];let von=null;if(j){const e=new Date();e.setUTCFullYear(e.getUTCFullYear()-j);von=e.toISOString().slice(0,10)}haupt(von)}
+ draw();
+}
+const JP=window.JP_DATEN||{};
+const ZB=JP.zentralbank||null;
+const ABRUF=JP.stand||"";
+const FEHL={};
+const datumOK=iso=>iso.length===7?iso+"-01":iso.length===4?iso+"-01-01":iso;
+const qlab=iso=>"Q"+(Math.floor((+iso.slice(5,7)-1)/3)+1)+" "+iso.slice(0,4);
+const D=r=>r?r.map(p=>[datumOK(p[0]),p[1]]):null;
+const rz=(o,k)=>o&&o[k]&&o[k].length?D(o[k]):null;
+const CPI=ZB&&ZB.cpi;
+const ENDE_2025="2024-07-31";
+
+/* ---------- Beschlüsse zum Zielwert des Tagesgeldsatzes (von Hand, Quelle: Bank of Japan, Mitteilungen) ---------- */
+const BU="https://www.boj.or.jp/en/mopo/mpmdeci/";
+const BESCHL=[
+ {d:"2024-03-19",satz:null,text:"0 bis 0,1 %",art:"Kurswechsel: Ende der negativen Zinsen und der Zinskurvensteuerung",abst:"Leitlinie mit 7 : 2 Stimmen; Käufe von Staatsanleihen mit 8 : 1 Stimmen (gleiche Größenordnung wie zuvor); Ende der Käufe von ETFs und J-REITs einstimmig. Zielwert für den Tagesgeldsatz: „um 0 bis 0,1 Prozent“.",u:BU+"mpr_2024/k240319a.pdf"},
+ {d:"2024-07-31",satz:0.25,art:"Erhöhung auf 0,25 %",abst:"7 : 2 Stimmen. Dazu beschloss das Board einstimmig einen Plan, die monatlichen Käufe von Staatsanleihen bis Januar bis März 2026 auf etwa 3 Billionen Yen zu senken (um etwa 400 Mrd. Yen je Quartal).",u:BU+"mpr_2024/k240731a.pdf"},
+ {d:"2025-01-24",satz:0.50,art:"Erhöhung auf 0,5 %",abst:"8 : 1 Stimmen.",u:BU+"mpr_2025/k250124a.pdf"},
+ {d:"2025-09-19",satz:0.50,art:"unverändert (7 : 2), Verkauf von ETFs und J-REITs",abst:"Zielwert bei 0,5 % gehalten (7 : 2). Einstimmig beschloss das Board, ETFs und J-REITs im Markt zu verkaufen, in einem Umfang wie bei den „von Finanzinstituten gekauften Aktien“.",u:BU+"mpr_2025/k250919a.pdf"},
+ {d:"2025-12-19",satz:0.75,art:"Erhöhung auf 0,75 %",abst:"Einstimmig.",u:BU+"mpr_2025/k251219a.pdf"},
+ {d:"2026-01-23",satz:0.75,art:"unverändert (8 : 1)",abst:"Gegenstimme: Takata Hajime (hielt das Preisstabilitätsziel für mehr oder weniger erreicht und sah die Preisrisiken nach oben gerichtet).",u:BU+"state_2026/k260123a.htm"},
+ {d:"2026-03-19",satz:0.75,art:"unverändert (8 : 1)",abst:"8 : 1 Stimmen (Namen der Gegenstimme in der Mitteilung).",u:BU+"state_2026/k260319a.htm"},
+ {d:"2026-04-28",satz:0.75,art:"unverändert (6 : 3)",abst:"Gegenstimmen: Nakagawa Junko, Takata Hajime und Tamura Naoki. Nakagawa sah die Preisrisiken bei lockeren Finanzierungsbedingungen nach oben gerichtet (Begründungen der anderen in der Mitteilung).",u:BU+"state_2026/k260428a.htm"},
+ {d:"2026-06-16",satz:1.00,art:"Erhöhung auf 1,0 %",abst:"7 : 1 Stimmen; Gegenstimme: Asada Toichiro; Ueda Kazuo war abwesend. Basic Loan Rate 1,25 %.",u:BU+"mpr_2026/k260616a.pdf"},
+ {d:"2026-07-31",satz:1.00,art:"unverändert (8 : 1)",abst:"Gegenstimme: Takata Hajime (sah die Preisrisiken nach oben gerichtet und wollte flexibel reagieren).",u:BU+"mpr_2026/k260731a.pdf"},
+ {d:"2026-09-18",satz:1.25,art:"Erhöhung auf 1,25 %",abst:"7 : 2 Stimmen; Gegenstimmen: Asada Toichiro und Sato Ayano. Basic Loan Rate 1,5 %. Wirksam ab 24.09.2026.",u:BU+"mpr_2026/k260918a.pdf"},
+ {d:"2026-10-30",satz:1.25,art:"unverändert (8 : 1), langsamerer ETF-Verkauf",abst:"Zielwert bei 1,25 % gehalten (8 : 1). Einstimmig wurde zudem das Tempo der ETF-Verkäufe geändert.",u:BU+"mpr_2026/k261030a.pdf"},
+ {d:"2026-12-18",satz:1.50,art:"Erhöhung auf 1,5 %",abst:"7 : 2 Stimmen; Gegenstimmen: Asada Toichiro und Sato Ayano (sie wollten die Wirkung früherer Erhöhungen noch abwarten). Basic Loan Rate 1,75 %; wirksam ab 21.12.2026.",u:BU+"mpr_2026/k261218a.pdf"}
+];
+const ZIEL=BESCHL.filter(b=>b.satz!==null).map(b=>[b.d,b.satz]);
+BESCHL.forEach((b,i)=>{b.aend=b.satz===null?null:(i>0&&BESCHL[i-1].satz!==null?Math.round((b.satz-BESCHL[i-1].satz)*100)/100:null)});
+const Z={
+ ziel:ZIEL.filter(p=>p[0]>=ENDE_2025),
+ basic:rz(ZB&&ZB.zins,"basic_loan_m"),
+ call:rz(ZB&&ZB.zins,"call_m"),
+ calltag:rz(ZB&&ZB.zins,"call_tag"),
+ r2:rz(ZB&&ZB.rendite,"r2"),r10:rz(ZB&&ZB.rendite,"r10"),r30:rz(ZB&&ZB.rendite,"r30"),
+ summe:rz(ZB&&ZB.bilanz,"summe"),jgb:rz(ZB&&ZB.bilanz,"jgb"),etf:rz(ZB&&ZB.bilanz,"etf"),jreit:rz(ZB&&ZB.bilanz,"jreit"),
+ geldbasis:rz(ZB&&ZB.geldbasis,"niveau"),
+ cpi:CPI?D(CPI.gesamt):null,kern:CPI?D(CPI.kern):null,kernkern:CPI?D(CPI.kernkern):null,
+ tk_i:rz(ZB&&ZB.tankan,"gross_industrie"),tk_d:rz(ZB&&ZB.tankan,"gross_dienste"),
+ usdjpy:rz(ZB&&ZB.yen,"usdjpy"),
+ erw1:rz(ZB&&ZB.erwartung,"j1"),erw3:rz(ZB&&ZB.erwartung,"j3"),erw5:rz(ZB&&ZB.erwartung,"j5"),
+ usff:rz(ZB&&ZB.usa,"fedfunds"),us10:rz(ZB&&ZB.usa,"rendite10")
+};
+function dif(a,b){if(!a||!b)return null;const m={};b.forEach(p=>m[p[0].slice(0,7)]=p[1]);const o=[];a.forEach(p=>{const k=p[0].slice(0,7);if(k in m)o.push([p[0],Math.round((p[1]-m[k])*1000)/1000])});return o.length?o:null}
+Z.dif10=dif(Z.r10,Z.us10);Z.difk=dif(Z.call,Z.usff);
+const HAL=ZB&&ZB.halter||null;
+const IV=ZB&&ZB.interventionen||null;
+const fx=(v,d)=>nf(v,d===undefined?1:d);
+const MIT=(ZB&&ZB.mitglieder&&ZB.mitglieder.liste)||null;
+const TERM=(ZB&&ZB.termine&&ZB.termine.jahre)||{};
+const get=(o,pfad)=>pfad.split(".").reduce((a,k)=>a&&a[k],o);
+const A2027=(TERM["2027"]||[]);
+const nachJahr=(r,j)=>r?r.filter(p=>p[0]>=j+"-01-01"):null;
+
+/* ---------- Kacheln (Kennzahlen) ---------- */
+const BOJQ="Bank of Japan, Time-Series Data Search (API)",BOJU="https://www.stat-search.boj.or.jp/index_en.html";
+const KACH=[
+ {id:"ziel",n:"Zielwert Tagesgeldsatz",c:"c1",pts:()=>Z.ziel,e:" %",d:2,step:true,gr:"Zins",fmt:"d",
+  was:"Der Zielwert der Bank of Japan für den unbesicherten Tagesgeldsatz („Leitlinie für Geldmarktoperationen“). Das Policy Board legt ihn fest. Die Kachel zeigt die von Hand aus den Mitteilungen übernommenen Beschlüsse seit Juli 2024 (vorher galt die Spanne 0 bis 0,1 Prozent, Quelle je Beschluss in der Tabelle unten).",
+  q:"Bank of Japan, Mitteilungen zu den geldpolitischen Sitzungen (von Hand)",u:"https://www.boj.or.jp/en/mopo/mpmdeci/index.htm",art:"Beschluss (von Hand)"},
+ {id:"call",n:"Tagesgeldsatz (Monatsschnitt)",c:"c2",pts:()=>Z.call,e:" %",d:2,gr:"Zins",fmt:"m",
+  was:"Tatsächlicher Zinssatz für unbesicherte Übernachtkredite zwischen Banken, Monatsdurchschnitt. Der Zielwert der Bank steuert ihn; er liegt in der Regel nahe daran. Der letzte Tageswert steht im Detailfenster.",
+  q:BOJQ+": FM02 STRACLUCON",u:BOJU,art:"Monatsdurchschnitt"},
+ {id:"basic",n:"Basic Loan Rate",c:"c1",pts:()=>Z.basic,e:" %",d:2,gr:"Zins",fmt:"m",
+  was:"Der Zinssatz der Ständigen Kreditfazilität („complementary lending facility“): zu diesem Satz kann sich eine Bank bei der Bank of Japan Geld leihen. Er liegt seit 2025 jeweils 0,25 Prozentpunkte über dem Zielwert. Die Basic Discount Rate hat denselben Wert (der Ankauf von Wechseln ist derzeit ausgesetzt).",
+  q:BOJQ+": IR01 MADR1M",u:BOJU,art:"Monatswert"},
+ {id:"cpi",n:"Inflation (CPI gesamt, zum Vorjahr)",c:"c4",pts:()=>Z.cpi,e:" %",d:1,gr:"Mandat",fmt:"m",band:[2],
+  was:"Verbraucherpreisindex insgesamt, Veränderung zum Vorjahresmonat (Statistikamt, e-Stat, 2025-Basis, siehe Oberthema 6). Das Preisstabilitätsziel der Bank liegt bei 2 Prozent.",
+  q:"e-Stat, 2025-Base Consumer Price Index (Tabelle 0004052037)",u:"https://www.e-stat.go.jp/en/stat-search/files?stat_infid=000040520370",art:"Monatswert"},
+ {id:"kern",n:"Kerninflation (ohne frische Nahrung)",c:"c4",pts:()=>Z.kern,e:" %",d:1,gr:"Mandat",fmt:"m",band:[2],
+  was:"CPI ohne frische Nahrungsmittel, zum Vorjahr (Statistikamt, e-Stat). Dies ist die Abgrenzung, die die Bank in ihren Mitteilungen als „CPI (all items less fresh food)“ nennt.",
+  q:"e-Stat, 2025-Base Consumer Price Index (Tabelle 0004052037, „All items, less fresh food“)",u:"https://www.e-stat.go.jp/en/stat-search/files?stat_infid=000040520370",art:"Monatswert"},
+ {id:"y10",n:"Staatsanleihe-Rendite, 10 Jahre",c:"c4",pts:()=>Z.r10,e:" %",d:2,gr:"Staatsanleihen",fmt:"m",
+  was:"Rendite der zehnjährigen japanischen Staatsanleihe, Monatsdurchschnitt aus den Tageswerten des Finanzministeriums. Sie beeinflusst längere Kreditzinsen und die Zinskosten des Staates.",
+  q:"Finanzministerium Japan, Interest Rate (Japanese Government Bonds), tägliche Datei",u:"https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/index.htm",art:"Monatsdurchschnitt"},
+ {id:"jgb",n:"Staatsanleihen in der BoJ-Bilanz",c:"c3",pts:()=>Z.jgb,e:" Bio. Yen",d:1,gr:"Bilanz",fmt:"m",
+  was:"Bestand der Bank of Japan an japanischen Staatsanleihen (Aktivseite ihrer Bilanz, Monatsende, in Billionen Yen). Die Bank hat 2024 beschlossen, ihre Käufe zu verringern (Plan vom 31.07.2024 in der Tabelle unten).",
+  q:BOJQ+": BS01 MABJMA5B",u:BOJU,art:"Monatswert"},
+ {id:"summe",n:"Bilanzsumme der BoJ",c:"c3",pts:()=>Z.summe,e:" Bio. Yen",d:1,gr:"Bilanz",fmt:"m",
+  was:"Summe der Aktiva der Bank of Japan, Monatsende, in Billionen Yen.",
+  q:BOJQ+": BS01 MABJMTA",u:BOJU,art:"Monatswert"},
+ {id:"etf",n:"ETF-Bestand der BoJ",c:"c3",pts:()=>Z.etf,e:" Bio. Yen",d:2,gr:"Bilanz",fmt:"m",
+  was:"Bestand der Bank an börsengehandelten Indexfonds (als Treuhandvermögen gehalten, Monatsende, in Billionen Yen). Die Käufe wurden im März 2024 eingestellt, seit September 2025 verkauft die Bank ihre ETFs und J-REITs im Markt.",
+  q:BOJQ+": BS01 MABJMA003",u:BOJU,art:"Monatswert"},
+ {id:"gb",n:"Geldbasis",c:"c2",pts:()=>Z.geldbasis,e:" Bio. Yen",d:1,gr:"Geldmenge",fmt:"m",
+  was:"Geldbasis: Banknoten, Münzen und Girokonten der Banken bei der Bank of Japan, Monatsdurchschnitt, in Billionen Yen.",
+  q:BOJQ+": MD01 MABS1AN11",u:BOJU,art:"Monatsdurchschnitt"},
+ {id:"tk",n:"Tankan: Stimmung Großunternehmen Industrie",c:"c3",pts:()=>Z.tk_i,e:" Punkte",d:0,gr:"Stimmung",fmt:"q",
+  was:"Tankan-Umfrage der Bank of Japan: Diffusionsindex der Geschäftslage bei Großunternehmen der Industrie (Anteil „gut“ minus Anteil „schlecht“, in Prozentpunkten), Ist-Wert, vierteljährlich. Die Dienstleistungs-Reihe steht im Detailfenster.",
+  q:BOJQ+": CO TK99F1000601GCQ01000 (Tankan)",u:BOJU,art:"Quartalswert"},
+ {id:"fx",n:"US-Dollar/Yen (Monatsschnitt)",c:"c2",pts:()=>Z.usdjpy,e:" Yen",d:2,gr:"Wechselkurs",fmt:"m",
+  was:"Wie viele Yen ein US-Dollar kostet (Kassakurs 17:00 Uhr Tokioter Zeit, Monatsdurchschnitt). Ein schwacher Yen verteuert Importe. Interventionen am Devisenmarkt meldet das Finanzministerium (siehe Info-Kachel „Yen und Interventionen“).",
+  q:BOJQ+": FM08 FXERM07",u:BOJU,art:"Monatsdurchschnitt"}
+ ,{id:"erw",n:"Inflationserwartung der Unternehmen (1 Jahr)",c:"c4",pts:()=>Z.erw1,e:" %",d:1,gr:"Erwartungen",fmt:"q",band:[2],
+  was:"Tankan-Umfrage der Bank of Japan: durchschnittliche Erwartung der Unternehmen zur Entwicklung der allgemeinen Verbraucherpreise in einem Jahr, alle Unternehmen, alle Branchen, vierteljährlich. Im Detailfenster stehen die Erwartungen für 3 und 5 Jahre. Das ist die Erwartung von Unternehmen, nicht von Haushalten.",
+  q:BOJQ+": CO TK99F0000204HCQ00000 (Tankan, Inflation Outlook of Enterprises)",u:BOJU,art:"Quartalswert"},
+ {id:"dif10",n:"Zinsdifferenz 10 Jahre: Japan minus USA",c:"c2",pts:()=>Z.dif10,e:" Punkte",d:2,gr:"Zinsdifferenz",fmt:"m",
+  was:"Rendite der zehnjährigen japanischen Staatsanleihe minus Rendite der zehnjährigen US-Staatsanleihe, in Prozentpunkten, Monatsdurchschnitte. Ein negativer Wert heißt: Die US-Rendite liegt höher. Beide Reihen stehen einzeln in der Kachel Staatsanleihe-Rendite und im Detailfenster.",
+  q:"Finanzministerium Japan (10-Jahres-Rendite) und FRED, Federal Reserve Board (GS10)",u:"https://fred.stlouisfed.org/series/GS10",art:"Monatsdurchschnitt"},
+ {id:"difk",n:"Zinsdifferenz kurz: Tagesgeld Japan minus Fed Funds",c:"c2",pts:()=>Z.difk,e:" Punkte",d:2,gr:"Zinsdifferenz",fmt:"m",
+  was:"Unbesicherter Tagesgeldsatz in Japan (Bank of Japan) minus effektiver Leitzins der USA (Effective Federal Funds Rate), in Prozentpunkten, Monatsdurchschnitte. Negativ heißt: Der US-Zins liegt höher.",
+  q:"Bank of Japan (FM02) und FRED, Federal Reserve Board (FEDFUNDS)",u:"https://fred.stlouisfed.org/series/FEDFUNDS",art:"Monatsdurchschnitt"}
+];
+const byId={};
+const lab=(k,iso)=>k.fmt==="q"?qlab(iso):k.fmt==="m"?mon(iso):dts(iso);
+function spark(a,farbe,step){const n=a.slice(-48);const sv=el("svg",{class:"spark",viewBox:"0 0 100 30",preserveAspectRatio:"none"});
+ const v=n.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;
+ let d="";n.forEach((p,i)=>{const x=i/(n.length-1||1)*100,y=28-(p[1]-mn)/sp*26;d+=(i?" L":"M")+x.toFixed(1)+","+y.toFixed(1)});
+ el("path",{d:d,fill:"none",stroke:farbe,"stroke-width":1.6,"vector-effect":"non-scaling-stroke"},sv);return sv}
+function kacheln(){
+ const host=$("#kachel");
+ KACH.forEach(k=>{byId[k.id]=k;const a=k.pts();
+  const b=document.createElement("button");b.className="k "+k.c+(a?"":" offen");b.type="button";
+  if(!a){b.innerHTML='<div class="kt"><span class="kn">'+esc(k.n)+'</span></div><div class="kw">noch kein Abruf</div><div class="ks">'+esc(FEHL[k.id]||"wartet auf den nächsten Datenabruf")+'</div>';host.appendChild(b);return}
+  k.a=a;const l=last(a),vor=a.length>1?a[a.length-2]:null;
+  b.innerHTML='<div class="kt"><span class="kn">'+esc(k.n)+'</span><span class="kd">'+lab(k,l[0])+'</span></div><div class="kw">'+nf(l[1],k.d)+esc(k.e)+'</div><div class="ks"></div>';
+  const ks=b.querySelector(".ks");
+  if(k.id==="ziel"){ks.textContent="seit "+dts(l[0])+(vor?" (davor "+nf(vor[1],2)+" %)":"")+" · von Hand eingetragen"}
+  else if(k.band)ks.textContent="Preisstabilitätsziel "+k.band[0]+" %"+(vor?", Vorwert "+nf(vor[1],1)+" %":"");
+  else if(vor)ks.textContent="Vorwert "+nf(vor[1],k.d)+esc(k.e);
+  b.appendChild(spark(a,"var(--c)"));b.onclick=()=>oeffnen(k.id);host.appendChild(b)});
+ infoKarten().forEach(o=>{byId[o.id]=o;const b=document.createElement("button");b.type="button";b.className="k "+o.c;b.innerHTML='<div class="kt"><span class="kn">'+esc(o.n)+'</span><span class="kd">'+esc(o.datum)+'</span></div><div class="kw">'+esc(o.wert)+'</div><div class="ks">'+esc(o.sub)+'</div>';b.onclick=()=>oeffnenInfo(o.id);host.appendChild(b)});
+}
+function oeffnen(id){const k=byId[id],a=k.a,l=last(a);const dr=$("#drawer");
+ dr.style.setProperty("--c","var(--"+k.c+")");
+ let extra="";
+ if(id==="call"&&Z.calltag){const t=last(Z.calltag);extra='<div class="gsub">Letzter Tageswert: '+nf(t[1],3)+' % am '+dts(t[0])+' (Bank of Japan, FM01 STRDCLUCON)</div>'}
+ if(id==="erw"&&Z.erw3&&Z.erw5){extra='<div class="gsub">Erwartung in 3 Jahren: '+nf(last(Z.erw3)[1],1)+' %, in 5 Jahren: '+nf(last(Z.erw5)[1],1)+' % ('+qlab(last(Z.erw3)[0])+'). Umfragen unter Unternehmen, nicht unter Haushalten.</div>'}
+ if(id==="dif10"&&Z.r10&&Z.us10){extra='<div class="gsub">Japan '+nf(last(Z.r10)[1],2)+' % minus USA '+nf(last(Z.us10)[1],2)+' % (Monatsdurchschnitte, '+mon(last(Z.us10)[0])+')</div>'}
+ if(id==="difk"&&Z.call&&Z.usff){extra='<div class="gsub">Japan '+nf(last(Z.call)[1],2)+' % minus USA '+nf(last(Z.usff)[1],2)+' % (Monatsdurchschnitte, '+mon(last(Z.usff)[0])+')</div>'}
+ if(id==="tk"&&Z.tk_d){const t=last(Z.tk_d);extra='<div class="gsub">Großunternehmen Dienstleistungen: '+nf(t[1],0)+' Punkte ('+qlab(t[0])+')</div>'}
+ dr.innerHTML='<div class="dk"><div><div class="gr">'+esc(k.gr)+'</div><h2>'+esc(k.n)+'</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div><div class="db"><div class="gross">'+nf(l[1],k.d)+esc(k.e)+'</div><div class="gsub">Stand '+lab(k,l[0])+' · '+esc(k.art)+' · <i class="pkt '+(id==="ziel"?"man":"auto")+'"></i>'+(id==="ziel"?"von Hand":"automatisch")+'</div>'+extra+'<div class="btns" id="db-b"></div><div class="tip" id="db-t"></div><div id="db-c"></div><h3>Was ist das?</h3><p>'+esc(k.was)+'</p><h3>Quelle</h3><p><a href="'+k.u+'" target="_blank" rel="noopener">'+esc(k.q)+'</a></p></div>';
+ dr.classList.add("offen");$("#schatten").classList.add("offen");dr.setAttribute("aria-hidden","false");
+ dr.querySelector(".zu").onclick=schliessen;dr.querySelector(".zu").focus();
+ bereich($("#db-b"),von=>chart($("#db-c"),[{n:k.n,farbe:"var(--c)",pts:a,step:k.step,dez:k.d,einh:k.e}],{von:von,tip:$("#db-t"),ziele:k.band,label:k.n}),id==="ziel"?[["Max",0]]:[["2 Jahre",2],["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+}
+function oeffnenInfo(id){const k=byId[id];const dr=$("#drawer");dr.style.setProperty("--c","var(--"+k.c+")");
+ dr.innerHTML='<div class="dk"><div><div class="gr">'+esc(k.gr)+'</div><h2>'+esc(k.n)+'</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div><div class="db"><div class="gross">'+esc(k.wert)+'</div><div class="gsub">'+esc(k.sub)+'</div><h3>Was ist das?</h3><p>'+esc(k.was)+'</p><h3>Einzelheiten</h3><table class="tb">'+k.rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join("")+'</table>'+(k.hin?'<h3>Hinweis</h3><p>'+esc(k.hin)+'</p>':'')+'<h3>Quelle</h3><p><a href="'+k.u+'" target="_blank" rel="noopener">'+esc(k.q)+'</a></p></div>';
+ dr.classList.add("offen");$("#schatten").classList.add("offen");dr.setAttribute("aria-hidden","false");dr.querySelector(".zu").onclick=schliessen;dr.querySelector(".zu").focus()}
+function schliessen(){$("#drawer").classList.remove("offen");$("#gp").classList.remove("offen");$("#schatten").classList.remove("offen");$("#drawer").setAttribute("aria-hidden","true")}
+$("#schatten").onclick=schliessen;document.addEventListener("keydown",e=>{if(e.key==="Escape")schliessen()});
+
+/* ---------- Info-Karten: Abstimmung, Plan der Anleihekäufe, nächster Termin, Yen ---------- */
+function naechster(){const heute=new Date().toISOString().slice(0,10);const t=A2027.find(x=>x.d>=heute);return t||null}
+function infoKarten(){
+ const out=[];
+ const lb=BESCHL[BESCHL.length-1];
+ out.push({id:"vote",n:"Abstimmung im Policy Board",c:"c1",gr:"Zinsbeschluss",wert:"7 : 2",sub:"Dezember 2026, Erhöhung auf 1,5 %",datum:"18.12.2026",
+  was:"Das Policy Board (9 Mitglieder) entscheidet mit Mehrheit. Die Bank veröffentlicht mit jedem Beschluss die Namen derer, die zugestimmt haben und die dagegen stimmten, samt kurzer Begründung der Gegenstimmen. Die letzten Beschlüsse:",
+  rows:BESCHL.slice(-6).reverse().map(b=>[dts(b.d),b.art]),
+  hin:"Die Namen der Gegenstimmen und ihre Begründungen stehen in der Tabelle der Beschlüsse unten.",q:"Bank of Japan, Mitteilung zum Beschluss vom 18.12.2026",u:lb.u});
+ out.push({id:"plan",n:"Plan: weniger Staatsanleihen-Käufe",c:"c3",gr:"Bilanz",wert:"ca. 3 Bio. Yen",sub:"Käufe je Monat ab Januar bis März 2026",datum:"Plan vom 31.07.2024",
+  was:"Am 31.07.2024 beschloss das Policy Board einstimmig, die monatlichen Käufe japanischer Staatsanleihen schrittweise zu senken: um etwa 400 Mrd. Yen je Quartal, bis sie im Zeitraum Januar bis März 2026 bei etwa 3 Billionen Yen liegen. Der Beschluss vom 14.06.2024 (8 : 1 Stimmen) hatte die Verringerung zuvor angekündigt, damit sich die langfristigen Zinsen freier am Markt bilden.",
+  rows:[["Beschluss Rahmen","14.06.2024: Verringerung der Käufe, Details später (8 : 1)"],["Plan","31.07.2024: etwa 3 Bio. Yen je Monat bis Jan. bis März 2026 (einstimmig)"],["Aktueller Bestand","siehe Kachel „Staatsanleihen in der BoJ-Bilanz“"],["Plan nach März 2026","in den gelesenen Quellen hier nicht erfasst (Kalender der Käufe: Seite „Monetary Policy Releases“ der Bank)"]],
+  hin:"Die Quartalspläne der Käufe veröffentlicht die Bank laufend („Quarterly Schedule of Outright Purchases of Japanese Government Bonds“, zuletzt für Januar bis März 2027).",q:"Bank of Japan, Mitteilungen vom 14.06.2024 und 31.07.2024",u:BU+"mpr_2024/k240731a.pdf"});
+ const n=naechster();
+ out.push({id:"next",n:"Nächste Entscheidung",c:"c4",gr:"Termine",wert:n?dts(n.d):"–",sub:n?(n.outlook?"mit Outlook Report":"Sitzung"):"Termine nicht geladen",datum:"geplant",
+  was:"Die Bank hält acht geldpolitische Sitzungen im Jahr ab (2026 und 2027 je acht). Die Sitzungen dauern zwei Tage, der Beschluss fällt am zweiten. Zu den Sitzungen im Januar, April, Juli und Oktober erscheint der Outlook Report mit der Prognose der Bank.",
+  rows:n?[["Beschluss",dts(n.d)],["Sitzung",dts(n.von)+" bis "+dts(n.d)],["Outlook Report",n.outlook?"ja":"nein"],["Uhrzeit des Beschlusses","nicht aus der Terminseite belegt"]]:[["Stand","kein weiterer Termin geladen"]],
+  q:"Bank of Japan, Schedule of Monetary Policy Meetings",u:"https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm"});
+ const ivT=IV?IV.tage:[],ivQ=IV?IV.quartale:[];
+ const bio=v=>fx(v/1e4,1)+" Bio. Yen";
+ const paarDe=t=>/US dollar \(sold\).*yen \(bought\)/i.test(t)?"US-Dollar verkauft, Yen gekauft":/yen \(sold\).*dollar \(bought\)/i.test(t)?"Yen verkauft, US-Dollar gekauft":t;
+ const qDe=q=>{const m={January:"Jan.",February:"Feb.",March:"März",April:"April",May:"Mai",June:"Juni",July:"Juli",August:"Aug.",September:"Sept.",October:"Okt.",November:"Nov.",December:"Dez."};return q.replace(/([A-Z][a-z]+) - ([A-Za-z]+) (\d{4})/,(x,a,b,c)=>(m[a]||a)+" bis "+(m[b]||b)+" "+c)};
+ const jahre={};ivT.forEach(t=>{const y=t[0].slice(0,4);jahre[y]=(jahre[y]||0)+t[1]});
+ const letzte=ivT.slice(-6).reverse();
+ const rowsIv=[];
+ if(IV&&IV.monat)rowsIv.push(["Monatsmeldung "+IV.monat.von+" bis "+IV.monat.bis,bio(IV.monat.betrag)+(IV.monat.betrag===0?" (keine Intervention)":"")]);
+ ivQ.slice(-4).reverse().forEach(q=>rowsIv.push(["Quartal "+qDe(q[0]),bio(q[1])]));
+ letzte.forEach(t=>rowsIv.push([dts(t[0]),bio(t[1])+", "+paarDe(t[2])]));
+ Object.keys(jahre).slice(-6).reverse().forEach(y=>rowsIv.push(["Summe Kalenderjahr "+y,bio(jahre[y])]));
+ const lq=ivQ.length?ivQ[ivQ.length-1]:null;
+ out.push({id:"yen",n:"Yen und Interventionen",c:"c2",gr:"Wechselkurs",wert:lq?bio(lq[1]):"–",sub:lq?"Interventionen "+qDe(lq[0]):"keine Daten",datum:Z.usdjpy?"Kurs "+mon(last(Z.usdjpy)[0]):"",
+  was:"Das Finanzministerium veröffentlicht die Eingriffe am Devisenmarkt als Quartals- und Monatsmeldung samt Datei mit allen Einzelfällen seit April 1991. Die Beträge stehen hier in Billionen Yen (Quelle in 100 Millionen Yen; bei Eingriffen, die nicht in Yen bezahlt werden, rechnet das Ministerium mit dem Mittelkurs der Bank of Japan um). Der Yen-Kurs (Kachel „US-Dollar/Yen“): "+(Z.usdjpy?fx(last(Z.usdjpy)[1],1)+" Yen je US-Dollar im "+mon(last(Z.usdjpy)[0])+" (Monatsdurchschnitt).":"nicht geladen."),
+  rows:rowsIv,
+  hin:"Die Einzelfälle stammen aus der Datei „Historical Data“ des Finanzministeriums (Stand: letztes abgeschlossenes Quartal), die Monatsmeldung aus der jüngsten Monatsseite.",q:"Finanzministerium Japan, Foreign Exchange Intervention Operations",u:(IV&&IV.url)||"https://www.mof.go.jp/english/policy/international_policy/reference/feio/index.html"});
+ return out;
+}
+
+/* ---------- Unterthemen ---------- */
+function tabelleBeschluesse(){
+ return '<table class="tb"><tr><th>Beschluss</th><th>Zielwert Tagesgeld</th><th>Entscheidung</th><th>Abstimmung, Hintergrund, Quelle</th></tr>'+BESCHL.slice().reverse().map(b=>'<tr><td>'+dts(b.d)+'</td><td>'+(b.satz===null?esc(b.text):nf(b.satz,2)+' %')+'</td><td class="'+(b.aend>0?"hk":"")+'">'+esc(b.art)+'</td><td>'+esc(b.abst)+' <a href="'+b.u+'" target="_blank" rel="noopener">Quelle</a></td></tr>').join("")+'</table><div class="fuss">Von Hand aus den Mitteilungen der Bank of Japan übernommen (Quelle je Zeile). Frühere Beschlüsse als März 2024 sind in dieser Tabelle nicht erfasst.</div>';
+}
+function mitgliederTab(){
+ if(!MIT)return '<div class="leer">Die Mitgliederliste wartet auf den Datenabruf.</div>';
+ const amt={"Governor":"Governor (Vorsitz)","Deputy Governor":"Deputy Governor","Member of the Policy Board":"Mitglied des Policy Board"};
+ return '<table class="tb"><tr><th>Name</th><th>Funktion</th></tr>'+MIT.map(m=>'<tr><td>'+esc(m.vorname+" "+m.familie)+'</td><td>'+esc(amt[m.amt]||m.amt)+'</td></tr>').join("")+'</table><div class="fuss">Quelle: <a href="'+esc(ZB.mitglieder.url)+'" target="_blank" rel="noopener">Bank of Japan, Policy Board</a> (bei jedem Datenabruf neu gelesen). Namensfolge hier: Vorname Familienname.</div>';
+}
+const UT=[
+ {c:"c1",t:"Mandat und Aufbau",f:()=>`<ul><li><b>Ziel:</b> Die Bank gibt ihr Preisstabilitätsziel mit 2 Prozent an (Seite „Price Stability Target of 2 Percent“ der Bank).</li><li><b>Höchstes Gremium:</b> Das Policy Board ist das höchste Beschlussgremium der Bank. Es legt die Richtlinie für Währung und Geldsteuerung fest, bestimmt die Grundsätze für die Geschäfte der Bank und überwacht die Amtsführung ihrer Leitungspersonen (Quelle: Bank of Japan, Seite Policy Board). Es hat neun Mitglieder: ein Governor, zwei Deputy Governors und sechs weitere Mitglieder.</li><li><b>Unabhängigkeit:</b> Die Bank ist laut Wikipedia eine von der Regierung unabhängige Körperschaft, ihre Geldpolitik fällt aber in den Verwaltungsbereich des Staates; ihre Eigenständigkeit soll langfristige Ziele von kurzfristigen politischen trennen (Quelle: Wikipedia, Bank of Japan, Einleitung, englisch).</li><li><b>Gründung:</b> Das Bank-of-Japan-Gesetz (kaiserliche Verordnung) stammt vom 27. Juni 1882 (Quelle: Wikipedia, Bank of Japan, Abschnitt Gründung).</li><li><b>Aufsicht und Berichte:</b> Die Seiten der Bank führen die Rubriken „Reports to the Diet“ (Berichte an das Parlament) und „Coordination with the Financial Services Agency“ (Abstimmung mit der Finanzaufsicht) (Quelle: Bank of Japan, Menü zu Monetary Policy und Financial System).</li></ul>`},
+ {c:"c1",t:"Policy Board und Personen",f:()=>mitgliederTab()+`<ul><li><b>Ernennung:</b> Für Governor und Deputy Governors veröffentlicht die Bank „Announcement of Cabinet Decision“, also Kabinettsbeschlüsse (zuletzt für den Governor am 10.04.2023, für die Deputy Governors am 20.03.2023) (Quelle: Bank of Japan, Seite Policy Board, Related Releases). Ob und wie das Parlament beteiligt ist, steht auf dieser Seite nicht.</li><li><b>Vorsitz:</b> Für Abwesenheitsfälle bestimmt das Board ein Mitglied, das den Vorsitz übernimmt (zuletzt am 03.07.2026, Quelle: Related Releases der Policy-Board-Seite). Im Juni 2026 fehlte der Governor bei der Abstimmung.</li></ul>`},
+ {c:"c1",t:"Zins und Erwartungen",f:()=>`<p>Die Beschlüsse der Jahre 2024 bis 2026:</p>`+tabelleBeschluesse()+`<ul><li><b>Zinsziel und Marktzinsen:</b> Siehe Kennzahlen oben (Zielwert von Hand, Tagesgeldsatz, Basic Loan Rate und Rendite automatisch). Seit dem Beschluss vom 18.12.2026 gilt der Zielwert 1,5 Prozent und eine Basic Loan Rate von 1,75 Prozent, jeweils ab 21.12.2026.</li><li><b>Zinsausblick:</b> Die Bank gibt keinen festen Pfad vor. Die Mitteilungen beschreiben die Lage und nennen Risiken (zum Beispiel die Lage im Nahen Osten, Rohölpreise, Yen-Abwertung, Lohnerhöhungen) (Quelle: Mitteilungen vom 16.06., 18.09. und 18.12.2026, Abschnitt „Attachment“).</li><li><b>Umfragen und Erwartungen:</b> Die Tankan-Umfrage der Bank (Kachel oben) misst vierteljährlich die Stimmung der Unternehmen und ihre Inflationserwartung für 1, 3 und 5 Jahre (Kachel „Inflationserwartung der Unternehmen“). Erwartungen der Haushalte (Umfrage der Bank zur Wahrnehmung der Bevölkerung) sind nicht eingebunden, weil sie nicht in der Datenbank der Bank liegen.</li></ul>`},
+ {c:"c1",t:"Instrumente und Bilanz",f:()=>`<ul><li><b>Leitlinie für Geldmarktoperationen:</b> Das Board legt für die Zeit zwischen den Sitzungen einen Zielwert für den unbesicherten Tagesgeldsatz fest („Die Bank wird darauf hinwirken, dass der Satz bei etwa … Prozent bleibt“) (Quelle: Mitteilungen der Bank, zum Beispiel vom 18.12.2026).</li><li><b>Zinsen der Fazilitäten:</b> Auf Guthaben der Banken bei der Bank, die über die Pflichtreserve hinausgehen, zahlt die Bank den Zins der „complementary deposit facility“; er liegt seit 21.12.2026 bei 1,5 Prozent, die Basic Loan Rate bei 1,75 Prozent (Quelle: Mitteilung vom 18.12.2026).</li><li><b>Staatsanleihen:</b> Die Bank kauft weiter Staatsanleihen, aber in kleinerem Umfang (Plan vom 31.07.2024, siehe Kachel „Plan: weniger Staatsanleihen-Käufe“). Quartalspläne veröffentlicht sie laufend.</li><li><b>ETFs und J-REITs:</b> Die Käufe wurden am 19.03.2024 eingestellt. Seit dem Beschluss vom 19.09.2025 verkauft die Bank diese Bestände im Markt; am 30.10.2026 wurde das Tempo geändert (Quelle: Mitteilungen der Bank). Der Bestand steht in der Kachel „ETF-Bestand der BoJ“.</li><li><b>Bilanz:</b> Bilanzsumme, Staatsanleihen, ETFs, J-REITs, Unternehmensanleihen, Kredite, Fremdwährungsaktiva, Banknoten und Girokonten sind als Zeitreihen abgerufen (Bank of Japan, BS01); die Kacheln zeigen die wichtigsten.</li></ul>`},
+ {c:"c1",t:"Finanzstabilität",f:()=>`<ul><li>Die Bank veröffentlicht den „Financial System Report“, führt Vor-Ort-Prüfungen und laufende Überwachung der Finanzinstitute durch und stimmt sich dazu mit der Finanzaufsicht (Financial Services Agency) ab (Quelle: Bank of Japan, Menü „Financial System“; Wikipedia, Bank of Japan, Abschnitt Financial system stability).</li><li>Die Halter der Staatsanleihen zeigt das Panel „Staatsanleihen und Staatsfinanzen“ (Flow of Funds der Bank of Japan); Zahlen zu Banken und Kreditvergabe stehen im Oberthema 2 (Finanz und Kredit).</li></ul>`},
+ {c:"c2",t:"Wechselkurs und Verknüpfung",f:()=>`<p>Der Kurs des Yen wirkt über die Importpreise auf die Inflation; die Bank nennt die Abwertung des Yen in ihren Mitteilungen als einen Faktor für die Erzeugerpreise (Quelle: Mitteilung vom 18.12.2026). Interventionen am Devisenmarkt meldet das Finanzministerium (siehe Kachel „Yen und Interventionen“). Die Zinsdifferenz zu den USA zeigen die Kacheln „Zinsdifferenz 10 Jahre“ und „Zinsdifferenz kurz“ (US-Zinsen: FRED, Federal Reserve Board). Die Verbindung zu Handel (5) und Inflation (6) wird in den jeweiligen Oberthemen behandelt.</p>`}
+];
+function ut(){$("#ut").innerHTML=UT.map((u,i)=>'<section class="'+u.c+'"><h3><span>'+(i+1)+'</span>'+esc(u.t)+'</h3>'+u.f()+'</section>').join("")}
+
+/* ---------- Rahmenwerk ---------- */
+function rahmenBlock(){
+ const W=(ZB&&ZB.wiki)||{};
+ const p=a=>(a||[]).map(t=>'<div class="zit" lang="en">'+esc(t)+'</div>').join("");
+ $("#rahmen").innerHTML='<p>Auftrag und Aufbau laut Seiten der Bank (Policy Board, Preisstabilitätsziel von 2 Prozent) sind im Abschnitt „Mandat und Aufbau“ oben zusammengefasst. Zusätzlich hier der englische Text aus Wikipedia (Sekundärquelle, bei jedem Datenabruf aktualisiert):</p>'+p(W.einleitung)+(W.preisstabilitaet&&W.preisstabilitaet.length?'<p><b>Preisstabilität</b></p>'+p(W.preisstabilitaet):'')+(W.finanzsystem&&W.finanzsystem.length?'<p><b>Finanzsystem</b></p>'+p(W.finanzsystem):'')+'<div class="fuss">Quelle: <a href="'+esc(W.url||"https://en.wikipedia.org/wiki/Bank_of_Japan")+'" target="_blank" rel="noopener">'+esc(W.quelle||"Wikipedia, Bank of Japan")+'</a>. Der Wikipedia-Text kann vom aktuellen Gesetzesstand abweichen; maßgeblich sind die Seiten der Bank.</div>';
+}
+
+/* ---------- Diagramm B: Institutionen ---------- */
+const GK="#6cb8f2",GG="#ffd166",GL="#b48ae6";
+const BN={
+ kab:{t:"Kabinett",s:"Regierung",c:"#9aa7b5",p:[130,90],was:"Für den Governor und die Deputy Governors veröffentlicht die Bank Kabinettsbeschlüsse („Announcement of Cabinet Decision“) (Quelle: Bank of Japan, Seite Policy Board, Related Releases)."},
+ dit:{t:"Parlament (Diet)",s:"Berichte der Bank",c:"#9aa7b5",p:[400,90],was:"Die Bank führt auf ihrer Website die Rubrik „Reports to the Diet“ (Berichte an das Parlament) unter Monetary Policy (Quelle: Bank of Japan, Menü Monetary Policy)."},
+ mof:{t:"Finanzministerium",s:"Staatskasse, Interventionen",c:"#9aa7b5",p:[900,290],was:"Das Finanzministerium veröffentlicht die Interventionen am Devisenmarkt („Foreign Exchange Intervention Operations“) als Quartals- und Monatsmeldung (Quelle: Finanzministerium Japan). Die Bank wickelt Staatskasse und Staatsanleihen-Dienste für den Staat ab („Treasury Funds Services“, „JGS Services“, „The Bank's Transactions with the Government“, Quelle: Bank of Japan, Menü)."},
+ fsa:{t:"Finanzaufsicht (FSA)",s:"Financial Services Agency",c:"#9aa7b5",p:[960,90],was:"Die Bank führt die Rubrik „Coordination with the Financial Services Agency“ unter Financial System (Quelle: Bank of Japan, Menü Financial System)."},
+ pb:{t:"Policy Board",s:"9 Mitglieder, Beschluss",c:"#5aa9e6",p:[250,290],was:"Höchstes Beschlussgremium der Bank: Governor, zwei Deputy Governors und sechs weitere Mitglieder. Es legt unter anderem den Zielwert für den Tagesgeldsatz fest (Quelle: Bank of Japan, Seite Policy Board; Mitteilungen)."},
+ boj:{t:"Bank of Japan",s:"Zentralbank, seit 1882",c:"#5aa9e6",p:[620,290],was:"Die Zentralbank Japans. Sie setzt die Geldpolitik um, gibt Banknoten aus, betreibt Zahlungssysteme und prüft Finanzinstitute (Quelle: Bank of Japan, Menü; Wikipedia, Bank of Japan)."},
+ mkt:{t:"Märkte",s:"Tagesgeld, Anleihen, Yen",c:"#ffd166",p:[400,490],was:"Hier treffen sich Staat und Zentralbank mit den Anlegern. Der Markt bildet den Tagesgeldsatz, Renditen der Staatsanleihen und den Kurs des Yen."},
+ hh:{t:"Haushalte, Firmen",s:"Kredite, Löhne, Preise",c:"#b48ae6",p:[780,490],was:"Bei ihnen kommt die Politik an: über Kreditzinsen, Sparzinsen, Löhne und Preise. Die Bank nennt in ihren Mitteilungen die Lohnerhöhungen als Teil der Preisentwicklung (Quelle: Mitteilung vom 18.12.2026)."}
+};
+const BF=[
+ ["kab","pb","Kabinettsbeschluss","Für den Governor und die Deputy Governors liegen Kabinettsbeschlüsse vor (Quelle: Bank of Japan, Seite Policy Board, Related Releases). Die Rolle des Parlaments ist dort nicht beschrieben.","k"],
+ ["boj","dit","Berichte","Die Bank berichtet laut Menü der Website dem Parlament („Reports to the Diet“).","k"],
+ ["boj","fsa","Abstimmung","Die Bank stimmt sich laut Menü mit der Financial Services Agency ab („Coordination with the Financial Services Agency“).","k"],
+ ["boj","mof","Staatskasse, Anleihedienste","Die Bank führt Staatskassengeschäfte und Dienste für Staatsanleihen aus („Treasury Funds Services“, „JGS Services“) (Quelle: Bank of Japan, Menü).","k"],
+ ["pb","boj","höchstes Gremium","Das Policy Board ist das höchste Beschlussgremium der Bank (Quelle: Bank of Japan, Seite Policy Board).","k"],
+ ["pb","mkt","Zielwert Tagesgeld","Das Board legt den Zielwert für den unbesicherten Tagesgeldsatz fest (zuletzt 1,5 % ab 21.12.2026) (Quelle: Mitteilung vom 18.12.2026).","g"],
+ ["boj","mkt","Käufe und Verkäufe","Die Bank kauft Staatsanleihen in verringertem Umfang und verkauft seit 2025 ETFs und J-REITs (Quelle: Mitteilungen vom 31.07.2024, 19.09.2025, 30.10.2026).","g"],
+ ["mof","mkt","Interventionen","Das Finanzministerium meldet Interventionen am Devisenmarkt (Quelle: Finanzministerium, Foreign Exchange Intervention Operations).","g"],
+ ["mkt","hh","Zinskanal","Marktzinsen wirken auf Kreditzinsen für Haushalte und Firmen (Zusammenhang, nicht an einer Zahl belegt; Hypotheken und Kredite siehe Oberthemen 2 und 11).","l"]
+];
+function farbeK(a){return a==="g"?GG:a==="l"?GL:GK}
+function bBauen(){
+ const svg=$("#b"),info=$("#bi"),W=150,H=54;
+ const defs=el("defs",{},svg);
+ [["k",GK],["g",GG],["l",GL]].forEach(k=>{const m=el("marker",{id:"bm"+k[0],viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},defs);el("path",{d:"M0 0L10 5L0 10z",fill:k[1]},m)});
+ BF.forEach(f=>{const a=BN[f[0]].p,b=BN[f[1]].p,dx=b[0]-a[0],dy=b[1]-a[1],Lg=Math.hypot(dx,dy),ux=dx/Lg,uy=dy/Lg;
+  const paar=BF.some(q=>q[0]===f[1]&&q[1]===f[0]),off=paar?18:0,px=-uy*off,py=ux*off;
+  const t=Math.min(Math.abs(ux)<1e-6?1e9:(W/2+5)/Math.abs(ux),Math.abs(uy)<1e-6?1e9:(H/2+5)/Math.abs(uy));
+  const x1=a[0]+px+ux*t,y1=a[1]+py+uy*t,x2=b[0]+px-ux*t,y2=b[1]+py-uy*t;
+  const g=el("g",{class:"fl",tabindex:0,role:"button","aria-label":f[2]},svg);
+  el("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:"transparent","stroke-width":16},g);
+  el("line",{class:"l",x1:x1,y1:y1,x2:x2,y2:y2,stroke:farbeK(f[4]),"stroke-width":3.2,"marker-end":"url(#bm"+f[4]+")"},g);
+  let ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+  const tx=el("text",{class:"lab",x:0,y:-6,"text-anchor":"middle",transform:"translate("+((x1+x2)/2)+","+((y1+y2)/2)+") rotate("+ang+")"},g);tx.textContent=f[2];
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");info.innerHTML="<b>"+esc(f[2])+"</b> ("+esc(BN[f[0]].t)+" → "+esc(BN[f[1]].t)+"): "+esc(f[3])};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})});
+ Object.keys(BN).forEach(k=>{const n=BN[k],g=el("g",{class:"nd",tabindex:0,role:"button","aria-label":n.t},svg);
+  el("rect",{x:n.p[0]-W/2,y:n.p[1]-H/2,width:W,height:H,rx:H/2,fill:n.c,stroke:"#0c1220","stroke-width":2},g);
+  const a=el("text",{class:"nt",x:n.p[0],y:n.p[1]-3,"text-anchor":"middle"},g);a.textContent=n.t;
+  const b=el("text",{class:"ns",x:n.p[0],y:n.p[1]+14,"text-anchor":"middle"},g);b.textContent=n.s;
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");
+   info.innerHTML="<b>"+esc(n.t)+":</b> "+esc(n.was)+"<br>Gibt ab: "+(BF.filter(f=>f[0]===k).map(f=>esc(f[2])).join(", ")||"nichts")+".<br>Bekommt: "+(BF.filter(f=>f[1]===k).map(f=>esc(f[2])).join(", ")||"nichts")+"."};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})})
+}
+
+/* ---------- Diagramm A: Zinsentscheid ---------- */
+function aBauen(){
+ const svg=$("#a"),info=$("#ai");
+ const defs=el("defs",{},svg);
+ const m=el("marker",{id:"am",viewBox:"0 0 10 10",refX:9,refY:5,markerWidth:6,markerHeight:6,orient:"auto"},defs);el("path",{d:"M0 0L10 5L0 10z",fill:"#9fb0c8"},m);
+ const COL={b:"#5aa9e6",m:"#9aa7b5",h:"#4cc38a"};
+ const K=[
+ {id:"a1",a:"s",x:420,y:50,c:"b",l:["Datenlage: Preise, Löhne,","Konjunktur, Umfragen (Tankan)"],e:"Die Entscheidung stützt sich auf das aktuelle Datenbild. Die Bank nennt in ihren Mitteilungen unter anderem Verbraucher- und Erzeugerpreise, Löhne, Unternehmensgewinne und Beschäftigung (Quelle: Mitteilungen vom 16.06., 18.09. und 18.12.2026, Abschnitt „Attachment“). Die Tankan-Umfrage der Bank erscheint vierteljährlich."},
+ {id:"a2",a:"s",x:420,y:150,c:"b",l:["Prognose der Bank","(Outlook Report, vierteljährlich)"],e:"Zu den Sitzungen im Januar, April, Juli und Oktober erscheint der Outlook Report (Quelle: Bank of Japan, Schedule of Monetary Policy Meetings: 2027 am 22.01., 28.04., 22.07. und 29.10.). Der Kern des Berichts („The Bank's View“) wird sofort nach dem Beschluss veröffentlicht, der Volltext am nächsten Werktag um 14:00 Uhr."},
+ {id:"a3",a:"s",x:420,y:250,c:"b",l:["Sitzung des Policy Board","(zwei Tage, acht im Jahr)"],e:"Das Board besteht aus neun Mitgliedern (Quelle: Bank of Japan, Seite Policy Board). Planmäßig sind es acht Sitzungen im Jahr, jeweils zwei Tage (Quelle: Schedule of Monetary Policy Meetings, 2026 und 2027)."},
+ {id:"a4",a:"s",x:420,y:350,c:"b",l:["Abstimmung über den","Zielwert des Tagesgeldsatzes"],e:"Das Board entscheidet mit Mehrheit. Beispiele: 7 : 2 im Dezember 2026, 7 : 1 im Juni 2026 (Governor abwesend), einstimmig im Dezember 2025 (Quelle: Mitteilungen der Bank). Wer dagegen stimmte und warum, nennt die Mitteilung."},
+ {id:"a5",a:"t",x:420,y:450,c:"b",l:["Beschluss wird","veröffentlicht"],e:"Die Bank veröffentlicht die „Leitlinie für Geldmarktoperationen“ mit dem Zielwert für den Tagesgeldsatz und den Zinssätzen ihrer Fazilitäten. Sie gilt erst ab einem späteren Tag (Dezember 2026: Beschluss am 18., gültig ab 21.12.; September: 18. und 24.; Juni: 16. und 17.) (Quelle: Mitteilungen der Bank). Die Uhrzeit der Veröffentlichung steht in diesen Quellen nicht."},
+ {id:"a5b",a:"s",x:860,y:450,c:"b",l:["Summary of Opinions,","Minutes (Protokoll)"],e:"Die Zusammenfassung der Meinungen erscheint rund zehn Tage nach der Sitzung (zum Beispiel 01.02.2027 für die Sitzung am 21./22.01.2027), das Protokoll nach der nächsten Sitzung (zum Beispiel 24.03.2027 für die Januar-Sitzung), jeweils 8:50 Uhr (Quelle: Bank of Japan, Schedule of Monetary Policy Meetings)."},
+ {id:"a6",a:"s",x:420,y:550,c:"m",l:["Tagesgeldsatz und","Marktzinsen passen sich an"],e:"Der unbesicherte Tagesgeldsatz liegt nahe am Zielwert (Ende Dezember 2026: 1,477 % bei einem Zielwert von 1,5 %; Quelle: Bank of Japan, FM01). Die Erwartungen für künftige Beschlüsse stecken schon in den längeren Zinsen und den Renditen der Staatsanleihen."},
+ {id:"a7",a:"s",x:420,y:650,c:"h",l:["Kredit- und Hypothekenzinsen","der Banken ändern sich"],e:"Ein höherer Zielwert verteuert die Finanzierung der Banken und wirkt auf deren Kredit- und Einlagenzinsen (Zusammenhang; Zahlen zu Hypotheken und Einlagenzinsen: Oberthemen 2 und 11). Wie schnell das geschieht, hängt von der Zinsbindung ab, die hier mit keiner Quelle belegt ist."},
+ {id:"a8",a:"t",x:420,y:750,c:"h",l:["Nachfrage, Löhne, Preise","(Wirkung mit Verzögerung)"],e:"Höhere Zinsen dämpfen Nachfrage und Preisdruck, niedrigere stützen sie. Die Asada-Gegenstimme vom Dezember 2026 verweist darauf, dass die Wirkung früherer Zinserhöhungen auf Wirtschaft und Preise mit Verzögerung auftritt (Quelle: Mitteilung vom 18.12.2026)."}
+ ];
+ const P=[["a1","a2","",[[420,76],[420,122]]],["a2","a3","",[[420,176],[420,222]]],["a3","a4","",[[420,276],[420,322]]],
+ ["a4","a5","",[[420,376],[420,422]]],["a5","a5b","",[[540,450],[704,450]]],
+ ["a5","a6","",[[420,476],[420,522]]],["a6","a7","",[[420,576],[420,622]]],["a7","a8","",[[420,676],[420,722]]]];
+ P.forEach(p=>{const d="M"+p[3].map(q=>q.join(",")).join(" L");el("path",{d:d,fill:"none",stroke:"#9fb0c8","stroke-width":2.6,"marker-end":"url(#am)"},svg);
+  if(p[2]){const q=p[3][0];const t=el("text",{class:"lab",x:q[0]+(p[3][0][0]===p[3][1][0]?12:60),y:q[1]+(p[3][0][0]===p[3][1][0]?26:-8),"text-anchor":p[3][0][0]===p[3][1][0]?"start":"middle"},svg);t.textContent=p[2]}});
+ K.forEach(k=>{const g=el("g",{class:"nd",tabindex:0,role:"button","aria-label":k.l.join(" ")},svg),c=COL[k.c];
+  if(k.a==="d"){const w=130,h=46;el("polygon",{points:[[k.x,k.y-h],[k.x+w/2+30,k.y],[k.x,k.y+h],[k.x-w/2-30,k.y]].map(q=>q.join(",")).join(" "),fill:"#18233a",stroke:c,"stroke-width":2.6},g)}
+  else if(k.a==="s")el("rect",{x:k.x-155,y:k.y-26,width:310,height:52,rx:8,fill:"#18233a",stroke:c,"stroke-width":2.6},g);
+  else el("rect",{x:k.x-155,y:k.y-26,width:310,height:52,rx:26,fill:c,stroke:"#0c1220","stroke-width":2},g);
+  const dunkel=k.a==="t";k.l.forEach((s,i)=>{const t=el("text",{x:k.x,y:k.y+4+(i-(k.l.length-1)/2)*16,"text-anchor":"middle","font-weight":700},g);t.textContent=s;t.style.fill=dunkel?"#0b1620":"#eaf0fb";t.style.fontSize="12.5px"});
+  const sel=()=>{svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));g.classList.add("on");info.innerHTML="<b>"+esc(k.l.join(" "))+":</b> "+esc(k.e)};
+  g.addEventListener("click",sel);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();sel()}})});
+}
+
+/* ---------- Zeitstrahl ---------- */
+const EV0=[
+ ["1995-01-01","Zinssenkung auf 0,5 %","Nach dem Erdbeben von Kobe im Januar 1995 und einem Yen-Kurs von etwa 80 pro Dollar senkte die Bank den Leitzins auf 0,5 Prozent; die Phase der Deflation begann laut Wikipedia in dieser Zeit (Quelle: Wikipedia, Bank of Japan, Abschnitt „Boom and bust cycles“; genaues Datum nicht belegt).","y"],
+ ["1999-01-01","Nullzinspolitik","Die Bank beginnt 1999 mit der Nullzinspolitik (Quelle: Wikipedia, Bank of Japan; genaues Datum nicht belegt).","y"],
+ ["2001-03-01","Quantitative Lockerung","Im März 2001 nimmt die Bank die Girokonten-Salden als Hauptsteuergröße (Quelle: Wikipedia, Bank of Japan).","m"],
+ ["2006-01-01","Ende der quantitativen Lockerung","Im März 2006 beendet die Bank die quantitative Lockerung und danach die Nullzinspolitik; der Zins steigt auf 0,25 Prozent (Quelle: Wikipedia, Bank of Japan; Datum der Zinserhöhung dort mit Juni angegeben, nicht an der Quelle der Bank geprüft).","y"],
+ ["2008-12-01","Tagesgeldsatz 0,1 %","Im Dezember 2008 senkt die Bank den Tagesgeldsatz auf 0,1 Prozent und beginnt Staatsanleihen, Commercial Paper und Unternehmensanleihen zu kaufen (Quelle: Wikipedia, Bank of Japan).","m"],
+ ["2013-04-05","Quantitative und qualitative Lockerung","Gouverneur Kuroda kündigt am 5. April 2013 Käufe von Wertpapieren in Höhe von 60 bis 70 Billionen Yen im Jahr an, um die Geldbasis in zwei Jahren zu verdoppeln (Quelle: Wikipedia, Bank of Japan)."],
+ ["2016-01-01","Negative Zinsen und Zinskurvensteuerung","2016 führt die Bank die Zinskurvensteuerung (Yield Curve Control) und die Politik negativer Zinsen ein (Quelle: Wikipedia, Bank of Japan; Datum nicht belegt).","y"],
+ ["2024-03-19","Ende der negativen Zinsen","Das Policy Board beendet die negative Zinspolitik und die Zinskurvensteuerung, stellt den Kauf von ETFs und J-REITs ein und führt den kurzen Zins als Hauptinstrument; Zielwert für den Tagesgeldsatz 0 bis 0,1 Prozent (Quelle: Mitteilung vom 19.03.2024)."],
+ ["2024-06-14","Verringerung der Anleihekäufe beschlossen","Das Board beschließt mit 8 : 1 Stimmen, die Käufe von Staatsanleihen zu verringern, damit sich die langfristigen Zinsen freier am Markt bilden (Quelle: Mitteilung vom 14.06.2024)."],
+ ["2024-07-31","Plan zur Verringerung der Käufe","Einstimmig: etwa 3 Billionen Yen im Monat bis Januar bis März 2026, Kürzung um etwa 400 Mrd. Yen je Quartal (Quelle: Mitteilung vom 31.07.2024)."],
+ ["2025-09-19","Verkauf von ETFs und J-REITs","Das Board beschließt einstimmig, ETFs und J-REITs im Markt zu verkaufen (Quelle: Mitteilung vom 19.09.2025)."],
+ ["2026-10-30","ETF-Verkäufe: Tempo geändert","Einstimmiger Beschluss zur Änderung des Tempos der ETF-Verkäufe (Quelle: Mitteilung vom 30.10.2026)."]
+];
+function evBeschl(){
+ return BESCHL.filter(b=>b.aend>0).map(b=>[b.d,"Erhöhung auf "+nf(b.satz,2)+" %","Der Zielwert steigt auf "+nf(b.satz,2)+" %. "+b.abst]);
+}
+function evAll(){return EV0.concat(evBeschl()).sort((a,b)=>a[0]<b[0]?-1:1)}
+function zeitstrahl(){
+ const host=$("#zsc");
+ if(!Z.call||!Z.kern){host.innerHTML='<div class="leer">Zeitstrahl wartet auf den Datenabruf (Tagesgeldsatz und Inflation).</div>';return}
+ bereich($("#zsb"),von=>chart(host,[
+   {n:"Tagesgeldsatz (Monatsschnitt)",farbe:"var(--c2)",pts:Z.call,dez:2,einh:" %"},
+   {n:"Zielwert (von Hand, ab Juli 2024)",farbe:"var(--c1)",pts:Z.ziel,step:true,dez:2,einh:" %"},
+   {n:"Kerninflation (ohne frische Nahrung)",farbe:"var(--c4)",pts:Z.kern,dez:1,einh:" %"}],
+   {von:von,tip:$("#zst"),h:300,marken:EV0.map(e=>e[0]),ziele:[2],label:"Tagesgeldsatz, Zielwert und Kerninflation seit 1990"}),
+   [["10 Jahre",10],["20 Jahre",20],["Max (ab 1991)",0]]);
+ $("#zse").innerHTML=evAll().slice().reverse().map(e=>'<div class="ev"><span class="d">'+(e[3]==="y"?e[0].slice(0,4):e[3]==="m"?mon(e[0]):dts(e[0]))+'</span><span><b>'+esc(e[1])+'</b>: '+esc(e[2])+'</span></div>').join("");
+}
+
+/* ---------- Staatsanleihen ---------- */
+function giltZeilen(){
+ const y=Z.r10,j=Z.jgb;
+ $("#giltz").innerHTML=y?'<div><b>'+nf(last(y)[1],2)+' %</b><span>Rendite 10 Jahre ('+mon(last(y)[0])+')</span></div>'+(Z.r30?'<div><b>'+nf(last(Z.r30)[1],2)+' %</b><span>Rendite 30 Jahre ('+mon(last(Z.r30)[0])+')</span></div>':'')+(HAL&&HAL.zentralbank&&HAL.gesamt?'<div><b>'+nf(last(HAL.zentralbank)[1]/last(HAL.gesamt)[1]*100,1)+' %</b><span>Anteil der BoJ an den Staatsanleihen ('+qlab(last(HAL.gesamt)[0])+')</span></div>':'')+(j?'<div><b>'+nf(last(j)[1],0)+' Bio. Yen</b><span>Bestand der BoJ ('+mon(last(j)[0])+')</span></div>':''):'<div><span>wartet auf den Datenabruf</span></div>';
+}
+function giltPanel(){
+ const gp=$("#gp");const y=Z.r10;
+ gp.innerHTML='<div class="dk" style="--c:var(--c4)"><div><div class="gr">Staatsfinanzen</div><h2>Staatsanleihen: Renditen, Bestand und Halter</h2></div><button class="zu" type="button" aria-label="Schließen">×</button></div><div class="db"><p>Die Rendite der zehnjährigen Staatsanleihe zeigt, was Anleger für langfristige Kredite an den Staat verlangen. Zum Vergleich der Tagesgeldsatz der Bank und, in einem eigenen Chart darunter, der Bestand der Bank an Staatsanleihen (Billionen Yen). Monatsdurchschnitte, Quellen: Finanzministerium Japan (Renditen), Bank of Japan (Tagesgeldsatz und Bilanz).</p><div class="btns" id="gp-b"></div><div class="tip" id="gp-t"></div><div id="gp-c"></div><h3>Bestand der Bank of Japan an Staatsanleihen</h3><div class="btns" id="gp-b2"></div><div class="tip" id="gp-t2"></div><div id="gp-c2"></div><h3>Wer hält die Staatsanleihen?</h3><div id="gp-h"></div><h3>Anteil der Bank of Japan an den Staatsanleihen</h3><div class="btns" id="gp-b3"></div><div class="tip" id="gp-t3"></div><div id="gp-c3"></div></div>';
+ gp.classList.add("offen");$("#schatten").classList.add("offen");gp.querySelector(".zu").onclick=schliessen;
+ if(!y){$("#gp-c").innerHTML='<div class="leer">wartet auf den Datenabruf</div>';return}
+ bereich($("#gp-b"),von=>chart($("#gp-c"),[{n:"Tagesgeldsatz",farbe:"var(--c2)",pts:Z.call,dez:2,einh:" %"},{n:"Rendite 2 Jahre",farbe:"var(--c3)",pts:Z.r2,dez:2,einh:" %"},{n:"Rendite 10 Jahre",farbe:"var(--c4)",pts:y,dez:2,einh:" %"},{n:"Rendite 30 Jahre",farbe:"var(--c1)",pts:Z.r30,dez:2,einh:" %"}].filter(s=>s.pts),{von:von,tip:$("#gp-t"),h:300,label:"Tagesgeld und Renditen"}),[["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+ if(Z.jgb)bereich($("#gp-b2"),von=>chart($("#gp-c2"),[{n:"Staatsanleihen der BoJ",farbe:"var(--c3)",pts:Z.jgb,dez:1,einh:" Bio. Yen"}],{von:von,tip:$("#gp-t2"),h:220,label:"Bestand der BoJ"}),[["5 Jahre",5],["10 Jahre",10],["Max",0]]);
+}
+const HNAME=[["zentralbank","Bank of Japan","#5aa9e6"],["banken","Banken (Depository corporations)","#e0a84a"],["versicherung_pension","Versicherungen und Pensionsfonds","#4cc38a"],["investmentfonds","Wertpapier-Investmentfonds","#b48ae6"],["staat","Staat (Zentralstaat, Kommunen, Sozialversicherung)","#9aa7b5"],["haushalte","Haushalte","#e07a7a"],["ausland","Ausland","#6cb8f2"]];
+function halterBau(){
+ const host=$("#gp-h");
+ if(!HAL||!HAL.gesamt){host.innerHTML='<div class="leer">wartet auf den Datenabruf</div>';return}
+ const q=last(HAL.gesamt)[0],T=last(HAL.gesamt)[1];
+ let rest=T;const zeilen=HNAME.map(h=>{const v=last(HAL[h[0]])[1];rest-=v;return [h[1],v,h[2]]});
+ zeilen.push(["Übrige (Rest zur Gesamtsumme)",rest,"#555e6b"]);
+ host.innerHTML='<p>Bestand zum Quartalsende '+qlab(q)+', Gesamtsumme '+nf(T,0)+' Bio. Yen (Flow of Funds, „Central government securities and FILP bonds“).</p>'+
+  '<div style="display:flex;height:26px;border-radius:6px;overflow:hidden;margin:6px 0 10px">'+zeilen.map(z=>'<div title="'+esc(z[0])+'" style="width:'+Math.max(z[1],0)/T*100+'%;background:'+z[2]+'"></div>').join("")+'</div>'+
+  '<table class="tb"><tr><th>Halter</th><th>Bio. Yen</th><th>Anteil</th></tr>'+zeilen.map(z=>'<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+z[2]+';margin-right:6px"></i>'+esc(z[0])+'</td><td>'+nf(z[1],1)+'</td><td>'+nf(z[1]/T*100,1)+' %</td></tr>').join("")+'</table>'+
+  '<div class="fuss">Quelle: <a href="https://www.stat-search.boj.or.jp/index_en.html" target="_blank" rel="noopener">Bank of Japan, Flow of Funds (DB FF, Reihen FOF_FFAS…A311)</a>, quartalsweise. „Übrige“ ist der Rest zur Gesamtsumme (unter anderem Finanzhändler, Nichtbanken, Unternehmen). Die Werte der Bank of Japan weichen von der Bilanz der Bank (Kachel „Staatsanleihen in der BoJ-Bilanz“) ab; die beiden Statistiken grenzen und bewerten unterschiedlich, der Grund ist hier nicht an der Quelle geprüft.</div>';
+ if(HAL.zentralbank){const sh=HAL.zentralbank.map((p,i)=>[p[0].length===7?p[0]+"-01":p[0],Math.round(p[1]/HAL.gesamt[i][1]*10000)/100]);
+  bereich($("#gp-b3"),von=>chart($("#gp-c3"),[{n:"Anteil der BoJ",farbe:"var(--c1)",pts:sh,dez:1,einh:" %"}],{von:von,tip:$("#gp-t3"),h:220,label:"Anteil der Bank of Japan an den Staatsanleihen"}),[["10 Jahre",10],["20 Jahre",20],["Max",0]])}
+}
+$("#giltk").onclick=()=>{giltPanel();halterBau()};
+
+function termine(){
+ const heute=new Date().toISOString().slice(0,10);
+ const alle=(TERM["2027"]||[]).filter(t=>t.d>=heute);
+ $("#trm").innerHTML=alle.length?alle.map((t,i)=>'<div class="ev"><span class="d">'+dts(t.d)+'</span><span>'+(i===0?'<b>Nächste Entscheidung</b>':'Zinsentscheidung')+' (Sitzung '+dts(t.von)+' bis '+dts(t.d)+(t.outlook?', mit Outlook Report':'')+')</span></div>').join(""):'<div class="leer">Die Termine wurden noch nicht geladen.</div>';
+}
+/* ---------- Start ---------- */
+$("#theme").addEventListener("click",()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("dashboard-thema",r.dataset.theme)}catch(e){}});
+try{const t=localStorage.getItem("dashboard-thema");if(t)document.documentElement.dataset.theme=t}catch(e){}
+if(ABRUF)$("#unter").innerHTML+=" · Datenabruf: "+dts(ABRUF);
+function sicher(n,f){try{f()}catch(e){console.error(n,e);document.body.insertAdjacentHTML("beforeend","<p class='hinw' style='padding:6px 20px'>Fehler im Abschnitt "+esc(n)+": "+esc(e.message)+"</p>")}}
+sicher("Kacheln",kacheln);sicher("UT",ut);sicher("B",bBauen);sicher("A",aBauen);sicher("Rahmen",rahmenBlock);sicher("Zeit",zeitstrahl);sicher("Gilt",giltZeilen);sicher("Termine",termine);
+</script>
+<script src="seitenhintergrund.js?v=20261023"></script>
+</body>
+</html>
